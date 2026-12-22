@@ -11,8 +11,8 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared overlay-focus halfwords at 0x8014930A/0x8014930E, the point the
  * sibling lifts compare against the work record halfwords 0x36/0x3A. The
  * original reads each once with a `lui`/`lh` pair. */
-extern s16 D_8014930A; /* @source 0x8014930A @kind unknown */
-extern s16 D_8014930E; /* @source 0x8014930E @kind unknown */
+extern s16 renderCellXState; /* @source 0x8014930A @kind unknown */
+extern s16 renderCellYState; /* @source 0x8014930E @kind unknown */
 
 /* Shared frame counter at 0x80143E6C, read once per projected axis. This body
  * takes its low byte after a left shift by four and scales it by the overlay
@@ -109,8 +109,8 @@ void renderWarpSeededDepth(
     D_1F800044[2]++;
   }
 
-  if (abs(D_8014930A - FIELD_REF(s16, D_1F800044, 0x36)) +
-          abs(D_8014930E - FIELD_REF(s16, D_1F800044, 0x3a)) >= 0x15) {
+  if (abs(renderCellXState - FIELD_REF(s16, D_1F800044, 0x36)) +
+          abs(renderCellYState - FIELD_REF(s16, D_1F800044, 0x3a)) >= 0x15) {
     return;
   }
 

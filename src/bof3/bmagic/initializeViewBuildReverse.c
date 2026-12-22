@@ -20,13 +20,13 @@ extern u32 D_80149310;
 /* Shared scroll word derived from D_8014930C.
  * @source 0x80149314 @kind data
  */
-extern u32 D_80149314;
+extern u32 renderScrollYState;
 
 /* Shared signed view step of the main executable, read here only when the
  * map-header halfword at 0x8010401E is zero.
  * @source 0x80149318 @kind data
  */
-extern s32 D_80149318;
+extern s32 viewStepState;
 
 /* Shared reference halfwords of the render-cell mapping: the cell coordinates
  * the mapped-position helper subtracts from the high half of a 16.16 position.
@@ -208,10 +208,10 @@ void initializeViewBuildReverse(void) {
   y = D_8014930C;
   D_8014933D = 0;
   D_80149310 = 0x7FFF - (x >> 8);
-  D_80149314 = 0x8000 - (y >> 8);
+  renderScrollYState = 0x8000 - (y >> 8);
   D_80149320 = (x >> 16) - 0x18;
   D_80149322 = (y >> 16) + 3;
-  D_80149338 = D_8010401E != 0 ? D_8010401E : -D_80149318 * 2;
+  D_80149338 = D_8010401E != 0 ? D_8010401E : -viewStepState * 2;
   D_80149336 = 0;
   while (D_80149338 >= 0x200) {
     func_80152FB0();

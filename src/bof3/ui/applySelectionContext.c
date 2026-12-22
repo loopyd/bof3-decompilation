@@ -37,7 +37,7 @@ void applySelectionContext(void) {
     setFrontLocalMode(request_kind);
     waitTransition(1u);
     if (*(u8*)&D_80143F02 & 1u) {
-      func_801A0048(D_8014930A, D_8014930E);
+      func_801A0048(renderCellXState, renderCellYState);
     }
   } else if (request_kind == 0xfeu) {
     D_8014832E = 0u;

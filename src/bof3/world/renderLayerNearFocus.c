@@ -29,9 +29,9 @@ extern u8 mapHeightState; /* @source 0x80104001 */
 /* Shared overlay-focus halfwords at 0x8014930A/0x8014930E, the point the work
  * record halfwords 0x36/0x3A are compared against.
  * @source 0x8014930A @kind unknown */
-extern s16 D_8014930A;
+extern s16 renderCellXState;
 /* @source 0x8014930E @kind unknown */
-extern s16 D_8014930E;
+extern s16 renderCellYState;
 
 /* Four scratchpad vectors at 0x1F800014 that RotTransPers4 projects; the
  * original keeps their base in a saved register and writes the halfword lanes
@@ -138,8 +138,8 @@ void renderLayerNearFocus(void) {
   }
 
   work = scratchpadWorkRecord;
-  if (abs(D_8014930A - FIELD_REF(s16, work, 0x36u)) >= 0x1a &&
-      abs(D_8014930E - FIELD_REF(s16, work, 0x3au)) >= 0x1a) {
+  if (abs(renderCellXState - FIELD_REF(s16, work, 0x36u)) >= 0x1a &&
+      abs(renderCellYState - FIELD_REF(s16, work, 0x3au)) >= 0x1a) {
     return;
   }
 

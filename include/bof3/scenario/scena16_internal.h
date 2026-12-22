@@ -60,7 +60,7 @@ extern volatile u16 D_8014932C;
 extern s32          D_8014930C;
 /* @source 0x80149314 @kind unknown. This target uses the plain gate-word
  * view also declared by scena00; no asynchronous writer is evidenced. */
-extern u32          D_80149314;
+extern u32          renderScrollYState;
 /* @source 0x80149322 @kind unknown */
 extern u16          D_80149322;
 /* @source 0x80147A90 @kind unknown */

@@ -39,7 +39,7 @@ segments:
     - c
     - renderFocusTileField
     - '@source: src/bof3/world/renderFocusTileField.c'
-    - '@behavior: While bit 2 of the shared gate byte D_8014832E is set and both shared focus halfwords D_8014930A and D_8014930E lie within 11 of 0x2D and 0x23, walks eight rows and thirty-two columns of TILE_1 primitives at g_PrimCursor seeded through 0x8017AA30, arms the scratchpad vector at 0x1F800014 with the fixed scratchpad centre pair plus sine and cosine offsets, projects it through the inline rtps step, and links every cell at the work record pair 0x34/0x38 with kind 1 and size 0xC.'
+    - '@behavior: While bit 2 of the shared gate byte D_8014832E is set and both shared focus halfwords renderCellXState and renderCellYState lie within 11 of 0x2D and 0x23, walks eight rows and thirty-two columns of TILE_1 primitives at g_PrimCursor seeded through 0x8017AA30, arms the scratchpad vector at 0x1F800014 with the fixed scratchpad centre pair plus sine and cosine offsets, projects it through the inline rtps step, and links every cell at the work record pair 0x34/0x38 with kind 1 and size 0xC.'
   - - 2148
     - c
     - stateModeGateElse5

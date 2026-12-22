@@ -36,7 +36,7 @@ segments:
     - c
     - renderMapScrollBands
     - '@source: src/bof3/world/renderMapScrollBands.c'
-    - '@behavior: Overlay work-step draw handler that emits a texture-windowed quad, three frame-scrolled textured quads, four Gouraud gradient quads over the local coordinate and colour tables and two gradient column stamps into the shared cell array at 0x80104030 around D_8014930E.'
+    - '@behavior: Overlay work-step draw handler that emits a texture-windowed quad, three frame-scrolled textured quads, four Gouraud gradient quads over the local coordinate and colour tables and two gradient column stamps into the shared cell array at 0x80104030 around renderCellYState.'
   - - 1672
     - c
     - appendCurrentBufferChain

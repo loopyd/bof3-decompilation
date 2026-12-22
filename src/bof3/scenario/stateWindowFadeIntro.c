@@ -189,12 +189,12 @@ void stateWindowFadeIntro(void) {
       break;
   }
 
-  if (D_80149314 == 0x4400u) {
+  if (renderScrollYState == 0x4400u) {
     s32* word0;
     s32* word1;
     s32* word2;
 
-    D_80149314 = 0x6200u;
+    renderScrollYState = 0x6200u;
     word0 = &D_8014930C;
     word1 = &D_80147A90;
     word2 = &D_80143F80;

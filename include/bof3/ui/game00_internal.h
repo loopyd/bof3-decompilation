@@ -855,10 +855,10 @@ extern const u8    D_80181EBA[];
 extern const u8    D_80181EBB[];
 /* @behavior signed world-coord X argument for scenario entry */
 /* @source 0x8014930A @kind unknown */
-extern s16 D_8014930A;
+extern s16 renderCellXState;
 /* @behavior signed world-coord Y argument for scenario entry */
 /* @source 0x8014930E @kind unknown */
-extern s16                 D_8014930E;
+extern s16                 renderCellYState;
 /* @behavior 16-bit companion that stepWorldPositionTarget keeps in step with
  * the signed front-end world x at 0x801492D8 by mirroring every per-frame
  * delta. */
@@ -906,7 +906,7 @@ extern u8                  D_801462EC;
 /* @source 0x80146325 @kind unknown */
 extern u8                  D_80146325;
 /* @source 0x80149318 @kind unknown */
-extern u32                 D_80149318;
+extern u32                 viewStepState;
 /* @source 0x80149330 @kind unknown */
 extern s16                 D_80149330;
 /* @source 0x80149333 @kind unknown */

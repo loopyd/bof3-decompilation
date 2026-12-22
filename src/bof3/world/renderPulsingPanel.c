@@ -44,9 +44,9 @@ extern u8 mapHeightState;
 /* Shared focus halfwords the work halfwords at 0x36 and 0x3A are compared
  * with. */
 /* @source 0x8014930A @kind data */
-extern s16 D_8014930A;
+extern s16 renderCellXState;
 /* @source 0x8014930E @kind data */
-extern s16 D_8014930E;
+extern s16 renderCellYState;
 
 /* Trailing byte tables of this payload, each indexed by work byte 0x0B minus
  * two: 0x801F534C holds the cell's u origin, 0x801F5350 its v origin and
@@ -166,8 +166,8 @@ void renderPulsingPanel(
   }
 
   scratch = stateWorkCursor;
-  if (abs(D_8014930A - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
-      abs(D_8014930E - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
+  if (abs(renderCellXState - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
+      abs(renderCellYState - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
     return;
   }
 

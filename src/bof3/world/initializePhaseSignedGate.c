@@ -11,7 +11,7 @@
 void initializePhaseSignedGate(void) {
   if (workRecordTypeTable == 1u) {
     scratchpadWorkPointer[2u] = 0u;
-  } else if (D_8014930E < 56) {
+  } else if (renderCellYState < 56) {
     u8 nextWorkMode;
     do {
       nextWorkMode = 1u;

@@ -7,8 +7,8 @@
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
 
 /* Shared focus coordinate pair of the main executable. */
-extern s16 D_8014930A; /* @source 0x8014930A @kind data */
-extern s16 D_8014930E; /* @source 0x8014930E @kind data */
+extern s16 renderCellXState; /* @source 0x8014930A @kind data */
+extern s16 renderCellYState; /* @source 0x8014930E @kind data */
 
 /* Shared frame counter of the main executable, read for the cell colour and
  * phase offsets. */
@@ -33,7 +33,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
 
 /* @source 0x801F31B0
  * @behavior Overlay tile-field emitter gated by bit 2 of the shared effect byte
- *           D_8014832E and by the shared focus pair D_8014930A/D_8014930E
+ *           D_8014832E and by the shared focus pair renderCellXState/renderCellYState
  *           lying within 11 of the fixed point (0x2D, 0x23). It arms the
  *           scratchpad fixed pair at 0x1F800034 with (-0x2980, -0x2E80), then
  *           walks eight rows and thirty-two columns. Every fourth row first
@@ -72,10 +72,10 @@ void renderFocusTileField(
   if ((D_8014832E & 4) == 0) {
     return;
   }
-  if (__builtin_abs(D_8014930A - 0x2D) >= 0xB) {
+  if (__builtin_abs(renderCellXState - 0x2D) >= 0xB) {
     return;
   }
-  if (__builtin_abs(D_8014930E - 0x23) >= 0xB) {
+  if (__builtin_abs(renderCellYState - 0x23) >= 0xB) {
     return;
   }
   row = 0;

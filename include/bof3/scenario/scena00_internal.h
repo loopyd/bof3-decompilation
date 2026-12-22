@@ -228,7 +228,7 @@ extern u16 D_801492DC;
 /* @source 0x8014930C @kind unknown */
 extern s32 D_8014930C;
 /* @source 0x80149314 @kind unknown */
-extern u32 D_80149314;
+extern u32 renderScrollYState;
 /* @source 0x80149322 @kind unknown */
 extern u16 D_80149322;
 /* @source 0x8014932C @kind unknown */

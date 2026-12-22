@@ -152,9 +152,9 @@ extern u8 itemNameTerminator[];
  * expanded through the shared map symbol, as the original does. */
 extern SVECTOR D_801492D8;
 /* @source 0x8014930A @kind unknown */
-extern s16 D_8014930A;
+extern s16 renderCellXState;
 /* @source 0x8014930E @kind unknown */
-extern s16 D_8014930E;
+extern s16 renderCellYState;
 /* @source 0x8014931C @kind unknown */
 extern u32 stampMapBase;
 /* @source 0x8014832E @kind unknown */

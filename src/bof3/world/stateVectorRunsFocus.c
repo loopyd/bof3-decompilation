@@ -26,9 +26,9 @@ extern u8 D_8014832E;
 /* Shared focus coordinate pair of the main executable, the pair the window
  * comparison measures against. */
 /* @source 0x8014930A @kind data */
-extern s16 D_8014930A;
+extern s16 renderCellXState;
 /* @source 0x8014930E @kind data */
-extern s16 D_8014930E;
+extern s16 renderCellYState;
 
 /* Record drawer of this overlay: it takes the work words at 0x34, 0x38 and 0x3C
  * as a vector, builds the rotation matrix around it and emits the record
@@ -106,11 +106,11 @@ void stateVectorRunsFocus(
   }
   if ((D_8014832E & 4) != 0) {
     index = scratchpadWorkPointer[0x0B];
-    dx = D_8014930A;
+    dx = renderCellXState;
     dx += 6;
     dx -= stateVectorXCoordinates[index];
     if (__builtin_abs(dx) < 11) {
-      dz = D_8014930E;
+      dz = renderCellYState;
       dz += 6;
       dz -= renderMarkerLayers[index];
       if (__builtin_abs(dz) < 11) {

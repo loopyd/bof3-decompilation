@@ -21,7 +21,7 @@ void publishPanelTemplateSelect(void) {
     scratchpadWorkPointer[2] = 0;
     return;
   }
-  if (D_8014930E >= 0x39) {
+  if (renderCellYState >= 0x39) {
     /* The fixed-address cursor view, not the named scratchpadWorkPointer symbol: it is the
      * only representation that reproduces the original's constant-in-delay-slot
      * store schedule (li v0,3 ahead of the folded cursor load), because a single

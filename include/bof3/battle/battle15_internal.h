@@ -766,8 +766,8 @@ typedef struct BattleSlotRecord {
 } BattleSlotRecord;
 
 extern BattleSlotRecord D_801463DC[]; /* @source 0x801463DC @kind table */
-extern s16 D_8014930A; /* @source 0x8014930A @kind unknown */
-extern s16 D_8014930E; /* @source 0x8014930E @kind unknown */
+extern s16 renderCellXState; /* @source 0x8014930A @kind unknown */
+extern s16 renderCellYState; /* @source 0x8014930E @kind unknown */
 extern u8 D_80149332; /* @source 0x80149332 @kind unknown */
 extern s8 D_800B44C0[]; /* @source 0x800B44C0 @kind table */
 

@@ -13,8 +13,8 @@ void applyOffsetStepBack(void)
     s16 *y;
 
     if (D_80149332 == 0) {
-        x = &D_8014930A;
-        y = &D_8014930E;
+        x = &renderCellXState;
+        y = &renderCellYState;
         D_8014932E = 0x80;
         index = D_801462EC * 2;
         *x -= D_800B44C0[index];

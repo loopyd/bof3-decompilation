@@ -7,7 +7,7 @@ s32 GetGraphType(void);
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern s32 renderPairXState; /* @source 0x80149308 @kind data */
-extern s16 D_8014930E; /* @source 0x8014930E @kind data */
+extern s16 renderCellYState; /* @source 0x8014930E @kind data */
 extern u16 D_801F3338[]; /* @source 0x801F3338 @kind data */
 extern u8 D_801F3344[]; /* @source 0x801F3344 @kind data */
 extern u8 D_801F3345[]; /* @source 0x801F3345 @kind data */
@@ -39,12 +39,12 @@ extern void appendCurrentBufferChain(u32 primitive_size); /* @source 0x801F3288 
  *           dtd 0 draw mode with the same page choice and a 0xC-byte mode link
  *           precede two cell-stamping loops over columns 0x2D..0x30 of the
  *           dword cell array at 0x80104030 with row stride byte 0x80104000:
- *           the first walks rows 0..9, storing 0x20202020 in row D_8014930E+3
+ *           the first walks rows 0..9, storing 0x20202020 in row renderCellYState+3
  *           and a gradient word built from ((row+1)/2+0x20) in the high
  *           channels and (row/2+0x20) in the low channels in row
- *           D_8014930E+row+4; the second walks rows 0..13 and mirrors that
- *           around D_8014930E with the two channel values swapped and rows
- *           D_8014930E-3 and D_8014930E-row-4. Takes no arguments and returns
+ *           renderCellYState+row+4; the second walks rows 0..13 and mirrors that
+ *           around renderCellYState with the two channel values swapped and rows
+ *           renderCellYState-3 and renderCellYState-row-4. Takes no arguments and returns
  *           nothing.
  * @status exact
  * @match 100.00
@@ -175,7 +175,7 @@ void renderMapScrollBands(void) {
               0);
   appendCurrentBufferChain(0xC);
 
-  for (i = 0, focus = &D_8014930E; i < 10; i++) {
+  for (i = 0, focus = &renderCellYState; i < 10; i++) {
     base = *focus;
     row0 = base + 3;
     row1 = base + 4 + i;
@@ -188,7 +188,7 @@ void renderMapScrollBands(void) {
     }
   }
 
-  for (i = 0, focus = &D_8014930E; i < 0xE; i++) {
+  for (i = 0, focus = &renderCellYState; i < 0xE; i++) {
     base = *focus;
     row0 = base - 3;
     row1 = base - 4 - i;

@@ -11,8 +11,8 @@ extern u16 markerLayerMaskTable; /* @source 0x80145AB4 @kind unknown */
 extern u16 panelGateMaskState; /* @source 0x80145AC0 @kind unknown */
 extern u16 D_80146258; /* @source 0x80146258 @kind unknown */
 extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
-extern s16 D_8014930A; /* @source 0x8014930A @kind unknown */
-extern s16 D_8014930E; /* @source 0x8014930E @kind unknown */
+extern s16 renderCellXState; /* @source 0x8014930A @kind unknown */
+extern s16 renderCellYState; /* @source 0x8014930E @kind unknown */
 extern u8 D_80145024; /* @source 0x80145024 @kind unknown */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern const DrawMaskedMarkerLayerEntry D_801F53CC[]; /* @source 0x801F53CC @kind unknown */

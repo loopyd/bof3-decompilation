@@ -6,8 +6,8 @@ extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Shared focus coordinate halfwords: column at 0x8014930A and row at
  * 0x8014930E, the centre of the cell window this step updates. */
-extern s16 D_8014930A; /* @source 0x8014930A @kind data */
-extern s16 D_8014930E; /* @source 0x8014930E @kind data */
+extern s16 renderCellXState; /* @source 0x8014930A @kind data */
+extern s16 renderCellYState; /* @source 0x8014930E @kind data */
 
 /* Shared channel halfword set to 1500 at entry. */
 extern s16 D_8014932C; /* @source 0x8014932C @kind data */
@@ -78,8 +78,8 @@ void applyFocusCellWave(void) {
   s32 row;
 
   D_8014932C = 0x5DC;
-  colBase = D_8014930A - 0x14;
-  rowBase = D_8014930E - 0x14;
+  colBase = renderCellXState - 0x14;
+  rowBase = renderCellYState - 0x14;
   for (i = 0; i < 0x23; i++) {
     delta0 =
         (mathSineFixed(((D_80143E6C << 7) + i * 0x180) & 0xFFF) >> 10) -

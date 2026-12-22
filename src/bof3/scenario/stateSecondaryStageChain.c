@@ -14,7 +14,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * +5 = 0x13, +9 = 0xFF and the s16 words D_801492D8 + 0x1C0, D_801492DA and
  * D_801492DC at +0x64/+0x68/+0x6C) unless that byte is 0xFF, then advances the
  * state byte to 1; state 1 advances to state 2 when D_80146866 reads 0x35 and
- * otherwise, while D_80149314 still reads 0x4400, arms 0x6200 in D_80149314,
+ * otherwise, while renderScrollYState still reads 0x4400, arms 0x6200 in renderScrollYState,
  * subtracts 0x1E from D_80149322 and rebases D_8014930C, D_80147A90 and
  * D_80143F80 by -0x1E0000 before running func_80154698; state 2 stores 0x37 in
  * D_80146866 and advances the state byte to 3; state 3, when D_80146866 reads
@@ -72,12 +72,12 @@ void stateSecondaryStageChain(void) {
         break;
       }
 
-      if (D_80149314 == 0x4400u) {
+      if (renderScrollYState == 0x4400u) {
         s32* word_a = &D_8014930C;
         s32* word_b = &D_80147A90;
         s32* word_c = &D_80143F80;
 
-        D_80149314 = 0x6200u;
+        renderScrollYState = 0x6200u;
         D_80149322 = (u16)(D_80149322 - 0x1eu);
         *word_a += -0x1e0000;
         *word_b += -0x1e0000;

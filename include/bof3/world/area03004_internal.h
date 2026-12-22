@@ -44,7 +44,7 @@ extern u16 D_8014932E;    /* @source 0x8014932E @kind unknown */
  * before the 20.12 scaling. */
 extern u32 renderPairXState;    /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C;    /* @source 0x8014930C @kind unknown */
-extern s16 D_8014930E;    /* @source 0x8014930E @kind unknown */
+extern s16 renderCellYState;    /* @source 0x8014930E @kind unknown */
 extern u8  entryStateTable;    /* @source 0x80143FC9 @kind unknown */
 /* Shared front-end entry table at 0x80143FC8: 20 records of 0x74 bytes each
  * (the recordTable whose whole 0-4 byte head clearRecord zeroes). stateResetEntryTable

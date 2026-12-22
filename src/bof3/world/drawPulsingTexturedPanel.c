@@ -29,9 +29,9 @@ extern u8 D_8014832E;
 /* @source 0x80104001 @kind data */
 extern u8 mapHeightState;
 /* @source 0x8014930A @kind data */
-extern s16 D_8014930A;
+extern s16 renderCellXState;
 /* @source 0x8014930E @kind data */
-extern s16 D_8014930E;
+extern s16 renderCellYState;
 
 /* This payload's four projected vertices. */
 /* @source 0x1F800014 @kind data */
@@ -133,8 +133,8 @@ void drawPulsingTexturedPanel(void) {
   }
 
   scratch = scratchpadWorkPointer;
-  if (abs(D_8014930A - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
-      abs(D_8014930E - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
+  if (abs(renderCellXState - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
+      abs(renderCellYState - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
     return;
   }
 

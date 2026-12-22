@@ -11,7 +11,7 @@ extern void initFamilyStreamSlot(u32 slot_id, u32 mode); /* @source 0x8016728C *
  * @status exact
  * @match 100.00
  * @residual none
- * Note: the four multi-access objects (D_80146325, D_8014930A, D_8014930E,
+ * Note: the four multi-access objects (D_80146325, renderCellXState, renderCellYState,
  * frontPhaseIndexState) are reached through address-materialising locals because the
  * original materialises their addresses with lui/addiu and then uses
  * zero-displacement load/store pairs, which plain extern scalar access does not
@@ -35,15 +35,15 @@ void stateFrontendRoutePrep(void) {
     flags = &D_80146325;
     if ((*flags & 1) == 0) {
       do {
-        coord_x = &D_8014930A;
+        coord_x = &renderCellXState;
         *coord_x += frontRouteHorizontalTable[D_801462EC * 2];
       } while (0);
       step_y = (u8)frontRouteVerticalTable[D_801462EC * 2];
       do {
         value = D_801CD954;
-        base = D_80149318;
+        base = viewStepState;
         D_8014932E = 64;
-        coord_y = &D_8014930E;
+        coord_y = &renderCellYState;
         value -= base;
         value = (s32)value >> 2;
         value = (s32)value >> 2;

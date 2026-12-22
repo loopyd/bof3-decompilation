@@ -89,7 +89,7 @@ extern u16 D_8014932C;
  * the countdown value it spent.
  * @source 0x80149318 @kind unknown
  */
-extern u32 D_80149318;
+extern u32 viewStepState;
 
 /* Shared mode byte of the same block, set to 2 by substates 6, 8 and 13.
  * @source 0x80149333 @kind unknown
@@ -107,7 +107,7 @@ extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 
 /* Signed scale table indexed by the substate-6 countdown masked to three bits:
- * each entry is shifted left by 6 and added to D_80149318.
+ * each entry is shifted left by 6 and added to viewStepState.
  * @source 0x801FA21C @kind table
  */
 extern s8 D_801FA21C[];
@@ -189,7 +189,7 @@ void func_801C16B8(void);
  *           0xAC0000, 0x210000, 0x82) and arms pendingEntryModeState to 0xFF. Substate 6
  *           spends the countdown one tick per frame: while it is non-zero the
  *           body decrements it, sets the mode byte D_80149333 to 2 and advances
- *           the shared step word D_80149318 by the signed scale table entry
+ *           the shared step word viewStepState by the signed scale table entry
  *           D_801FA21C[count & 3] shifted left by 6, and a spent countdown instead
  *           releases the front selector through releaseFrontendOverlay, resets the
  *           progress byte, D_80146874 and D_80146875 and increments the progress
@@ -362,7 +362,7 @@ void runPrimarySubstateSequence(void) {
       if (count != 0) {
         u16 next = count - 1;
 
-        D_80149318 = D_80149318 + ((s32)D_801FA21C[count & 3] << 6);
+        viewStepState = viewStepState + ((s32)D_801FA21C[count & 3] << 6);
         D_80149333 = 2u;
         *counter = next;
         break;

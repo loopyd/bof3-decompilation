@@ -97,8 +97,8 @@ void renderTexturedPanelGrid(void) {
   }
 
   scratch = scratchpadWorkPointer;
-  if (abs(D_8014930A - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
-      abs(D_8014930E - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
+  if (abs(renderCellXState - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
+      abs(renderCellYState - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
     return;
   }
 

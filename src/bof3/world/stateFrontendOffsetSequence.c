@@ -18,7 +18,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Shared toggle word: the guard arms move it between 0x4400 and 0x6200 and
  * between 0x6C00 and 0x4E00. */
-extern u32 D_80149314; /* @source 0x80149314 @kind unknown */
+extern u32 renderScrollYState; /* @source 0x80149314 @kind unknown */
 
 /* Shared halfword shifted by 0x1E together with the three rebased words. */
 extern u16 D_80149322; /* @source 0x80149322 @kind unknown */
@@ -40,7 +40,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  * @behavior Four-state overlay front-end sequence keyed by the shared
  *           state-entry progress byte fairyProgress, read once as a signed byte
  *           through an address local kept in $s0 for the state store. State 0,
- *           when the shared word D_80149314 reads 0x4400, stores 0x6200 into
+ *           when the shared word renderScrollYState reads 0x4400, stores 0x6200 into
  *           it, subtracts 0x1E from the halfword D_80149322 and rebases the
  *           shared words D_8014930C, D_80147A90 and D_80143F80 by -0x1E0000
  *           through one pointer local each before calling func_80154698; state
@@ -67,12 +67,12 @@ void stateFrontendOffsetSequence(void) {
   state = &fairyProgress;
   switch (*state) {
   case 0:
-    if (D_80149314 == 0x4400u) {
+    if (renderScrollYState == 0x4400u) {
       s32* word0;
       s32* word1;
       s32* word2;
 
-      D_80149314 = 0x6200u;
+      renderScrollYState = 0x6200u;
       word0 = &D_8014930C;
       word1 = &D_80147A90;
       word2 = &D_80143F80;
@@ -98,12 +98,12 @@ void stateFrontendOffsetSequence(void) {
     *state = 0;
     break;
   case 10:
-    if (D_80149314 == 0x6C00u) {
+    if (renderScrollYState == 0x6C00u) {
       s32* word0;
       s32* word1;
       s32* word2;
 
-      D_80149314 = 0x4E00u;
+      renderScrollYState = 0x4E00u;
       word0 = &D_8014930C;
       word1 = &D_80147A90;
       word2 = &D_80143F80;

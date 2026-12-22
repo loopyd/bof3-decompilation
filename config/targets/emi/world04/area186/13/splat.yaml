@@ -29,7 +29,7 @@ segments:
     - c
     - stateFrontendOffsetSequence
     - '@source: src/bof3/world/stateFrontendOffsetSequence.c'
-    - '@behavior: Four-state overlay front-end sequence keyed by the shared state-entry progress byte fairyProgress: the guard arms rebase the shared words D_8014930C, D_80147A90 and D_80143F80 by 0x1E0000 and shift D_80149322 by 0x1E when D_80149314 reads the matching pair value, run func_80154698, and after counting frontendCountdownState down set D_80146867 and advance; the release arms count frontendCountdownState down, request front selector context 0xAD through func_8019FA28 and clear uiMode and the progress byte.'
+    - '@behavior: Four-state overlay front-end sequence keyed by the shared state-entry progress byte fairyProgress: the guard arms rebase the shared words D_8014930C, D_80147A90 and D_80143F80 by 0x1E0000 and shift D_80149322 by 0x1E when renderScrollYState reads the matching pair value, run func_80154698, and after counting frontendCountdownState down set D_80146867 and advance; the release arms count frontendCountdownState down, request front selector context 0xAD through func_8019FA28 and clear uiMode and the progress byte.'
   - - 600
     - c
     - initFrontendModeState

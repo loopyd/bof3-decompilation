@@ -142,7 +142,7 @@ void addSignedTableStep(void);
  *           substate byte D_80146875 with an unsigned bound of 31, so values
  *           0..30 select a case and 23..29 fall straight to the exit, and after
  *           the switch every substate from 2 to 12 steps the shared word
- *           D_80149318 through the overlay's signed step table by calling
+ *           viewStepState through the overlay's signed step table by calling
  *           addSignedTableStep, which
  *           is what makes this body one per-frame substate controller.
  *           Substates 0, 3, 5, 11, 12 and 13 wait out the shared countdown

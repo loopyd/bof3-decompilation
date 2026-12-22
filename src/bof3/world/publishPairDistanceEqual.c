@@ -17,7 +17,7 @@ extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
  * overlay's payload and is covered by the same generated map.
  * @source 0x80149318 @kind unknown
  */
-extern u32 D_80149318;
+extern u32 viewStepState;
 
 /* Shared area status byte this handler advances, also outside the payload.
  * @source 0x80149333 @kind unknown
@@ -48,10 +48,10 @@ void publishPairDistanceEqual(
   s32 distance;
 
   distance = (s16)sampleMapHeight(sharedPositionXState, sharedPositionYState);
-  if (D_80149318 == distance) {
+  if (viewStepState == distance) {
     distance = distance - 0x20;
   }
-  D_80149318 = distance;
+  viewStepState = distance;
   distance = D_80149333;
   D_80149333 = distance + 2;
 }

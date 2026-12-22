@@ -32,10 +32,10 @@ f+ data.selectionContextKindState 1 @ 0x80143f1c
 CC "context kind" @ 0x80143f1c
 f+ data.D_80143F00 2 @ 0x80143f00
 CC "pending world ID" @ 0x80143f00
-f+ data.D_8014930A 2 @ 0x8014930a
-CC "world param a" @ 0x8014930a
-f+ data.D_8014930E 2 @ 0x8014930e
-CC "world param b" @ 0x8014930e
+f+ data.renderCellXState 2 @ 0x8014930a
+CC "high-halfword view of 0x80149308" @ 0x8014930a
+f+ data.renderCellYState 2 @ 0x8014930e
+CC "high-halfword view of 0x8014930C" @ 0x8014930e
 f+ data.D_8014832E 1 @ 0x8014832e
 CC "reset flag" @ 0x8014832e
 f+ data.D_80148650 1 @ 0x80148650

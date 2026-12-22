@@ -47,7 +47,7 @@ void updateSelectedWorkPosition(void) {
     if ((u8)dist == 0) {
       D_80149330 = 0;
     } else {
-      D_80149330 = (s16)(sample - D_80149318) / (u8)dist;
+      D_80149330 = (s16)(sample - viewStepState) / (u8)dist;
     }
   }
 }
