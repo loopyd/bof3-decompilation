@@ -45,12 +45,25 @@ pub(super) struct Audio {
 enum Continuation {
     Access {
         instruction: Box<boot::timing::PreparedInstruction>,
+        cycle: u64,
         before: u64,
     },
     Counters,
 }
 
 impl Audio {
+    pub(super) fn take_frames(&mut self) -> Vec<[f32; 2]> {
+        std::mem::take(&mut self.pcm)
+    }
+
+    fn cpu_wait(&mut self, cycle: u64) -> Result<bool> {
+        if self.queue.cpu_decision(cycle)?.action != CpuAction::Wait {
+            return Ok(false);
+        }
+        self.queue.publish_cpu_goal()?;
+        Ok(true)
+    }
+
     pub(super) fn has_continuation(&self) -> bool {
         self.pending.is_some()
     }
@@ -106,7 +119,7 @@ impl Execution {
     }
 
     pub(super) fn begin_native_capture(&mut self) -> Result<u64> {
-        let audio = self.native.as_mut().unwrap();
+        let audio = self.native.as_mut().ok_or("native audio is not enabled")?;
         if audio.collection != Collection::Discard {
             return Err("native audio is already retaining PCM".into());
         }
@@ -114,16 +127,16 @@ impl Execution {
         Ok(audio.delivered)
     }
 
-    pub(super) fn take_native_frames(&mut self) -> Result<Vec<[f32; 2]>> {
-        Ok(std::mem::take(&mut self.native.as_mut().unwrap().pcm))
-    }
-
     /// Current guest cycle, including a timer access held before retirement.
     pub fn native_audio_cycle(&self) -> Result<u64> {
         let audio = self.native.as_ref().ok_or("native audio is not enabled")?;
         Ok(match &audio.pending {
-            Some(Continuation::Access { instruction, .. }) => instruction.request_cycle().unwrap(),
-            _ => self.instruction.as_ref().unwrap().cycles(),
+            Some(Continuation::Access { cycle, .. }) => *cycle,
+            _ => self
+                .instruction
+                .as_ref()
+                .ok_or("missing native instruction clock")?
+                .cycles(),
         })
     }
 
@@ -138,14 +151,15 @@ impl Execution {
 
     fn advance_native_producer(&mut self) -> Result<NativeProducerProgress> {
         let cycle = self.native_audio_cycle()?;
-        if self.native.as_ref().unwrap().queue.enqueue_pending() {
+        let audio = self.native.as_mut().ok_or("native audio is not enabled")?;
+        if audio.queue.enqueue_pending() {
             return Ok(NativeProducerProgress::Waiting);
         }
         if self.bus.step_native_spu_producer(cycle)? == ProducerProgress::Advanced {
             return Ok(NativeProducerProgress::Advanced);
         }
         let batch = self.bus.take_native_spu_batch()?;
-        let admission = self.native.as_mut().unwrap().queue.submit45(batch.frames)?;
+        let admission = audio.queue.submit45(batch.frames)?;
         Ok(NativeProducerProgress::Batch {
             #[cfg(test)]
             source_frame: batch.source_frame,
@@ -238,74 +252,78 @@ impl Execution {
 
     pub(super) fn prepare_native_instruction(
         &mut self,
-        before: u64,
     ) -> Result<Option<std::result::Result<Step, Fault>>> {
-        let clock = self.instruction.as_mut().unwrap();
+        let clock = self
+            .instruction
+            .as_mut()
+            .ok_or("missing native instruction clock")?;
+        let before = clock.cycles();
         let instruction = match clock.prepare_instruction(&mut self.cpu, &mut self.bus) {
             Ok(instruction) => instruction,
             Err(fault) => return Ok(Some(Err(fault))),
         };
-        if instruction.request().is_some_and(|request| {
-            self.bus
+        if let Some((request, cycle)) = instruction.timed_request()
+            && self
+                .bus
                 .reference_access_updates(request, instruction.isolated())
-        }) && self.native_cpu_wait(instruction.request_cycle().unwrap())?
         {
-            self.native.as_mut().unwrap().pending = Some(Continuation::Access {
-                instruction: Box::new(instruction),
-                before,
-            });
-            return Ok(None);
+            let audio = self.native.as_mut().ok_or("native audio is not enabled")?;
+            if audio.cpu_wait(cycle)? {
+                audio.pending = Some(Continuation::Access {
+                    instruction: Box::new(instruction),
+                    before,
+                    cycle,
+                });
+                return Ok(None);
+            }
         }
-        Ok(Some(
-            self.instruction.as_mut().unwrap().complete_instruction(
-                instruction,
-                &mut self.cpu,
-                &mut self.bus,
-            ),
-        ))
+        Ok(Some(clock.complete_instruction(
+            instruction,
+            &mut self.cpu,
+            &mut self.bus,
+        )))
     }
 
-    fn native_cpu_wait(&mut self, cycle: u64) -> Result<bool> {
-        let queue = &mut self.native.as_mut().unwrap().queue;
-        if queue.cpu_decision(cycle)?.action != CpuAction::Wait {
+    pub(super) fn native_branch_wait(&mut self, cycle: u64, branch: bool) -> Result<bool> {
+        if !branch || !self.bus.reference_update_due(cycle) {
             return Ok(false);
         }
-        queue.publish_cpu_goal()?;
-        Ok(true)
-    }
-
-    pub(super) fn native_branch_wait(&mut self, branch: bool) -> Result<bool> {
-        let cycle = self.instruction.as_ref().unwrap().cycles();
-        if branch && self.bus.reference_update_due(cycle) && self.native_cpu_wait(cycle)? {
-            self.native.as_mut().unwrap().pending = Some(Continuation::Counters);
+        let audio = self.native.as_mut().ok_or("native audio is not enabled")?;
+        if audio.cpu_wait(cycle)? {
+            audio.pending = Some(Continuation::Counters);
             return Ok(true);
         }
         Ok(false)
     }
 
     pub(super) fn resume_native(&mut self) -> Result<Transition> {
-        let audio = self.native.as_mut().unwrap();
+        let audio = self.native.as_mut().ok_or("native audio is not enabled")?;
+        let clock = self
+            .instruction
+            .as_mut()
+            .ok_or("missing native instruction clock")?;
         if !audio.queue.poll_release()? {
             return Ok(Transition::Advanced(StepOutcome {
                 retired: None,
                 devices: DeviceProgress::WaitingForSpu,
             }));
         }
-        match audio.pending.take().unwrap() {
+        match audio
+            .pending
+            .take()
+            .ok_or("missing pending native continuation")?
+        {
             Continuation::Access {
                 instruction,
                 before,
+                ..
             } => {
-                let step = self.instruction.as_mut().unwrap().complete_instruction(
-                    *instruction,
-                    &mut self.cpu,
-                    &mut self.bus,
-                );
+                let step = clock.complete_instruction(*instruction, &mut self.cpu, &mut self.bus);
                 let retired = self.accept_instruction(step)?;
                 self.finish_transition(Some(before), retired, false)
             }
             Continuation::Counters => {
-                let cycle = self.instruction.as_ref().unwrap().cycles();
+                let cycle = clock.cycles();
                 self.bus.advance_native_time(cycle, true);
                 let devices = self.bus.advance_devices(cycle, true)?;
                 Ok(Transition::Advanced(StepOutcome {

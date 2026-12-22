@@ -50,25 +50,25 @@ impl Owner {
                 "range interpretation changed during the text operation",
             ));
         }
-        let source = report
+        let mut source = report
             .source
             .ok_or_else(|| invalid("original source was not qualified"))?;
         if source.size != bytes.len() || source.sha256 != digest {
             return Err(invalid("range source does not match the current bytes"));
         }
-        validate_ranges(&source.executable_ranges, bytes.len())?;
+        validate_ranges(&mut source.executable_ranges, bytes.len())?;
         if original_us {
             let entries = crate::lexagraph::entries(bytes)?;
             if entries.len() != source.entries.len() || !source.executable_ranges.is_empty() {
                 return Err(invalid("range entry inventory does not match the archive"));
             }
-            for ((entry, payload), supplied) in entries.iter().zip(&source.entries) {
+            for ((entry, payload), supplied) in entries.iter().zip(&mut source.entries) {
                 if entry != &supplied.entry || supplied.sha256 != sha256_hex(payload) {
                     return Err(invalid(
                         "range descriptor or payload does not match the archive",
                     ));
                 }
-                validate_ranges(&supplied.ranges, payload.len())?;
+                validate_ranges(&mut supplied.ranges, payload.len())?;
             }
         } else if !source.entries.is_empty() {
             return Err(invalid("executable ranges contain archive entries"));
@@ -114,19 +114,26 @@ impl ArchiveContext {
     }
 }
 
-fn validate_ranges(ranges: &[NontextRange], size: usize) -> Result<()> {
-    let mut spans = Vec::with_capacity(ranges.len());
-    for range in ranges {
-        let end = range
+fn validate_ranges(ranges: &mut Vec<NontextRange>, size: usize) -> Result<()> {
+    ranges.sort_unstable_by_key(|range| range.offset);
+    let mut end = 0;
+    for range in ranges.iter_mut() {
+        if range.offset < end {
+            return Err(invalid("range report contains overlapping fields"));
+        }
+        end = range
             .offset
             .checked_add(range.length)
             .filter(|&end| end <= size && range.length > 0 && !range.evidence.is_empty())
             .ok_or_else(|| invalid("range is empty or outside its source"))?;
-        spans.push((range.offset, end));
+        range.evidence = "Nontext storage verified by the texture library";
     }
-    spans.sort_unstable();
-    if spans.windows(2).any(|pair| pair[0].1 > pair[1].0) {
-        return Err(invalid("range report contains overlapping fields"));
-    }
+    ranges.dedup_by(|next, previous| {
+        if previous.offset + previous.length != next.offset {
+            return false;
+        }
+        previous.length += next.length;
+        true
+    });
     Ok(())
 }

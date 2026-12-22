@@ -22,71 +22,14 @@ serde_json.workspace = true
 
 [features]
 player = []
-reference = []
 
 [lints]
 workspace = true
 
 [[example]]
-name = "bank"
-required-features = ["reference"]
-
-[[example]]
-name = "closure"
-required-features = ["reference"]
-
-[[example]]
 name = "context"
-required-features = ["reference"]
-
-[[example]]
-name = "coverage"
-required-features = ["reference"]
-
-[[example]]
-name = "cues"
-required-features = ["reference"]
-
-[[example]]
-name = "effects"
-required-features = ["reference"]
-
-[[example]]
-name = "encoding"
-required-features = ["reference"]
-
-[[example]]
-name = "firmware"
-required-features = ["reference"]
-
-[[example]]
-name = "initialization"
-required-features = ["reference"]
-
-[[example]]
-name = "limits"
-required-features = ["reference"]
-
-[[example]]
-name = "pitch"
-required-features = ["reference"]
-
-[[example]]
-name = "program"
-required-features = ["reference"]
+required-features = ["player"]
 
 [[example]]
 name = "recovery"
-required-features = ["reference"]
-
-[[example]]
-name = "runtime"
-required-features = ["reference"]
-
-[[example]]
-name = "silence"
-required-features = ["reference"]
-
-[[example]]
-name = "tuning"
-required-features = ["reference"]
+required-features = ["player"]

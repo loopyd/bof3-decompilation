@@ -13,7 +13,7 @@ Audio packing:
   XA roots accept --xa-padding reject|zero (default reject) for shorter WAV input.
 Music packing:
   pack --mode music --input FOLDER --output NEW_DIR [--pitch-context CONTEXT_JSON] [--json]
-  Context-backed exports require the same frozen pitch context used for extraction.
+  Music uses initialized US pitch. If extraction used --pitch-context, supply the same file.
   Song folders/music roots support fixed-layout MIDI, SF2 PCM/loops and invertible tone gain/pan.
   Topology, tuning, envelope, timing/channel and inconsistent shared edits fail explicitly.
 ";

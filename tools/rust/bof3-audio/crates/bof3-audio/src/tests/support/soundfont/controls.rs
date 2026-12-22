@@ -19,16 +19,17 @@ pub fn map(
     let inst = start(b"inst");
     let bags = start(b"ibag");
     let gens = start(b"igen");
-    let word = |at: usize| usize::from(u16::from_le_bytes(bytes[at..at + 2].try_into().unwrap()));
+    let word = |at: usize| {
+        usize::from(u16::from_le_bytes(
+            font.original_bytes()[at..at + 2].try_into().unwrap(),
+        ))
+    };
     let first = word(inst + instrument * 22 + 20);
     let end = word(inst + (instrument + 1) * 22 + 20);
-    let ranges: Vec<_> = (first..end)
+    let ranges = (first..end)
         .map(|bag| word(bags + bag * 4)..word(bags + (bag + 1) * 4))
-        .collect();
-    for range in ranges
-        .into_iter()
-        .take(if all_zones { usize::MAX } else { 1 })
-    {
+        .take(if all_zones { usize::MAX } else { 1 });
+    for range in ranges {
         for index in range {
             let row = &mut bytes[gens + index * 4..gens + index * 4 + 4];
             let amount = edit(

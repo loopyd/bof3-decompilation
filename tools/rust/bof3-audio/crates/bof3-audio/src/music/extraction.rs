@@ -5,7 +5,7 @@ use crate::{
     catalog::model::{AssetData, Catalog},
     document::{manifest, xml},
     machine::driver::Image,
-    music::document::SongReport,
+    music::song::SongReport,
     voice::tuning::Reference,
 };
 use crate::{
@@ -17,6 +17,7 @@ use std::{collections::BTreeMap, fmt::Write as _};
 
 #[derive(Debug, Clone)]
 pub struct Options<'a> {
+    /// Optional frozen pitch JSON override. `None` runs US tick initialization.
     pub pitch_context: Option<&'a [u8]>,
     pub id: Option<String>,
     pub loops: u32,
@@ -70,11 +71,7 @@ pub(crate) fn songs(
     if selected.is_empty() {
         return Err("music extract: no songs in selected sources".into());
     }
-    let context = options
-        .pitch_context
-        .map(crate::voice::tuning::FrozenPitchContext::from_bytes)
-        .transpose()?;
-    let mut reference = Reference::from_driver(&driver, context.as_ref())?;
+    let mut reference = Reference::from_driver(&driver, options.pitch_context)?;
     let mut envelopes = BTreeMap::new();
     let mut root = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<music schema=\"bof3.music-extraction/v1\">\n",
@@ -83,7 +80,7 @@ pub(crate) fn songs(
         schema: "bof3.music-extract-report/v1",
         output: String::new(),
         songs: Vec::new(),
-        limitations: crate::music::document::LIMITATIONS.to_vec(),
+        limitations: super::document::limitations(),
     };
     for (song, sequence) in selected {
         let MediaImage::Emi(image) = media(sources, &song.source)? else {

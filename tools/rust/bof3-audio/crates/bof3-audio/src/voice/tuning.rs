@@ -17,7 +17,9 @@ use serde::Serialize;
 use std::{collections::BTreeMap, ops::Range};
 
 mod context;
-pub use context::{FrozenPitchContext, RuntimeContext};
+#[cfg(feature = "player")]
+pub(crate) use context::FrozenPitchContext;
+pub use context::{PitchState, RuntimeContext};
 
 const TONE_CONTEXT: u32 = 0x8001_0000;
 const RETURN: u32 = 0x8000_1000;
@@ -37,7 +39,6 @@ pub(crate) struct Bindings {
     pub tone_pointer: u32,
     pub lookup_range: Range<u32>,
     pub source_base: u32,
-    pub state: &'static str,
 }
 
 pub(crate) fn validate_tables(ram: &Ram, addresses: [u32; 2]) -> Result<()> {
@@ -60,7 +61,7 @@ pub struct Lookup {
     pub value: u16,
     pub region: LookupRegion,
     /// Adjacent EXE data can change during initialization and scheduling.
-    pub execution_state: &'static str,
+    pub execution_state: PitchState,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -80,8 +81,10 @@ impl LookupRegion {
 impl Lookup {
     pub(crate) fn has_known_context(self) -> bool {
         self.region.is_pitch_table()
-            || (self.execution_state == "frozen_runtime_gap"
-                && context::ADJACENT_RANGE.contains(&self.runtime_address))
+            || (matches!(
+                self.execution_state,
+                PitchState::InitializedUsDriver | PitchState::FrozenRuntimeGap
+            ) && context::ADJACENT_RANGE.contains(&self.runtime_address))
     }
 }
 
@@ -115,24 +118,23 @@ pub struct Parameters {
 }
 
 impl Reference {
-    pub fn from_driver(image: &Image, context: Option<&FrozenPitchContext>) -> Result<Self> {
+    pub fn from_driver(image: &Image, context: Option<&[u8]>) -> Result<Self> {
         let mut profile = Profile::us();
         profile.bootstrap = "owned_driver_isolated_pitch_playback_unverified";
         let mut ram = image.ram()?;
         let earlier = image.data("audio_spu_pitch_table", 386)?;
-        let gap = image.data("audio_sequence_pitch_adjacent_data", 86)?;
+        let gap_length = context::ADJACENT_RANGE.end - context::ADJACENT_RANGE.start;
+        let gap = image.data("audio_sequence_pitch_adjacent_data", gap_length)?;
         let table = image.data("audio_sequence_pitch_table", 386)?;
         if image.symbol("audio_spu_pitch_table_end")? != earlier + 386
             || gap != earlier + 386
-            || table != gap + 86
+            || table != gap + gap_length
             || image.symbol("audio_sequence_pitch_suffix")? != table + 386
         {
             return Err("tuning: owned pitch tables have an invalid relative layout".into());
         }
         validate_tables(&ram, [earlier, table])?;
-        // This isolated numeric lookup must retain the source default, rather
-        // than consuming the live driver's relocated function pointer.
-        ram.write(gap + 0x42, Width::Word, 0x8016c548)?;
+        let runtime_context = context::prepare(image, &mut ram, gap, context)?;
         let bindings = Bindings {
             entry: image.entry("audio_sequence_note_to_pitch")?,
             tone_block: image.data("audio_sequence_selected_tone_block", 1)?,
@@ -140,16 +142,16 @@ impl Reference {
             tone_pointer: image.data("audio_sequence_selected_tones", 4)?,
             lookup_range: earlier..table + 386,
             source_base: profile.spu_pitch_table,
-            state: "isolated_owned_driver",
         };
-        let mut reference = Self::new(profile, ram, bindings)?;
-        if let Some(context) = context {
-            reference.apply_context(context)?;
-        }
-        Ok(reference)
+        Self::new(profile, ram, bindings, Some(runtime_context))
     }
 
-    pub(crate) fn new(profile: Profile, mut ram: Ram, bindings: Bindings) -> Result<Self> {
+    pub(crate) fn new(
+        profile: Profile,
+        mut ram: Ram,
+        bindings: Bindings,
+        runtime_context: Option<RuntimeContext>,
+    ) -> Result<Self> {
         ram.write(bindings.tone_block, Width::Byte, 0)?;
         ram.write(bindings.tone_index, Width::Byte, 0)?;
         ram.write(bindings.tone_pointer, Width::Word, TONE_CONTEXT)?;
@@ -158,20 +160,8 @@ impl Reference {
             ram,
             bindings,
             registers: BTreeMap::new(),
-            runtime_context: None,
+            runtime_context,
         })
-    }
-
-    pub(crate) fn apply_context(&mut self, context: &FrozenPitchContext) -> Result<()> {
-        let gap = self.bindings.lookup_range.start
-            + (context::ADJACENT_RANGE.start - self.bindings.source_base);
-        for (index, byte) in context.adjacent().iter().enumerate() {
-            self.ram
-                .write(gap + index as u32, Width::Byte, u32::from(*byte))?;
-        }
-        self.registers.clear();
-        self.runtime_context = Some(context.evidence());
-        Ok(())
     }
 
     pub fn runtime_context(&self) -> Option<&RuntimeContext> {
@@ -189,9 +179,6 @@ impl Reference {
     }
 
     fn measure(&mut self, key: u8, center: u8, shift: u8) -> Result<(u16, Lookup)> {
-        if key > 127 {
-            return Err("tuning: note-on key must be seven-bit".into());
-        }
         let identity = (key, center, shift);
         if let Some(&value) = self.registers.get(&identity) {
             return Ok(value);
@@ -255,11 +242,9 @@ impl Reference {
             source_file_offset: offset + 0x800,
             value: table_value,
             region,
-            execution_state: if self.runtime_context.is_some() {
-                "frozen_runtime_gap"
-            } else {
-                self.bindings.state
-            },
+            execution_state: self
+                .runtime_context()
+                .map_or(PitchState::IsolatedExecutable, |context| context.state),
         };
         Ok((value, lookup))
     }
@@ -389,7 +374,7 @@ impl KeyTuning {
                 lookup.source_file_offset,
                 lookup.region,
                 lookup.value,
-                lookup.execution_state
+                lookup.execution_state.description()
             )
         });
         format!(

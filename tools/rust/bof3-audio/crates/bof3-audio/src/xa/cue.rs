@@ -141,8 +141,7 @@ pub(crate) fn read_tables(
     Ok(cues)
 }
 
-pub fn resolve(catalog: &mut Catalog, mapping: &crate::catalog::mapping::Mapping) -> Result<XaMap> {
-    let cues = mapping.xa_cues.clone();
+pub fn resolve(catalog: &mut Catalog, mapping: &crate::catalog::mapping::Mapping) -> XaMap {
     catalog
         .assets
         .retain(|asset| !matches!(asset.data, AssetData::XaCue(_)));
@@ -157,9 +156,9 @@ pub fn resolve(catalog: &mut Catalog, mapping: &crate::catalog::mapping::Mapping
             }
         }
     }
-    let mut mappings = Vec::new();
+    let mut mappings = Vec::with_capacity(mapping.xa_cues.len());
     let mut assets = Vec::new();
-    for cue in cues {
+    for cue in &mapping.xa_cues {
         let mut bindings = Vec::new();
         for source in &catalog.sources {
             let Some(reference) = source
@@ -211,15 +210,18 @@ pub fn resolve(catalog: &mut Catalog, mapping: &crate::catalog::mapping::Mapping
                 asset,
             });
         }
-        mappings.push(CueMapping { cue, bindings });
+        mappings.push(CueMapping {
+            cue: cue.clone(),
+            bindings,
+        });
     }
     catalog.assets.extend(assets);
-    Ok(XaMap {
+    XaMap {
         selector: SELECTOR,
         file_slots: FILE_SLOTS,
         table_pointers: TABLE_POINTERS,
         extent_evidence: "supported positive-range table prefixes; all selected sectors checked against supplied recognized media; scheduler endpoints and other XA channels remain unresolved",
         cues: mappings,
         scheduler: mapping.xa_scheduler.clone(),
-    })
+    }
 }

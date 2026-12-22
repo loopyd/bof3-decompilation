@@ -83,11 +83,18 @@ impl Cache {
         }
         let line = &self.lines[((address >> 4) & 255) as usize];
         let word = line.words[((address >> 2) & 3) as usize];
-        Ok(if self.control.unwrap() & 4 != 0 {
-            (word & !31) | u32::from(line.valid) | (u32::from(line.tag == tag(address)) << 4)
-        } else {
-            word
-        })
+        Ok(
+            if self
+                .control
+                .ok_or_else(|| error(address, "isolated cache is not configured"))?
+                & 4
+                != 0
+            {
+                (word & !31) | u32::from(line.valid) | (u32::from(line.tag == tag(address)) << 4)
+            } else {
+                word
+            },
+        )
     }
 
     pub(super) fn write_isolated(
@@ -103,7 +110,12 @@ impl Cache {
             ));
         }
         let line = &mut self.lines[((address >> 4) & 255) as usize];
-        if self.control.unwrap() & 4 != 0 {
+        if self
+            .control
+            .ok_or_else(|| error(address, "isolated cache is not configured"))?
+            & 4
+            != 0
+        {
             line.tag = tag(address);
             line.valid = (value & 15) as u8;
         } else {
@@ -116,9 +128,12 @@ impl Cache {
         if address & 3 != 0 {
             return Err(error(address, "unaligned instruction fetch"));
         }
-        if !cached(address) || self.control.is_none_or(|value| value & 0x800 == 0) {
+        let Some(control) = self
+            .control
+            .filter(|value| cached(address) && value & 0x800 != 0)
+        else {
             return Ok(Fetch::Direct);
-        }
+        };
         let line = &self.lines[((address >> 4) & 255) as usize];
         let word = ((address >> 2) & 3) as usize;
         if line.tag == tag(address) && line.valid & (1 << word) != 0 {
@@ -127,7 +142,7 @@ impl Cache {
         // A matching tag with an invalid word refills the complete line.
         // Different-tag misses refill forward from the requested word.
         let start = if line.tag == tag(address) { 0 } else { word };
-        let end = if line.tag == tag(address) || start != 0 || self.control.unwrap() & 0x100 != 0 {
+        let end = if line.tag == tag(address) || start != 0 || control & 0x100 != 0 {
             4
         } else {
             2

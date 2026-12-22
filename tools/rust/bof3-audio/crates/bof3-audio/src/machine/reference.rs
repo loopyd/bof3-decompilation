@@ -1,37 +1,35 @@
 //! Explicit original EXE/BIOS development execution. Production callers use driver::Image.
-use crate::machine::audio::bank;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::boot;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::driver::Audio;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::execution::Execution;
-use crate::machine::image::executable::Executable;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::image::firmware::Image;
-use crate::machine::image::profile::Profile;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::spu::reverb;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::spu::sample;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::spu::voice::envelope;
-#[cfg(any(test, feature = "reference"))]
-use crate::machine::spu::voice::ports::DisableModel;
-pub mod mapping;
-#[cfg(any(test, feature = "reference"))]
-pub mod tuning;
-use crate::Result;
+#[cfg(test)]
+use crate::machine::{
+    boot,
+    driver::Audio,
+    execution::Execution,
+    image::firmware::Image,
+    spu::{
+        reverb, sample,
+        voice::{envelope, ports::DisableModel},
+    },
+};
+use crate::{
+    Result,
+    machine::{
+        audio::bank,
+        image::{executable::Executable, profile::Profile},
+    },
+};
 use emi_ex_v2::image::ArchiveImage;
 
-#[cfg(any(test, feature = "reference"))]
+pub mod mapping;
+pub mod tuning;
+
+#[cfg(test)]
 pub const KEY_ON: u32 = 0x8016e400;
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub const DISPATCH: u32 = 0x8015df18;
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub const REFRESH: u32 = 0x8015d044;
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 fn audio(executable: &Executable) -> Result<Audio> {
     let profile = Profile::identify(executable)?;
     Ok(Audio {
@@ -76,7 +74,7 @@ pub fn plan_bank<'a>(
     })
 }
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub fn prepare_bank(
     executable: &Executable,
     firmware: Image,
@@ -87,7 +85,7 @@ pub fn prepare_bank(
     prepare_bank_output(executable, firmware, archive, options, false, observer)
 }
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 fn prepare_bank_output(
     executable: &Executable,
     firmware: Image,
@@ -130,7 +128,6 @@ fn prepare_bank_output(
     bank::load(
         execution,
         machine.evidence,
-        Vec::new(),
         audio,
         plan,
         bank::Staging::Direct,
@@ -138,7 +135,7 @@ fn prepare_bank_output(
     )
 }
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub fn prepare_music(
     executable: &Executable,
     firmware: Image,
@@ -156,7 +153,7 @@ pub fn prepare_music(
     )
 }
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub fn prepare_music_observed(
     executable: &Executable,
     firmware: Image,

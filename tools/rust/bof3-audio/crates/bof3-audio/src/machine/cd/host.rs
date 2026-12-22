@@ -247,8 +247,10 @@ impl Host {
             return Err("CD host: staged response must receive its interrupt first".into());
         }
         self.awaiting_response = false;
-        if self.response.interrupt == 0 && self.pending_response.is_some() {
-            self.response = self.pending_response.replace(response).unwrap();
+        if self.response.interrupt == 0
+            && let Some(pending) = &mut self.pending_response
+        {
+            self.response = std::mem::replace(pending, response);
             return Ok(true);
         } else if self.response.empty() {
             self.response = response;

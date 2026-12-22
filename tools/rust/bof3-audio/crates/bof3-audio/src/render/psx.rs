@@ -12,6 +12,7 @@ use crate::machine::audio::progress as music_progress;
 use crate::machine::bus::Bus;
 use crate::machine::bus::Width;
 use crate::machine::driver;
+#[cfg(test)]
 use crate::machine::execution::Call;
 use crate::{AudioError, AudioErrorKind, AudioResult};
 use emi_ex_v2::image::ArchiveImage;
@@ -88,9 +89,9 @@ pub struct Report<P = driver::Evidence> {
     pub sample_rate: u32,
     pub identity: music::Identity,
     pub startup: P,
+    #[cfg(test)]
+    #[serde(skip)]
     pub initialization_calls: Vec<Call>,
-    pub play_call: Call,
-    pub stop_call: Call,
     pub requested_body: Body,
     pub progress: music_progress::Progress,
     pub body_frames: u64,
@@ -117,7 +118,6 @@ struct Stop {
     sequence_flags_at_cutoff: u32,
     stop_call_started_at_frame: u64,
     stop_call_returned_at_frame: u64,
-    stop_call: Call,
 }
 
 pub(super) struct Music<P = driver::Evidence> {
@@ -128,7 +128,6 @@ pub(super) struct Music<P = driver::Evidence> {
     instruction_start: u64,
     capture_start_frame: u64,
     progress: music_progress::Progress,
-    play_call: Call,
     stop: Option<Stop>,
 }
 
@@ -178,7 +177,7 @@ fn start<P>(
         capture_start_frame,
     )?;
     // One original SEP play: encoded controller loops retain guest semantics.
-    let play_call = execution.call_observed(
+    execution.call_observed(
         runtime.audio.play,
         [runtime.handle, u32::try_from(options.sequence)?, 1, 1],
         100_000,
@@ -193,7 +192,6 @@ fn start<P>(
         instruction_start,
         capture_start_frame,
         progress,
-        play_call,
         stop: None,
     }))
 }
@@ -206,11 +204,30 @@ impl<P> Music<P> {
         }
     }
 
+    fn stop_at_boundary(&mut self, frames: u64) -> Result<()> {
+        let limit = self.options.safety_frames - self.options.release_frames;
+        match self.body() {
+            Some(cutoff) if cutoff > limit => Err(AudioError::new(
+                AudioErrorKind::Timeout,
+                format!("PSX render: loop/end boundary at {cutoff} exceeds audio safety limit {limit}"),
+            ).into()),
+            Some(cutoff) if frames >= cutoff => self.stop(frames),
+            None if frames >= limit => Err(AudioError::new(
+                AudioErrorKind::Timeout,
+                format!(
+                    "PSX render: audio safety limit reached before requested loop/end boundary ({} infinite traversals observed, {limit} body frames available); no output published",
+                    self.progress.total_infinite_traversals,
+                ),
+            ).into()),
+            _ => Ok(()),
+        }
+    }
+
     fn stop(&mut self, at: u64) -> Result<()> {
         let runtime = &mut self.runtime;
         let execution = &mut runtime.execution;
         let sequence_flags_at_cutoff = execution.bus.read(runtime.record + 0x90, Width::Word)?;
-        let stop_call = execution.call_observed(
+        execution.call_observed(
             runtime.audio.stop,
             [runtime.handle, u32::try_from(self.options.sequence)?, 0, 0],
             100_000,
@@ -223,7 +240,6 @@ impl<P> Music<P> {
             sequence_flags_at_cutoff,
             stop_call_started_at_frame: at,
             stop_call_returned_at_frame: execution.audio_frames()? - self.capture_start_frame,
-            stop_call,
         });
         Ok(())
     }
@@ -238,13 +254,7 @@ impl<P> Guest for Music<P> {
         loop {
             let frames = self.runtime.execution.audio_frames()? - self.capture_start_frame;
             if self.stop.is_none() {
-                let limit = self.options.safety_frames - self.options.release_frames;
-                match self.body() {
-                    Some(cutoff) if cutoff>limit => return Err(AudioError::new(AudioErrorKind::Timeout,format!("PSX render: loop/end boundary at {cutoff} exceeds audio safety limit {limit}")).into()),
-                    Some(cutoff) if frames>=cutoff => self.stop(frames)?,
-                    None if frames>=limit => return Err(AudioError::new(AudioErrorKind::Timeout, format!("PSX render: audio safety limit reached before requested loop/end boundary ({} infinite traversals observed, {limit} body frames available); no output published",self.progress.total_infinite_traversals)).into()),
-                    _ => {}
-                }
+                self.stop_at_boundary(frames)?;
             }
             let pcm = self.runtime.execution.take_audio_frames()?;
             if !pcm.is_empty() {
@@ -274,14 +284,12 @@ impl<P> Stream<Music<P>> {
             instruction_start,
             capture_start_frame,
             progress,
-            play_call,
             stop,
         } = self.guest;
         let Stop {
             sequence_flags_at_cutoff,
             stop_call_started_at_frame,
             stop_call_returned_at_frame,
-            stop_call,
         } = stop.ok_or("PSX render: missing guest stop")?;
         let total = body_frames + options.release_frames;
         let execution = &runtime.execution;
@@ -289,16 +297,15 @@ impl<P> Stream<Music<P>> {
         let peak_magnitude = self.peak_magnitude;
         let clock = execution.audio_clock()?;
         Ok(Report {
-            schema: "bof3.psx-render/v5",
+            schema: "bof3.psx-render/v6",
             engine,
             sample_rate: SAMPLE_RATE,
             identity: runtime.identity,
             startup: runtime.startup,
+            #[cfg(test)]
             initialization_calls: runtime.calls,
             requested_body: options.body,
             progress,
-            play_call,
-            stop_call,
             body_frames,
             release_frames: options.release_frames,
             output_frames: total,
@@ -335,7 +342,7 @@ pub fn render(
 ) -> Result<Rendered> {
     use super::Playback;
     let mut stream = open(image, archive, options)?;
-    let wave = stream.drain(SAMPLE_RATE, &mut |_| Ok(()))?;
+    let wave = stream.drain(SAMPLE_RATE)?;
     Ok(Rendered {
         wave,
         report: stream.report()?,
@@ -351,7 +358,7 @@ pub(crate) fn render_prepared<P>(
 ) -> Result<Rendered<P>> {
     use super::Playback;
     let mut stream = start(runtime, options, engine, limitations)?;
-    let wave = stream.drain(SAMPLE_RATE, &mut |_| Ok(()))?;
+    let wave = stream.drain(SAMPLE_RATE)?;
     Ok(Rendered {
         wave,
         report: stream.report()?,
@@ -445,13 +452,6 @@ pub struct EffectsReport {
     pub selection: EffectsSelection,
     pub history: EffectsHistory,
     pub startup: driver::Evidence,
-    pub initialization_calls: Vec<Call>,
-    pub play_call: Call,
-    pub poll_calls: Vec<Call>,
-    pub state_after_play: cues::State,
-    pub state_after_body_poll: cues::State,
-    pub release_voices: Vec<u8>,
-    pub stop_calls: Vec<Call>,
     pub body_frames: u64,
     pub release_frames: u64,
     pub output_frames: u64,
@@ -472,9 +472,6 @@ pub struct EffectsReport {
 }
 
 struct Release {
-    state_after_body_poll: cues::State,
-    release_voices: Vec<u8>,
-    stop_calls: Vec<Call>,
     stop_call_started_at_frame: u64,
     stop_call_returned_at_frame: u64,
 }
@@ -483,9 +480,6 @@ pub(super) struct Effects {
     runtime: bank::Prepared,
     options: EffectsOptions,
     cue_record: Option<[u8; 4]>,
-    play_call: Call,
-    poll_calls: Vec<Call>,
-    state_after_play: cues::State,
     instruction_start: u64,
     capture_start_frame: u64,
     release: Option<Release>,
@@ -508,20 +502,19 @@ pub(super) fn effects(
         },
         &mut |_, _| Ok(()),
     )?;
-    let callbacks = runtime
+    runtime
         .execution
         .call(runtime.audio.callbacks, [0; 4], 100_000)?;
-    runtime.calls.push(callbacks);
     let table = match options.selection {
         EffectsSelection::GameCue {
             auxiliary_entry, ..
         } => Some(cues::stage(&mut runtime, archive, auxiliary_entry)?),
         EffectsSelection::SdkNote { .. } => None,
     };
-    let poll_calls = vec![cues::refresh(&mut runtime, &mut |_| Ok(()))?];
+    cues::refresh(&mut runtime, &mut |_| Ok(()))?;
     let instruction_start = runtime.execution.cpu.instructions();
     let capture_start_frame = runtime.execution.begin_audio_capture()?;
-    let play_call = match options.selection {
+    match options.selection {
         EffectsSelection::SdkNote { note } => effects::key_on(&mut runtime, note, &mut |_| Ok(()))?,
         EffectsSelection::GameCue { row, .. } => cues::dispatch(
             &mut runtime,
@@ -539,15 +532,11 @@ pub(super) fn effects(
             .copied(),
         EffectsSelection::SdkNote { .. } => None,
     };
-    let state_after_play = cues::state(&runtime)?;
 
     Ok(Stream::new(Effects {
         runtime,
         options: options.clone(),
         cue_record,
-        play_call,
-        poll_calls,
-        state_after_play,
         instruction_start,
         capture_start_frame,
         release: None,
@@ -558,26 +547,20 @@ impl Effects {
     fn release(&mut self, pcm: &mut Vec<[f32; 2]>) -> Result<()> {
         let runtime = &mut self.runtime;
         let capture_start_frame = self.capture_start_frame;
-        self.poll_calls
-            .push(cues::refresh(runtime, &mut |_| Ok(()))?);
+        cues::refresh(runtime, &mut |_| Ok(()))?;
         pcm.extend(runtime.execution.take_audio_frames()?);
-        let state_after_body_poll = cues::state(runtime)?;
-        let release_voices: Vec<u8> = match self.options.selection {
-            EffectsSelection::SdkNote { note } => vec![note.voice],
-            EffectsSelection::GameCue { .. } => (0..24).collect(),
+        let release_voices = match self.options.selection {
+            EffectsSelection::SdkNote { note } => note.voice..=note.voice,
+            EffectsSelection::GameCue { .. } => 0..=23,
         };
         let stop_call_started_at_frame = runtime.execution.audio_frames()? - capture_start_frame;
-        let mut stop_calls = Vec::new();
-        for &voice in &release_voices {
-            stop_calls.push(effects::key_off(runtime, voice, &mut |_| Ok(()))?);
+        for voice in release_voices {
+            effects::key_off(runtime, voice, &mut |_| Ok(()))?;
             pcm.extend(runtime.execution.take_audio_frames()?);
         }
         let stop_call_returned_at_frame = runtime.execution.audio_frames()? - capture_start_frame;
 
         self.release = Some(Release {
-            state_after_body_poll,
-            release_voices,
-            stop_calls,
             stop_call_started_at_frame,
             stop_call_returned_at_frame,
         });
@@ -616,17 +599,11 @@ impl Stream<Effects> {
             runtime,
             options,
             cue_record,
-            play_call,
-            poll_calls,
-            state_after_play,
             instruction_start,
             capture_start_frame,
             release,
         } = self.guest;
         let Release {
-            state_after_body_poll,
-            release_voices,
-            stop_calls,
             stop_call_started_at_frame,
             stop_call_returned_at_frame,
         } = release.ok_or("PSX effects: release has not completed")?;
@@ -635,7 +612,7 @@ impl Stream<Effects> {
         let peak_magnitude = self.peak_magnitude;
         let clock = runtime.execution.audio_clock()?;
         Ok(EffectsReport {
-            schema: "bof3.psx-effects-render/v4",
+            schema: "bof3.psx-effects-render/v5",
             stop_condition: "duration",
             cue_record,
             engine: "owned_us_driver",
@@ -644,13 +621,6 @@ impl Stream<Effects> {
             selection: options.selection,
             history: options.history,
             startup: runtime.startup,
-            initialization_calls: runtime.calls,
-            play_call,
-            poll_calls,
-            state_after_play,
-            state_after_body_poll,
-            release_voices,
-            stop_calls,
             body_frames: options.duration_frames,
             release_frames: options.release_frames,
             output_frames: total,

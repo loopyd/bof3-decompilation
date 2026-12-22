@@ -25,14 +25,11 @@ pub use xa::{History as XaHistory, Options as XaOptions};
 /// Maximum frames accepted by a single read.
 pub const MAX_BLOCK_FRAMES: u64 = 65_536;
 
-type Native<'a> = dyn FnMut(&[[f32; 2]]) -> AudioResult<()> + 'a;
-
 trait Playback {
     fn end(&self) -> Option<u64>;
-    fn append(&mut self, frames: u64, output: &mut Vec<i16>, native: &mut Native<'_>)
-    -> Result<()>;
+    fn append(&mut self, frames: u64, output: &mut Vec<i16>) -> Result<()>;
 
-    fn drain(&mut self, sample_rate: u32, native: &mut Native<'_>) -> Result<Wave> {
+    fn drain(&mut self, sample_rate: u32) -> Result<Wave> {
         let mut pcm = Vec::new();
         if let Some(end) = self.end() {
             pcm.try_reserve_exact(usize::try_from(
@@ -41,7 +38,7 @@ trait Playback {
         }
         loop {
             let start = pcm.len();
-            self.append(4096, &mut pcm, native)?;
+            self.append(4096, &mut pcm)?;
             if self.end() == Some(pcm.len() as u64 / 2) {
                 break;
             }
@@ -300,11 +297,11 @@ fn context(source: &str, cause: Box<dyn std::error::Error + Send + Sync>) -> Aud
     AudioError::with_source(error.kind(), format!("{source}: {error}"), error.into())
 }
 
-/// Offline PCM and the selected renderer's versioned evidence.
+/// Offline PCM and the selected renderer's report.
 pub struct Rendered {
     /// Interleaved PCM16 including the requested release.
     pub wave: Wave,
-    /// Timing, selection, conversion statistics and evidence limitations.
+    /// Timing, selection, conversion statistics and playback limitations.
     pub report: serde_json::Value,
 }
 
@@ -313,20 +310,6 @@ pub struct Rendered {
 /// # Errors
 /// Invalid input, unsupported playback or a limit failure returns no output.
 pub fn offline(input: Selection<'_>) -> AudioResult<Rendered> {
-    offline_observed(input, |_| Ok(()))
-}
-
-/// Drain playback and visit each native stereo block before trimming and rounding.
-///
-/// Guest calls can produce extra frames beyond the delivered body and release.
-/// Observations include those frames. Only use them after successful completion.
-///
-/// # Errors
-/// Returns playback errors and stops immediately if the observer returns an error.
-pub fn offline_observed(
-    input: Selection<'_>,
-    mut observe: impl FnMut(&[[f32; 2]]) -> AudioResult<()>,
-) -> AudioResult<Rendered> {
     let prepared = Prepared::try_from(input)?;
     let mut player = prepared
         .plan
@@ -334,7 +317,7 @@ pub fn offline_observed(
         .map_err(|e| context(&prepared.source, e))?;
     let wave = player
         .playback()
-        .drain(prepared.format.sample_rate, &mut observe)
+        .drain(prepared.format.sample_rate)
         .map_err(|e| context(&prepared.source, e))?;
     let report = player
         .report(prepared.plan)

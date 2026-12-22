@@ -34,6 +34,14 @@ pub struct Sequence {
     pub data_bytes: usize,
 }
 
+impl Sequence {
+    pub(crate) fn payload<'a>(&self, sep: &'a [u8]) -> Result<&'a [u8]> {
+        sep.get(self.data_offset..)
+            .and_then(|data| data.get(..self.data_bytes))
+            .ok_or_else(|| "SEP: sequence exceeds entry".into())
+    }
+}
+
 impl SequenceSet {
     pub(crate) fn parse(bytes: &[u8]) -> Result<Self> {
         if bytes.len() < 6 || bytes[..4] != *b"pQES" {
@@ -53,8 +61,7 @@ impl SequenceSet {
             if bytes.len() - pos < 13 {
                 return Err(format!("SEP: truncated sequence header at byte {pos}").into());
             }
-            let data_bytes =
-                u32::from_be_bytes(bytes[pos + 9..pos + 13].try_into().unwrap()) as usize;
+            let data_bytes = u32::from_be_bytes(bytes[pos + 9..pos + 13].try_into()?) as usize;
             let data_offset = pos + 13;
             if data_bytes == 0 || data_bytes > bytes.len() - data_offset {
                 return Err(format!("SEP: invalid sequence length at byte {pos}").into());

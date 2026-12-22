@@ -693,30 +693,10 @@ fn the_banked_full_range_is_a_registered_row_extent_and_identical_across_modes()
         &std::fs::read(artifact("out/text-windows/registry.json")).expect("readable"),
     )
     .expect("the registry should be JSON");
-    let windows = registry["windows"].as_array().cloned().unwrap_or_default();
-    let rows: Vec<(u64, u64)> = windows
-        .iter()
-        .filter(|window| {
-            window["archive"].as_str() == Some(MIXED)
-                && window["entry"].as_u64() == Some(11)
-                && window["kind"].as_str() == Some("row_extent")
-        })
-        .map(|window| {
-            (
-                window["start"].as_u64().unwrap_or(0),
-                window["length"].as_u64().unwrap_or(0),
-            )
-        })
-        .collect();
-    let bases: Vec<u64> = windows
-        .iter()
-        .filter(|window| {
-            window["archive"].as_str() == Some(MIXED)
-                && window["entry"].as_u64() == Some(11)
-                && window["kind"].as_str() == Some("pointer_table")
-        })
-        .map(|window| window["start"].as_u64().unwrap_or(0))
-        .collect();
+    let windows = registry["windows"].as_array().expect("registered windows");
+    let for_entry = |window: &serde_json::Value| {
+        window["archive"].as_str() == Some(MIXED) && window["entry"].as_u64() == Some(11)
+    };
     let queried = row_hit(MIXED_NEEDLE, &[]);
     let searched = search_hit(MIXED_NEEDLE, &[]);
     let bytes = raw(MIXED);
@@ -727,7 +707,12 @@ fn the_banked_full_range_is_a_registered_row_extent_and_identical_across_modes()
         number(&queried, "string_length"),
     );
     assert!(
-        rows.contains(&pair),
+        windows.iter().any(|window| {
+            for_entry(window)
+                && window["kind"] == "row_extent"
+                && window["start"].as_u64() == Some(pair.0)
+                && window["length"].as_u64() == Some(pair.1)
+        }),
         "{pair:?} is not a registered row extent"
     );
     let queried_range = &bytes[number(&queried, "string_offset") as usize
@@ -741,7 +726,9 @@ fn the_banked_full_range_is_a_registered_row_extent_and_identical_across_modes()
     assert_eq!(number(&queried, "string_length"), 139);
     assert_eq!(number(&searched, "string_length"), 139);
     assert!(
-        !bases.is_empty(),
+        windows
+            .iter()
+            .any(|window| for_entry(window) && window["kind"] == "pointer_table"),
         "the pointer table must be registered too"
     );
 }

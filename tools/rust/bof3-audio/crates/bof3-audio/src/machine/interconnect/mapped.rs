@@ -159,12 +159,14 @@ impl Interconnect {
             if width != Width::Byte {
                 return Err(error(address, "diagnostic output requires a byte write"));
             }
-            return self
-                .diagnostic
+            let remaining = self
+                .diagnostic_bytes_left
                 .as_mut()
-                .ok_or_else(|| error(address, "diagnostic output is not configured"))?
-                .write_byte(value as u8)
-                .map_err(|e| error(address, &e.to_string()));
+                .ok_or_else(|| error(address, "diagnostic output is not configured"))?;
+            *remaining = remaining
+                .checked_sub(1)
+                .ok_or_else(|| error(address, "diagnostic output capacity exceeded"))?;
+            return Ok(());
         }
         if Self::is_cd_port(physical) {
             return self.write_cd_port(address, width, value);

@@ -172,7 +172,7 @@ fn original_xa_voice_query_resolves_channel_from_embedded_cue_table() {
     let path = PathBuf::from(std::env::var_os("BOF3_AUDIO_TRACK").unwrap());
     let track = fs::read(path).unwrap();
     let voice = root.0.join("voice.STR");
-    let recovery = bof3_audio::examples::recover_xa(track).unwrap();
+    let recovery = bof3_audio::development::recover_xa(track).unwrap();
     let stream = recovery
         .files
         .iter()

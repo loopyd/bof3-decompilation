@@ -1,5 +1,3 @@
-//! Bounded formatter-byte capture for owned guest diagnostics.
-
 use super::{
     bus::{Bus, Width},
     cpu::Cpu,
@@ -8,7 +6,7 @@ use super::{
 use crate::Result;
 
 const FORMAT_BYTES: u32 = 4096;
-const MAX_CAPACITY: usize = 1024 * 1024;
+const MAX_FORMATTED_BYTES: usize = 1024 * 1024;
 
 enum Conversion {
     Decimal,
@@ -16,109 +14,63 @@ enum Conversion {
     String,
 }
 
-#[derive(Clone, Debug)]
-pub(super) struct Console {
-    bytes: Vec<u8>,
-    capacity: usize,
+pub(super) fn validate_puts(cpu: &Cpu, bus: &mut impl Bus) -> Result<()> {
+    let address = cpu.register(4);
+    if address == 0 {
+        return Err("diagnostic puts requires a nonnull RAM string".into());
+    }
+    if read_text(bus, address, "diagnostic puts string")?
+        .iter()
+        .any(|byte| !matches!(byte, b'\n' | b'\r' | 0x20..=0x7e))
+    {
+        return Err("diagnostic puts supports printable ASCII, CR and LF only".into());
+    }
+    Ok(())
 }
 
-impl Console {
-    pub(super) fn new(capacity: usize) -> Result<Self> {
-        if !(1..=MAX_CAPACITY).contains(&capacity) {
-            return Err("diagnostic capacity must be 1..=1048576 bytes".into());
-        }
-        Ok(Self {
-            bytes: Vec::new(),
-            capacity,
-        })
-    }
-
-    #[cfg(feature = "reference")]
-    pub(super) fn bytes(&self) -> &[u8] {
-        &self.bytes
-    }
-
-    pub(super) fn write_byte(&mut self, byte: u8) -> Result<()> {
-        if self.bytes.len() == self.capacity {
-            return Err("diagnostic output capacity exceeded".into());
-        }
-        self.bytes.push(byte);
-        Ok(())
-    }
-
-    /// Capture logical diagnostic bytes for owned callers that discard V0.
-    /// This does not emulate BIOS stdout, putchar state or its return value.
-    pub(super) fn puts(&mut self, cpu: &Cpu, bus: &mut impl Bus) -> Result<()> {
-        let address = cpu.register(4);
-        if address == 0 {
-            return Err("diagnostic puts requires a nonnull RAM string".into());
-        }
-        let output = read_text(bus, address, "diagnostic puts string")?;
-        if output
-            .iter()
-            .any(|byte| !matches!(byte, b'\n' | b'\r' | 0x20..=0x7e))
-        {
-            return Err("diagnostic puts supports printable ASCII, CR and LF only".into());
-        }
-        if output.len() > self.capacity - self.bytes.len() {
-            return Err("diagnostic output capacity exceeded".into());
-        }
-        self.bytes.extend_from_slice(&output);
-        Ok(())
-    }
-
-    pub(super) fn printf(&mut self, cpu: &Cpu, bus: &mut impl Bus) -> Result<u32> {
-        let format = read_format(bus, cpu.register(4))?;
-        let mut output = Vec::new();
-        let mut count = 0;
-        let mut argument = 0;
-        let mut position = 0;
-        while position < format.len() {
-            let byte = format[position];
-            position += 1;
-            if byte != b'%' {
-                output.push(byte);
-            } else if format.get(position) == Some(&b'%') {
-                position += 1;
-                output.push(b'%');
-                count += 1;
-            } else {
-                let remaining = &format[position..];
-                let (length, conversion) = if remaining.starts_with(b"d") {
-                    (1, Conversion::Decimal)
-                } else if remaining.starts_with(b"02x") {
-                    (3, Conversion::Hex(2))
-                } else if remaining.starts_with(b"04x") {
-                    (3, Conversion::Hex(4))
-                } else if remaining.starts_with(b"08x") {
-                    (3, Conversion::Hex(8))
-                } else if remaining.starts_with(b"s") {
-                    (1, Conversion::String)
-                } else {
-                    return Err(
+pub(super) fn validate_printf(cpu: &Cpu, bus: &mut impl Bus) -> Result<()> {
+    let format = read_format(bus, cpu.register(4))?;
+    let mut argument = 0;
+    let mut remaining = MAX_FORMATTED_BYTES;
+    let mut input = format.as_slice();
+    while let Some((&byte, rest)) = input.split_first() {
+        input = rest;
+        let width = if byte != b'%' {
+            1
+        } else if let Some(rest) = input.strip_prefix(b"%") {
+            input = rest;
+            1
+        } else {
+            let (conversion, rest) =
+                match input {
+                    [b'd', rest @ ..] => (Conversion::Decimal, rest),
+                    [b'0', width @ (b'2' | b'4' | b'8'), b'x', rest @ ..] => {
+                        (Conversion::Hex(usize::from(*width - b'0')), rest)
+                    }
+                    [b's', rest @ ..] => (Conversion::String, rest),
+                    _ => return Err(
                         "unsupported diagnostic format; expected %d, %02x, %04x, %08x, %s or %%"
                             .into(),
-                    );
+                    ),
                 };
-                let value = read_argument(cpu, bus, argument)?;
-                argument += 1;
-                position += length;
-                let field = match conversion {
-                    Conversion::Decimal => (value as i32).to_string().into_bytes(),
-                    Conversion::Hex(width) => format!("{value:0width$x}").into_bytes(),
-                    Conversion::String if value == 0 => b"(null)".to_vec(),
-                    Conversion::String => read_text(bus, value, "diagnostic string")?,
-                };
-                count += u32::try_from(field.len())?;
-                output.extend_from_slice(&field);
+            input = rest;
+            let value = read_argument(cpu, bus, argument)?;
+            argument += 1;
+            match conversion {
+                Conversion::Decimal => {
+                    let signed = value as i32;
+                    signed.unsigned_abs().max(1).ilog10() as usize + 1 + usize::from(signed < 0)
+                }
+                Conversion::Hex(padding) => padding.max(value.max(1).ilog(16) as usize + 1),
+                Conversion::String if value == 0 => b"(null)".len(),
+                Conversion::String => read_text(bus, value, "diagnostic string")?.len(),
             }
-            if output.len() > self.capacity - self.bytes.len() {
-                return Err("diagnostic output capacity exceeded".into());
-            }
-        }
-        self.bytes.extend_from_slice(&output);
-        Ok(count)
+        };
+        remaining = remaining
+            .checked_sub(width)
+            .ok_or("diagnostic output capacity exceeded")?;
     }
+    Ok(())
 }
 
 fn read_format(bus: &mut impl Bus, address: u32) -> Result<Vec<u8>> {

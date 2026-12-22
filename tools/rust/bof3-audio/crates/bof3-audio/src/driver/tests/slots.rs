@@ -54,8 +54,7 @@ fn all_seven_handlers_preserve_their_bank_identity_and_bounded_auxiliary_state()
                 p.execution
                     .take_audio_frames()?
                     .into_iter()
-                    .map(crate::interchange::wave::pcm16)
-                    .collect::<Vec<_>>(),
+                    .map(crate::interchange::wave::pcm16),
             );
         }
         assert!(pcm.iter().flatten().any(|&v| v != 0), "{path} row {row}");

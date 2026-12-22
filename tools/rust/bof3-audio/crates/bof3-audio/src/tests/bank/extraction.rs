@@ -84,7 +84,7 @@ fn invalid_samples_xml_and_ambiguous_ids_do_not_publish_or_leave_staging() {
     fs::write(&first, archive(false)).unwrap();
     fs::write(&second, archive(true)).unwrap();
     let mut options = options(&directory, first.clone());
-    options.archives.push(second.clone());
+    options.archives.push(second);
     options.options.id = Some("0".into());
     assert!(
         banks(&options)

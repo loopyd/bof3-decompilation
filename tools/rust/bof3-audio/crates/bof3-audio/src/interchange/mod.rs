@@ -49,6 +49,7 @@ pub fn export_xa(
 #[derive(Default, Clone, Copy, Debug)]
 pub struct RepackOptions<'a> {
     pub music: bool,
+    /// For music, reuse the export override or leave `None` for initialized US pitch.
     pub pitch_context: Option<&'a [u8]>,
     pub padding: Option<XaPadding>,
 }

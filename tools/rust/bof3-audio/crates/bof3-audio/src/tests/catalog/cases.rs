@@ -97,7 +97,7 @@ fn sep_sequences_stay_independent_even_with_duplicate_ids() {
     for length in [0, 6, 15, bytes.len() - 9] {
         assert!(SequenceSet::parse(&bytes[..length]).is_err());
     }
-    let mut overflow = bytes.clone();
+    let mut overflow = bytes;
     overflow[15..19].fill(0xff);
     assert!(SequenceSet::parse(&overflow).is_err());
 }

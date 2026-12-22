@@ -26,8 +26,11 @@ pub(crate) fn derive(original: &[u8], baseline: &Translation, edited: &Midi) -> 
         .into_iter()
         .collect::<Option<_>>()
         .ok_or("SEP timing edit: incomplete regenerated step mapping")?;
+    let Some((&initial_tick, &final_tick)) = ticks.first().zip(ticks.last()) else {
+        return Err("SEP timing edit: missing execution steps".into());
+    };
     let mut requests = BTreeMap::new();
-    request(&mut requests, 0, ticks[0], 0)?;
+    request(&mut requests, 0, initial_tick, 0)?;
     for (index, pair) in ticks.windows(2).enumerate() {
         let delay = pair[1].checked_sub(pair[0]).ok_or_else(|| {
             format!(
@@ -96,10 +99,7 @@ pub(crate) fn derive(original: &[u8], baseline: &Translation, edited: &Midi) -> 
             output_bytes: encode(value).len(),
         });
     }
-    Ok(Timing {
-        deltas,
-        final_tick: *ticks.last().unwrap(),
-    })
+    Ok(Timing { deltas, final_tick })
 }
 
 fn request(

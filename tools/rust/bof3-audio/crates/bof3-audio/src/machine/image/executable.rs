@@ -3,26 +3,24 @@
 use crate::Result;
 
 pub const RAM_BYTES: usize = 2 * 1024 * 1024;
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 const HEADER_BYTES: usize = 0x800;
 
 #[derive(Clone, Debug)]
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 pub struct Executable {
     bytes: Vec<u8>,
     header: Header,
 }
 
 #[derive(Clone, Debug)]
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 pub struct Header {
     pub entry_pc: u32,
-    #[cfg(feature = "reference")]
-    pub global_pointer: u32,
     pub load_address: u32,
     pub text_size: usize,
     pub stack_base: u32,
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub stack_offset: u32,
 }
 
@@ -40,16 +38,15 @@ pub fn ram_offset(address: u32, length: usize) -> Result<usize> {
     Ok(physical)
 }
 
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 impl Executable {
     pub fn from_bytes(bytes: Vec<u8>) -> Result<Self> {
         if bytes.len() < HEADER_BYTES || &bytes[..8] != b"PS-X EXE" {
             return Err("expected a complete PS-X EXE header".into());
         }
-        let word = |offset| u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap());
+        let (header, _) = bytes[..HEADER_BYTES].as_chunks::<4>();
+        let word = |offset: usize| u32::from_le_bytes(header[offset / 4]);
         let entry_pc = word(0x10);
-        #[cfg(feature = "reference")]
-        let global_pointer = word(0x14);
         let load_address = word(0x18);
         let text_size = word(0x1c) as usize;
         let stack_base = word(0x30);
@@ -75,12 +72,10 @@ impl Executable {
             bytes,
             header: Header {
                 entry_pc,
-                #[cfg(feature = "reference")]
-                global_pointer,
                 load_address,
                 text_size,
                 stack_base,
-                #[cfg(any(test, feature = "reference"))]
+                #[cfg(test)]
                 stack_offset,
             },
         })
@@ -98,7 +93,7 @@ impl Executable {
         &self.bytes[HEADER_BYTES..HEADER_BYTES + self.header.text_size]
     }
 
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn stack_pointer(&self) -> Option<u32> {
         (self.header.stack_base != 0).then(|| self.header.stack_base + self.header.stack_offset)
     }

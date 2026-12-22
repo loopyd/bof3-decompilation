@@ -87,8 +87,14 @@ fn every_corpus_tone_key_executes_original_pitch_and_reports_sf2_error() {
         Executable::from_bytes(std::fs::read(std::env::var_os("BOF3_AUDIO_EXE").unwrap()).unwrap())
             .unwrap();
     let profile = Profile::identify(&exe).unwrap();
-    let ram = exe.load_ram();
-    let mut reference = crate::machine::reference::tuning::from_executable(&exe).unwrap();
+    let mut original = crate::machine::bus::Ram::from_executable(&exe);
+    super::context::call(&mut original, &exe, profile.set_tick_mode, [1, 0, 0, 0]);
+    let ram = original.bytes();
+    let mut reference = crate::voice::tuning::Reference::from_driver(
+        &crate::machine::driver::Image::embedded().unwrap(),
+        None,
+    )
+    .unwrap();
     assert_eq!(reference.profile().exe_sha256, profile.exe_sha256);
     assert!(reference.pitch_register(128, 60, 0).is_err());
     for (key, expected) in [
@@ -143,14 +149,6 @@ fn every_corpus_tone_key_executes_original_pitch_and_reports_sf2_error() {
                         i32::from(row.key) + 60 - i32::from(tone.center) + i32::from(fine >= 16);
                     let index = (semitone % 12) * 16 + fine % 16;
                     assert_eq!(row.pitch_table_index, Some(index));
-                    if row.pitch_lookup.unwrap().region == LookupRegion::AdjacentData {
-                        assert!(row.sf2.is_none());
-                        assert!(
-                            row.unsupported
-                                .unwrap()
-                                .contains("outside verified pitch table")
-                        );
-                    }
                     outside_table += usize::from(!(0..193).contains(&index));
                     let address = (i64::from(profile.pitch_table - 0x8000_0000)
                         + i64::from(index) * 2) as usize;
@@ -158,6 +156,11 @@ fn every_corpus_tone_key_executes_original_pitch_and_reports_sf2_error() {
                         ram[address..address + 2].try_into().unwrap(),
                     ));
                     let lookup = row.pitch_lookup.unwrap();
+                    assert_eq!(
+                        lookup.execution_state,
+                        crate::voice::tuning::PitchState::InitializedUsDriver
+                    );
+                    assert!(lookup.has_known_context());
                     assert_eq!(lookup.runtime_address as usize, address + 0x8000_0000);
                     assert_eq!(lookup.source_file_offset as usize, address - 0x96000);
                     assert_eq!(u32::from(lookup.value), value);
@@ -183,6 +186,7 @@ fn every_corpus_tone_key_executes_original_pitch_and_reports_sf2_error() {
                         assert!(p.error_cents.abs() <= 0.50000001);
                         max_error = max_error.max(p.error_cents.abs());
                     } else {
+                        assert_eq!(row.effective_step, 0);
                         unrepresentable += 1;
                         assert!(row.zone(&Zone::new(0)).is_err());
                     }
@@ -194,8 +198,8 @@ fn every_corpus_tone_key_executes_original_pitch_and_reports_sf2_error() {
         (banks, tones, contexts.len(), keys.len(), key_count),
         (1020, 21112, 1549, 30119, 236302)
     );
-    assert_eq!((zero, clamped, outside_table), (3177, 32977, 17286));
-    assert_eq!(unrepresentable, 4976);
+    assert_eq!((zero, clamped, outside_table), (3224, 32977, 17286));
+    assert_eq!(unrepresentable, zero);
     assert_eq!(lookup_regions[1] + lookup_regions[2], outside_table);
     assert_eq!(lookup_regions, [219016, 12623, 4663]);
     eprintln!(

@@ -229,9 +229,10 @@ pub unsafe extern "C" fn bof3audio_v1_decoder_read(
             return Ok(Outcome::ok());
         }
         if samples > capacity {
-            // SAFETY: The descriptor passed all storage checks. Only the
-            // required capacity field may change on a short destination.
-            unsafe { (&raw mut (*block).required_frames).write(requested_frames) };
+            // SAFETY: The registered block is aligned and covers this field.
+            let required = unsafe { &raw mut (*block).required_frames };
+            // SAFETY: The caller grants exclusive access to the uninitialized field.
+            unsafe { required.write(requested_frames) };
             return Ok(Outcome::short());
         }
         let (result, data) = match session.decode(requested_frames, samples) {

@@ -1,16 +1,16 @@
 //! Immutable retail-size BIOS storage. Identification is not runtime acceptance.
 use super::super::bus::{BusError, Width};
 use crate::Result;
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 use crate::digest::sha256_hex;
 
 pub use crate::machine::driver::ROM_BYTES;
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub const US_SHA256: &str = "11052b6499e466bbf0a709b1f9cb6834a9418e66680387912451e971cf8a1fef";
 
 pub struct Image {
     bytes: Vec<u8>,
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     sha256: String,
 }
 impl Image {
@@ -20,19 +20,19 @@ impl Image {
                 "BIOS image must contain exactly 512 KiB; other layouts are unsupported".into(),
             );
         }
-        #[cfg(any(test, feature = "reference"))]
+        #[cfg(test)]
         let sha256 = sha256_hex(&bytes);
         Ok(Self {
             bytes,
-            #[cfg(any(test, feature = "reference"))]
+            #[cfg(test)]
             sha256,
         })
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn sha256(&self) -> &str {
         &self.sha256
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn bytes(&self) -> &[u8] {
         &self.bytes
     }

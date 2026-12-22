@@ -172,16 +172,13 @@ impl Queue {
         if frames.len() >= CAPACITY {
             return Err("XA batch exceeds queue capacity".into());
         }
-        self.pending = Some(
-            frames
-                .into_iter()
-                .map(|frame| volume.apply_xa(frame))
-                .collect(),
-        );
+        let samples = frames
+            .into_iter()
+            .map(|frame| volume.apply_xa(frame))
+            .collect();
         self.audio = Some(candidate);
         self.format_ready = true;
-        self.capture.feed(self.pending.as_ref().unwrap(), cycle);
-        self.finish_submission(WaitOutcome::Retry)
+        self.submit(samples, cycle)
     }
 
     /// One already-selected raw 2352-byte CDDA sector, little-endian stereo at
@@ -205,20 +202,23 @@ impl Queue {
             self.statistics.muted_sectors += 1;
             return Ok(Admission::Muted);
         }
-        self.pending = Some(
-            bytes
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|frame| {
-                    volume.apply_cdda([
-                        i16::from_le_bytes([frame[0], frame[1]]),
-                        i16::from_le_bytes([frame[2], frame[3]]),
-                    ])
-                })
-                .collect(),
-        );
-        self.capture.feed(self.pending.as_ref().unwrap(), cycle);
+        let samples = bytes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|frame| {
+                volume.apply_cdda([
+                    i16::from_le_bytes([frame[0], frame[1]]),
+                    i16::from_le_bytes([frame[2], frame[3]]),
+                ])
+            })
+            .collect();
+        self.submit(samples, cycle)
+    }
+
+    fn submit(&mut self, samples: Vec<[i16; 2]>, cycle: u64) -> Result<Admission> {
+        self.capture.feed(&samples, cycle);
+        self.pending = Some(samples);
         self.finish_submission(WaitOutcome::Retry)
     }
 
@@ -226,25 +226,25 @@ impl Queue {
     /// room wins even at the deadline, as in the native wait predicate. Retry
     /// while full retains the batch; timeout while full discards only its output.
     pub fn finish_submission(&mut self, outcome: WaitOutcome) -> Result<Admission> {
-        let count = self
+        let samples = self
             .pending
-            .as_ref()
-            .ok_or("CD audio queue has no pending submission")?
-            .len();
+            .take()
+            .ok_or("CD audio queue has no pending submission")?;
+        let count = samples.len();
         let room = match self.model {
             Model::EmulatorReference => self.frames.len() + count < CAPACITY,
         };
         if room {
-            self.frames.extend(self.pending.take().unwrap());
+            self.frames.extend(samples);
             self.statistics.admitted_sectors += 1;
             Ok(Admission::Queued { frames: count })
         } else if outcome == WaitOutcome::TimedOut {
-            self.pending = None;
             self.statistics.dropped_sectors += 1;
             Ok(Admission::Dropped {
                 buffered_frames: self.frames.len(),
             })
         } else {
+            self.pending = Some(samples);
             Ok(Admission::Pending {
                 frames: count,
                 buffered_frames: self.frames.len(),

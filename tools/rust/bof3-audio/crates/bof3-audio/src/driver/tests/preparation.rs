@@ -53,13 +53,10 @@ fn preparation_observer_preserves_machine_state_and_playback() {
         observed
             .calls
             .iter()
-            .map(|c| c.instructions + c.syscalls)
+            .map(|c| c.details.instructions + c.details.syscalls)
             .sum::<u64>()
     );
-    assert_eq!(
-        serde_json::to_value(&plain.calls).unwrap(),
-        serde_json::to_value(&observed.calls).unwrap()
-    );
+    assert_eq!(plain.calls, observed.calls);
     assert_eq!(plain.execution.cpu.pc(), observed.execution.cpu.pc());
     assert_eq!(
         plain.execution.cpu.instructions(),
@@ -93,8 +90,7 @@ fn preparation_observer_preserves_machine_state_and_playback() {
                 pcm.extend(
                     e.take_audio_frames()?
                         .into_iter()
-                        .map(crate::interchange::wave::pcm16)
-                        .collect::<Vec<_>>(),
+                        .map(crate::interchange::wave::pcm16),
                 );
             }
             Ok(pcm)

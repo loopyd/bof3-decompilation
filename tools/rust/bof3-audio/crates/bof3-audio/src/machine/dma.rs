@@ -2,6 +2,7 @@
 //! actual devices; an unimplemented transfer register is never treated as RAM.
 //! <https://psx-spx.consoledev.net/dmachannels/>
 
+#[cfg(test)]
 /// A successful DMA RAM access. A read can precede a later SPU-side failure.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RamAccess {
@@ -15,6 +16,7 @@ pub struct RamAccess {
     pub from_ram: bool,
 }
 
+#[cfg(test)]
 /// Ordered diagnostic accesses. Overflow leaves execution unchanged and makes
 /// the captured interval incomplete. Draining starts a fresh interval.
 #[derive(Debug)]
@@ -24,8 +26,8 @@ pub struct Observation {
     limit: usize,
 }
 
+#[cfg(test)]
 impl Observation {
-    #[cfg(test)]
     pub(crate) fn new(limit: usize) -> crate::Result<Self> {
         if !(1..=1_000_000).contains(&limit) {
             return Err("DMA observation limit must be 1..=1000000 accesses".into());
@@ -45,7 +47,6 @@ impl Observation {
         }
     }
 
-    #[cfg(test)]
     pub(crate) fn take(&mut self) -> Self {
         let next = Self {
             accesses: Vec::new(),

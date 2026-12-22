@@ -6,6 +6,7 @@ use crate::machine::bus::Bus;
 use crate::machine::bus::Width;
 use crate::machine::driver;
 use crate::machine::driver::Audio;
+#[cfg(test)]
 use crate::machine::execution::Call;
 use crate::machine::execution::Execution;
 use crate::{Result, sequence::SequenceSet};
@@ -35,6 +36,7 @@ pub struct Prepared<P = driver::Evidence> {
     pub startup: P,
     pub(crate) audio: Audio,
     pub identity: Identity,
+    #[cfg(test)]
     pub calls: Vec<Call>,
     pub handle: u32,
     pub record: u32,
@@ -46,46 +48,12 @@ pub fn prepare(
     requested_layout: Option<u8>,
     sequence: usize,
 ) -> Result<Prepared> {
-    prepare_observed(image, archive, requested_layout, sequence, &mut |_, _| {
-        Ok(())
-    })
-}
-
-/// Observe owned preparation, including guest header, sequence and sample copies.
-/// Source bytes arrive through the read-only host media input.
-pub fn prepare_observed(
-    image: &driver::Image,
-    archive: &ArchiveImage,
-    requested_layout: Option<u8>,
-    sequence: usize,
-    observer: &mut impl FnMut(Stage, &Execution) -> Result<()>,
-) -> Result<Prepared> {
-    prepare_configured(
-        image,
-        archive,
-        requested_layout,
-        sequence,
-        &mut |_| Ok(()),
-        observer,
-    )
-}
-
-/// Configure observation before the first reset instruction. Preparation and
-/// playback bindings use the same devices, guest loader and dispatcher.
-pub fn prepare_configured(
-    image: &driver::Image,
-    archive: &ArchiveImage,
-    requested_layout: Option<u8>,
-    sequence: usize,
-    configure: &mut impl FnMut(&mut Execution) -> Result<()>,
-    observer: &mut impl FnMut(Stage, &Execution) -> Result<()>,
-) -> Result<Prepared> {
     prepare_with(
         archive,
         requested_layout,
         sequence,
-        observer,
-        |options, observer| bank::prepare_configured(image, archive, options, configure, observer),
+        &mut |_, _| Ok(()),
+        |options, observer| bank::prepare(image, archive, options, observer),
     )
 }
 
@@ -130,10 +98,8 @@ pub(crate) fn prepare_with<P, O: FnMut(Stage, &Execution) -> Result<()>>(
     )?;
     let audio = loaded.audio;
     let bank = loaded.identity;
-    let slot = bank.slot.clone();
     let id = u32::from(bank.game_bank_id);
     let mut execution = loaded.execution;
-    let mut calls = loaded.calls;
     let identity = Identity {
         archive_sha256: bank.archive_sha256,
         header_entry: vh,
@@ -150,34 +116,25 @@ pub(crate) fn prepare_with<P, O: FnMut(Stage, &Execution) -> Result<()>>(
         dma_bytes: bank.dma_bytes,
         next_slot_boundary: bank.next_slot_boundary,
     };
-    let mut call = |execution: &mut Execution, stage, entry, arguments, limit| {
-        execution.call_observed(entry, arguments, limit, &mut |e| observer(stage, e))
-    };
-    let opened = call(
-        &mut execution,
-        Stage::Sequence,
+    let opened = execution.call_observed(
         audio.sequence_open,
         [
-            slot.sequence_address,
+            identity.slot.sequence_address,
             id,
             sequences.sequences.len() as u32,
             0,
         ],
         100_000,
+        &mut |e| observer(Stage::Sequence, e),
     )?;
     let handle = opened.result;
     if handle >= 2 {
         return Err(format!("PSX music: invalid SEP handle {handle:#x}").into());
     }
-    calls.push(opened);
     // Use the game wrapper for callback registration and initial sound routing.
-    calls.push(call(
-        &mut execution,
-        Stage::Callbacks,
-        audio.callbacks,
-        [0; 4],
-        100_000,
-    )?);
+    let _callbacks = execution.call_observed(audio.callbacks, [0; 4], 100_000, &mut |e| {
+        observer(Stage::Callbacks, e)
+    })?;
     let base = execution
         .bus
         .read(audio.sequence_handles + handle * 4, Width::Word)?;
@@ -186,7 +143,12 @@ pub(crate) fn prepare_with<P, O: FnMut(Stage, &Execution) -> Result<()>>(
         startup: loaded.startup,
         audio,
         identity,
-        calls,
+        #[cfg(test)]
+        calls: {
+            let mut calls = loaded.calls;
+            calls.extend([opened, _callbacks]);
+            calls
+        },
         handle,
         record: base + sequence as u32 * 0xac,
     })

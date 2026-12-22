@@ -27,7 +27,7 @@ source=out/extracted/BIN/BGM/BGM000.EMI
 
 Pass an array of `bof3audio_source` values in `bof3audio_input.sources`. Keep stable logical names, including the original filename and extension. Encode names and JSON as UTF-8 without a terminating NUL. Supply the XML, preserved sources and editable files under the exact relative names returned by export. A repack consumes the whole set. Keep diagnostic JSON outside it.
 
-For each operation, supply `request_json` with schema `bof3.audio-request/v1` and an `options` object. Use the same input on every pass. Zero unused fields, including `pitch_context`. That separate byte span accepts frozen pitch JSON for music export, music repack and PC archive playback. The example programs leave it empty.
+For each operation, supply `request_json` with schema `bof3.audio-request/v1` and an `options` object. Use the same input on every pass. Zero all unused fields. An empty `pitch_context` (null pointer and size zero) selects the initialized US driver. Music export, music repack and PC archive playback also accept a frozen pitch JSON override in that byte span. Use the same override when repacking.
 
 1. Pass a zeroed `bof3audio_output`. On success, read `count` and `report_json.size`.
 2. If `count` is positive, provide that many zeroed `bof3audio_file` descriptors and set `capacity` to the descriptor count. Call again for each `name.size` and `bytes.size`.
@@ -67,11 +67,11 @@ Use one of these keys under `selection`. All five take `release_frames` and `saf
 
 | Key | Sources in order | Other fields | Render report |
 | --- | --- | --- | --- |
-| `psx` | Music EMI | `sequence`, optional `layout`, `body` with `kind` set to `duration` or `loops` and an integer `value` | `bof3.psx-render/v5` |
-| `effects` | Bank EMI | `header_entry`, `body_entry`, optional `layout`, `history` set to `cold`, `duration_frames`, `selection` as shown below | `bof3.psx-effects-render/v4` |
-| `xa` | Raw DATA track, disc TOC JSON | Packed integer `cue`, `history` set to `cold`, optional `duration_frames` | `bof3.xa-render/v3` |
+| `psx` | Music EMI | `sequence`, optional `layout`, `body` with `kind` set to `duration` or `loops` and an integer `value` | `bof3.psx-render/v6` |
+| `effects` | Bank EMI | `header_entry`, `body_entry`, optional `layout`, `history` set to `cold`, `duration_frames`, `selection` as shown below | `bof3.psx-effects-render/v5` |
+| `xa` | Raw DATA track, disc TOC JSON | Packed integer `cue`, `history` set to `cold`, optional `duration_frames` | `bof3.xa-render/v4` |
 | `midi` | MIDI, SoundFont 2 | `sample_rate`, `repeats`, optional `duration_frames` | `bof3.audio.pc-render/v1` |
-| `pc_archive` | Music EMI | `sequence`, optional `loops`, `allow_approximations` set to `true`, `playback` containing all MIDI fields including release and safety | `bof3.audio.pc-archive-render/v1` |
+| `pc_archive` | Music EMI | `sequence`, optional `loops`, `allow_approximations` set to `true`, `playback` containing all MIDI fields including release and safety | `bof3.audio.pc-archive-render/v2` |
 
 For `effects.selection`, use `{"kind":"game_cue","auxiliary_entry":1,"row":0}` or `{"kind":"sdk_note","note":{"voice":7,"program":0,"tone":0,"key":24,"fine":0,"left":100,"right":100}}`. Supply entry numbers and keys for the selected bank.
 

@@ -1,4 +1,4 @@
-//! PCM16 WAVE, PSX sample ADPCM and extracted XA audio sectors.
+//! PCM16 WAVE, MPEG-1 Layer III, PSX sample ADPCM and extracted XA audio sectors.
 pub use crate::codec::quantization::Loss;
 pub use crate::interchange::wave::{OpaqueChunk, SampleLoop, Sampler, Wave};
 
@@ -16,4 +16,20 @@ pub mod xa {
         Arithmetic, Decoder, Format, Histories, Stream,
         encoder::{Encoded, Encoder, Report},
     };
+}
+
+/// MPEG-1 Layer III encoding at an explicit bitrate.
+pub mod mp3 {
+    use super::Wave;
+    use crate::AudioResult;
+
+    /// Encode PCM without resampling. For validated music delivery, use
+    /// [`crate::render::Encoding::Mp3`].
+    ///
+    /// # Errors
+    ///
+    /// Rejects unsupported input formats, bitrates and encoder failures.
+    pub fn encode(wave: &Wave, bitrate_kbps: u32) -> AudioResult<Vec<u8>> {
+        Ok(crate::codec::mp3::encode(wave, bitrate_kbps)?.bytes)
+    }
 }

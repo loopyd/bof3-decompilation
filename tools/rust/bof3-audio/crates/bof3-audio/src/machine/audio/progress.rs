@@ -104,7 +104,7 @@ impl Progress {
         }
         let at = ram_offset(self.record, 0xac)?;
         let record = &execution.bus.ram().bytes()[at..at + 0xac];
-        let word = |offset| u32::from_le_bytes(record[offset..offset + 4].try_into().unwrap());
+        let (words, _) = record.as_chunks::<4>();
         let reason = match pc {
             // Delay-slot store commits the saved cursor after the start delta.
             pc if pc == self.instructions.loop_start => {
@@ -115,7 +115,7 @@ impl Progress {
             }
             // This store is reached only on the 127-count infinite branch.
             pc if pc == self.instructions.infinite_loop => {
-                if record[0x28] != 127 || cpu.register(2) != word(0x0c) {
+                if record[0x28] != 127 || cpu.register(2) != u32::from_le_bytes(words[3]) {
                     return Err("music progress: infinite-loop instruction state disagrees with verified US handler".into());
                 }
                 self.infinite_traversals += 1;
@@ -142,7 +142,7 @@ impl Progress {
                     .ok_or("music progress: output frame precedes capture origin")?,
                 instruction: cpu.instructions(),
                 pc,
-                cursor: word(4),
+                cursor: u32::from_le_bytes(words[1]),
             });
         }
         Ok(())

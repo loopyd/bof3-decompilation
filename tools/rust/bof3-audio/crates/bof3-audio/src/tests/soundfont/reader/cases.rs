@@ -358,7 +358,7 @@ fn malformed_framing_indices_links_and_resource_limits_fail_without_panics() {
                 .contains("limit")
         );
     }
-    let mut oversized = original.clone();
+    let mut oversized = original;
     oversized[16..20].copy_from_slice(&u32::MAX.to_le_bytes());
     assert!(
         Font::from_bytes(oversized)

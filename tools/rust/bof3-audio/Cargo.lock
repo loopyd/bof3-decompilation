@@ -21,7 +21,6 @@ name = "bof3-audio-capi"
 version = "0.1.0"
 dependencies = [
  "bof3-audio",
- "oxideav-mp3",
  "serde",
  "serde_json",
 ]

@@ -15,10 +15,6 @@ bof3-audio = { path = "../bof3-audio" }
 serde.workspace = true
 serde_json.workspace = true
 
-[dev-dependencies]
-bof3-audio = { path = "../bof3-audio", features = ["reference"] }
-oxideav-mp3.workspace = true
-
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 

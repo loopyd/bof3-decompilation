@@ -103,6 +103,7 @@ impl Interconnect {
             let physical = destination & 0x001f_ffff;
             self.ram
                 .write(physical, crate::machine::bus::Width::Byte, u32::from(*byte))?;
+            #[cfg(test)]
             if let Some(observation) = &mut self.dma_observation {
                 observation.record(crate::machine::dma::RamAccess {
                     channel: 3,
@@ -167,7 +168,11 @@ impl Interconnect {
             if matches!(admission, Admission::Pending { .. }) {
                 return Ok(DeviceProgress::WaitingForCdAudio);
             }
-            match controller.audio_continuation.take().unwrap() {
+            match controller
+                .audio_continuation
+                .take()
+                .ok_or("missing CD audio continuation")?
+            {
                 AudioContinuation::Read(completion) => {
                     controller.drive.complete_audio(completion);
                     self.scheduler
@@ -391,7 +396,7 @@ impl Interconnect {
                     Admission::Pending { .. }
                 ) {
                     controller.audio_continuation = Some(AudioContinuation::Read(
-                        completion.expect("XA delivery has a post-feed completion"),
+                        completion.ok_or("XA delivery has no pending completion")?,
                     ));
                     return Ok(DeviceProgress::WaitingForCdAudio);
                 }
@@ -434,7 +439,7 @@ impl Interconnect {
             )
         {
             controller.audio_continuation = Some(AudioContinuation::Play {
-                completion: completion.expect("CDDA feed has a post-feed completion"),
+                completion: completion.ok_or("CDDA feed has no pending completion")?,
                 response: delivery.response,
             });
             return Ok(DeviceProgress::WaitingForCdAudio);

@@ -172,14 +172,10 @@ impl Input {
         let request = bytes(self.request_json)?;
         let document = bytes(self.document_json)?;
         let rebuilt = bytes(self.rebuilt)?;
-        // SAFETY: Every span passed the checks above. The two destinations
-        // are exclusive and disjoint from all inputs for this call.
-        let (output, diagnostic) = unsafe {
-            (
-                Output::borrow(output),
-                diagnostic.map(|ptr| Output::borrow(ptr)),
-            )
-        };
+        // SAFETY: The checked output is exclusive and disjoint from the inputs.
+        let output = unsafe { Output::borrow(output) };
+        // SAFETY: The diagnostic and its storage are also separate from output.
+        let diagnostic = diagnostic.map(|ptr| unsafe { Output::borrow(ptr) });
         Ok(Call {
             sources,
             request,

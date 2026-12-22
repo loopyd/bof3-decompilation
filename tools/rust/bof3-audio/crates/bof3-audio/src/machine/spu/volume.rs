@@ -98,22 +98,29 @@ pub struct Volume {
     register: u16,
     level: i16,
     counter: u32,
-    active: bool,
-    model: Option<Model>,
+    sweep: Sweep,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+enum Sweep {
+    #[default]
+    Unconfigured,
+    Idle(Model),
+    Active(Model),
 }
 
 impl Volume {
     pub fn new(model: Model) -> Self {
         Self {
-            model: Some(model),
+            sweep: Sweep::Idle(model),
             ..Self::default()
         }
     }
     pub fn configure(&mut self, model: Model) -> Result<()> {
-        if self.model.is_some() {
+        if !matches!(self.sweep, Sweep::Unconfigured) {
             return Err("SPU volume arithmetic already configured".into());
         }
-        self.model = Some(model);
+        self.sweep = Sweep::Idle(model);
         Ok(())
     }
     pub fn register(&self) -> u16 {
@@ -128,18 +135,29 @@ impl Volume {
     }
     #[cfg(test)]
     pub fn active(&self) -> bool {
-        self.active
+        matches!(self.sweep, Sweep::Active(_))
     }
 
     /// This is the effective register write, after any device-side delay.
     /// Sweep writes retain current gain and restart the rate counter.
     pub fn write(&mut self, raw: u16) -> Result<()> {
-        if raw & 0x8000 != 0 && self.model.is_none() {
-            return Err("SPU volume sweeps require an explicit envelope arithmetic model".into());
-        }
+        self.sweep = match self.sweep {
+            Sweep::Unconfigured if raw & 0x8000 != 0 => {
+                return Err(
+                    "SPU volume sweeps require an explicit envelope arithmetic model".into(),
+                );
+            }
+            Sweep::Unconfigured => Sweep::Unconfigured,
+            Sweep::Idle(model) | Sweep::Active(model) => {
+                if raw & 0x8000 != 0 && raw & 127 != 127 {
+                    Sweep::Active(model)
+                } else {
+                    Sweep::Idle(model)
+                }
+            }
+        };
         self.register = raw;
         self.counter = 0;
-        self.active = raw & 0x8000 != 0 && raw & 127 != 127;
         if raw & 0x8000 == 0 {
             self.level = raw.wrapping_shl(1) as i16;
         }
@@ -152,9 +170,9 @@ impl Volume {
 
     /// One envelope clock, after the caller has used the current gain.
     pub fn tick(&mut self) {
-        if !self.active {
+        let Sweep::Active(model) = self.sweep else {
             return;
-        }
+        };
         let decreasing = self.register & 0x2000 != 0;
         let negative_phase = self.register & 0x1000 != 0;
         let rate = Rate {
@@ -165,7 +183,7 @@ impl Volume {
             frozen: false,
             negative_phase,
         };
-        let (delta, increment) = rate.delta_and_increment(self.level, self.model.unwrap());
+        let (delta, increment) = rate.delta_and_increment(self.level, model);
         self.counter += increment;
         if self.counter & 0x8000 == 0 {
             return;
@@ -178,10 +196,15 @@ impl Volume {
             } else {
                 value.max(0)
             } as i16;
-            self.active = self.level != 0;
+            if self.level == 0 {
+                self.sweep = Sweep::Idle(model);
+            }
         } else {
             self.level = value.clamp(-32768, 32767) as i16;
-            self.active = self.level != if delta < 0 { -32768 } else { 32767 };
+            let limit = if delta < 0 { i16::MIN } else { i16::MAX };
+            if self.level == limit {
+                self.sweep = Sweep::Idle(model);
+            }
         }
     }
 }

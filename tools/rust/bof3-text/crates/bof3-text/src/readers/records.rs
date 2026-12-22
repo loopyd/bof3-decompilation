@@ -83,11 +83,24 @@ pub(crate) fn decode_name(bytes: &[u8], file_offset: usize) -> Result<String> {
         .collect()
 }
 
+fn record_count() -> usize {
+    TABLES.iter().map(|(_, _, count, _)| count).sum()
+}
+
+fn record_address(file_offset: usize) -> Result<u32> {
+    file_offset
+        .checked_sub(0x800)
+        .filter(|&offset| offset <= crate::game::PAYLOAD_SIZE - 12)
+        .and_then(|offset| u32::try_from(offset).ok())
+        .and_then(|offset| LOAD.checked_add(offset))
+        .ok_or_else(|| Error::invalid("name record address outside the GAME payload".into()))
+}
+
 pub fn extract(path: &Path, data: &[u8]) -> Result<Document> {
     if !supports(data) {
         return invalid("unsupported name record layout");
     }
-    let mut names = Vec::new();
+    let mut names = Vec::with_capacity(record_count());
     for &(family, start, count, stride) in TABLES {
         for index in 0..count {
             let file_offset = start + index * stride;
@@ -97,7 +110,7 @@ pub fn extract(path: &Path, data: &[u8]) -> Result<Document> {
                 family: family.into(),
                 index,
                 file_offset,
-                address: LOAD + (file_offset - 0x800) as u32,
+                address: record_address(file_offset)?,
                 capacity: 12,
                 text,
             });
@@ -141,7 +154,7 @@ pub fn parse(bytes: &[u8]) -> Result<Document> {
         if row.index >= count
             || row.file_offset != start + row.index * stride
             || row.capacity != 12
-            || row.address != LOAD + (row.file_offset - 0x800) as u32
+            || row.address != record_address(row.file_offset)?
             || !seen.insert((&row.family, row.index))
         {
             return invalid("unknown or duplicate name record allocation");
@@ -152,7 +165,7 @@ pub fn parse(bytes: &[u8]) -> Result<Document> {
                 .at_rows(None, vec![row.index], Some(row.file_offset))
         })?;
     }
-    if seen.len() != TABLES.iter().map(|(_, _, count, _)| count).sum::<usize>() {
+    if seen.len() != record_count() {
         return invalid("name record document must retain every supported name");
     }
     Ok(document)

@@ -525,35 +525,37 @@ pub fn entries(data: &[u8]) -> Result<Vec<(Entry, &[u8])>> {
             "not an EMI archive (missing MATH_TBL magic)".into(),
         ));
     }
-    let count = u32::from_le_bytes(data[0..4].try_into().unwrap()) as usize;
-    if count == 0 || HEADER_SIZE + count * TOC_ENTRY_SIZE > data.len().min(FIRST_PAYLOAD) {
+    let count = u32::from_le_bytes([data[0], data[1], data[2], data[3]]) as usize;
+    let table = &data[HEADER_SIZE..data.len().min(FIRST_PAYLOAD)];
+    let (rows, _) = table.as_chunks::<TOC_ENTRY_SIZE>();
+    if count == 0 || count > rows.len() {
         return Err(Error::invalid(
             "EMI TOC entry count does not fit the file".into(),
         ));
     }
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(count);
     let mut offset = FIRST_PAYLOAD;
-    for index in 0..count {
-        let at = HEADER_SIZE + index * TOC_ENTRY_SIZE;
-        let size = u32::from_le_bytes(data[at..at + 4].try_into().unwrap()) as usize;
-        let ram_ptr = u32::from_le_bytes(data[at + 4..at + 8].try_into().unwrap());
-        if offset + size > data.len() {
-            return Err(Error::invalid(format!(
-                "EMI entry {index} escapes the archive"
-            )));
-        }
+    for (index, row) in rows[..count].iter().enumerate() {
+        let (words, _) = row.as_chunks::<4>();
+        let size = u32::from_le_bytes(words[0]);
+        let end = offset
+            .checked_add(size as usize)
+            .filter(|&end| end <= data.len())
+            .ok_or_else(|| Error::invalid(format!("EMI entry {index} escapes the archive")))?;
         out.push((
             Entry {
                 index,
                 offset,
-                size: size as u32,
-                ram_ptr,
-                transfer_mode: u16::from_le_bytes(data[at + 12..at + 14].try_into().unwrap()),
-                check_word: u32::from_le_bytes(data[at + 8..at + 12].try_into().unwrap()),
+                size,
+                ram_ptr: u32::from_le_bytes(words[1]),
+                check_word: u32::from_le_bytes(words[2]),
+                transfer_mode: u16::from_le_bytes([row[12], row[13]]),
             },
-            &data[offset..offset + size],
+            &data[offset..end],
         ));
-        offset += size.div_ceil(SECTOR) * SECTOR;
+        offset = end
+            .checked_next_multiple_of(SECTOR)
+            .ok_or_else(|| Error::invalid("EMI sector alignment overflow".into()))?;
     }
     Ok(out)
 }

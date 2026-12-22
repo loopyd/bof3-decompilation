@@ -137,7 +137,7 @@ pub(crate) fn pack(
                 "Fixed key zones, sample rates, sample pitch headers and scale tuning; only root/coarse/fine instrument generators are inverted.",
                 "Equality compares combined note-on cents after integer SF2 quantization; equivalent root/coarse/fine encodings may re-export differently. Every key must match exactly, without nearest-pitch substitution.",
                 "The verified US zero-fine-argument routine ignores the low three shift bits. All 256 centers and 32 shift groups are searched; equivalent bytes minimize distance to original center/shift, then center and shift.",
-                "Candidates reading outside the verified pitch table or requiring zero/unrepresentable SF2 rates are rejected. Game bends, controller changes, initialized runtime and PC/PSX PCM equivalence remain separate obligations.",
+                "Each lookup requires a verified pitch table or the selected US pitch context. Zero and unrepresentable SF2 rates are rejected. Game bends, controller changes and PC/PSX PCM equivalence require separate verification.",
             ],
         },
     })

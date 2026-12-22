@@ -18,7 +18,7 @@ pub mod interconnect;
 pub mod interrupts;
 pub mod kernel;
 pub mod native_queue;
-#[cfg(any(test, feature = "player", feature = "reference"))]
+#[cfg(any(test, feature = "player"))]
 pub mod reference;
 pub mod spu;
 pub mod timers;

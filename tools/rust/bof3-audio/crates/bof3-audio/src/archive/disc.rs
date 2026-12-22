@@ -68,7 +68,7 @@ impl DiscImage {
         &self.files
     }
 
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(any(test, feature = "player"))]
     pub fn read_file(&self, path: &str) -> Result<Vec<u8>> {
         let entry = self
             .files

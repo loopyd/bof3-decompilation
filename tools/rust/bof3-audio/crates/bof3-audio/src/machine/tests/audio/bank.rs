@@ -116,7 +116,7 @@ fn original_bank_transfer_preserves_body_padding_and_uses_bios_interrupts() {
         );
         let wait = execution.call(0x80174598, [1, 0, 0, 0], 100_000).unwrap();
         assert_eq!(wait.result, 1);
-        interrupts += transfer.interrupts + wait.interrupts;
+        interrupts += transfer.details.interrupts + wait.details.interrupts;
     }
     assert!(interrupts > 0);
     let start = slot.spu_base as usize;
@@ -150,8 +150,8 @@ fn original_bank_transfer_preserves_body_padding_and_uses_bios_interrupts() {
     for _ in 0..120 {
         execution.bus.set_vblank(true);
         let tick = execution.call(0x801753dc, [0; 4], 100_000).unwrap();
-        assert_eq!(tick.interrupts, 1);
-        assert_eq!(tick.syscalls, 0);
+        assert_eq!(tick.details.interrupts, 1);
+        assert_eq!(tick.details.syscalls, 0);
         assert_eq!(execution.bus.interrupts().status() & 1, 0);
         execution.bus.set_vblank(false);
         key_on_seen |= execution.bus.read(0x1f801d88, Width::Half).unwrap() != 0
@@ -185,6 +185,7 @@ fn original_bank_transfer_preserves_body_padding_and_uses_bios_interrupts() {
             execution
                 .call(0x801753dc, [0; 4], 100_000)
                 .unwrap()
+                .details
                 .interrupts,
             1
         );
@@ -226,6 +227,7 @@ fn original_bank_transfer_preserves_body_padding_and_uses_bios_interrupts() {
         irqs += execution
             .call(0x801753dc, [0; 4], 100_000)
             .unwrap()
+            .details
             .interrupts;
         let block = execution
             .take_audio_frames()
@@ -249,14 +251,9 @@ fn original_bank_transfer_preserves_body_padding_and_uses_bios_interrupts() {
         irqs += execution
             .call(0x801753dc, [0; 4], 100_000)
             .unwrap()
+            .details
             .interrupts;
-        let block = execution
-            .take_audio_frames()
-            .unwrap()
-            .into_iter()
-            .map(crate::interchange::wave::pcm16)
-            .collect::<Vec<_>>();
-        frames += block.len();
+        frames += execution.take_audio_frames().unwrap().len();
     }
     assert_eq!(irqs, 120);
     assert!(peak > 0);

@@ -1,5 +1,5 @@
 //! Original-file inputs for development comparisons and pending production migrations.
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 use crate::catalog::mapping::Mapping;
 use crate::{
     Result,
@@ -78,7 +78,7 @@ pub(crate) fn read_cue_lookup(ram: &mut Ram) -> Result<[u8; 256]> {
     Ok(lookup)
 }
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub fn read(executable: &Executable) -> Result<Mapping> {
     let profile = Profile::identify(executable)?;
     let mut ram = Ram::from_executable(executable);

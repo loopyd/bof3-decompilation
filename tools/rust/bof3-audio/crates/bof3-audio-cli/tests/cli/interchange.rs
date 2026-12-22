@@ -208,30 +208,41 @@ fn music_export(source: &Path, output: &Path) -> Value {
 }
 #[test]
 #[ignore = "requires BOF3_AUDIO_CORPUS"]
-fn original_song_cli_exports_playable_interchange_and_rejects_unverified_ranges() {
+fn original_song_cli_rebuilds_music_with_initialized_pitch_and_rejects_invalid_overrides() {
     let root = Directory::new();
-    let corpus = PathBuf::from(std::env::var_os("BOF3_AUDIO_CORPUS").unwrap());
-    let source = corpus.join("BIN/BGM/BGM004.EMI");
-    let output = root.0.join("export");
-    let report = music_export(&source, &output);
-    assert!(
-        !report["songs"][0]["sequences"]
-            .as_array()
-            .unwrap()
-            .is_empty()
-    );
-    for file in ["BGM000.EMI", "BGM002.EMI"] {
-        let output = root.0.join(file);
+    let corpus = PathBuf::from(std::env::var_os("BOF3_AUDIO_CORPUS").unwrap()).join("BIN/BGM");
+    let invalid = root.write("invalid-context.json", b"{}");
+    for name in ["BGM000.EMI", "BGM002.EMI", "BGM004.EMI"] {
+        let source = corpus.join(name);
+        let output = root.0.join(name);
+        let report = music_export(&source, &output);
+        assert!(
+            !report["songs"][0]["sequences"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        let packed = root.0.join(format!("{name}-packed"));
+        let report = repack("music", &output, &packed);
+        let archive = &report["archives"][0];
+        assert_eq!(archive["byte_equal"], true);
+        assert_eq!(
+            fs::read(packed.join(archive["path"].as_str().unwrap())).unwrap(),
+            fs::read(&source).unwrap()
+        );
+        let rejected = root.0.join(format!("{name}-invalid"));
         let result = Command::new(env!("CARGO_BIN_EXE_bof3-audio"))
             .args(["extract", "--mode", "music", "--archive"])
-            .arg(corpus.join("BIN/BGM").join(file))
+            .arg(&source)
+            .arg("--pitch-context")
+            .arg(&invalid)
             .args(["--allow-approximations", "--output"])
-            .arg(&output)
+            .arg(&rejected)
             .output()
             .unwrap();
         assert_eq!(result.status.code(), Some(2));
-        assert!(String::from_utf8_lossy(&result.stderr).contains("outside verified pitch table"));
-        assert!(!output.exists());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("missing field"));
+        assert!(!rejected.exists());
     }
 }
 #[path = "../../../bof3-audio/src/tests/support/xa.rs"]

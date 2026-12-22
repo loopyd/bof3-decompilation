@@ -201,7 +201,7 @@ fn original_pitch_inverts_layers_equivalent_encodings_and_rejects_nonrepresentab
         .to_string()
         .contains("no exact VAB")
     );
-    let mut unsupported = desired.soundfont.clone();
+    let mut unsupported = desired.soundfont;
     unsupported.instruments[0].zones[0].scale_tuning = 99;
     assert!(
         pack(

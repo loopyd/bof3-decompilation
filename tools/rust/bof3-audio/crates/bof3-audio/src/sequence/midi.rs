@@ -37,6 +37,7 @@ pub struct Report {
     pub executed_events: usize,
     pub ignored_bend_low_bytes: usize,
     pub tempos: Vec<Tempo>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub mappings: Vec<Mapping>,
     pub limitations: Vec<&'static str>,
 }
@@ -47,7 +48,22 @@ pub struct Translation {
     pub report: Report,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Purpose {
+    Editing,
+    Playback,
+}
+
 pub fn translate(sequence: &Sequence, bytes: &[u8], limits: &Limits) -> Result<Translation> {
+    translate_for(sequence, bytes, limits, Purpose::Editing)
+}
+
+pub(crate) fn translate_for(
+    sequence: &Sequence,
+    bytes: &[u8],
+    limits: &Limits,
+    purpose: Purpose,
+) -> Result<Translation> {
     if sequence.data_bytes != bytes.len() {
         return Err("SEP MIDI: selected sequence byte length does not match header".into());
     }
@@ -86,7 +102,10 @@ pub fn translate(sequence: &Sequence, bytes: &[u8], limits: &Limits) -> Result<T
         ),
     ];
     let mut performance = Vec::new();
-    let mut mappings = Vec::new();
+    let mut mappings = match purpose {
+        Purpose::Editing => Vec::with_capacity(timeline.steps.len()),
+        Purpose::Playback => Vec::new(),
+    };
     let mut tempos = vec![tempo_report(0, sequence.tempo_us)];
     let mut ignored_bend_low_bytes = 0;
     let mut channels = [false; 16];
@@ -98,14 +117,9 @@ pub fn translate(sequence: &Sequence, bytes: &[u8], limits: &Limits) -> Result<T
                 channel(step.status, vec![key, velocity])
             }
             Kind::Controller {
-                controller: 7 | 10,
+                controller: controller @ (7 | 10),
                 value,
-            } => {
-                let Kind::Controller { controller, .. } = step.kind else {
-                    unreachable!()
-                };
-                channel(step.status, vec![controller, value])
-            }
+            } => channel(step.status, vec![controller, value]),
             Kind::Controller { controller, value } => {
                 // The timeline already validated loop semantics. Keep their
                 // source association as text markers, never standard NRPNs.
@@ -137,12 +151,14 @@ pub fn translate(sequence: &Sequence, bytes: &[u8], limits: &Limits) -> Result<T
         } else {
             &mut performance
         };
-        mappings.push(Mapping {
-            step: index,
-            source_cursor: step.source_cursor,
-            track,
-            event: events.len(),
-        });
+        if purpose == Purpose::Editing {
+            mappings.push(Mapping {
+                step: index,
+                source_cursor: step.source_cursor,
+                track,
+                event: events.len(),
+            });
+        }
         events.push(event(step.tick, message));
     }
     // A chosen finite inspection boundary must release notes, including when an

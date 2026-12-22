@@ -252,7 +252,7 @@ fn original_pitch_context_binds_every_key_without_changing_source_identities() {
 
 #[test]
 #[ignore = "requires BOF3_AUDIO_EXE and BOF3_AUDIO_CORPUS; static SF2 gain/reverb approximation, not full playback acceptance"]
-fn corpus_binding_reports_supported_structure_and_rejects_unmapped_contexts() {
+fn corpus_binding_checks_initialized_pitch_and_rejects_zero_steps_without_opt_in() {
     use crate::{
         archive::MediaImage, catalog::loader, catalog::model::AssetData, catalog::model::Catalog,
         machine::image::executable::Executable,
@@ -262,7 +262,11 @@ fn corpus_binding_reports_supported_structure_and_rejects_unmapped_contexts() {
     let exe =
         Executable::from_bytes(std::fs::read(std::env::var_os("BOF3_AUDIO_EXE").unwrap()).unwrap())
             .unwrap();
-    let mut reference = crate::machine::reference::tuning::from_executable(&exe).unwrap();
+    let mut reference = crate::voice::tuning::Reference::from_driver(
+        &crate::machine::driver::Image::embedded().unwrap(),
+        None,
+    )
+    .unwrap();
     let mut catalog = Catalog::read(Some(&root), &[]).unwrap();
     loader::resolve(
         &mut catalog,
@@ -271,7 +275,7 @@ fn corpus_binding_reports_supported_structure_and_rejects_unmapped_contexts() {
     .unwrap();
     let mut fits = BTreeMap::new();
     let mut accepted = 0;
-    let mut rejected = BTreeMap::<String, usize>::new();
+    let mut zero_step_banks = 0;
     let mut zones = 0;
     let mut silent_tones = 0;
     let mut silent_banks = 0;
@@ -286,7 +290,7 @@ fn corpus_binding_reports_supported_structure_and_rejects_unmapped_contexts() {
         send_tenths_percent: 1000,
         provenance: "Corpus inspection: full SF2 send for enabled tones; game reverb preset/depth and PCM equivalence remain unverified".into(),
     });
-    'banks: for asset in &catalog.assets {
+    for asset in &catalog.assets {
         let AssetData::Bank {
             content, metadata, ..
         } = &asset.data
@@ -325,18 +329,13 @@ fn corpus_binding_reports_supported_structure_and_rejects_unmapped_contexts() {
                         .unwrap(),
                     );
                 }
-                let gain = match Gain::from_bank(
+                let gain = Gain::from_bank(
                     metadata,
                     program,
                     tone,
                     crate::soundfont::gain::Model::SpecificationScale,
-                ) {
-                    Ok(gain) => gain,
-                    Err(_) => {
-                        *rejected.entry("gain_range".into()).or_default() += 1;
-                        continue 'banks;
-                    }
-                };
+                )
+                .unwrap();
                 contexts.push(
                     ToneContext::from_reference(
                         &mut reference,
@@ -476,33 +475,22 @@ fn corpus_binding_reports_supported_structure_and_rejects_unmapped_contexts() {
             }
             Err(error) => {
                 let message = error.to_string();
-                let category = if message.contains("mode") {
-                    "mode"
-                } else if message.contains("pitch table") {
-                    "pitch table"
-                } else if message.contains("zero SPU") {
-                    "zero pitch"
-                } else if message.contains("tuning exceeds supported generator range") {
-                    "tuning range"
-                } else if message.contains("empty allocation") {
-                    "empty referenced sample"
-                } else if message.contains("invalid sample reference") {
-                    "invalid sample reference"
-                } else {
-                    panic!("{}: unexpected binding rejection: {message}", asset.id)
-                };
-                *rejected.entry(category.into()).or_default() += 1;
+                assert!(message.contains("zero SPU"), "{}: {message}", asset.id);
+                assert!(
+                    contexts
+                        .iter()
+                        .flat_map(|context| &context.tuning)
+                        .any(|row| row.effective_step == 0)
+                );
+                zero_step_banks += 1;
             }
         }
     }
-    assert_eq!(accepted + rejected.values().sum::<usize>(), 1020);
+    assert_eq!(accepted + zero_step_banks, 1020);
     assert_eq!((accepted, zones), (842, 15095));
-    assert_eq!(
-        rejected,
-        BTreeMap::from([("pitch table".into(), 137), ("zero pitch".into(), 41),])
-    );
+    assert_eq!(zero_step_banks, 178);
     eprintln!(
-        "Corpus bank binding with static game gain fits and explicit full reverb send: {accepted} structurally accepted banks / {zones} zones; rejected={rejected:?}. Dynamic controls, reverb fidelity, rejected contexts and full bank/song acceptance remain unverified."
+        "Corpus bank binding with static game gain fits and explicit full reverb send: {accepted} structurally accepted banks / {zones} zones; zero-step banks={zero_step_banks}. Dynamic controls, reverb fidelity, rejected contexts and full bank/song acceptance remain unverified."
     );
     eprintln!(
         "Explicit silent playback: {silent_tones} tones in {silent_banks} banks; original PCM preserved and checked through consumer sample data."

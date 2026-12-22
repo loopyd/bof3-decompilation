@@ -138,7 +138,7 @@ impl Decoder {
         self.scratch.clear();
         self.scratch.try_reserve_exact(samples)?;
         let playback = player.playback();
-        if let Err(cause) = playback.append(requested, &mut self.scratch, &mut |_| Ok(())) {
+        if let Err(cause) = playback.append(requested, &mut self.scratch) {
             self.player = None;
             return Err(context(&self.prepared.source, cause));
         }
@@ -190,7 +190,7 @@ impl Decoder {
             let samples = block_samples(count)?;
             self.scratch.try_reserve_exact(samples)?;
             playback
-                .append(count, &mut self.scratch, &mut |_| Ok(()))
+                .append(count, &mut self.scratch)
                 .map_err(|e| context(&self.prepared.source, e))?;
             if self.scratch.len() != samples {
                 return Err(self.invalid_seek(frame, playback.end().unwrap_or(limit)));

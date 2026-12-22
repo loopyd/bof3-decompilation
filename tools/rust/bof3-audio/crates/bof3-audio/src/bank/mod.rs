@@ -69,7 +69,8 @@ impl Bank {
         if bytes.len() < 0x820 || bytes[..4] != *b"pBAV" {
             return Err("VAB: missing header or invalid magic".into());
         }
-        let version = le32(bytes, 4);
+        let (words, _) = bytes.as_chunks::<4>();
+        let version = u32::from_le_bytes(words[1]);
         if version != 7 {
             return Err(format!(
                 "VAB: unsupported version {version}; verified BOF3 layout requires version 7"
@@ -176,8 +177,8 @@ impl Bank {
         }
         Ok(Self {
             version,
-            header_id: le32(bytes, 8),
-            declared_file_bytes: le32(bytes, 12),
+            header_id: u32::from_le_bytes(words[2]),
+            declared_file_bytes: u32::from_le_bytes(words[3]),
             declared_programs,
             declared_tones,
             declared_samples,
@@ -193,8 +194,4 @@ impl Bank {
 
 fn le16(bytes: &[u8], at: usize) -> u16 {
     u16::from_le_bytes([bytes[at], bytes[at + 1]])
-}
-
-fn le32(bytes: &[u8], at: usize) -> u32 {
-    u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap())
 }

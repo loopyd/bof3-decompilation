@@ -1,6 +1,3 @@
-//! Shared read-only original-runtime evidence for development probes.
-#[cfg(feature = "reference")]
-use crate::machine::execution::Execution;
 use crate::{
     Result,
     driver::closure,
@@ -29,11 +26,6 @@ impl Trace {
     /// Separate host-directed calls so they cannot create inferred re-entry edges.
     pub fn begin_call(&mut self) {
         self.previous = None;
-    }
-
-    #[cfg(feature = "reference")]
-    pub fn observe(&mut self, exe: &Executable, stage: &str, e: &Execution) -> Result<()> {
-        self.observe_cpu(exe, stage, &e.cpu, &e.bus)
     }
 
     /// Observe a supplied pre-execution boundary without changing CPU or bus.

@@ -12,7 +12,6 @@ use crate::machine::cd::drive::Drive;
 use crate::machine::cd::host;
 use crate::machine::cd::media::Media;
 use crate::machine::cpu::Cpu;
-use crate::machine::execution::Call;
 use crate::machine::execution::Execution;
 use crate::machine::image::executable::ram_offset;
 use crate::machine::image::firmware;
@@ -36,13 +35,7 @@ const EXCEPTION_VECTOR: u32 = 0x8000_0080;
 
 pub struct Started {
     pub execution: Execution,
-    pub initialization: Call,
     pub evidence: Evidence,
-}
-
-pub struct CdStarted {
-    pub services: Started,
-    pub initialization: Call,
 }
 
 impl Image {
@@ -71,8 +64,7 @@ impl Image {
         drive: Drive,
         media: Option<Media>,
         configure: &mut impl FnMut(&mut Execution) -> Result<()>,
-        observer: &mut impl FnMut(&Execution) -> Result<()>,
-    ) -> Result<CdStarted> {
+    ) -> Result<Started> {
         let initialize = self.entry("audio_cd_initialize")?;
         let mut context = Some((drive, media));
         let mut services = self.start_scheduled(
@@ -91,29 +83,16 @@ impl Image {
                 }
                 configure(execution)
             },
-            observer,
+            &mut |_| Ok(()),
             &mut |_, progress| progress.require_ready(),
         )?;
-        let execution = &mut services.execution;
-        let initialization =
-            execution.call_observed(initialize, [1, 0, 0, 0], 3_000_000, observer)?;
+        let initialization = services
+            .execution
+            .call(initialize, [1, 0, 0, 0], 3_000_000)?;
         if initialization.result != 1 {
             return Err("owned driver: CD initialization did not succeed".into());
         }
-        Ok(CdStarted {
-            services,
-            initialization,
-        })
-    }
-
-    /// Execute the owned ROM from CPU reset and zeroed RAM. Guest instructions
-    /// load the image and select stacks, GP and status. Audio initialization
-    /// remains a subsequent call.
-    #[cfg(feature = "reference")]
-    pub fn start(&self, observer: &mut impl FnMut(&Execution) -> Result<()>) -> Result<Started> {
-        self.start_scheduled(&mut |_| Ok(()), observer, &mut |_, progress| {
-            progress.require_ready()
-        })
+        Ok(services)
     }
 
     /// Configure owned devices before the first startup instruction. The supplied
@@ -265,7 +244,6 @@ impl Image {
         }
         Ok(Started {
             execution,
-            initialization,
             evidence: self.evidence().clone(),
         })
     }

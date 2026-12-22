@@ -83,8 +83,7 @@ fn game_cues_preserve_ordered_layers_program_selection_and_silent_samples() -> R
                 p.execution
                     .take_audio_frames()?
                     .into_iter()
-                    .map(crate::interchange::wave::pcm16)
-                    .collect::<Vec<_>>(),
+                    .map(crate::interchange::wave::pcm16),
             );
         }
         assert_eq!(

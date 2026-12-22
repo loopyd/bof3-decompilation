@@ -282,9 +282,11 @@ impl Codec {
             {
                 return invalid(format!("invalid Shift-JIS digit at {file_offset:#x}"));
             }
-            return Ok(char::from_u32('０' as u32 + u32::from(bytes[1] - 0x4f))
-                .unwrap()
-                .to_string());
+            return char::from_u32(u32::from('０') + u32::from(bytes[1] - 0x4f))
+                .map(|digit| digit.to_string())
+                .ok_or_else(|| {
+                    Error::invalid(format!("invalid Shift-JIS digit at {file_offset:#x}"))
+                });
         }
         if self == Self::AsciiCreditsLiteral {
             let text =
@@ -574,7 +576,9 @@ fn decode_title(bytes: &[u8], file_offset: usize) -> Result<String> {
                 ));
             }
         };
-        text.push(char::from_u32(scalar).unwrap());
+        text.push(char::from_u32(scalar).ok_or_else(|| {
+            Error::invalid(format!("invalid Shift-JIS title at {file_offset:#x}"))
+        })?);
     }
     encode_title(&text, 64)?;
     Ok(text)
@@ -619,7 +623,8 @@ fn decimal_format_size(text: &str, arguments: &[usize], max_width: usize) -> Res
         }
         let width = match bytes.peek().copied() {
             Some(byte @ b'1'..=b'9') if usize::from(byte - b'0') <= max_width => {
-                usize::from(bytes.next().unwrap() - b'0')
+                bytes.next();
+                usize::from(byte - b'0')
             }
             _ if !padded => 0,
             _ => {
@@ -721,7 +726,7 @@ fn encode_uppercase_glyphs(text: &str, capacity: usize) -> Result<Vec<u8>> {
         .ok_or_else(|| Error::invalid("uppercase glyph text must end with {nul}".into()))?;
     let mut bytes = Vec::new();
     let mut nonblank = 0;
-    while !text.is_empty() {
+    while let Some(character) = text.chars().next() {
         let byte = if let Some(tail) = text.strip_prefix("{byte(0x") {
             let (byte, remaining) = glyph_operand(tail)?;
 
@@ -733,7 +738,6 @@ fn encode_uppercase_glyphs(text: &str, capacity: usize) -> Result<Vec<u8>> {
             text = remaining;
             byte
         } else {
-            let character = text.chars().next().unwrap();
             let byte = uppercase_glyph_byte(character).ok_or_else(|| {
                 Error::invalid("uppercase glyph text requires A-Z, !, spaces or byte tokens".into())
             })?;
@@ -810,7 +814,7 @@ fn raw_glyph(codec: Codec, byte: u8) -> bool {
 
 fn encode_glyphs(codec: Codec, mut text: &str, capacity: usize) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    while !text.is_empty() {
+    while let Some(character) = text.chars().next() {
         if let Some(tail) = text.strip_prefix("{byte(0x") {
             let (byte, remaining) = glyph_operand(tail)?;
             if !raw_glyph(codec, byte) {
@@ -829,7 +833,6 @@ fn encode_glyphs(codec: Codec, mut text: &str, capacity: usize) -> Result<Vec<u8
             bytes.extend_from_slice(&[0x15, operand]);
             text = remaining;
         } else {
-            let character = text.chars().next().unwrap();
             bytes.push(literal_byte(character).ok_or_else(|| {
                 Error::invalid(format!("unsupported inline glyph character {character:?}"))
             })?);

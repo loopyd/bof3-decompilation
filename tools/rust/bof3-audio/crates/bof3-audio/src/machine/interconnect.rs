@@ -5,7 +5,7 @@ mod mapped;
 mod memory;
 mod producer;
 mod scheduler;
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 use super::image::executable::Executable;
 use super::{
     bus::{Bus, BusError, Ram, Width},
@@ -28,7 +28,7 @@ pub struct Interconnect {
     cache: cache::Cache,
     memory_control: memory::Control,
     post_status: Option<u8>,
-    diagnostic: Option<super::console::Console>,
+    diagnostic_bytes_left: Option<usize>,
     ram: Ram,
     firmware: Option<Firmware>,
     pub(crate) inputs: Option<super::inputs::Inputs>,
@@ -45,6 +45,7 @@ pub struct Interconnect {
     reference_timers: Option<super::timers::reference::Counters>,
     gpu_status: Option<super::gpu_status::Status>,
     spu_transfer: SpuTransfer,
+    #[cfg(test)]
     dma_observation: Option<super::dma::Observation>,
     spu_voices: Option<ports::Ports>,
     spu_readback: Option<Readback>,
@@ -70,7 +71,7 @@ impl Interconnect {
             cache: cache::Cache::default(),
             memory_control: memory::Control::default(),
             post_status: None,
-            diagnostic: None,
+            diagnostic_bytes_left: None,
             ram,
             firmware: None,
             inputs: None,
@@ -87,6 +88,7 @@ impl Interconnect {
             reference_timers: None,
             gpu_status: None,
             spu_transfer: SpuTransfer::default(),
+            #[cfg(test)]
             dma_observation: None,
             spu_voices: None,
             spu_readback: None,
@@ -100,12 +102,14 @@ impl Interconnect {
         }
     }
 
-    /// Capture guest byte writes to the PCSX-Redux debug-character port.
     pub fn configure_diagnostic_output(&mut self, capacity: usize) -> crate::Result<()> {
-        if self.diagnostic.is_some() {
+        if self.diagnostic_bytes_left.is_some() {
             return Err("diagnostic output is already configured".into());
         }
-        self.diagnostic = Some(super::console::Console::new(capacity)?);
+        if !(1..=1024 * 1024).contains(&capacity) {
+            return Err("diagnostic capacity must be 1..=1048576 bytes".into());
+        }
+        self.diagnostic_bytes_left = Some(capacity);
         Ok(())
     }
 
@@ -148,13 +152,13 @@ impl Interconnect {
     pub fn ram(&self) -> &Ram {
         &self.ram
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub(crate) fn load_executable(&mut self, executable: &Executable) -> crate::Result<()> {
         self.ram.load_executable(executable)
     }
     /// Last external POST display write, absent until the ROM writes it.
     /// This diagnostic sink has no CPU-readable register or interrupt effect.
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn post_status(&self) -> Option<u8> {
         self.post_status
     }
@@ -534,7 +538,7 @@ impl Interconnect {
         let from_ram = channel.reads_ram();
         for halfword in 0..words * 2 {
             let at = physical + halfword * 2;
-            let value = if from_ram {
+            let _value = if from_ram {
                 let value = self.ram.read(at, Width::Half)? as u16;
                 self.spu_transfer.write_halfword(value)?;
                 value
@@ -543,13 +547,14 @@ impl Interconnect {
                 self.ram.write(at, Width::Half, u32::from(value))?;
                 value
             };
+            #[cfg(test)]
             if let Some(observation) = &mut self.dma_observation {
                 observation.record(super::dma::RamAccess {
                     channel: 4,
                     width: Width::Half,
                     address: address + halfword * 2,
                     physical_address: at,
-                    value: u32::from(value),
+                    value: u32::from(_value),
                     from_ram,
                 });
             }

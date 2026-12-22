@@ -158,11 +158,15 @@ impl Interconnect {
 
     fn continue_device_dispatch(&mut self) -> Result<DeviceProgress> {
         let cycle = self.scheduler.cycle;
-        while self.scheduler.dispatch.as_ref().unwrap().next < ORDER.len() {
-            let dispatch = self.scheduler.dispatch.as_mut().unwrap();
+        loop {
+            let dispatch = self
+                .scheduler
+                .dispatch
+                .as_mut()
+                .ok_or("missing device dispatch")?;
             let index = dispatch.next;
+            let Some(&slot) = ORDER.get(index) else { break };
             dispatch.next += 1;
-            let slot = ORDER[index];
             let was_pending = dispatch.pending[index];
             if !was_pending || self.scheduler.deadlines[slot as usize].target > cycle {
                 continue;

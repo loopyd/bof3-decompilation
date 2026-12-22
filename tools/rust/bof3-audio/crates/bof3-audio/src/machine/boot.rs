@@ -1,7 +1,7 @@
 //! Original BIOS execution to PCSX-Redux's PS-X EXE shell-load handoff.
 //! This prepares kernel RAM and the reference interpreter's NTSC phase.
 //! Game sound initialization and complete device clocks remain separate.
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 use super::{
     bus::Ram,
     cpu::{Cpu, FaultKind},
@@ -10,18 +10,18 @@ use super::{
     image::profile::Profile,
     interconnect::Interconnect,
 };
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 use crate::{Result, digest::sha256_hex};
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 use serde::Serialize;
 
 pub(crate) mod timing;
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub const SHELL_ENTRY: u32 = 0x8003_0000;
 
 #[derive(Debug, Serialize)]
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub struct Evidence {
     pub bios_sha256: String,
     pub executable_sha256: String,
@@ -37,7 +37,7 @@ pub struct Evidence {
     pub global_pointer: u32,
 }
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub struct Machine {
     pub cpu: Cpu,
     pub bus: Interconnect,
@@ -51,7 +51,7 @@ pub struct Machine {
 /// UI::shellReached + BinaryLoader::loadPSEXE. That path does not set GP, clear
 /// BSS, reset devices, or execute the shell. FastBoot's separate display-enable
 /// write is not part of this EXE-load path. No BIOS calls are HLE-intercepted.
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 pub fn load_us(firmware: Image, executable: &Executable, transition_limit: u64) -> Result<Machine> {
     if firmware.sha256() != US_SHA256 {
         return Err("unsupported BIOS for shell handoff; US SCPH-5501 SHA-256 required".into());

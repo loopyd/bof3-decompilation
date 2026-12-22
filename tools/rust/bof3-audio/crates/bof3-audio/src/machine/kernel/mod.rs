@@ -5,7 +5,7 @@
 use crate::Result;
 use crate::machine::bus::Bus;
 use crate::machine::bus::Width;
-use crate::machine::console::Console;
+use crate::machine::console;
 use crate::machine::cpu::Cpu;
 #[cfg(test)]
 use crate::machine::cpu::Fault;
@@ -31,7 +31,6 @@ const SAVED: [usize; 12] = [31, 29, 30, 16, 17, 18, 19, 20, 21, 22, 23, 28];
 
 #[derive(Clone, Debug)]
 pub struct Kernel {
-    console: Option<Console>,
     entry_hook: EntryHook,
     pad_auto_ack: PadFlag,
     counter_auto_ack: CounterFlags,
@@ -76,7 +75,6 @@ struct SuspendedWait {
 impl Default for Kernel {
     fn default() -> Self {
         Self {
-            console: None,
             entry_hook: EntryHook::Functional(None),
             pad_auto_ack: PadFlag::Functional(1),
             counter_auto_ack: CounterFlags::Functional([1; 4]),
@@ -238,12 +236,6 @@ impl CounterFlags {
 }
 
 impl Kernel {
-    /// Formatter bytes, without host output or device newline translation.
-    #[cfg(feature = "reference")]
-    pub fn console_output(&self) -> Option<&[u8]> {
-        self.console.as_ref().map(Console::bytes)
-    }
-
     /// Bind four initialized guest acknowledgement words, ordered timer 0, timer
     /// 1, timer 2, VBlank. ChangeClearRCnt exchanges these live RAM words. Guest
     /// handlers execute as ordinary ExCB targets and read the same allocation.
@@ -398,10 +390,10 @@ impl Kernel {
                 .read(bus, incoming.register(4) as usize)?;
         }
         if cpu.pc() == binding.puts {
-            Console::new(1024 * 1024)?.puts(&incoming, bus)?;
+            console::validate_puts(&incoming, bus)?;
         }
         if cpu.pc() == binding.printf {
-            Console::new(1024 * 1024)?.printf(&incoming, bus)?;
+            console::validate_printf(&incoming, bus)?;
             let stack = incoming.register(29);
             if stack & 7 != 0 {
                 return Err("owned diagnostic printf requires an aligned frame".into());
@@ -791,6 +783,9 @@ impl Kernel {
         bus: &mut impl Bus,
         next: usize,
     ) -> Result<Option<u32>> {
+        let (_, flags) = self
+            .generic_handler
+            .ok_or("missing BIOS generic interrupt handler")?;
         const SOURCES: [(u32, u32); 11] = [
             (2, 3),
             (9, 9),
@@ -823,7 +818,6 @@ impl Kernel {
                 return Ok(callback);
             }
         }
-        let flags = self.generic_handler.unwrap().1;
         let mut clear = 0;
         for bit in 0..11 {
             if bus.read(flags + bit * 4, Width::Word)? != 0 {
@@ -880,8 +874,7 @@ impl Kernel {
         self.suspend_wait(suspended);
         cpu.set_register(28, environment.global_pointer);
         cpu.set_register(30, environment.stack_top);
-        self.exception_calls = Some(calls);
-        let callback = self.exception_calls.as_mut().unwrap().advance(cpu, bus)?;
+        let callback = self.exception_calls.insert(calls).advance(cpu, bus)?;
         self.exception_progress(cpu, bus, callback)
     }
 
@@ -926,6 +919,13 @@ impl Kernel {
         }
     }
 
+    fn resume_exception(&mut self, cpu: &mut Cpu, bus: &mut impl Bus) -> Result<Option<u32>> {
+        self.exception_calls
+            .as_mut()
+            .ok_or("BIOS exception without continuation")?
+            .resume(cpu, bus)
+    }
+
     fn exception_progress(
         &mut self,
         cpu: &mut Cpu,
@@ -944,7 +944,7 @@ impl Kernel {
                 if let Some(call) = self.syscall_progress(cpu, bus)? {
                     return Ok(call);
                 }
-                callback = self.exception_calls.as_mut().unwrap().resume(cpu, bus)?;
+                callback = self.resume_exception(cpu, bus)?;
                 continue;
             }
             if self
@@ -954,7 +954,7 @@ impl Kernel {
                 if let Some(event) = self.generic_progress(cpu, bus, 0)? {
                     return Ok(Call::new("GenericInterruptEvent", false, Some(event)));
                 }
-                callback = self.exception_calls.as_mut().unwrap().resume(cpu, bus)?;
+                callback = self.resume_exception(cpu, bus)?;
                 continue;
             }
             let Some((index, acknowledge)) = self.counter_action(target) else {
@@ -987,7 +987,7 @@ impl Kernel {
                 self.exception_delivery = None;
                 cpu.set_register(2, 1);
             }
-            callback = self.exception_calls.as_mut().unwrap().resume(cpu, bus)?;
+            callback = self.resume_exception(cpu, bus)?;
         }
         if callback.is_none() {
             if let Some(address) = self.entry_hook.read(bus)? {
@@ -1267,23 +1267,7 @@ impl Kernel {
         let mut destination = cpu.register(31);
         let mut waiting = false;
         let name = match (vector, service) {
-            (0xa0, 0x3f) => {
-                let count = self
-                    .console
-                    .as_mut()
-                    .ok_or("diagnostic console is not configured")?
-                    .printf(cpu, bus)?;
-                cpu.set_register(2, count);
-                "printf"
-            }
-            (0xb0, 0x3f) => {
-                self.console
-                    .as_mut()
-                    .ok_or("diagnostic console is not configured")?
-                    .puts(cpu, bus)?;
-                // The owned diagnostic ABI preserves V0; its callers discard it.
-                "puts"
-            }
+            (0xa0 | 0xb0, 0x3f) => return Err("diagnostic console is not configured".into()),
             (0xb0, 0x18) => {
                 let entry = self
                     .exception_reset

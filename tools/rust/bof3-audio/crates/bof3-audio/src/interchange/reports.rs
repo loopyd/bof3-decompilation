@@ -3,8 +3,8 @@ pub use crate::{
     archive::packing::ArchiveReport,
     bank::{extraction::Selection as SelectedBank, packing::Report as SampleReport},
     music::{
-        document::{SequenceReport, SongReport},
         packing::{Report as MusicPack, SongReport as SongEdit},
+        song::{SequenceReport, SongReport},
     },
     packing::{BankReport, Report as BankPack},
     sequence::{
@@ -37,4 +37,6 @@ pub use crate::soundfont::packing::{
     sample::{AllocationReport, SampleReport as SampleEdit},
     tone::ToneReport as ToneEdit,
 };
-pub use crate::voice::tuning::{KeyTuning, Lookup, LookupRegion, Parameters as TuningParameters};
+pub use crate::voice::tuning::{
+    KeyTuning, Lookup, LookupRegion, Parameters as TuningParameters, PitchState,
+};

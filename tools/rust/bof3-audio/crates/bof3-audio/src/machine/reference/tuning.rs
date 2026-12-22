@@ -1,10 +1,14 @@
 //! Original EXE/RAM pitch evaluation and frozen-context conversion for development.
+#[cfg(feature = "player")]
+use crate::voice::tuning::FrozenPitchContext;
+#[cfg(test)]
+use crate::voice::tuning::{Bindings, Reference, validate_tables};
 use crate::{
     Result,
     machine::{bus::Ram, image::executable::Executable, image::profile::Profile},
-    voice::tuning::{Bindings, Reference, validate_tables},
 };
 
+#[cfg(test)]
 pub fn from_executable(exe: &Executable) -> Result<Reference> {
     let profile = Profile::identify(exe)?;
     let ram = Ram::from_executable(exe);
@@ -17,16 +21,12 @@ pub fn from_executable(exe: &Executable) -> Result<Reference> {
         lookup_range: exe.header().load_address
             ..exe.header().load_address + exe.header().text_size as u32,
         source_base: exe.header().load_address,
-        state: "isolated_executable",
     };
-    Reference::new(profile, ram, bindings)
+    Reference::new(profile, ram, bindings, None)
 }
 
-#[cfg(feature = "reference")]
-use crate::voice::tuning::FrozenPitchContext;
-
 /// Check original code/table identity before exporting only the 86-byte gap.
-#[cfg(feature = "reference")]
+#[cfg(feature = "player")]
 pub fn frozen_context(exe: &Executable, runtime_ram: &[u8]) -> Result<FrozenPitchContext> {
     let profile = Profile::identify(exe)?;
     if runtime_ram.len() != 2 * 1024 * 1024 {

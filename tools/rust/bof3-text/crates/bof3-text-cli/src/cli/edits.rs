@@ -202,7 +202,7 @@ pub(super) fn run_validate(cli: &Cli, path: &Path, commands: bool) -> Result<()>
     if cli.json {
         let value = serde_json::json!({
             "document": archive_label(path),
-            "source": document.source.to_string(),
+            "source": document.source,
             "class": document.layout.class(),
             "fingerprint": document.fingerprint,
             "banks": document.banks,
@@ -326,7 +326,7 @@ pub(super) fn run_pack(
                 println!(
                     "{}",
                     serde_json::to_string_pretty(&serde_json::json!({
-                        "source": document.source.to_string(),
+                        "source": document.source,
                         "extent": {"offset": extent.offset, "length": extent.length},
                         "output": archive_label(output),
                         "bytes": packed.len(),

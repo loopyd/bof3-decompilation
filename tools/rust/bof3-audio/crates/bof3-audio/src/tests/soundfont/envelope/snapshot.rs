@@ -157,7 +157,7 @@ fn stopped_key_edits_reject_activation_reassignment_and_nonzero_held_samples() {
 
 #[test]
 fn opt_in_does_not_accept_unverified_lookup_or_nonzero_held_pcm() {
-    use crate::{voice::tuning::Lookup, voice::tuning::LookupRegion};
+    use crate::voice::tuning::{Lookup, LookupRegion, PitchState};
     let (header, body, mut contexts, options) = fixture();
     for nibble in [7, 8] {
         let mut nonzero = body.clone();
@@ -175,14 +175,14 @@ fn opt_in_does_not_accept_unverified_lookup_or_nonzero_held_pcm() {
         source_file_offset: 0xee440,
         value: 5,
         region: LookupRegion::AdjacentData,
-        execution_state: "synthetic unverified lookup",
+        execution_state: PitchState::IsolatedExecutable,
     });
     assert!(binding::bind(common::identity(), &header, &body, &contexts, &options).is_err());
 }
 
 #[test]
 #[ignore = "requires BOF3_AUDIO_EXE and BOF3_AUDIO_CORPUS"]
-fn corpus_stopped_note_approximation_preserves_all_constructible_bank_bytes() {
+fn corpus_stopped_note_approximation_checks_every_bank_with_initialized_pitch() {
     use crate::{
         archive::MediaImage, catalog::loader, catalog::model::AssetData, catalog::model::Catalog,
         machine::image::executable::Executable, machine::spu::voice::envelope::Model,
@@ -198,7 +198,11 @@ fn corpus_stopped_note_approximation_preserves_all_constructible_bank_bytes() {
     let exe =
         Executable::from_bytes(fs::read(std::env::var_os("BOF3_AUDIO_EXE").unwrap()).unwrap())
             .unwrap();
-    let mut reference = crate::machine::reference::tuning::from_executable(&exe).unwrap();
+    let mut reference = crate::voice::tuning::Reference::from_driver(
+        &crate::machine::driver::Image::embedded().unwrap(),
+        None,
+    )
+    .unwrap();
     let mut catalog = Catalog::read(Some(&root), &[]).unwrap();
     loader::resolve(
         &mut catalog,
@@ -214,9 +218,9 @@ fn corpus_stopped_note_approximation_preserves_all_constructible_bank_bytes() {
         provenance: "explicit dry corpus inspection".into(),
     });
     let mut accepted = 0;
+    let mut outside_body = 0;
     let mut stopped_keys = 0;
     let mut stopped_banks = BTreeSet::new();
-    let mut failures = BTreeMap::new();
     for asset in &catalog.assets {
         let AssetData::Bank {
             metadata, content, ..
@@ -276,7 +280,7 @@ fn corpus_stopped_note_approximation_preserves_all_constructible_bank_bytes() {
                 );
             }
         }
-        let bound = match binding::bind(
+        let result = binding::bind(
             binding::Identity {
                 source: asset.source.clone(),
                 header_entry: asset.entry.unwrap(),
@@ -287,18 +291,21 @@ fn corpus_stopped_note_approximation_preserves_all_constructible_bank_bytes() {
             body,
             &contexts,
             &options,
-        ) {
-            Ok(bound) => bound,
-            Err(error) => {
-                assert!(
-                    error.to_string().contains("pitch table"),
-                    "{}: {error}",
-                    asset.id
-                );
-                *failures.entry("pitch table").or_insert(0usize) += 1;
-                continue;
-            }
-        };
+        );
+        if asset.id == "BIN/BPLCHAR/DRG04_00.EMI#entry=0" {
+            let error = result
+                .err()
+                .expect("sample 3 starts past the two declared allocations");
+            assert!(
+                error
+                    .to_string()
+                    .contains("program 2 tone 0: invalid sample reference 3"),
+                "{error}"
+            );
+            outside_body += 1;
+            continue;
+        }
+        let bound = result.unwrap_or_else(|error| panic!("{}: {error}", asset.id));
         let count = bound
             .report
             .tones
@@ -316,13 +323,8 @@ fn corpus_stopped_note_approximation_preserves_all_constructible_bank_bytes() {
         assert_eq!(packed.body, body, "{}", asset.id);
         accepted += 1;
     }
-    eprintln!(
-        "Stopped corpus: accepted={accepted}, keys={stopped_keys}, banks={stopped_banks:?}, failures={failures:?}"
-    );
-    assert_eq!(accepted, 843);
-    assert_eq!(failures, BTreeMap::from([("pitch table", 177)]));
-    assert_eq!(stopped_keys, 4);
-    assert_eq!(stopped_banks.len(), 1);
+    assert_eq!((accepted, outside_body), (1019, 1));
+    assert_eq!((stopped_keys, stopped_banks.len()), (3219, 177));
 }
 
 fn source_archive() -> emi_ex_v2::image::ArchiveImage {

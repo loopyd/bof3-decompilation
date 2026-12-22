@@ -149,7 +149,7 @@ fn rejects_cross_track_reordering_forced_jump_delay_and_stale_termination() {
         .unwrap()
         .to_string();
     assert!(error.contains("execution order reversed"), "{error}");
-    let mut edited = baseline.midi.clone();
+    let mut edited = baseline.midi;
     scale(&mut edited, 2);
     edited.tracks[0].events.last_mut().unwrap().tick += 1;
     let error = editing::rebuild_entry(&original, &[(0, &edited)], &Options::default())

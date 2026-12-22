@@ -317,7 +317,7 @@ fn conflicts_and_unsupported_edits_leave_no_output() {
     let midi_path = folder.join("sequence-000.mid");
     let bytes = fs::read(&midi_path).unwrap();
     let source = Midi::from_bytes(&bytes).unwrap();
-    let mut midi = source.clone();
+    let mut midi = source;
     midi.ppqn += 1;
     fs::write(&midi_path, midi.to_bytes().unwrap()).unwrap();
     reject("PPQN");
@@ -545,7 +545,7 @@ fn shared_bank_songs_merge_and_conflicting_archive_copies_fail() {
     *conflicting.last_mut().unwrap() ^= 1;
     let hash = crate::digest::sha256_hex(&conflicting);
     let old_hash = crate::digest::sha256_hex(&original);
-    let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    use crate::document::xml::hex;
     let changed = document
         .replace(&hex(&original), &hex(&conflicting))
         .replace(&old_hash, &hash);

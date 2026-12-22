@@ -124,8 +124,8 @@ the emulator port and has its own guest instruction timing.
 The production bank loader selects the cooperative audio context before service
 startup. It primes synthesis before the first instruction and retains producer,
 consumer and CPU retirement state across initialization, upload and playback.
-The [audio README](../README.md#development-native-audio-scheduling) defines its
-fixed quantum, consumer chunk and ownership rules.
+See [PSX playback timing](../README.md#psx-playback-timing) for the scheduling
+interval and number of frames in each consumer turn.
 
 B0/0A `WaitEvent` validates the handle against the live event allocation before
 entering its guest body. READY becomes BUSY and returns 1. Initial BUSY waits on

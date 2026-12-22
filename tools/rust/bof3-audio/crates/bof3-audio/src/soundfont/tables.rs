@@ -74,7 +74,7 @@ pub(crate) fn read(
             );
         }
         presets.push(Preset {
-            name: row[..20].try_into().unwrap(),
+            name: field(row, 0),
             program,
             bank,
             library: u32_at(row, 26),
@@ -87,7 +87,7 @@ pub(crate) fn read(
         .iter()
         .zip(instrument_zones)
         .map(|(row, zones)| Instrument {
-            name: row[..20].try_into().unwrap(),
+            name: field(row, 0),
             zones,
         })
         .collect();
@@ -95,7 +95,7 @@ pub(crate) fn read(
         .iter()
         .take(shdr.len() - 1)
         .map(|row| Sample {
-            name: row[..20].try_into().unwrap(),
+            name: field(row, 0),
             start: u32_at(row, 20),
             end: u32_at(row, 24),
             loop_start: u32_at(row, 28),
@@ -243,11 +243,17 @@ fn indices(values: &[usize], terminal: usize, context: &str) -> Result<()> {
     }
     Ok(())
 }
+fn field<const N: usize>(row: &[u8], offset: usize) -> [u8; N] {
+    *row[offset..]
+        .first_chunk()
+        .expect("validated SoundFont record width")
+}
+
 pub(crate) fn u16_at(bytes: &[u8], offset: usize) -> u16 {
-    u16::from_le_bytes(bytes[offset..offset + 2].try_into().unwrap())
+    u16::from_le_bytes(field(bytes, offset))
 }
 pub(crate) fn u32_at(bytes: &[u8], offset: usize) -> u32 {
-    u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap())
+    u32::from_le_bytes(field(bytes, offset))
 }
 fn label(id: &[u8; 4]) -> String {
     String::from_utf8_lossy(id).into_owned()

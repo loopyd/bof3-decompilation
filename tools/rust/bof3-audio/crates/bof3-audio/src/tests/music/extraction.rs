@@ -224,31 +224,23 @@ fn separate_sequences_and_preserved_archive_survive_music_extraction() {
 }
 
 #[test]
-#[ignore = "requires BOF3_AUDIO_CORPUS; original supported song and rejected pitch contexts"]
-fn original_song_library_exports_playable_interchange_and_rejects_unverified_ranges() {
+#[ignore = "requires BOF3_AUDIO_CORPUS with the US music archives"]
+fn original_songs_include_verified_initialized_pitch_data() {
     let d = Directory::new();
-    let corpus = PathBuf::from(std::env::var_os("BOF3_AUDIO_CORPUS").unwrap());
-    let source = corpus.join("BIN/BGM/BGM004.EMI");
-    let opts = options(&d.0, source.clone());
-    let report = serde_json::to_value(crate::tests::files::export_music(&opts).unwrap()).unwrap();
-    let count = check_export(&opts.output, &fs::read(source).unwrap());
-    assert_eq!(
-        count,
-        report["songs"][0]["sequences"].as_array().unwrap().len()
-    );
-    for name in ["BGM000.EMI", "BGM002.EMI"] {
-        let mut opts = options(&d.0, corpus.join("BIN/BGM").join(name));
+    let corpus = PathBuf::from(std::env::var_os("BOF3_AUDIO_CORPUS").unwrap()).join("BIN/BGM");
+    for name in ["BGM000.EMI", "BGM002.EMI", "BGM004.EMI"] {
+        let source = corpus.join(name);
+        let mut opts = options(&d.0, source.clone());
         opts.output = d.0.join(name);
-        let error = crate::tests::files::export_music(&opts)
-            .unwrap_err()
-            .to_string();
-        assert!(error.contains("outside verified pitch table"), "{error}");
-        assert!(error.contains("lookup 0x8018"), "{error}");
-        assert!(error.contains("isolated_owned_driver"), "{error}");
-        if name == "BGM000.EMI" {
-            assert!(error.contains("0x8018440C"), "{error}");
-            assert!(error.contains("AdjacentData"), "{error}");
-        }
-        assert!(!opts.output.exists());
+        let report = crate::tests::files::export_music(&opts).unwrap();
+        let song = &report.songs[0];
+        assert_eq!(
+            check_export(&opts.output, &fs::read(source).unwrap()),
+            song.sequences.len()
+        );
+        assert_eq!(
+            song.pitch_context.as_ref().unwrap().adjacent_data_sha256,
+            "ba2acf60ab79f2ad78726f2e0ac08309e2b55c15d148911d23ed6d0091afd80f",
+        );
     }
 }

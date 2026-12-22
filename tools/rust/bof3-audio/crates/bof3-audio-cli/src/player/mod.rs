@@ -80,9 +80,9 @@ pub fn run(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
             _ => return Err(format!("unknown or repeated compile option {arg:?}").into()),
         }
     }
-    let mode = match mode.as_deref().and_then(|value| value.to_str()) {
-        Some(mode @ ("music" | "sfx" | "vocal")) => mode,
-        _ => return Err("compile requires --mode music, sfx or vocal".into()),
+    let Some(mode @ ("music" | "sfx" | "vocal")) = mode.as_deref().and_then(|value| value.to_str())
+    else {
+        return Err("compile requires --mode music, sfx or vocal".into());
     };
     let music = mode == "music";
     if mode == "vocal" {

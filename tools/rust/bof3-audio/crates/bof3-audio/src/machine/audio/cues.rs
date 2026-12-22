@@ -15,6 +15,7 @@ use crate::{
 use emi_ex_v2::image::ArchiveImage;
 use serde::Serialize;
 
+#[cfg(test)]
 #[derive(Debug, Serialize)]
 pub struct State {
     pub dispatch_gate: i8,
@@ -26,6 +27,7 @@ pub struct State {
 }
 
 /// Read the game's snapshot, which is distinct from current SPU hardware state.
+#[cfg(test)]
 pub fn state<P>(prepared: &Prepared<P>) -> Result<State> {
     let ram = prepared.execution.bus.ram().bytes();
     let half = |address| -> Result<i16> {
@@ -160,12 +162,9 @@ pub fn stage<P>(prepared: &mut Prepared<P>, archive: &ArchiveImage, index: usize
         capacity,
         records: bytes.as_chunks::<4>().0.to_vec(),
     };
-    prepared.calls.extend(prepared.staging.copy(
-        &mut prepared.execution,
-        address,
-        bytes,
-        &mut |_| Ok(()),
-    )?);
+    prepared
+        .staging
+        .copy(&mut prepared.execution, address, bytes, &mut |_| Ok(()))?;
     Ok(table)
 }
 

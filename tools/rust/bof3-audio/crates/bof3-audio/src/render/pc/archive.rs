@@ -5,11 +5,11 @@ use crate::catalog::loader;
 use crate::catalog::model::AssetData;
 use crate::catalog::model::Catalog;
 use crate::machine::driver::Image;
-use crate::music::document::Selection;
-use crate::music::document::SongReport;
+use crate::music::song::{self, SongReport};
 use crate::render::pc as pc_render;
 use crate::sequence::Sequence;
 use crate::sequence::midi as translation;
+use crate::sequence::midi::Purpose;
 use crate::sequence::timeline::Limits;
 use crate::sequence::timeline::Stop;
 use crate::voice::tuning::Reference;
@@ -30,7 +30,7 @@ pub struct Options {
     pub playback: pc_render::Options,
     /// Explicitly accept the limitations of MIDI and SoundFont translation.
     pub allow_approximations: bool,
-    /// Optional frozen pitch context as JSON bytes.
+    /// Optional frozen pitch JSON override. `None` runs US tick initialization.
     pub pitch_context: Option<Vec<u8>>,
 }
 
@@ -57,14 +57,14 @@ pub(crate) struct Metadata {
 impl Metadata {
     pub(crate) fn report(self, playback: pc_render::Report) -> Report {
         Report {
-            schema: "bof3.audio.pc-archive-render/v1",
+            schema: "bof3.audio.pc-archive-render/v2",
             executable_sha256: self.executable_sha256,
             sequence_index: self.sequence_index,
             requested_loops: self.requested_loops,
             expanded_loop_limit: self.expanded_loop_limit,
             song: self.song,
             playback,
-            limitations: crate::music::document::LIMITATIONS.to_vec(),
+            limitations: song::LIMITATIONS.to_vec(),
         }
     }
 }
@@ -113,31 +113,27 @@ pub(in crate::render) fn prepare(
         return Err("PC archive render requires an EMI archive".into());
     };
     let mut catalog = Catalog::from_media(source, media)?;
-    let context = options
-        .pitch_context
-        .as_ref()
-        .map(|bytes| crate::voice::tuning::FrozenPitchContext::from_bytes(bytes))
-        .transpose()?;
     let mapping = loader::resolve(
         &mut catalog,
         &crate::catalog::mapping::Mapping::read(driver)?,
     )?;
-    let songs: Vec<_> = catalog
-        .assets
-        .iter()
-        .filter(|a| a.kind() == "song")
-        .collect();
-    let [song] = songs.as_slice() else {
-        let kind = if songs.is_empty() {
-            AudioErrorKind::NotFound
-        } else {
-            AudioErrorKind::Ambiguous
-        };
-        return Err(AudioError::new(kind, "PC archive render requires exactly one song entry; archive selection is ambiguous or empty").into());
-    };
-    let AssetData::Song { metadata, .. } = &song.data else {
-        return Err("PC archive render: invalid song metadata".into());
-    };
+    let mut songs = catalog.assets.iter().filter_map(|asset| match &asset.data {
+        AssetData::Song { metadata, .. } => Some((asset, metadata)),
+        _ => None,
+    });
+    let (song, metadata) = songs.next().ok_or_else(|| {
+        AudioError::new(
+            AudioErrorKind::NotFound,
+            "PC archive render: archive has no song entry",
+        )
+    })?;
+    if songs.next().is_some() {
+        return Err(AudioError::new(
+            AudioErrorKind::Ambiguous,
+            "PC archive render: archive contains multiple song entries",
+        )
+        .into());
+    }
     let sequence = metadata.sequences.get(options.sequence).ok_or_else(|| {
         AudioError::new(
             AudioErrorKind::NotFound,
@@ -148,39 +144,22 @@ pub(in crate::render) fn prepare(
         song.entry
             .ok_or("PC archive render: song entry is absent")?,
     )?;
-    let bytes = sep
-        .get(sequence.data_offset..sequence.data_offset + sequence.data_bytes)
-        .ok_or("PC archive render: selected sequence exceeds entry")?;
+    let bytes = sequence.payload(sep)?;
     let loops = match options.playback.duration_frames {
         Some(frames) => duration_loops(sequence, bytes, frames, options.playback.sample_rate)?,
         None => options.loops.unwrap_or(2),
     };
-    let prepared = crate::music::document::prepare_selection(
+    let mut prepared = song::prepare(
         &catalog,
         song,
         image,
         &mapping,
-        &mut Reference::from_driver(driver, context.as_ref())?,
+        &mut Reference::from_driver(driver, options.pitch_context.as_deref())?,
         &mut BTreeMap::new(),
-        Selection {
-            loops,
-            sequence: Some(options.sequence),
-        },
     )?;
-    let sequence = prepared
-        .report
-        .sequences
-        .first()
-        .ok_or("PC archive render: missing translated sequence")?;
-    let midi = prepared
-        .files
-        .get(&sequence.path)
-        .ok_or("PC archive render: missing MIDI")?;
-    let font = prepared
-        .files
-        .get("bank.sf2")
-        .ok_or("PC archive render: missing SoundFont")?;
-    let playback = pc_render::prepare(midi, font, &options.playback)?;
+    let track = song::translate(&catalog, song, sequence, bytes, loops, Purpose::Playback)?;
+    let playback = pc_render::prepare(&track.bytes, &prepared.soundfont, &options.playback)?;
+    prepared.report.sequences.push(track.report);
     let metadata = Metadata {
         executable_sha256: mapping.profile.exe_sha256,
         sequence_index: options.sequence,
@@ -207,7 +186,7 @@ pub fn render(
     use crate::render::Playback;
     let (prepared, metadata) = prepare(driver, source, &MediaImage::Emi(image.clone()), options)?;
     let mut player = prepared.start()?;
-    let wave = player.drain(options.playback.sample_rate, &mut |_| Ok(()))?;
+    let wave = player.drain(options.playback.sample_rate)?;
     Ok(Rendered {
         wave,
         report: metadata.report(player.report),
@@ -215,19 +194,21 @@ pub fn render(
 }
 
 fn duration_loops(sequence: &Sequence, bytes: &[u8], frames: u64, rate: u32) -> Result<u32> {
-    let translated = translation::translate(
+    let translated = translation::translate_for(
         sequence,
         bytes,
         &Limits {
             infinite_traversals: 1,
             ..Default::default()
         },
+        Purpose::Playback,
     )?;
     let first = pc_render::schedule(&translated.midi, rate)?.frames;
     if frames <= first || translated.timeline.stop == Stop::EndMarker {
         return Ok(1);
     }
-    let second = translation::translate(sequence, bytes, &Limits::default())?;
+    let second =
+        translation::translate_for(sequence, bytes, &Limits::default(), Purpose::Playback)?;
     let period = pc_render::schedule(&second.midi, rate)?
         .frames
         .checked_sub(first)
@@ -239,13 +220,14 @@ fn duration_loops(sequence: &Sequence, bytes: &[u8], frames: u64, rate: u32) -> 
         .try_into()
         .map_err(|_| "PC archive render: required loop count exceeds u32")?;
     loop {
-        let translated = translation::translate(
+        let translated = translation::translate_for(
             sequence,
             bytes,
             &Limits {
                 infinite_traversals: count,
                 ..Default::default()
             },
+            Purpose::Playback,
         )?;
         if pc_render::schedule(&translated.midi, rate)?.frames >= frames {
             return Ok(count);

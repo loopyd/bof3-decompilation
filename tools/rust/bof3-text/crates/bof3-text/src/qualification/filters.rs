@@ -401,12 +401,10 @@ impl PayloadCheck {
 ///
 /// Version 7 uses sample-size slots zero through the declared sample count, in eight-byte units.
 pub fn paired_vab_body(header: &[u8], body: &[u8]) -> bool {
-    if !PayloadCheck::VabHeaderSize.holds(header)
-        || u32::from_le_bytes(header[4..8].try_into().unwrap()) != 7
-    {
+    if !PayloadCheck::VabHeaderSize.holds(header) || header[4..8] != 7_u32.to_le_bytes() {
         return false;
     }
-    let samples = u16::from_le_bytes(header[0x16..0x18].try_into().unwrap()) as usize;
+    let samples = usize::from(u16::from_le_bytes([header[0x16], header[0x17]]));
     if samples >= 256 {
         return false;
     }

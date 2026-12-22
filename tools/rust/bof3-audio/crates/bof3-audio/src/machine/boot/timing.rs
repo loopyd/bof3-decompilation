@@ -24,12 +24,10 @@ pub(crate) struct PreparedInstruction {
 }
 
 impl PreparedInstruction {
-    pub(crate) fn request(&self) -> Option<&MemoryRequest> {
-        self.step.request()
-    }
-
-    pub(crate) fn request_cycle(&self) -> Option<u64> {
-        self.request().map(|_| self.access_cycle + 1)
+    pub(crate) fn timed_request(&self) -> Option<(&MemoryRequest, u64)> {
+        self.step
+            .request()
+            .map(|request| (request, self.access_cycle + 1))
     }
 
     pub(crate) fn isolated(&self) -> bool {

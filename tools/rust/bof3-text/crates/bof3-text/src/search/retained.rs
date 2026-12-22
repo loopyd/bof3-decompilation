@@ -121,29 +121,20 @@ pub fn search_index(
 
     // 2. Group consecutive instances of one subfile. A phrase may straddle the edge between two
     //    windows of the same subfile, so each group is matched as one joined reading.
-    let mut groups: Vec<Vec<&crate::textindex::Instance>> = Vec::new();
-    for instance in &selected {
-        let continues = groups.last().is_some_and(|group| {
-            let previous = group[group.len() - 1];
-            previous.archive == instance.archive
-                && previous.entry == instance.entry
-                && crate::search::continues_run(
-                    (previous.class, previous.offset, previous.length),
-                    (instance.class, instance.offset),
-                )
-        });
-        if continues {
-            groups.last_mut().expect("checked").push(instance);
-        } else {
-            groups.push(vec![instance]);
-        }
-    }
+    let groups = selected.chunk_by(|previous, instance| {
+        previous.archive == instance.archive
+            && previous.entry == instance.entry
+            && crate::search::continues_run(
+                (previous.class, previous.offset, previous.length),
+                (instance.class, instance.offset),
+            )
+    });
 
     // 3. Decide which groups matched.
     let mut hits = Vec::new();
-    for group in &groups {
+    for group in groups {
         match needle {
-            None => hits.push(CorpusHit::Bank(group.clone(), None, None)),
+            None => hits.push(CorpusHit::Bank(group.to_vec(), None, None)),
             Some(needle) => {
                 let spaced = crate::search::join_instance_readings(
                     &group
@@ -173,7 +164,7 @@ pub fn search_index(
                 {
                     let matched: String = spaced.chars().skip(start).take(end - start).collect();
                     hits.push(CorpusHit::Bank(
-                        group.clone(),
+                        group.to_vec(),
                         Some(matched),
                         Some("command-aware"),
                     ));

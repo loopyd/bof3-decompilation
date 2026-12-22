@@ -75,23 +75,25 @@ impl Interconnect {
         external: [i16; 2],
         cycle: u64,
     ) -> crate::Result<[f32; 2]> {
-        let cd = self.cd_audio()?.preview();
+        let audio = self.cd_audio()?;
+        let cd = audio.preview();
         let sample = self
             .spu_voices
             .as_ref()
             .ok_or("configure SPU voices before output")?
             .sample_model();
         let capture = if sample == crate::machine::spu::sample::Model::EmulatorReference {
-            self.cd_audio.as_ref().unwrap().preview_capture(cycle)
+            audio.preview_capture(cycle)
         } else {
             Some(cd)
         };
         let output =
             self.step_spu_output_with_capture(super::SpuInputs { cd, external }, capture)?;
+        let audio = self.cd_audio.as_mut().ok_or("CD audio is not configured")?;
         if sample == crate::machine::spu::sample::Model::EmulatorReference {
-            self.cd_audio.as_mut().unwrap().consume_capture();
+            audio.consume_capture();
         }
-        self.cd_audio.as_mut().unwrap().consume();
+        audio.consume();
         Ok(output)
     }
     /// Clocked output consumes configured CD input; no attached source is silent.
@@ -259,6 +261,7 @@ impl Interconnect {
             let word = self.cd_mut()?.read_data(4)?;
             let physical = address & 0x001f_fffc;
             self.ram.write(physical, Width::Word, word)?;
+            #[cfg(test)]
             if let Some(observation) = &mut self.dma_observation {
                 observation.record(super::super::dma::RamAccess {
                     channel: 3,

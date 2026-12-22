@@ -196,7 +196,7 @@ fn forged_or_temporary_silence_and_unsupported_source_contexts_are_rejected() {
     let mut changed = contexts.clone();
     changed[0].tuning[0].sf2 = None;
     assert!(bind(&vh, &vb, &changed).is_err());
-    let mut invalid = vh.clone();
+    let mut invalid = vh;
     invalid[0x820 + 22..0x820 + 24].copy_from_slice(&3u16.to_le_bytes());
     assert!(
         bind(&invalid, &vb, &contexts)

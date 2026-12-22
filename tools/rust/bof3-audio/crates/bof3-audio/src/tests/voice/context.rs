@@ -1,9 +1,16 @@
 //! Original-instruction witnesses for the data preceding the note-on pitch table.
 //! These deliberately isolate calls; they are not a game boot or PCM reference.
 use crate::{
-    digest::sha256_hex, machine::bus::Bus, machine::bus::Ram, machine::bus::Width,
-    machine::cpu::Cpu, machine::image::executable::Executable, machine::image::profile::Profile,
-    machine::image::profile::US_PITCH_SHA256, soundfont::Zone, voice::tuning::LookupRegion,
+    digest::sha256_hex,
+    machine::bus::Bus,
+    machine::bus::Ram,
+    machine::bus::Width,
+    machine::cpu::Cpu,
+    machine::image::executable::Executable,
+    machine::image::profile::Profile,
+    machine::image::profile::US_PITCH_SHA256,
+    soundfont::Zone,
+    voice::tuning::{LookupRegion, PitchState},
 };
 
 fn input() -> (Executable, Profile) {
@@ -14,7 +21,7 @@ fn input() -> (Executable, Profile) {
     (exe, profile)
 }
 
-fn call(ram: &mut Ram, exe: &Executable, entry: u32, args: [u32; 4]) -> u32 {
+pub(super) fn call(ram: &mut Ram, exe: &Executable, entry: u32, args: [u32; 4]) -> u32 {
     let mut cpu = Cpu::new(entry);
     cpu.set_register(29, exe.stack_pointer().unwrap());
     cpu.set_register(31, 0x8000_1000);
@@ -61,7 +68,7 @@ fn earlier_table_has_an_original_consumer_and_negative_reads_use_verified_table_
     assert_eq!(lookup.source_file_offset, 0xee30c);
     assert_eq!(lookup.value, 5235);
     assert_eq!(lookup.region, LookupRegion::EarlierSpuPitchTable);
-    assert_eq!(lookup.execution_state, "isolated_executable");
+    assert_eq!(lookup.execution_state, PitchState::IsolatedExecutable);
     let fit = alias.sf2.as_ref().unwrap();
     assert!(fit.error_cents.abs() < 0.5);
     assert_eq!(fit.target_pcm_rate, 81.0 * 44100.0 / 4096.0);

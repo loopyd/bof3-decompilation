@@ -54,8 +54,7 @@ fn complete_disc_cues_cover_only_matching_raw_audio_sectors() {
     let report = cue::resolve(
         &mut catalog,
         &crate::machine::reference::mapping::read(&exe()).unwrap(),
-    )
-    .unwrap();
+    );
     assert_eq!(report.cues.len(), 896);
     assert_eq!(catalog.assets.len(), original_streams + 896);
     let mut raw = File::open(track).unwrap();
@@ -103,8 +102,7 @@ fn complete_disc_cues_cover_only_matching_raw_audio_sectors() {
     cue::resolve(
         &mut catalog,
         &crate::machine::reference::mapping::read(&exe()).unwrap(),
-    )
-    .unwrap();
+    );
     assert_eq!(
         catalog.assets.len(),
         original_streams + 896,
@@ -118,8 +116,7 @@ fn complete_disc_cues_cover_only_matching_raw_audio_sectors() {
     cue::resolve(
         &mut duplicated,
         &crate::machine::reference::mapping::read(&exe()).unwrap(),
-    )
-    .unwrap();
+    );
     assert!(
         duplicated
             .select("audio", Some("xa_cue"), "0x2004")
@@ -145,8 +142,7 @@ fn complete_disc_cues_cover_only_matching_raw_audio_sectors() {
     let unknown_map = cue::resolve(
         &mut unknown,
         &crate::machine::reference::mapping::read(&exe()).unwrap(),
-    )
-    .unwrap();
+    );
     assert!(unknown_map.cues.iter().all(|c| c.bindings.is_empty()));
     assert!(unknown.assets.iter().all(|a| a.kind() != "xa_cue"));
 }
@@ -164,8 +160,7 @@ fn truncated_sources_report_missing_sectors_without_inventing_complete_cues() {
     let report = cue::resolve(
         &mut catalog,
         &crate::machine::reference::mapping::read(&exe()).unwrap(),
-    )
-    .unwrap();
+    );
     let mut missing_by_stream = [0usize; 3];
     for record in report.cues {
         assert_eq!(record.bindings.len(), 1);

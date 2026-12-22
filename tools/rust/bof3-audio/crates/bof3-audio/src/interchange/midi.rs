@@ -23,7 +23,7 @@ impl Message {
         }
     }
 
-    fn is_end(&self) -> bool {
+    pub(crate) fn is_end(&self) -> bool {
         matches!(self, Self::Meta { kind: 0x2f, .. })
     }
 
@@ -239,7 +239,7 @@ impl Midi {
         let mut tracks = Vec::new();
         let mut chunks = Vec::new();
         while !input.done() {
-            let id: [u8; 4] = input.take(4)?.try_into().unwrap();
+            let id: [u8; 4] = input.take(4)?.try_into()?;
             let size = input.word()? as usize;
             let payload = input.take(size)?;
             match &id {
@@ -393,10 +393,10 @@ impl<'a> Input<'a> {
         Ok(self.take(1)?[0])
     }
     fn half(&mut self) -> Result<u16> {
-        Ok(u16::from_be_bytes(self.take(2)?.try_into().unwrap()))
+        Ok(u16::from_be_bytes(self.take(2)?.try_into()?))
     }
     fn word(&mut self) -> Result<u32> {
-        Ok(u32::from_be_bytes(self.take(4)?.try_into().unwrap()))
+        Ok(u32::from_be_bytes(self.take(4)?.try_into()?))
     }
     fn vlq(&mut self) -> Result<u32> {
         let mut value = 0;

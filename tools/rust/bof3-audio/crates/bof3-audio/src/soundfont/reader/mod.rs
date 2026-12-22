@@ -64,12 +64,9 @@ impl Font {
             if chunk.id != *b"LIST" {
                 continue;
             }
-            if chunk.data.len() < 4 {
-                return Err("SF2: LIST missing type".into());
-            }
-            let kind: [u8; 4] = bytes[chunk.data.start..chunk.data.start + 4]
-                .try_into()
-                .unwrap();
+            let &kind = bytes[chunk.data.clone()]
+                .first_chunk::<4>()
+                .ok_or("SF2: LIST missing type")?;
             if [*b"INFO", *b"sdta", *b"pdta"].contains(&kind) {
                 if lists.contains_key(&kind) {
                     return Err("SF2: duplicate required LIST".into());
@@ -278,7 +275,7 @@ fn chunks(
         }
         result.push(Chunk {
             scope,
-            id: bytes[at..at + 4].try_into().unwrap(),
+            id: bytes[at..at + 4].try_into()?,
             data: start..end,
         });
         at = next;

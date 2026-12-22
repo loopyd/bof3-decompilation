@@ -7,8 +7,6 @@ pub mod codecs;
 #[cfg(feature = "player")]
 pub mod development;
 pub mod diagnostics;
-#[cfg(feature = "reference")]
-pub mod examples;
 
 mod archive;
 mod bank;
@@ -30,6 +28,7 @@ mod xa;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
+#[cfg(test)]
 mod driver;
 
 #[cfg(test)]

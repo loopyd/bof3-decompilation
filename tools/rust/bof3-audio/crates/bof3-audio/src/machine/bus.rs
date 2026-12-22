@@ -1,7 +1,7 @@
 //! Width-aware memory transactions. MMIO implementations must see the full store
 //! register and byte-enable mask; splitting a word into four writes is incorrect.
 
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 use super::image::executable::Executable;
 use super::image::executable::{RAM_BYTES, ram_offset};
 use std::fmt;
@@ -69,14 +69,14 @@ impl Default for Ram {
 
 impl Ram {
     /// Explicit raw RAM input, not an emulator save-state or BIOS initializer.
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn from_bytes(bytes: Vec<u8>) -> crate::Result<Self> {
         if bytes.len() != RAM_BYTES {
             return Err("raw RAM image must contain exactly 2 MiB".into());
         }
         Ok(Self { bytes })
     }
-    #[cfg(any(test, feature = "reference", feature = "player"))]
+    #[cfg(any(test, feature = "player"))]
     pub fn from_executable(executable: &Executable) -> Self {
         Self {
             bytes: executable.load_ram(),
@@ -87,7 +87,7 @@ impl Ram {
     }
 
     /// Host executable handoff: preserve RAM outside the declared payload.
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub(crate) fn load_executable(&mut self, executable: &Executable) -> crate::Result<()> {
         let header = executable.header();
         let offset = ram_offset(header.load_address, header.text_size)?;

@@ -20,22 +20,16 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
         0x5be0cd19,
     ];
-    let mut message = bytes.to_vec();
-    let bit_length = (bytes.len() as u64).wrapping_mul(8);
-    message.push(0x80);
-    while message.len() % 64 != 56 {
-        message.push(0);
-    }
-    message.extend_from_slice(&bit_length.to_be_bytes());
-    for chunk in message.chunks(64) {
+    let (blocks, rest) = bytes.as_chunks::<64>();
+    let mut tail = [0; 128];
+    let length = if rest.len() < 56 { 64 } else { 128 };
+    tail[..rest.len()].copy_from_slice(rest);
+    tail[rest.len()] = 0x80;
+    tail[length - 8..length].copy_from_slice(&(bytes.len() as u64).wrapping_mul(8).to_be_bytes());
+    for chunk in blocks.iter().chain(tail[..length].as_chunks::<64>().0) {
         let mut schedule = [0u32; 64];
-        for (position, word) in schedule.iter_mut().take(16).enumerate() {
-            *word = u32::from_be_bytes([
-                chunk[4 * position],
-                chunk[4 * position + 1],
-                chunk[4 * position + 2],
-                chunk[4 * position + 3],
-            ]);
+        for (word, bytes) in schedule.iter_mut().zip(chunk.as_chunks::<4>().0) {
+            *word = u32::from_be_bytes(*bytes);
         }
         for position in 16..64 {
             let small0 = schedule[position - 15].rotate_right(7)
@@ -81,5 +75,19 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
             *slot = slot.wrapping_add(*value);
         }
     }
-    state.iter().map(|word| format!("{word:08x}")).collect()
+    let mut digest = [0; 32];
+    for (word, bytes) in state.into_iter().zip(digest.as_chunks_mut::<4>().0) {
+        bytes.copy_from_slice(&word.to_be_bytes());
+    }
+    hex(&digest)
+}
+
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut text = String::with_capacity(bytes.len() * 2);
+    for &byte in bytes {
+        text.push(char::from(DIGITS[usize::from(byte >> 4)]));
+        text.push(char::from(DIGITS[usize::from(byte & 15)]));
+    }
+    text
 }

@@ -962,13 +962,9 @@ fn validate_range_pitch(
                 || row.unsupported.is_some()
                 || row.effective_step == 0
                 || row.pitch_table_index.is_none()
-                || !row.pitch_lookup.is_some_and(|lookup| {
-                    matches!(
-                        lookup.region,
-                        crate::voice::tuning::LookupRegion::NoteOnPitchTable
-                            | crate::voice::tuning::LookupRegion::EarlierSpuPitchTable
-                    )
-                })
+                || !row
+                    .pitch_lookup
+                    .is_some_and(crate::voice::tuning::Lookup::has_known_context)
                 || parameters.root_key > 127
                 || !(-120..=120).contains(&parameters.coarse_tune)
                 || !(-99..=99).contains(&parameters.fine_tune)
@@ -1109,8 +1105,7 @@ fn controls(
         }
         if chunk.scope == *b"sfbk"
             && chunk.id == *b"LIST"
-            && raw.len() >= 4
-            && [b"INFO", b"sdta", b"pdta"].contains(&raw[..4].try_into().unwrap())
+            && matches!(raw.first_chunk::<4>(), Some(b"INFO" | b"sdta" | b"pdta"))
         {
             continue;
         }

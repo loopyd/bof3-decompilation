@@ -31,7 +31,7 @@ The decoder keeps parsed media, timing and synthesis state, a bounded PCM block 
 | `Effects` | EMI header and body entries with one cold SDK note or local cue row | 44,100 Hz. Supply a duration and release. Repeated histories and cross-bank cues are unsupported. |
 | `Xa` | Complete first raw DATA track, TOC bytes and packed US cue ID | 44,100 Hz. Start cold, play to idle after Pause or request cancellation at a duration. |
 | `Midi` | SMF and SoundFont 2 bytes | 16,000 through 192,000 Hz. Each repeat resets synthesis. A fixed duration cuts the song short or sustains its final state. |
-| `PcArchive` | Music EMI, sequence index and explicit `allow_approximations` consent | Same rates as MIDI. Choose a duration or bounded loop expansion. Play the expanded sequence once. Supply frozen pitch context when the selected sequence requires it. |
+| `PcArchive` | Music EMI, sequence index and explicit `allow_approximations` consent | Same rates as MIDI. Choose a duration or bounded loop expansion. Play the expanded sequence once. Leave `pitch_context` unset to use initialized US pitch data. |
 
 XA requires 2,352-byte sectors with original headers. Extracted STR payloads lack those headers. The decoder owns a copy of the DATA track and shares it across replays. Allow memory for both the caller buffer and that copy when opening. The TOC is UTF-8 JSON with schema `bof3.disc-toc/v1`, a `tracks` array and `lead_out_lba`. Each track has `kind`, `pregap_lba`, `start_lba` and `end_lba`. The first track has kind `data`, starts at LBA zero and ends at the raw sector count. Subsequent `audio` tracks describe geometry only. The selected XA extent must match a complete recognized US source.
 
@@ -39,8 +39,10 @@ Set `safety_frames` to cover the body and release. PSX music, effects and XA acc
 
 ## Render files
 
-`render::offline(selection)` drains the same playback logic into a complete PCM16 wave and a report. `offline_observed` also visits native stereo floating-point blocks before trimming and rounding. Guest calls can produce extra frames beyond the delivered end. Discard observations if rendering fails.
+`render::offline(selection)` drains the same playback logic into a complete PCM16 wave and a report. The decoder and the WAV contain the same frames. Use the decoder for incremental playback.
 
 Use `rendered.deliver(Encoding::Wave)` for WAV bytes. `Encoding::Vorbis` adds Ogg Vorbis at quality 0.7 without coupling. `Encoding::Mp3` adds MP3 at 192 kbit/s after timing and quality checks. Both compressed encoders accept 32,000, 44,100 and 48,000 Hz without resampling. Publish only after success and call `delivery.verify` on reopened files.
 
-The report records timing, conversion statistics and renderer limitations. PC synthesis approximates the game. Agreement between streaming and offline output checks consistency within this library. Independent hardware fidelity remains unverified.
+The report records timing, conversion statistics and renderer limitations. For PC archive playback, `bof3.audio.pc-archive-render/v2` includes the selected sequence, tempo, loop limits and pitch context. Use [music export](interchange.md) for event-to-source mappings and preservation XML.
+
+PC synthesis approximates the game. Agreement between streaming and offline output checks consistency within this library. Independent hardware fidelity remains unverified.

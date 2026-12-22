@@ -94,12 +94,7 @@ fn literal_report(
         row["required_terminator_bytes"] = json!(terminator_bytes);
         row["required_length_bytes"] = json!(length_bytes);
         row["remaining_capacity"] = json!(remaining);
-        row["original_bytes"] = json!(
-            bytes
-                .iter()
-                .map(|byte| format!("{byte:02x}"))
-                .collect::<String>()
-        );
+        row["original_bytes"] = Value::String(crate::digest::hex(bytes));
         row["commands"] = commands;
         if let Some(limit) = inline_codec.and_then(|codec| codec.max_nonblank_glyphs(maximum)) {
             row["max_nonblank_glyphs"] = json!(limit);

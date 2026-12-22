@@ -160,7 +160,7 @@ pub fn inspect(bytes: &[u8]) -> Result<Stream> {
         sample_rate,
         channels,
         frames: last_granule,
-        serial: serial.unwrap(),
+        serial: serial.ok_or("missing Ogg stream serial number")?,
         pages,
         packets,
     })

@@ -25,16 +25,22 @@ use serde::Serialize;
 
 const RETURN: u32 = 0x8000_1000;
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Call {
+    pub result: u32,
+    #[cfg(test)]
+    pub details: CallDetails,
+}
+
+#[cfg(test)]
+#[derive(Debug, PartialEq, Eq)]
+pub struct CallDetails {
     pub entry: u32,
     pub arguments: [u32; 4],
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub stack_arguments: Option<[u32; 4]>,
     pub instructions: u64,
     pub syscalls: u64,
     pub interrupts: u64,
-    pub result: u32,
 }
 
 pub struct Execution {
@@ -42,6 +48,7 @@ pub struct Execution {
     pub bus: Interconnect,
     pub clock: clock::Clock,
     syscalls: u64,
+    #[cfg(test)]
     interrupts: u64,
     output: Option<output_clock::Clock>,
     reference: Option<boot::timing::Clock>,
@@ -85,6 +92,7 @@ impl Execution {
             bus,
             clock: clock::Clock::default(),
             syscalls: 0,
+            #[cfg(test)]
             interrupts: 0,
             output: None,
             reference: None,
@@ -116,11 +124,6 @@ impl Execution {
             failed: false,
         });
         Ok(execution)
-    }
-
-    #[cfg(feature = "reference")]
-    pub fn kernel(&self) -> Option<&Kernel> {
-        self.kernel.as_ref().map(|services| &services.kernel)
     }
 
     pub(crate) fn configure_guest_calls(&mut self, calls: GuestCalls) -> Result<()> {
@@ -288,7 +291,10 @@ impl Execution {
             None => self.cpu.take_interrupt(self.bus.interrupts().pending()),
         };
         if interrupt {
-            self.interrupts += 1;
+            #[cfg(test)]
+            {
+                self.interrupts += 1;
+            }
             if let Some(services) = &mut self.kernel {
                 services.kernel.begin_exception(
                     &mut self.cpu,
@@ -339,7 +345,7 @@ impl Execution {
             None
         } else {
             let step = if self.native.is_some() {
-                let Some(step) = self.prepare_native_instruction(before.unwrap())? else {
+                let Some(step) = self.prepare_native_instruction()? else {
                     return Ok(Transition::Advanced(StepOutcome {
                         retired: None,
                         devices: DeviceProgress::WaitingForSpu,
@@ -398,15 +404,19 @@ impl Execution {
         waiting: bool,
     ) -> Result<Transition> {
         let branch_boundary = retired.as_ref().is_some_and(|step| step.in_delay_slot);
-        let ticks = before.map_or(2, |before| {
-            (self
-                .reference
-                .as_ref()
-                .or(self.instruction.as_ref())
-                .unwrap()
-                .cycles()
-                - before) as u32
-        });
+        let after = self
+            .reference
+            .as_ref()
+            .or(self.instruction.as_ref())
+            .map(boot::timing::Clock::cycles);
+        let ticks = match (before, after) {
+            (None, None) => 2,
+            (Some(start), Some(end)) => u32::try_from(
+                end.checked_sub(start)
+                    .ok_or("guest clock moved backwards")?,
+            )?,
+            _ => return Err("guest clock changed during an instruction".into()),
+        };
         // Raw-state execution retains its explicit base BIAS schedule.
         if let Some(output) = &mut self.output {
             output.advance(&mut self.bus, &mut self.clock, ticks)?;
@@ -416,15 +426,15 @@ impl Execution {
                 self.bus.advance_cpu(ticks)?;
             }
         }
-        if self.native.is_some() && self.native_branch_wait(branch_boundary)? {
-            return Ok(Transition::Advanced(StepOutcome {
-                retired,
-                devices: DeviceProgress::WaitingForSpu,
-            }));
-        }
         if self.native.is_some() {
-            self.bus
-                .advance_native_time(self.instruction.as_ref().unwrap().cycles(), branch_boundary);
+            let cycle = after.ok_or("missing native instruction clock")?;
+            if self.native_branch_wait(cycle, branch_boundary)? {
+                return Ok(Transition::Advanced(StepOutcome {
+                    retired,
+                    devices: DeviceProgress::WaitingForSpu,
+                }));
+            }
+            self.bus.advance_native_time(cycle, branch_boundary);
         }
         let devices = self.bus.advance_devices(
             self.reference_cycles().unwrap_or(self.clock.ticks()),
@@ -438,7 +448,7 @@ impl Execution {
 
     /// Activate an explicit output/scanline phase at this guest boundary.
     /// Existing SPU arithmetic models must already be configured on the bus.
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn enable_output(
         &mut self,
         model: output_clock::Model,
@@ -476,7 +486,7 @@ impl Execution {
         )?);
         Ok(())
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn output(&self) -> Option<&output_clock::Clock> {
         self.output.as_ref()
     }
@@ -510,8 +520,8 @@ impl Execution {
             .begin_capture()
     }
     pub fn take_audio_frames(&mut self) -> Result<Vec<[f32; 2]>> {
-        if self.native.is_some() {
-            return self.take_native_frames();
+        if let Some(audio) = &mut self.native {
+            return Ok(audio.take_frames());
         }
         Ok(self
             .output
@@ -552,10 +562,11 @@ impl Execution {
         limit: u64,
         observer: &mut impl FnMut(&Self) -> Result<()>,
     ) -> Result<Call> {
+        let [a0, a1, a2, a3, a4, a5, a6, a7] = arguments;
         self.call_arguments_scheduled(
             entry,
-            arguments[..4].try_into().unwrap(),
-            Some(arguments[4..].try_into().unwrap()),
+            [a0, a1, a2, a3],
+            Some([a4, a5, a6, a7]),
             limit,
             observer,
             &mut |_, progress| progress.require_ready(),
@@ -628,6 +639,7 @@ impl Execution {
         observer: &mut impl FnMut(&Self) -> Result<()>,
         schedule: &mut impl FnMut(&mut Self, DeviceProgress) -> Result<()>,
     ) -> Result<Call> {
+        #[cfg(test)]
         let (instructions, syscalls, interrupts) =
             (self.cpu.instructions(), self.syscalls, self.interrupts);
         let mut boundary = calls::prepare(self, entry, arguments, stack_arguments)?;
@@ -671,13 +683,16 @@ impl Execution {
             }
             boundary.require_stack(self)?;
             Ok(Call {
-                entry,
-                arguments,
-                stack_arguments,
-                instructions: self.cpu.instructions() - instructions,
-                syscalls: self.syscalls - syscalls,
-                interrupts: self.interrupts - interrupts,
                 result: self.cpu.register(2),
+                #[cfg(test)]
+                details: CallDetails {
+                    entry,
+                    arguments,
+                    stack_arguments,
+                    instructions: self.cpu.instructions() - instructions,
+                    syscalls: self.syscalls - syscalls,
+                    interrupts: self.interrupts - interrupts,
+                },
             })
         })();
         boundary.restore_host_stack(self);

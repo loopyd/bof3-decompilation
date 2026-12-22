@@ -171,7 +171,7 @@ impl Player {
     /// Apply an atomic component key-on. Both models ignore address bit 0,
     /// matching the native start-register handler's 16-byte alignment.
     /// Key-on preserves repeat and pitch state but clears predictor history.
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn key_on(&mut self, start_address: u16) {
         self.accept_key_on();
         self.start(start_address);
@@ -217,7 +217,7 @@ impl Player {
         self.address
     }
     /// Block-relative output position in 16.16 source-sample units.
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn counter(&self) -> u32 {
         self.counter
     }
@@ -360,7 +360,10 @@ impl Player {
         signal: Option<Signal>,
         install_frequency: bool,
     ) -> Result<Frame> {
-        let native = self.native.as_mut().unwrap();
+        let native = self
+            .native
+            .as_mut()
+            .ok_or("SPU: native sample playback requires a native voice")?;
         if native.ended {
             return Ok(Frame {
                 stopped: true,

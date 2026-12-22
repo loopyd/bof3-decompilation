@@ -289,12 +289,10 @@ impl Calls {
             cpu.resume_at(handler);
             Ok(Some(handler))
         } else {
-            let Frame::Host(host) = self.frames.pop().unwrap() else {
-                unreachable!()
-            };
             cpu.set_register(29, host.stack);
             cpu.set_register(31, host.return_pc);
             cpu.resume_at(host.return_pc);
+            self.frames.pop();
             Ok(None)
         }
     }

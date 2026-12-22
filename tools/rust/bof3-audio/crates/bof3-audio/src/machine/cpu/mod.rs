@@ -227,7 +227,7 @@ impl Cpu {
     pub fn cop0(&self) -> &Cop0 {
         &self.cop0
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn cop0_mut(&mut self) -> &mut Cop0 {
         &mut self.cop0
     }

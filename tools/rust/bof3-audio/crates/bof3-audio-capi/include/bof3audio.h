@@ -97,8 +97,9 @@ typedef struct {
  * above. JSON and output names have no terminator. Zero unused fields.
  *
  * Use {"schema":"bof3.audio-request/v1","options":{...}}. Supply all named
- * inputs on every call. Pitch context is optional frozen JSON for music
- * export, music repack or PC archive playback only. See docs/c-abi.md for
+ * inputs on every call. Use {NULL, 0} for initialized US pitch. Music export,
+ * music repack and PC archive playback accept an optional frozen pitch JSON
+ * override. Use the same override when repacking. See docs/c-abi.md for
  * selectors, option fields, report schemas and complete examples.
  *
  * First pass a zeroed output to query count and report_json.size. For a

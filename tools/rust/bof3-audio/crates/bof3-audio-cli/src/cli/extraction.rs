@@ -22,7 +22,7 @@ pub const HELP: &str = "\n extract --mode audio --kind bank (--disc-root DIR | -
  XA uses its encoded rate. Game seek/reset history is unverified; known truncated STRs fail.\n\
  Music: --mode music [--kind song] --allow-approximations\n\
    (--disc-root DIR | --archive FILE...) --output NEW_DIR [--id SONG_ID_OR_QUALIFIED_SEQUENCE_ID] [--loops N]\n\
-   [--pitch-context CONTEXT_JSON] supplies a frozen 86-byte pitch gap, retained for packing.\n\
+   [--pitch-context CONTEXT_JSON] overrides initialized US pitch. Use the same file for packing.\n\
  One SF2 and independent format-1 MIDI files per song; loops default to two traversals.\n\
  Full playback fidelity remains unverified. Vocal observations are exposed by index/query.\n";
 

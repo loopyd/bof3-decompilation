@@ -1,7 +1,7 @@
 //! Validated SMF/SoundFont inspection playback through the approved Rust engine.
 //! BOF3 archive translation, PSX comparison and delivery codecs remain separate.
 
-use super::{Native, Playback};
+use super::Playback;
 use crate::{AudioError, AudioErrorKind};
 use crate::{
     Result,
@@ -356,17 +356,11 @@ impl Playback for Player {
         Some(self.report.output_frames)
     }
 
-    fn append(&mut self, frames: u64, pcm: &mut Vec<i16>, native: &mut Native<'_>) -> Result<()> {
+    fn append(&mut self, frames: u64, pcm: &mut Vec<i16>) -> Result<()> {
         let limit = self.report.output_frames.min(self.position + frames);
         while self.position < limit {
             let end = limit.min(self.next_boundary());
-            append(
-                &mut self.synth,
-                end - self.position,
-                pcm,
-                &mut self.report,
-                native,
-            )?;
+            append(&mut self.synth, end - self.position, pcm, &mut self.report)?;
             self.position = end;
         }
         Ok(())
@@ -382,7 +376,7 @@ pub struct Rendered {
 #[cfg(test)]
 pub fn render(midi_bytes: &[u8], sf2_bytes: &[u8], options: &Options) -> Result<Rendered> {
     let mut player = prepare(midi_bytes, sf2_bytes, options)?.start()?;
-    let wave = player.drain(options.sample_rate, &mut |_| Ok(()))?;
+    let wave = player.drain(options.sample_rate)?;
     Ok(Rendered {
         wave,
         report: player.report,
@@ -420,24 +414,15 @@ fn append(
     frames: u64,
     pcm: &mut Vec<i16>,
     report: &mut Report,
-    native: &mut Native<'_>,
 ) -> Result<()> {
     let mut left = [0f32; 1024];
     let mut right = [0f32; 1024];
-    let mut pairs = [[0f32; 2]; 1024];
     let mut remaining = frames;
     while remaining != 0 {
         let count = remaining.min(left.len() as u64) as usize;
         synth.render(&mut left[..count], &mut right[..count]);
-        for (pair, (&l, &r)) in pairs[..count]
-            .iter_mut()
-            .zip(left[..count].iter().zip(&right[..count]))
-        {
-            *pair = [l, r];
-        }
-        native(&pairs[..count])?;
-        for pair in &pairs[..count] {
-            for &sample in pair {
+        for (&left, &right) in left[..count].iter().zip(&right[..count]) {
+            for sample in [left, right] {
                 if !sample.is_finite() {
                     return Err("PC render: engine produced nonfinite PCM".into());
                 }

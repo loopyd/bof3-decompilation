@@ -101,7 +101,7 @@ impl Producer {
                 let level = bus
                     .spu_voices
                     .as_mut()
-                    .unwrap()
+                    .ok_or("missing native SPU voices")?
                     .native_noise_sample(control)?;
                 self.noise[*sample] = level;
                 self.voices[*sample].noise_level = Some(level);
@@ -123,13 +123,17 @@ impl Producer {
                 if let Some(channel) = admitted {
                     let preceding = (channel.role() == ModulationRole::Target)
                         .then_some(self.modulation[*sample]);
-                    let value = bus.spu_voices.as_mut().unwrap().native_channel_sample(
-                        channel,
-                        bus.spu_transfer.ram(),
-                        control,
-                        self.noise[*sample],
-                        preceding,
-                    )?;
+                    let value = bus
+                        .spu_voices
+                        .as_mut()
+                        .ok_or("missing native SPU voices")?
+                        .native_channel_sample(
+                            channel,
+                            bus.spu_transfer.ram(),
+                            control,
+                            self.noise[*sample],
+                            preceding,
+                        )?;
                     if channel.role() == ModulationRole::Source {
                         self.modulation[*sample] = value.modulation;
                     }
@@ -184,7 +188,7 @@ impl Producer {
                     let channel = bus
                         .spu_voices
                         .as_mut()
-                        .unwrap()
+                        .ok_or("missing native SPU voices")?
                         .begin_native_channel(*index, control)?;
                     self.pre_sample_steps[*index] = channel.installed_step();
                     if channel.role() == ModulationRole::Source {
@@ -221,12 +225,16 @@ impl Producer {
                 let sends =
                     bus.spu_mixer
                         .prepare(&self.voices[*sample], control, Inputs::default())?;
-                let wet = bus.spu_reverb.as_mut().unwrap().tick(
-                    bus.spu_transfer.ram_mut(),
-                    sends.reverb,
-                    control & 0x80 != 0,
-                    bus.spu_mixer.reverb_gain(),
-                )?;
+                let wet = bus
+                    .spu_reverb
+                    .as_mut()
+                    .ok_or("missing native SPU reverb")?
+                    .tick(
+                        bus.spu_transfer.ram_mut(),
+                        sends.reverb,
+                        control & 0x80 != 0,
+                        bus.spu_mixer.reverb_gain(),
+                    )?;
                 self.output[*sample] = bus.spu_mixer.finish_native_voice(sends, wet)?;
                 *sample += 1;
                 if *sample == FRAMES {
@@ -258,7 +266,9 @@ impl Interconnect {
         }
         self.configure_native_spu_producer()?;
         self.configure_spu_readback(ReadbackSettings {
-            key_on_delay: self.spu_key_on_delay().unwrap(),
+            key_on_delay: self
+                .spu_key_on_delay()
+                .ok_or("missing native key-on delay")?,
             interpolation: 2,
         })?;
         self.configure_reference_timers()

@@ -513,13 +513,10 @@ pub(crate) fn find_uppercase_glyphs(
     let mut spaced = Reading::default();
     let mut bare = Reading::default();
     for (offset, &byte) in encoded.iter().enumerate() {
-        let character = match crate::inline::uppercase_glyph_char(byte) {
-            Some(character) => character,
-            None => {
-                spaced.separator();
-                bare.separator();
-                continue;
-            }
+        let Some(character) = crate::inline::uppercase_glyph_char(byte) else {
+            spaced.separator();
+            bare.separator();
+            continue;
         };
         spaced.literal(character, offset);
         bare.literal(character, offset);

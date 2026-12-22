@@ -4,13 +4,14 @@ use crate::machine::bus::Width;
 use crate::machine::cpu::Cpu;
 use crate::machine::driver;
 use crate::machine::driver::Audio;
+#[cfg(test)]
 use crate::machine::execution::Call;
 use crate::machine::execution::Execution;
 use crate::{Result, bank::Bank, catalog::loader, digest::sha256_hex};
 use emi_ex_v2::image::ArchiveImage;
 use serde::Serialize;
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 const MEDIA_WINDOW: u32 = 0x8001_0000;
 const TRANSFER_BYTES: usize = 2048;
 
@@ -37,10 +38,11 @@ pub struct Prepared<P = driver::Evidence> {
     pub(crate) audio: Audio,
     pub(crate) staging: Staging,
     pub identity: Identity,
+    #[cfg(test)]
     pub calls: Vec<Call>,
     pub bank: Bank,
 }
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 fn write(execution: &mut Execution, address: u32, bytes: &[u8]) -> Result<()> {
     crate::machine::image::executable::ram_offset(address, bytes.len())?;
     for (offset, &byte) in bytes.iter().enumerate() {
@@ -53,7 +55,7 @@ fn write(execution: &mut Execution, address: u32, bytes: &[u8]) -> Result<()> {
 
 /// Direct writes belong to original EXE development execution only.
 pub(crate) enum Staging {
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     Direct,
     Guest {
         copy: u32,
@@ -68,15 +70,11 @@ impl Staging {
         address: u32,
         bytes: &[u8],
         observer: &mut impl FnMut(&Execution) -> Result<()>,
-    ) -> Result<Option<Call>> {
-        crate::machine::image::executable::ram_offset(address, bytes.len())?;
+    ) -> Result<()> {
         match *self {
             Self::Guest { copy, .. } => execution.copy_input(copy, address, bytes, observer),
-            #[cfg(any(test, feature = "reference"))]
-            Self::Direct => {
-                write(execution, address, bytes)?;
-                Ok(None)
-            }
+            #[cfg(test)]
+            Self::Direct => write(execution, address, bytes),
         }
     }
 
@@ -85,18 +83,19 @@ impl Staging {
         execution: &mut Execution,
         bytes: &[u8],
         observer: &mut impl FnMut(&Execution) -> Result<()>,
-    ) -> Result<(u32, Option<Call>)> {
+    ) -> Result<u32> {
         if bytes.len() > TRANSFER_BYTES {
             return Err("PSX bank: sample staging exceeds its transfer buffer".into());
         }
         match *self {
             Self::Guest { transfer, .. } => {
-                Ok((transfer, self.copy(execution, transfer, bytes, observer)?))
+                self.copy(execution, transfer, bytes, observer)?;
+                Ok(transfer)
             }
-            #[cfg(any(test, feature = "reference"))]
+            #[cfg(test)]
             Self::Direct => {
                 write(execution, MEDIA_WINDOW, bytes)?;
-                Ok((MEDIA_WINDOW, None))
+                Ok(MEDIA_WINDOW)
             }
         }
     }
@@ -126,19 +125,6 @@ pub fn prepare(
     options: &Options,
     observer: &mut impl FnMut(Stage, &Execution) -> Result<()>,
 ) -> Result<Prepared> {
-    prepare_configured(image, archive, options, &mut |_| Ok(()), observer)
-}
-
-/// Configure observation before the first reset instruction, after selecting
-/// the production devices and cooperative actors. Source and command inputs
-/// still pass through the same owned preparation path.
-pub fn prepare_configured(
-    image: &driver::Image,
-    archive: &ArchiveImage,
-    options: &Options,
-    configure: &mut impl FnMut(&mut Execution) -> Result<()>,
-    observer: &mut impl FnMut(Stage, &Execution) -> Result<()>,
-) -> Result<Prepared> {
     let plan = plan(image, archive, options)?;
     let audio = image.audio()?;
     let staging = Staging::Guest {
@@ -160,8 +146,7 @@ pub fn prepare_configured(
             execution
                 .bus
                 .configure_spu_irq(IrqModel::EmulatorReference)?;
-            execution.enable_cooperative_audio()?;
-            configure(execution)
+            execution.enable_cooperative_audio()
         },
         &mut |e| observer(Stage::Initialization, e),
         &mut |_, progress| progress.require_ready(),
@@ -169,7 +154,6 @@ pub fn prepare_configured(
     load(
         started.execution,
         started.evidence,
-        vec![started.initialization],
         audio,
         plan,
         staging,
@@ -180,7 +164,6 @@ pub fn prepare_configured(
 pub(crate) fn load<P>(
     mut execution: Execution,
     startup: P,
-    mut calls: Vec<Call>,
     audio: Audio,
     plan: Plan<'_>,
     staging: Staging,
@@ -197,27 +180,14 @@ pub(crate) fn load<P>(
     let layout = identity.layout;
     let dma_bytes = identity.dma_bytes;
     let body = &source[..identity.body_bytes];
-    calls.extend({
-        let mut call = |execution: &mut Execution, stage: Stage, entry, arguments, limit| {
-            execution.call_observed(entry, arguments, limit, &mut |e| observer(stage, e))
-        };
-        [
-            call(
-                &mut execution,
-                Stage::Initialization,
-                audio.initialize,
-                [0; 4],
-                1_000_000,
-            )?,
-            call(
-                &mut execution,
-                Stage::Layout,
-                audio.layout,
-                [u32::from(layout), 0, 0, 0],
-                1000,
-            )?,
-        ]
-    });
+    let _initialization =
+        execution.call_observed(audio.initialize, [0; 4], 1_000_000, &mut |e| {
+            observer(Stage::Initialization, e)
+        })?;
+    let _layout =
+        execution.call_observed(audio.layout, [u32::from(layout), 0, 0, 0], 1000, &mut |e| {
+            observer(Stage::Layout, e)
+        })?;
     let reverb_base = execution.bus.read(0x1f801da2, Width::Half)? * 8;
     if slot.spu_base as usize + dma_bytes > reverb_base as usize {
         return Err(format!(
@@ -225,16 +195,12 @@ pub(crate) fn load<P>(
         )
         .into());
     }
-    calls.extend(
-        staging.copy(&mut execution, slot.header_address, header, &mut |e| {
-            observer(Stage::Header, e)
-        })?,
-    );
-    calls.extend(
-        staging.copy(&mut execution, slot.sequence_address, sep_bytes, &mut |e| {
-            observer(Stage::Sequence, e)
-        })?,
-    );
+    staging.copy(&mut execution, slot.header_address, header, &mut |e| {
+        observer(Stage::Header, e)
+    })?;
+    staging.copy(&mut execution, slot.sequence_address, sep_bytes, &mut |e| {
+        observer(Stage::Sequence, e)
+    })?;
     let id = u32::from(slot.vab_id);
     let opened = execution.call_observed(
         audio.open_head,
@@ -245,15 +211,15 @@ pub(crate) fn load<P>(
     if opened.result != id {
         return Err(format!("PSX bank: VAB open returned {:#x}", opened.result).into());
     }
-    calls.push(opened);
+    #[cfg(test)]
+    let mut calls = vec![_initialization, _layout, opened];
     for (index, chunk) in body.chunks(TRANSFER_BYTES).enumerate() {
         let start = index * TRANSFER_BYTES;
-        let (source_address, copied) = staging.samples(
+        let source_address = staging.samples(
             &mut execution,
             &source[start..start + chunk.len().div_ceil(64) * 64],
             &mut |e| observer(Stage::Samples, e),
         )?;
-        calls.extend(copied);
         let transfer = execution.call_observed(
             audio.transfer,
             [source_address, chunk.len() as u32, id, 0],
@@ -272,14 +238,14 @@ pub(crate) fn load<P>(
             )
             .into());
         }
-        calls.push(transfer);
         let wait = execution.call_observed(audio.completed, [1, 0, 0, 0], 100_000, &mut |e| {
             observer(Stage::Samples, e)
         })?;
         if wait.result != 1 {
             return Err(format!("PSX bank: VB wait returned {:#x}", wait.result).into());
         }
-        calls.push(wait);
+        #[cfg(test)]
+        calls.extend([transfer, wait]);
     }
     let start = slot.spu_base as usize;
     if execution.bus.spu_transfer().ram()[start..start + dma_bytes] != *source {
@@ -291,6 +257,7 @@ pub(crate) fn load<P>(
         audio,
         staging,
         identity,
+        #[cfg(test)]
         calls,
         bank,
     })
@@ -420,7 +387,7 @@ pub(crate) fn plan_with_layout<'a>(
         game_bank_id: slot.vab_id,
         layout,
         requested_layout,
-        slot: slot.clone(),
+        slot,
         body_bytes: body.len(),
         dma_bytes,
         next_slot_boundary,

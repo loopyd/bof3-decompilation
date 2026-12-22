@@ -14,10 +14,10 @@ impl Execution {
         address: u32,
         bytes: &[u8],
         observer: &mut impl FnMut(&Self) -> Result<()>,
-    ) -> Result<Option<super::Call>> {
+    ) -> Result<()> {
         ram_offset(address, bytes.len())?;
         if bytes.is_empty() {
-            return Ok(None);
+            return Ok(());
         }
         if bytes.len() > crate::machine::inputs::MEDIA_BYTES {
             return Err("owned guest copy exceeds media input capacity".into());
@@ -37,7 +37,7 @@ impl Execution {
         if copied.result != address {
             return Err("owned guest copy returned a different destination".into());
         }
-        Ok(Some(copied))
+        Ok(())
     }
 }
 

@@ -175,7 +175,7 @@ impl Calls {
                 return Err("owned exception boundary would abandon an active handler".into());
             }
             if self.handler_entry == Some(pc) {
-                if cpu.register(31) != self.return_pc.unwrap() {
+                if Some(cpu.register(31)) != self.return_pc {
                     return Err("owned exception JALR did not establish its return address".into());
                 }
                 self.handler_entry = None;

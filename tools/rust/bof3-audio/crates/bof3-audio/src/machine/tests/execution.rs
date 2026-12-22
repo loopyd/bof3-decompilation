@@ -32,9 +32,9 @@ fn calls_keep_guest_state_and_reject_invalid_requests_before_entering() {
     assert_eq!(
         (
             call.result,
-            call.instructions,
-            call.syscalls,
-            call.interrupts
+            call.details.instructions,
+            call.details.syscalls,
+            call.details.interrupts
         ),
         (31, 3, 0, 0)
     );
@@ -82,8 +82,8 @@ fn pending_irq_runs_guest_vector_and_rfe_before_resuming_the_call() {
         ]
     );
     assert_eq!(call.result, 12);
-    assert_eq!(call.interrupts, 1);
-    assert_eq!(call.instructions, 9);
+    assert_eq!(call.details.interrupts, 1);
+    assert_eq!(call.details.instructions, 9);
     assert_eq!(execution.cpu.cop0().status(), 0x401);
     assert_eq!(execution.cpu.cop0().read(14).unwrap(), 0x2000);
     assert!(!execution.bus.interrupts().pending());

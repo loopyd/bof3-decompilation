@@ -82,8 +82,11 @@ pub struct Audio {
     pub cue_dispatch: u32,
     pub cue_refresh: u32,
     pub auxiliary_end: u32,
+    #[cfg(test)]
     pub cue_gate: u32,
+    #[cfg(test)]
     pub cue_work: u32,
+    #[cfg(test)]
     pub voice_status: u32,
     pub cue_lookup: u32,
     pub tone_read: u32,
@@ -310,6 +313,9 @@ impl Image {
         }
         for (name, bytes) in [
             ("audio_pad_auto_ack", 4),
+            ("audio_cue_dispatch_prefix", 32),
+            ("audio_cue_work", 264),
+            ("audio_sequence_voice_globals", 1616),
             ("audio_music_cue_table", 662),
             ("audio_xa_disc_lbas", 12),
             ("audio_xa_handlers", 36),
@@ -421,8 +427,11 @@ impl Image {
             cue_dispatch: self.entry("audio_cue_dispatch")?,
             cue_refresh: self.entry("audio_effects_refresh_status")?,
             auxiliary_end: self.data("audio_sound_gains", 12)?,
+            #[cfg(test)]
             cue_gate: self.data("audio_cue_dispatch_prefix", 32)? + 2,
+            #[cfg(test)]
             cue_work: self.data("audio_cue_work", 264)?,
+            #[cfg(test)]
             voice_status: self.data("audio_sequence_voice_globals", 1616)? + 0x5f0,
             cue_lookup: self.data("audio_cue_lookup", 256)?,
             tone_read: self.entry("audio_effects_tone_read")?,

@@ -11,7 +11,7 @@ const SAMPLE_TICKS: u32 = 768;
 const LINE_TICKS: u32 = 33_868_800 / (60 * 263);
 const QUEUE_LIMIT: usize = 4096;
 
-#[cfg(any(test, feature = "reference"))]
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Model {
@@ -27,7 +27,7 @@ pub enum Collection {
 
 #[derive(Debug, Serialize)]
 pub struct Clock {
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     model: Model,
     collection: Collection,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -49,7 +49,7 @@ struct ReferencePhase {
 }
 
 impl Clock {
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn new(model: Model, collection: Collection) -> Self {
         Self {
             model,
@@ -84,7 +84,7 @@ impl Clock {
     pub fn frames(&self) -> u64 {
         self.frames
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn vblanks(&self) -> u64 {
         self.vblanks
     }

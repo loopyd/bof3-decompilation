@@ -88,7 +88,7 @@ fn model_choice_frozen_release_and_probe_bounds_remain_explicit() {
         },
         Probe {
             held_frames: vec![u32::MAX],
-            ..probe.clone()
+            ..probe
         },
     ] {
         assert!(

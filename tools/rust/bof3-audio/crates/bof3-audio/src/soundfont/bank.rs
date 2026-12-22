@@ -102,8 +102,10 @@ impl ToneContext {
             .runtime_context()
             .map_or_else(String::new, |context| {
                 format!(
-                    "; frozen runtime RAM SHA256={} adjacent data SHA256={}",
-                    context.ram_sha256, context.adjacent_data_sha256
+                    "; {} RAM SHA256={} adjacent data SHA256={}",
+                    context.state.description(),
+                    context.ram_sha256,
+                    context.adjacent_data_sha256
                 )
             });
         Ok(Self {

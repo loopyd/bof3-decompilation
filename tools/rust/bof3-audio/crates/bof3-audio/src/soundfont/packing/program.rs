@@ -630,9 +630,12 @@ pub(crate) fn independent(
                     source_program: source.source_program,
                     source_tone: source.source_tone.index,
                     row,
-                    pitch_reference_sha256: keys
-                        .is_none()
-                        .then(|| reference.as_ref().unwrap().profile().exe_sha256.clone()),
+                    pitch_reference_sha256: if keys.is_none() {
+                        let driver = reference.as_ref().ok_or("SF2 independent tone: missing pitch reference for expanded source keys")?;
+                        Some(driver.profile().exe_sha256.clone())
+                    } else {
+                        None
+                    },
                 });
             }
             matches += 1;

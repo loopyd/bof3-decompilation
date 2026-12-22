@@ -155,7 +155,7 @@ fn partial_key_controls_unrepresentable_gain_and_silent_edits_fail() {
             .to_string()
             .contains("outside supported")
     );
-    let mut silent = header.clone();
+    let mut silent = header;
     silent[0x822] = 0;
     let bound = bind(&silent, &body, Model::RustySynth136);
     let mut edited = bound.bytes.clone();

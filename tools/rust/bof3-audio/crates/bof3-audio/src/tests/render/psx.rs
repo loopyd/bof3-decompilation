@@ -35,7 +35,7 @@ fn timing_and_selection_limits_fail_before_runtime_execution() {
         },
         Options {
             safety_frames: 44100 * 601,
-            ..valid.clone()
+            ..valid
         },
     ] {
         assert!(invalid.validate().is_err());
@@ -164,7 +164,7 @@ fn owned_driver_loop_limits_preserve_finite_counts_end_markers_and_pcm_prefix() 
         &infinite,
         &Options {
             body: Body::Loops(2),
-            ..options.clone()
+            ..options
         },
     )
     .unwrap();
@@ -189,16 +189,16 @@ fn owned_driver_loop_limits_preserve_finite_counts_end_markers_and_pcm_prefix() 
         .report
         .initialization_calls
         .iter()
-        .find(|call| call.entry == image.entry("audio_sequence_open").unwrap())
+        .find(|call| call.details.entry == image.entry("audio_sequence_open").unwrap())
         .unwrap();
-    assert_eq!(opened.arguments[2], 1);
+    assert_eq!(opened.details.arguments[2], 1);
     let finite = sequence(2, 48);
     let finite_one = render(&finite, &options).unwrap();
     let finite_three = render(
         &finite,
         &Options {
             body: Body::Loops(3),
-            ..options.clone()
+            ..options
         },
     )
     .unwrap();

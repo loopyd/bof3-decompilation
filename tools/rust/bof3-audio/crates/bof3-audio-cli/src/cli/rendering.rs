@@ -33,7 +33,8 @@ render --mode music --engine pc --archive EMI
 Output must not exist. Vorbis quality is fixed at 0.7; MP3 is fixed at 192 kbit/s.
 PC MIDI defaults: 44100 Hz, one file play; explicit --repeats resets the synth.
 PC archive defaults: two infinite-loop traversals, intro once, finite loops retained.
-Archive translation requires --allow-approximations; only the selected sequence plays.
+Archive translation requires --allow-approximations. Only the selected sequence plays.
+PC archives use initialized US pitch unless you supply --pitch-context CONTEXT_JSON.
   Both engines default to a 2-second tail and 600-second audio safety limit.
   PSX layout defaults to the first game layout that fits the archive; --layout overrides it.
 PSX uses the verified US profile and explicit reference clocks at 44100 Hz.

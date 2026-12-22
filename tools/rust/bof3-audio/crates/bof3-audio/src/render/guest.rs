@@ -1,5 +1,5 @@
 //! Deliver only requested stereo frames while the machine runs complete guest calls.
-use super::{Native, Playback};
+use super::Playback;
 use crate::{Result, interchange::wave};
 use serde::Serialize;
 use std::vec::IntoIter;
@@ -43,9 +43,8 @@ impl<G: Guest> Stream<G> {
         }
     }
 
-    fn refill(&mut self, native: &mut Native<'_>) -> Result<()> {
+    fn refill(&mut self) -> Result<()> {
         if let Some(frames) = self.guest.next()? {
-            native(&frames)?;
             self.pending = frames.into_iter();
         } else {
             self.finished = true;
@@ -62,24 +61,19 @@ impl<G: Guest> Playback for Stream<G> {
         self.guest.end()
     }
 
-    fn append(
-        &mut self,
-        frames: u64,
-        output: &mut Vec<i16>,
-        native: &mut Native<'_>,
-    ) -> Result<()> {
+    fn append(&mut self, frames: u64, output: &mut Vec<i16>) -> Result<()> {
         let target = self.delivered + frames;
         while !self.finished {
             let end = self.end();
             if end == Some(self.delivered) {
-                self.refill(native)?;
+                self.refill()?;
                 continue;
             }
             if self.delivered == target && (self.pending.len() != 0 || end.is_some()) {
                 break;
             }
             if self.pending.len() == 0 {
-                self.refill(native)?;
+                self.refill()?;
                 continue;
             }
             let limit = end.map_or(target, |last| last.min(target));

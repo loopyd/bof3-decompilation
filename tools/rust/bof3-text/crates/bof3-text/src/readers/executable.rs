@@ -1227,7 +1227,8 @@ pub fn extract(path: &Path, data: &[u8]) -> Result<Document> {
                 .step_by(4)
                 .filter(|reference| {
                     let at = layout.offset(*reference);
-                    u32::from_le_bytes(data[at..at + 4].try_into().unwrap()) == address
+                    data.get(at..)
+                        .is_some_and(|tail| tail.starts_with(&address.to_le_bytes()))
                 })
                 .map(|address| Reference::PointerWord { address })
                 .collect()

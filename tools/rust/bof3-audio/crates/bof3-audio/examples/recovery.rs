@@ -15,11 +15,11 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     if output.exists() {
         return Err("output directory already exists; refusing to replace it".into());
     }
-    let recovery = bof3_audio::examples::recover_xa(std::fs::read(&track)?)?;
+    let recovery = bof3_audio::development::recover_xa(std::fs::read(&track)?)?;
     std::fs::create_dir(&output)?;
     for member in recovery.files {
         let path = output.join(member.name);
-        std::fs::create_dir_all(path.parent().unwrap())?;
+        std::fs::create_dir_all(path.parent().ok_or("missing stream directory")?)?;
         let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
         file.write_all(&member.bytes)?;
         file.sync_all()?;

@@ -186,7 +186,7 @@ impl Transfer {
         }
         self.capture_irq_position = (self.capture_irq_position + 2) & 1023;
     }
-    #[cfg(any(test, feature = "reference"))]
+    #[cfg(test)]
     pub fn current_address(&self) -> usize {
         self.current_address
     }

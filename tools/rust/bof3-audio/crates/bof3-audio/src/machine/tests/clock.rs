@@ -108,13 +108,5 @@ fn unsupported_clock_sources_and_undrained_output_fail_explicitly() {
             .contains("queue full")
     );
     assert_eq!(clock.frames(), 4096);
-    assert_eq!(
-        clock
-            .take_frames()
-            .into_iter()
-            .map(crate::interchange::wave::pcm16)
-            .collect::<Vec<_>>()
-            .len(),
-        4096
-    );
+    assert_eq!(clock.take_frames().len(), 4096);
 }

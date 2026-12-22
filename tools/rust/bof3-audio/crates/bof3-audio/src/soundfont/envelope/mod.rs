@@ -116,7 +116,9 @@ pub fn fit(registers: Registers, model: Model, probe: &Probe) -> Result<Fit> {
     let mut release_end = None;
     let mut releases_active = 0;
     let mut max_held_level = 0;
+    let mut max_hold = 0;
     for &held in &probe.held_frames {
+        max_hold = max_hold.max(held);
         let mut adsr = Adsr::new(registers, model);
         adsr.key_on();
         let mut last = 0;
@@ -162,7 +164,6 @@ pub fn fit(registers: Registers, model: Model, probe: &Probe) -> Result<Fit> {
         }
         releases_active += usize::from(adsr.phase() != Phase::Off);
     }
-    let max_hold = *probe.held_frames.iter().max().unwrap();
     let attack_seconds = attack_end.map_or_else(
         || f64::from(max_hold) / RATE / (f64::from(max_held_level) / 32767.0).max(1e-8),
         |frame| f64::from(frame) / RATE,

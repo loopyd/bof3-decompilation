@@ -254,14 +254,11 @@ impl Output {
             // separate from all inputs and destinations through 'a.
             let slots = unsafe { slice::from_raw_parts_mut(output.files, output.capacity) };
             for file in slots {
-                // SAFETY: Both descriptors and payloads are disjoint from all
-                // other storage, with valid extents checked in register.
-                files.push(unsafe {
-                    (
-                        Destination::borrow(&mut file.name),
-                        Destination::borrow(&mut file.bytes),
-                    )
-                });
+                // SAFETY: Registration checked the name descriptor and storage.
+                let name = unsafe { Destination::borrow(&mut file.name) };
+                // SAFETY: The checked content is disjoint from the name and other outputs.
+                let bytes = unsafe { Destination::borrow(&mut file.bytes) };
+                files.push((name, bytes));
             }
         }
         Results {

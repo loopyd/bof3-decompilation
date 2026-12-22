@@ -1,4 +1,4 @@
-//! Development-only preparation for the US PS-X EXE player.
+//! Prepare US source material and the development PS-X EXE player.
 //! The host owns files, compiler invocation, graphics and publication.
 mod sfx;
 mod vocal;
@@ -280,6 +280,65 @@ fn unique(archive: &ArchiveImage, types: &[u16]) -> Result<usize> {
 }
 
 fn literal(value: &str) -> String {
-    let escaped: String = value.bytes().map(|byte| format!("\\{byte:03o}")).collect();
-    format!("\"{escaped}\"")
+    use std::fmt::Write;
+
+    let mut literal = String::with_capacity(value.len() * 4 + 2);
+    literal.push('"');
+    for byte in value.bytes() {
+        write!(&mut literal, "\\{byte:03o}").expect("writing to a String is infallible");
+    }
+    literal.push('"');
+    literal
+}
+
+/// Recover the four original XA extents in the verified US disc image.
+///
+/// # Errors
+///
+/// Rejects unrecognized executable, invalid sectors and missing extents.
+pub fn recover_xa(track: Vec<u8>) -> AudioResult<Delivery<Value>> {
+    let disc = crate::archive::disc::DiscImage::from_bytes(track)?;
+    let executable = Executable::from_bytes(disc.read_file("SLUS_004.22")?)?;
+    Profile::identify(&executable)?;
+    let mut files = Vec::with_capacity(4);
+    let mut streams = Vec::with_capacity(4);
+    for name in [
+        "BIN/BMAG_XA/MAGIC00.STR",
+        "BIN/SCE_XA/S_XA00.STR",
+        "BIN/SCE_XA/VOICE.STR",
+        "LOGO/CAPCOM30.STR",
+    ] {
+        let entry = disc
+            .files()
+            .get(name)
+            .ok_or("expected US stream is absent")?;
+        let image = disc.read_xa(name)?;
+        streams.push(serde_json::json!({
+            "path": name,
+            "lba": entry.lba,
+            "iso_logical_bytes": entry.logical_bytes,
+            "sectors": image.sectors().len(),
+            "bytes": image.bytes().len(),
+            "sha256": sha256_hex(image.bytes()),
+        }));
+        files.push(Member {
+            name: name.into(),
+            bytes: image.into_bytes(),
+        });
+    }
+    Ok(Delivery {
+        files,
+        report: serde_json::json!({"schema":"bof3.audio-disc-stream-recovery/v1","streams":streams}),
+    })
+}
+
+/// Create a frozen pitch context from original executable and captured RAM.
+///
+/// # Errors
+///
+/// The executable profile, RAM size and pitch tables must agree.
+pub fn pitch_context(executable: Vec<u8>, ram: &[u8]) -> AudioResult<Vec<u8>> {
+    let exe = Executable::from_bytes(executable)?;
+    let context = crate::machine::reference::tuning::frozen_context(&exe, ram)?;
+    context.to_bytes().map_err(AudioError::from)
 }

@@ -172,6 +172,11 @@ fn slus_constants(image: &mut Image<'_>) -> Option<()> {
     )?;
     image.zero(0x8014_9811..0x8014_9814, ALIGNMENT)?;
     image.pointers(0x8014_9998..0x8014_9b0c, game.clone(), "Indexed control targets at 0x8014CEB8, 0x8014ED7C, 0x8015052C, 0x801507D0, 0x801510F0, 0x8015154C, 0x80151908 and 0x80152308")?;
+    image.pointers(
+        0x8014_9b0c..0x8014_9b30,
+        0x8009_6800..0x8020_0000,
+        "Resident and overlay task callbacks copied by 0x80158C80",
+    )?;
     image.pointers(0x8014_9b30..0x8014_9bf0, game.clone(), "Task and effect dispatch at 0x80158F94, 0x80158FF4, 0x80159908, 0x80159A34, 0x8015A3A8 and 0x8015A578")?;
     image.zero(
         0x8014_9bf0..0x8014_9c00,
@@ -217,6 +222,11 @@ fn slus_constants(image: &mut Image<'_>) -> Option<()> {
     image.zero(
         0x8014_a350..0x8014_a354,
         "Alignment before the CD command dispatch at 0x80175EC4",
+    )?;
+    image.pointers(
+        0x8014_a354..0x8014_a368,
+        0x8017_5c60..0x8017_61e8,
+        "CD command dispatch at 0x80175C60",
     )?;
     image.add(0x8014_a39c..0x8014_a3d0, SDK_ID)?;
     image.add(
@@ -278,6 +288,7 @@ fn game_tables(image: &mut Image<'_>) -> Option<()> {
         0x8017_f55c..0x8017_f580,
         "State flags and timer values indexed at 0x8014D304 and 0x8014EB28",
     )?;
+    image.add(0x8017_f580..0x8017_f5a0, "Byte pairs indexed at 0x8014F84C")?;
     image.add(0x8017_f5a0..0x8017_f620, "Paired glyph coordinates and widths indexed at 0x8014FCF8, 0x8014FD04, 0x80150C04 and 0x80150D40")?;
     image.add(0x8017_f620..0x8017_f668, "Work values and sixteen words referenced by dispatch arms at 0x8015207C and 0x80152388 through 0x801526E0")?;
     image.pointers(0x8017_f668..0x8017_f79c, 0x8015_6000..0x801f_077c, "Seventy-seven handlers dispatched at 0x80155C88. Four external destinations match the four MAGIC102 entry 3 cell renderers")?;
@@ -370,6 +381,7 @@ fn slus_sdk(image: &mut Image<'_>) -> Option<()> {
         "SPU work area and initial state at 0x8016F494 and 0x80169000",
     )?;
     image.add(0x8018_3f8c..0x8018_445c, "SPU reverb, sequencing and bank data at 0x80168F70, 0x8016E990, 0x80169920, 0x80178438 and 0x8016B1DC")?;
+    image.add(0x8018_445c..0x8018_45dc, "Halfword lookup at 0x80171B20")?;
     image.add(
         0x8018_45dc..0x8018_45f0,
         "Sound bank and heap initialization constants used by SPU setup and 0x8014AA70",
@@ -386,6 +398,10 @@ fn slus_sdk(image: &mut Image<'_>) -> Option<()> {
         "Zero words between the Psy-Q math tables",
     )?;
     image.add(
+        0x8018_646c..0x8018_65ec,
+        "GTE halfword lookup at 0x80178874",
+    )?;
+    image.add(
         0x8018_65ec..0x8018_65f8,
         "Psy-Q msc02 object data following the normalized halfword lookup",
     )?;
@@ -394,6 +410,10 @@ fn slus_sdk(image: &mut Image<'_>) -> Option<()> {
         "Psy-Q mtx_006 matrix stack, before the two referenced diagnostics",
     )?;
     image.add(0x8018_68e2..0x8018_6908, "Unreferenced Psy-Q mtx_006 object residue at .data+0x2EA and alignment. The only diagnostic relocations address +0x290 and +0x2C1")?;
+    image.add(
+        0x8018_6908..0x8018_a908,
+        "GTE table of 4096 signed halfword pairs",
+    )?;
     image.add(
         0x8018_a908..0x8018_b114,
         "Psy-Q ratan2 lookup indexed at 0x8017A1FC",
@@ -455,7 +475,19 @@ pub(super) fn logo(data: &[u8], strings: &[Text]) -> Option<Vec<NontextRange>> {
         0x801d_a2e0..0x801d_a424,
         "MDEC transform matrices, quantizers and register addresses preceding the VLC tables",
     )?;
+    image.add(
+        0x801d_a424..0x801d_ac24,
+        "DC coefficient lookup at 0x801D7650",
+    )?;
     image.zero(0x801d_ac24..0x801d_ad24, "First 32 eight-byte VLC records. A zero first word selects the secondary table at 0x801D7788, leaving the second word unused")?;
+    image.add(
+        0x801d_ad24..0x801e_ac24,
+        "Primary VLC records at 0x801D7748",
+    )?;
+    image.add(
+        0x801e_ac24..0x801e_b424,
+        "Secondary VLC records at 0x801D7788",
+    )?;
     image.add(
         0x801e_b424..0x801e_b430,
         "Controller flags and register addresses used at 0x801D79EC, 0x801D7C40 and 0x801D7CA8",

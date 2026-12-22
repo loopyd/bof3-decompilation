@@ -261,6 +261,9 @@ Completion requires all of the following.
    original byte has a role. Each range gives its absolute file offset,
    length, status, evidence and EMI entry where applicable. Inspect
    `unresolved` ranges alongside `known-text` and `known-nontext`.
+   The texture reader validates each source range before coverage merges
+   adjacent nontext spans in the same EMI entry. Use `bof3-textures ranges`
+   for individual texture boundaries.
    `verification.resolved_bytes` must equal `verification.original_bytes`.
 4. Each of the six verified layouts has at least one selected document.
    Every selected document repacks byte for byte. Each layout also needs

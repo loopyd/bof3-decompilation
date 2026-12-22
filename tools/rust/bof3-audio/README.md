@@ -30,8 +30,8 @@ are `libbof3_audio.rlib`, `libbof3audio.a` and `bof3-audio`. Use the matching
 [header](crates/bof3-audio-capi/include/bof3audio.h) with the static archive.
 The last command builds the C11 and C++17 examples on Linux x86-64.
 
-For development, select `-p bof3-audio --features reference` for internal
-reference examples and `-p bof3-audio-capi` for the `quality` example.
+The `context` and `recovery` examples convert existing inputs to pitch JSON
+and XA media. Build either with `-p bof3-audio --features player --example NAME`.
 The conformance tests that use game media or independent consumers such
 as FFmpeg require the inputs named by each ignored test.
 
@@ -97,7 +97,11 @@ attribute reads and an in-bank physical sample reference. Zero references do
 not key on; out-of-bank references remain unresolved. A reference can select
 a silent tone. Roles do not establish active layout, loaded state, arbitration,
 audibility or independent PCM. Shared payloads do not transfer roles.
-Unreferenced samples remain unresolved.
+Unreferenced samples remain unresolved. For example, program 2 in the US
+`BIN/BPLCHAR/DRG04_00.EMI` bank references sample 3. Its body contains
+only two samples. Bank export and repack preserve both allocations and
+the original reference. SoundFont conversion cannot supply that third
+sample from this bank.
 
 Use `index` or `query --mode audio --type vocals` to select
 observed vocal cues. Currently this selects only cue `0x2000` from the complete
@@ -185,8 +189,7 @@ and omitted comparisons report `missing_evidence`. Exit code 1 indicates a faile
 check; exit code 0 means no performed check failed and does not establish accepted
 playback. Invalid inputs fail before an evidence report is produced.
 
-US music rendering executes the source-built owned guest driver through Rust,
-using explicit reference clocks. In the full repository:
+Use the embedded driver to render a music sequence with PSX timing.
 
 ```sh
 bin/harness audio render --mode music --engine psx \
@@ -196,8 +199,8 @@ bin/harness audio render --mode music --engine psx \
 
 `--sequence` is an independent SEP index within the named archive. Output is a
 new directory containing `render.wav` and `render.json`; the report records
-media identities, owned calls, timing limits and unverified fidelity gates.
-The `bof3.psx-render/v5` report includes owned startup and artifact hashes.
+media identities, loop progress, timing limits and playback limitations.
+The `bof3.psx-render/v6` report includes owned startup and artifact hashes.
 Reports include `native_output_settings` and `pcm16_delivery`, whose `peak`
 records the float peak before conversion and `clipped_samples` counts channel
 samples saturated for PCM16 delivery. The renderer fixes native settings to
@@ -206,19 +209,17 @@ configured signed delay in output frames. Production rendering uses six frames.
 The cooperative output context starts before the first owned reset instruction.
 The CPU starts with zeroed RAM and executes the owned ROM loader before kernel
 startup. CPU timing, synthesis, transfers and counters advance during image
-loading, sound initialization, bank
-upload and callback preparation; only PCM collection is discarded.
+loading, sound initialization, bank upload and callback preparation. The WAV
+excludes these initial frames.
 Header, sequence and auxiliary cue copies from the read-only host media port to
 their live layout addresses execute guest instructions. Each padded sample
 chunk also executes a guest copy into the owned 2,048-byte transfer buffer
-before guest DMA uploads it. Preparation reports
-include those calls. Owned routine entry, argument loads, the o32 outgoing frame,
-call and return execute through the guest dispatcher. Call reports include four
-register arguments and, for eight-word calls, `stack_arguments`. The host publishes
+before guest DMA uploads it. The guest dispatcher loads the routine address and
+arguments, builds the o32 outgoing frame and runs each call. The host publishes
 commands at `0x1F700000` and media at `0x1F710000` only at a dispatcher return.
 Publication adds no guest cycles; CPU reads and copies advance the selected
 clocks. The input ABI requires no host RAM or register edits.
-Collection begins before play without resetting phase or device state.
+PCM output begins before play without resetting phase or device state.
 `capture_start_frame` records that absolute frame origin. Body, progress, stop
 and `executed_frames` counts are relative to it; `output_clock` retains absolute
 counters. `ram_control_model` records the explicit emulator-reference policy.
@@ -229,7 +230,7 @@ Reports identify the execution context; they do not themselves establish PCM
 agreement. Bounded native comparisons cover the declared cold and combined
 contexts described below. Hardware timing remains unverified.
 The PSX renderer runs the embedded driver. It rejects `--executable` and
-`--bios`. Original-reference execution belongs to the development examples.
+`--bios`. The conformance tests use original media for comparison.
 The renderer automatically selects the first game layout (0, 1, then 2) whose
 header, sequence and SPU bank capacities fit the archive. Selection uses archive
 sizes and bank slot, never filenames or cue IDs. `--layout 0|1|2` overrides this
@@ -264,8 +265,8 @@ histories and multi-bank playback remain unsupported in SFX mode.
 The renderer polls game voice status before playback and after the body. It
 releases the explicit SDK voice, or all 24 voices for a game cue in the otherwise
 empty machine. The fixed tail includes guest release and safe-call delay and may
-end before silence. The `bof3.psx-effects-render/v4` report records the selected
-bank, playback values, calls, status snapshots, cutoff and clock limits.
+end before silence. The `bof3.psx-effects-render/v5` report records the selected
+bank, note or cue, cutoff, release timing and clock limits.
 Bounded native comparisons cover cold loading, note and cue playback, release
 and retrigger behavior. They do not establish arbitrary incoming bank histories.
 
@@ -305,16 +306,11 @@ positive fixed body and pulses the guest cancellation input at its boundary.
 Without it, the body ends at guest idle after Pause. `--tail` defaults to two
 seconds; `--timeout` defaults to, and cannot exceed, 600 seconds. Publication
 waits for idle, retains exactly body plus tail frames and fails on timeout.
-The fixed tail may cut queued audio. The `bof3.xa-render/v3` report records
-source and TOC identity, cue, commands, cancellation, idle, queue and clock state.
-Guest copies supply the three disc-location bindings and both edges of the
-cancellation pulse through the read-only media port. `initialization_calls`
-includes the binding copies, and `cancellation_calls` records the pulse copies.
-`render::xa::render_observed` observes execution before every guest instruction,
-including reset and these copies, without granting mutable access.
-Its separate PCM observer receives all retained stereo float samples after
-completion checks, before frame trimming and PCM16 conversion. Either observer
-can stop rendering with an error before a result is returned.
+The fixed tail may cut queued audio. The `bof3.xa-render/v4` report records
+the source, disc layout, cue, stop request, idle frame, final queue and clock
+state. The guest reads disc locations and both edges of the cancellation pulse
+through the read-only media port. The report omits per-instruction traces,
+command histories and guest call lists.
 XA rendering uses the cooperative audio clock through startup and playback.
 Its report retains the retirement quantum, consumer chunk and actor counts.
 Before each XA tick, the guest executes the owned original `VSync(2)` wait.
@@ -335,20 +331,44 @@ repeated again. Explicit `--repeats` requests whole-file restarts only in that
 input mode. After the requested file plays, extra fixed-duration time advances
 the final synth state without restarting.
 
-Music extraction, PC rendering from an archive and music packing accept
-`--pitch-context CONTEXT_JSON` with the owned driver. The
-`bof3.audio-pitch-context/v1` document contains the 86-byte intervening pitch-data
-gap and its source hashes. Production validates the document and imports only
-that gap; it does not load a full RAM image.
+### Music pitch
 
-The development [`context` example](crates/bof3-audio/examples/context.rs) converts a supported US
-executable and validated 2 MiB RAM image into this JSON. It checks the original
-pitch routine and both tables before writing the context. Reports and song XML
-retain the whole RAM, gap, routine and table hashes. Packing requires the matching
-context and regenerates the binding from preserved source bytes. Missing or
-different context evidence fails. Without this option, adjacent-data pitch
-lookups remain rejected. Capture history, gameplay reachability and native audio
-fidelity remain unverified.
+Music extraction, PC rendering from an archive and music packing derive pitch
+from the embedded US driver. Some keys read the 86 bytes between two pitch
+tables. The library runs the game's tick initializer, translates the relocated
+scheduler pointer back to its US address and verifies the entire region against
+the bytes after US sound initialization. No executable or RAM dump is needed.
+The RAM hash in the song XML identifies this isolated driver state.
+
+To reproduce a different captured state, use `--pitch-context CONTEXT_JSON`.
+The [context example](crates/bof3-audio/examples/context.rs) validates the
+US executable, pitch routine and tables in a supplied 2 MiB RAM image and
+writes `bof3.audio-pitch-context/v1`. The library imports only the 86 bytes
+and records their hash and the supplied RAM hash. Use the same override for
+packing. A malformed or mismatched context fails. Neither mode establishes
+how often a state occurs during gameplay or hardware PCM fidelity.
+
+### Editing SoundFonts
+
+Packing a key-range change and a tuning change together uses the same pitch
+context as export. Each key must map exactly to a representable VAB tuning
+after integer-cent quantization. If no center and shift reproduce all the
+requested keys, packing fails.
+
+With `--allow-approximations`, an initial zero pitch produces a silent
+SoundFont zone. The export identifies the affected keys and keeps their
+original sample PCM. A later pitch change can activate the PSX source
+while the SoundFont zone stays silent. Packing rejects incompatible edits
+to pitch, sample assignment and initial PCM.
+
+Music exports include all 128 VAB program slots. Empty programs play silence.
+To populate one, assign 1–16 existing tone instruments to its SF2 preset and
+make the same assignments to its bank-128 percussion alias, then run `pack`.
+Layers must share their source program controls. Edits to a shared instrument
+also affect its original users. Packing checks each VAB, EMI and game layout
+capacity before writing. Use the XML from the current export.
+
+### Encoded delivery
 
 Add `--format ogg` or `--format mp3` to a supported render mode to publish
 `render.ogg` or `render.mp3` alongside the inspectable WAV and report. Vorbis
@@ -367,8 +387,10 @@ full-band noise case. Vorbis uses independent representative quality evidence
 and does not measure decoded error per output. This numerical policy does not
 establish perceptual transparency or game playback fidelity.
 
-Build a standalone PS-X EXE for the selected song with the full repository's
-canonical GCC 2.7.2 toolchain:
+### Standalone player
+
+The full repository's GCC 2.7.2 toolchain builds a PS-X EXE for the selected
+song. For example, run the following command with the original US files.
 
 ```sh
 bin/harness audio compile --mode music \
@@ -415,114 +437,24 @@ claiming a separately linked driver. Keep generated media and executable files
 local. See [player build instructions](player/README.md) to rebuild the generated
 project. Emulator playback does not establish hardware audio fidelity.
 
-Music extraction's `--allow-approximations` also permits known zero-pitch keys
-to use silence at key-on while preserving their original sample PCM. Reports
-identify these keys. Later pitch changes can activate the PSX source while the
-SoundFont zone stays silent; incompatible pitch, sample-assignment and initial
-PCM edits fail explicitly during packing.
+### Playback scope
 
-Music exports include all 128 VAB program slots. Empty programs play silence.
-To populate one, assign 1–16 existing tone instruments to its SF2 preset and
-make the same assignments to its bank-128 percussion alias, then run `pack`.
-Layers must share their source program controls; supported edits to a shared
-instrument also affect its original users. New independent instrument/sample
-structures remain unsupported. Packing checks VAB, EMI and game layout capacity
-before publishing. Current XML policies are required; older exports must be
-regenerated. No compatibility export or packing implementation is retained.
+The owned driver covers the documented music, repeated SFX and vocal/XA
+playback contexts. Those checks use
+[PCSX-Redux Agentic](https://github.com/loopyd/pcsx-redux-agentic) as the
+reference. Arbitrary incoming game state and hardware fidelity remain
+unverified.
 
-Supported preservation, extraction, edited packing and bounded rendering use the
-owned driver. Declared cold and combined music, repeated SFX and vocal/XA
-contexts match the native reference. Arbitrary incoming game state and hardware
-fidelity remain unverified. Unsupported operations fail explicitly. TUI, live
-playback, standalone PSF commands and FLAC are retired from the replacement
-command surface.
+## PSX playback timing
 
-Use [PCSX-Redux Agentic](https://github.com/loopyd/pcsx-redux-agentic) for SPU/CD
-implementation comparisons and runtime captures. Agreement with the fork alone
-does not establish hardware fidelity.
+Music, cold-bank effects and XA use cooperative scheduling from the first
+guest instruction. The scheduler primes the producer and runs a consumer
+turn followed by a producer turn every 200,000 retired opcodes and at CPU
+audio waits. Each consumer turn delivers 441 frames at normal speed. The
+queue and retirement count carry across guest calls. The guest reads voice
+envelopes at the CPU access cycle, independently of the synthesis producer.
 
-## Development internals
-
-The following notes describe the private execution model used by reference
-tests. Applications use the [playback API](docs/playback.md).
-
-### Development reference PCM
-
-`Execution::from_boot` keeps original-BIOS timer and blanking ownership. To
-advance PCM concurrently, call `enable_reference_output(first_sample_ticks)`
-with an explicit first-sample distance of 1 through 768 CPU ticks. The clock
-report retains that distance and its absolute activation cycle. Later samples
-occur every 768 ticks. Drain the bounded frame queue with `take_audio_frames`.
-
-Instruction accesses precede elapsed transfer and sample work. CD callbacks run
-afterward at the existing branch frontier, so a newly admitted feed reaches
-subsequent sample work. This functional ordering does not establish native
-CPU/worker write visibility or infer a native sample phase. Reference output
-leaves the output clock's synthetic line and VBlank counts at zero; the original
-root counters retain their own phase. `enable_output` rejects execution created
-by `from_boot`; use `enable_reference_output` for this explicit activation.
-
-### Development native audio scheduling
-
-`enable_native_audio(ConsumerClock, Collection)` selects a fresh owned execution
-context before any instructions or SPU frames. Configure native sample, ADSR,
-noise, disable, reverb, delay and host-output settings first, along with GPU
-status and SPU RAM access. This mode owns root counters and keeps the functional
-768-tick output clock separate. It does not restore a running native snapshot.
-
-The caller orders guest steps, `step_native_producer` operations and
-`native_audio_callback(frames, speed)` chunks. Synthesis admits keys and ordinary
-pitch separately for each channel and produces 45-frame batches. Eighteen batches
-form an 810-frame submission. Admission requires the queued total to remain below
-2048 frames. A blocked submission retains its samples; finish its supplied wait
-outcome with `resume_native_enqueue` before producing more samples.
-
-Callback chunks contain 1 through 2048 frames. They consume voice and CD streams,
-fill underflow with zeros and discard extra source runs at the selected speed.
-`ConsumerClock::Callback` advances the master there. With `ConsumerClock::Null`,
-advance it separately through `advance_native_null_clock`. Queue coordinates and
-the CPU goal remain available through `native_audio_queue`. A CPU audio wait
-returns `DeviceProgress::WaitingForSpu`; advance its consumer clock and step again.
-The retained timer access or counter pass resumes once. The owned image executes
-`WaitEvent` through its guest body and preserves the selected record across IRQ
-save and return. Raw host-service polling remains unsupported in this mode.
-
-Use `Image::start_scheduled` to configure devices before CPU reset execution and
-`Execution::call_scheduled` for later calls. The scheduler runs after every
-advanced transition, including `DeviceProgress::Ready` and the instruction that
-returns to the stop address. The stopped check has no scheduler callback; the
-observer runs before execution. Every transition, including a blocked wait poll,
-counts toward the call limit.
-
-The scheduler may advance independent producer and consumer work at `Ready` or
-release an audio wait. It must preserve CPU, clock and cache configuration.
-Scheduler errors terminate the call with advanced state retained and prevent
-further owned execution. The default scheduler uses `progress.require_ready()`,
-which does nothing for `Ready`.
-
-`begin_audio_capture` starts retaining delivered callback frames without changing
-synthesis or queue state. Drain them with `take_audio_frames`; collection holds at
-most 4096 frames. `native_delivered_frames` counts callback output, including
-underflow, independently of producer and master counters. These explicit
-operations leave scheduling to the caller.
-
-Production music and cold-bank effects select `enable_cooperative_audio` before
-the first owned instruction. This fixed context primes the producer, then runs
-consumer-before-producer turns every 200,000 retired opcodes and at CPU audio-goal
-waits. Each consumer turn delivers 441 frames at speed 1. Retirement credit waits
-for the opcode's device pass to complete; host staging and call boundaries add no
-opcodes. Queue state and the retirement remainder persist across guest calls.
-Manual actor operations and functional host services reject in this mode.
-
-Native audio contexts reconstruct guest ENVX reads at the CPU access cycle with
-the configured key-on delay and Gaussian interpolation mode 2. CPU status polling
-therefore advances independently of the synthesis producer's envelope position.
-Unstamped host ENVX reads and SPU writes reject in these contexts.
-
-`audio_frames` counts delivered frames for either output model. `audio_clock`
-reports the selected model; cooperative reports use
-`model: "pcsx_redux_cooperative"` and retain quantum, chunk and actor counters.
-`output()` exposes the separate functional clock. Cooperative scheduling defines
-a reproducible reference context. Bounded native comparisons cover cold music,
-SFX and XA startup, continuous playback and combined histories. Original-game
-frame workloads, unknown incoming state and hardware timing remain unverified.
+The clock report identifies this model as `pcsx_redux_cooperative`. This
+schedule makes playback reproducible. It omits the rest of the game frame
+loop and any device state inherited from earlier gameplay. See the
+[playback API](docs/playback.md) for decoding and seeking.

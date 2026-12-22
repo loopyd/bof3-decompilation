@@ -54,6 +54,11 @@ impl XaImage {
         &self.bytes
     }
 
+    #[cfg(feature = "player")]
+    pub(crate) fn into_bytes(self) -> Vec<u8> {
+        self.bytes
+    }
+
     pub fn sectors(&self) -> &[XaSector] {
         &self.sectors
     }

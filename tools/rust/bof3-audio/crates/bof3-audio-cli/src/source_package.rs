@@ -8,7 +8,6 @@ pub(crate) const SOURCES: Workspace = Workspace {
         "THIRD_PARTY_LICENSES.txt",
         "crates/bof3-audio-capi/examples/export.c",
         "crates/bof3-audio-capi/examples/playback.cpp",
-        "crates/bof3-audio-capi/examples/quality.rs",
         "crates/bof3-audio-capi/examples/repack.cpp",
         "crates/bof3-audio-capi/include/bof3audio.h",
         "crates/bof3-audio-capi/tests/buffers.c",

@@ -29,7 +29,11 @@ fn effects_banks_upload_nonzero_id_and_play_explicit_voices_without_sequences() 
         let (mut p, _) = prepare(name);
         assert_eq!(p.identity.game_bank_id, 1);
         assert_eq!(p.identity.sequence_entry, None);
-        let transfers: Vec<_> = p.calls.iter().filter(|c| c.entry == 0x80174354).collect();
+        let transfers: Vec<_> = p
+            .calls
+            .iter()
+            .filter(|c| c.details.entry == 0x80174354)
+            .collect();
         assert_eq!(transfers.last().unwrap().result, 1);
         assert!(
             transfers[..transfers.len() - 1]
@@ -80,8 +84,7 @@ fn effects_banks_upload_nonzero_id_and_play_explicit_voices_without_sequences() 
             pcm.extend(
                 e.take_audio_frames()?
                     .into_iter()
-                    .map(crate::interchange::wave::pcm16)
-                    .collect::<Vec<_>>(),
+                    .map(crate::interchange::wave::pcm16),
             );
             // Later flushes write zero: collect latches throughout playback.
             keyed |=
@@ -107,8 +110,7 @@ fn effects_banks_upload_nonzero_id_and_play_explicit_voices_without_sequences() 
             tail.extend(
                 e.take_audio_frames()?
                     .into_iter()
-                    .map(crate::interchange::wave::pcm16)
-                    .collect::<Vec<_>>(),
+                    .map(crate::interchange::wave::pcm16),
             );
             released |=
                 e.bus.read(0x1f801d8c, Width::Half)? | (e.bus.read(0x1f801d8e, Width::Half)? << 16);

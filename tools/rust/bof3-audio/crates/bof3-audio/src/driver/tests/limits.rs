@@ -133,8 +133,7 @@ fn physical_tone_slots_preserve_original_skips_and_undeclared_playable_tones() -
                 p.execution
                     .take_audio_frames()?
                     .into_iter()
-                    .map(crate::interchange::wave::pcm16)
-                    .collect::<Vec<_>>(),
+                    .map(crate::interchange::wave::pcm16),
             );
         }
         assert_eq!(pcm.iter().flatten().any(|&v| v != 0), audible, "{path}");

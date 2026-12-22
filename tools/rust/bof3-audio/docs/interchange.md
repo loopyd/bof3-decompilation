@@ -21,7 +21,7 @@ rustup run 1.98.1 cargo build --locked --offline --release \
   --target-dir build/tools/rust/bof3-audio -p bof3-audio --example interchange
 example=build/tools/rust/bof3-audio/release/examples/interchange
 "$example" bank < out/extracted/BIN/BGM/BGM000.EMI
-"$example" music < out/extracted/BIN/BGM/BGM004.EMI
+"$example" music < out/extracted/BIN/BGM/BGM000.EMI
 "$example" xa < out/extracted/BIN/SCE_XA/VOICE.STR
 ```
 
@@ -56,8 +56,12 @@ needs to remain accessible.
 
 Use `Member::input` to borrow the complete edited set, then call
 `interchange::repack` with `RepackOptions`. Select `music` for a song export.
-If the export used a pitch context, supply the same context again. Member
-names are relative to the export root. Absolute paths, duplicate names,
+Music uses the [initialized US driver](../README.md#music-pitch) by default.
+If you supplied a frozen pitch override on export, supply it again on repack.
+[SoundFont edits](../README.md#editing-soundfonts) use that same context
+to validate key ranges and tuning together.
+
+Member names are relative to the export root. Absolute paths, duplicate names,
 file/directory collisions, escaping references, missing members and unreferenced
 inputs fail validation. On error discard the request, inspect `AudioError::kind`
 and its diagnostic, correct the affected buffers and retry. No failed call

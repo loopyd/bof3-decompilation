@@ -1,9 +1,9 @@
 //! Recognize supplied executables by whole-file identity. Recognition does not
 //! authorize an unimplemented bootstrap or prove full audio runtime fidelity.
 
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 use super::executable::Executable;
-#[cfg(any(test, feature = "reference", feature = "player"))]
+#[cfg(any(test, feature = "player"))]
 use crate::{Result, digest::sha256_hex};
 use serde::Serialize;
 
@@ -29,7 +29,7 @@ pub struct Profile {
 }
 
 impl Profile {
-    #[cfg(any(test, feature = "reference", feature = "player"))]
+    #[cfg(any(test, feature = "player"))]
     pub(crate) fn identify(executable: &Executable) -> Result<Self> {
         let hash = sha256_hex(executable.bytes());
         if hash != US_EXE_SHA256 {

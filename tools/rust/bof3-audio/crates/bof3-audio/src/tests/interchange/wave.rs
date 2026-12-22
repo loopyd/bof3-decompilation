@@ -158,7 +158,7 @@ fn legal_but_unrepresentable_loop_semantics_remain_visible_and_are_rejected_for_
         assert_eq!(roundtrip.sampler, wave.sampler);
         assert!(roundtrip.single_forward_loop().is_err());
     }
-    let mut multiple = original.clone();
+    let mut multiple = original;
     multiple
         .sampler
         .as_mut()
@@ -179,7 +179,7 @@ fn malformed_riff_chunks_and_pcm_formats_fail_without_panicking() {
     for length in 0..original.len() {
         assert!(Wave::from_bytes(&original[..length]).is_err())
     }
-    let mut too_long = original.clone();
+    let mut too_long = original;
     too_long.push(0);
     assert!(Wave::from_bytes(&too_long).is_err());
     let mut cases = Vec::new();

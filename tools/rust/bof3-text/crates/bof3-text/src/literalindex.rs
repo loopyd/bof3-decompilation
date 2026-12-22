@@ -126,12 +126,13 @@ pub fn matches(document: &Document, selection: &Selection<'_>) -> Result<Vec<Val
         {
             continue;
         }
-        let mut hit = Value::Object(metadata.clone());
-        hit.as_object_mut().expect("object").extend(
+        let mut fields = metadata.clone();
+        fields.extend(
             row.as_object()
                 .ok_or_else(|| Error::invalid("literal query returned a non-object row".into()))?
                 .clone(),
         );
+        let mut hit = Value::Object(fields);
         let entry = document
             .entry()
             .map_or(String::new(), |entry| format!("#{entry}"));

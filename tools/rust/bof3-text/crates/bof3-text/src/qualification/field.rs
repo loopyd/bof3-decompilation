@@ -21,9 +21,31 @@ pub(super) fn nontext(entry: Entry, data: &[u8], entries: &[(Entry, &[u8])]) -> 
         (0x800e_4000, 10 | 11 | 13 | 17) if monsters::supports(entry, data) => encounters(data),
         (0x800f_5000, 5) => auxiliary::fishing(entry, data, entries),
         (0x8010_4000, 8 | 12 | 13 | 15) => surface::ranges(data).unwrap_or_default(),
+        (0x801c_e400, 0) if entry.offset == 0x800 => player_code(entry.check_word, data),
         (0x8011_7000, 13) => auxiliary::objects(entry, data, entries).unwrap_or_default(),
         _ => Vec::new(),
     }
+}
+
+fn player_code(id: u32, data: &[u8]) -> Vec<NontextRange> {
+    let (end, digest) = match (id, data.len()) {
+        (0x27, 9_428) => (
+            9_304,
+            "98b83aa1d6951af3844ea34058e34fbcc18acb5d5e8f69eb4aa289107564bfa8",
+        ),
+        (0x31, 9_224) => (
+            9_100,
+            "3eee6be151e6a3ffff13ca98efad8521719a29bcd7ffd465f37f2ec5188389e3",
+        ),
+        _ => return Vec::new(),
+    };
+    if crate::digest::sha256_hex(data) != digest {
+        return Vec::new();
+    }
+    vec![super::overlay::stored(
+        4..end,
+        "US paired character overlay instructions",
+    )]
 }
 
 fn attributes(data: &[u8], entries: &[(Entry, &[u8])]) -> Option<Vec<NontextRange>> {

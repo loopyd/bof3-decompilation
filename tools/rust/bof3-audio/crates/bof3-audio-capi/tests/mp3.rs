@@ -1,6 +1,6 @@
 #![cfg(target_os = "linux")]
 
-use bof3_audio::{codecs::Wave, examples::mp3};
+use bof3_audio::codecs::{Wave, mp3};
 
 #[path = "mp3/consumer.rs"]
 mod consumer;

@@ -32,15 +32,15 @@ pub fn parse_section(data: &[u8]) -> Result<Section> {
 /// subfiles (load argument `0x8001A000`); both banks obey the same rules as a
 /// dialogue bank. The header is preserved verbatim by packing.
 fn bank_bounds(data: &[u8]) -> Result<Vec<(usize, usize)>> {
-    if data[..4] != TWO_BANK_MARKER {
+    if !data.starts_with(&TWO_BANK_MARKER) {
         return Ok(vec![(0, data.len())]);
     }
-    if data.len() < 8 {
+    let Some(second) = data[4..].first_chunk::<4>() else {
         return invalid("two-bank subfile is shorter than its header");
-    }
-    let first = u32::from_le_bytes(data[0..4].try_into().unwrap()) as usize;
-    let second = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;
-    if first < 8 || second < first || second >= data.len() {
+    };
+    let first = u32::from_le_bytes(TWO_BANK_MARKER) as usize;
+    let second = u32::from_le_bytes(*second) as usize;
+    if second < first || second >= data.len() {
         return invalid(format!(
             "invalid two-bank header: block0 0x{first:x}..0x{second:x} of {}",
             data.len()
@@ -58,24 +58,20 @@ fn parse_bank(data: &[u8], start: usize, end: usize, index: usize) -> Result<Ban
             available
         ));
     }
-    let pointer_bytes = u16::from_le_bytes(data[start..start + 2].try_into().unwrap()) as usize;
+    let pointer_bytes = usize::from(u16::from_le_bytes([data[start], data[start + 1]]));
     if pointer_bytes < 4 || !pointer_bytes.is_multiple_of(2) || pointer_bytes > available {
         return invalid(format!(
             "bank {index}: invalid pointer_bytes {pointer_bytes} at subfile offset {start}"
         ));
     }
-    let count = pointer_bytes / 2;
-    let mut offsets = Vec::with_capacity(count);
-    for slot in 0..count {
-        let at = start + slot * 2;
-        offsets.push(u16::from_le_bytes(data[at..at + 2].try_into().unwrap()));
-    }
-    if offsets[0] as usize != pointer_bytes {
-        return invalid(format!(
-            "bank {index}: offset table is not self-describing ({} != {pointer_bytes})",
-            offsets[0]
-        ));
-    }
+    let offsets: Vec<_> = data[start..start + pointer_bytes]
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .copied()
+        .map(u16::from_le_bytes)
+        .collect();
+    let count = offsets.len();
     // Every distinct in-range pointer, used to find each slot's extent end.
     let mut starts: Vec<usize> = offsets
         .iter()

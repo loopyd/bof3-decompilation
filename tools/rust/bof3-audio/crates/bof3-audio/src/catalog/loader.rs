@@ -8,7 +8,7 @@ use crate::catalog::{
 use std::collections::BTreeMap;
 
 pub const LAYOUT_INITIALIZE: u32 = 0x8016_1808;
-#[cfg(any(test, feature = "player", feature = "reference"))]
+#[cfg(any(test, feature = "player"))]
 pub const LOADER_TABLE: u32 = 0x8014_677c;
 pub const LOADER_SLOTS: usize = 7;
 
@@ -221,7 +221,7 @@ pub fn resolve(catalog: &mut Catalog, mapping: &Mapping) -> Result<Report> {
         });
     }
     let music = crate::catalog::music::resolve(catalog, mapping)?;
-    let xa = crate::xa::cue::resolve(catalog, mapping)?;
+    let xa = crate::xa::cue::resolve(catalog, mapping);
     super::roles::resolve_vocals(catalog);
     Ok(Report {
         schema: "bof3.audio-mapping/v1",

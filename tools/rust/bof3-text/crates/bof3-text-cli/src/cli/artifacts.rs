@@ -410,7 +410,6 @@ fn reviewed_windows(repo: &Path, targets: &Path) -> Result<Vec<serde_json::Value
                 "owner": {
                     "kind": "reviewed-record",
                     "record": record,
-                    "evidence": "out/text-format/boundary-review.md",
                     "hash": sha256_of(&splat)?,
                 },
             }));

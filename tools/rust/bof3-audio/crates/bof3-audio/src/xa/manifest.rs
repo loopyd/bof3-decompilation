@@ -78,12 +78,14 @@ pub(crate) fn validate(
     let mut decoder = Decoder::new(stream, arithmetic, initial_histories)?;
     let format = decoder.format();
     let stream_node = node.child("stream")?;
-    let mut expected = serde_json::to_value(stream)?;
-    expected
-        .as_object_mut()
-        .unwrap()
-        .extend(serde_json::to_value(format)?.as_object().unwrap().clone());
-    leaf(stream_node, &expected, &[])?;
+    #[derive(serde::Serialize)]
+    struct StreamAttributes {
+        #[serde(flatten)]
+        stream: Stream,
+        #[serde(flatten)]
+        format: crate::xa::Format,
+    }
+    leaf(stream_node, &StreamAttributes { stream, format }, &[])?;
     let sectors = node.child("sectors")?;
     sectors.shape(&[], &["sector"], false)?;
     if sectors.children.len() != indices.len() {

@@ -18,7 +18,6 @@ use crate::machine::cd::position::CdPosition;
 use crate::machine::cd::queue;
 use crate::machine::cd::queue::Queue;
 use crate::machine::driver;
-use crate::machine::execution::Call;
 use crate::machine::execution::Execution;
 use crate::machine::spu::noise;
 use crate::machine::spu::transfer;
@@ -157,12 +156,6 @@ pub struct Source {
 }
 
 #[derive(Debug, Serialize)]
-pub struct Transition {
-    pub state: u8,
-    pub frame: u64,
-}
-
-#[derive(Debug, Serialize)]
 pub struct Report {
     pub schema: &'static str,
     pub engine: &'static str,
@@ -172,9 +165,6 @@ pub struct Report {
     pub cue: XaCue,
     pub history: History,
     pub startup: driver::Evidence,
-    pub initialization_calls: Vec<Call>,
-    pub play_call: Call,
-    pub cancellation_calls: Vec<Call>,
     pub requested_duration_frames: Option<u64>,
     pub body_frames: u64,
     pub release_frames: u64,
@@ -185,8 +175,6 @@ pub struct Report {
     pub idle_frame: u64,
     pub tick_wait_vblanks: u32,
     pub tick_calls: u64,
-    pub states_at_tick_return: Vec<Transition>,
-    pub commands: Vec<u8>,
     pub final_queue: serde_json::Value,
     pub executed_frames: u64,
     pub execution_instructions: u64,
@@ -316,7 +304,6 @@ pub(super) fn prepare(
 }
 
 struct Bindings {
-    command: u32,
     copy: u32,
     state: u32,
     wait: u32,
@@ -327,17 +314,12 @@ pub(super) struct Player {
     execution: Execution,
     bindings: Bindings,
     startup: driver::Evidence,
-    initialization_calls: Vec<Call>,
-    play_call: Call,
     capture_start_frame: u64,
     instruction_start: u64,
     options: Options,
     idle_frame: Option<u64>,
     stop_request_frame: Option<u64>,
-    cancellation_calls: Vec<Call>,
-    transitions: Vec<Transition>,
     tick_calls: u64,
-    commands: Vec<u8>,
 }
 
 impl Prepared {
@@ -345,14 +327,6 @@ impl Prepared {
         let image = &self.image;
         let options = &self.options;
         let cue = &self.cue;
-        let command = image.entry("audio_cd_command_core")?;
-        let mut commands = Vec::new();
-        let mut observe = |e: &Execution| {
-            if e.cpu.pc() == command {
-                commands.push(e.cpu.register(4) as u8);
-            }
-            Ok(())
-        };
         let started = image.start_cd(
             self.drive.clone(),
             Some(Media::new(Arc::clone(&self.track), vec![])?),
@@ -373,42 +347,28 @@ impl Prepared {
                     .configure_spu_irq(transfer::IrqModel::EmulatorReference)?;
                 e.enable_cooperative_audio()
             },
-            &mut observe,
         )?;
-        let mut e = started.services.execution;
-        let mut initialization_calls =
-            vec![started.services.initialization, started.initialization];
-        initialization_calls.push(e.call_observed(
-            image.entry("audio_sound_initialize")?,
-            [0; 4],
-            1_000_000,
-            &mut observe,
-        )?);
-        initialization_calls.push(e.call_observed(
-            image.entry("audio_cd_spu_initialize")?,
-            [0; 4],
-            100_000,
-            &mut observe,
-        )?);
+        let mut e = started.execution;
+        e.call(image.entry("audio_sound_initialize")?, [0; 4], 1_000_000)?;
+        e.call(image.entry("audio_cd_spu_initialize")?, [0; 4], 100_000)?;
         let copy = image.entry("audio_staging_copy")?;
         for (index, slot) in [681, 434, 682].into_iter().enumerate() {
-            initialization_calls.extend(e.copy_input(
+            e.copy_input(
                 copy,
                 image.symbol("audio_xa_file_lbas")? + slot * 4,
                 &self.bases[index].to_le_bytes(),
-                &mut observe,
-            )?);
+                &mut |_| Ok(()),
+            )?;
         }
         let state = image.symbol("audio_xa_state")?;
         let wait = image.entry("audio_vsync")?;
         let tick = image.entry("audio_xa_tick")?;
         let capture_start_frame = e.begin_audio_capture()?;
         let instruction_start = e.cpu.instructions();
-        let play_call = e.call_observed(
+        e.call(
             image.entry("audio_xa_start")?,
             [u32::from(options.cue), 0, 0, 0],
             100_000,
-            &mut observe,
         )?;
         if e.bus.read(state, Width::Word)? != cue.runtime_start_lba
             || e.bus.read(state + 4, Width::Word)? != cue.runtime_stop_threshold_lba
@@ -419,24 +379,18 @@ impl Prepared {
         Ok(guest::Stream::new(Player {
             execution: e,
             bindings: Bindings {
-                command,
                 copy,
                 state,
                 wait,
                 tick,
             },
-            startup: started.services.evidence,
-            initialization_calls,
-            play_call,
+            startup: started.evidence,
             capture_start_frame,
             instruction_start,
             options: options.clone(),
             idle_frame: None,
             stop_request_frame: None,
-            cancellation_calls: Vec::new(),
-            transitions: Vec::new(),
             tick_calls: 0,
-            commands,
         }))
     }
 
@@ -452,16 +406,11 @@ impl Prepared {
         let Player {
             execution: e,
             startup,
-            initialization_calls,
-            play_call,
             capture_start_frame,
             instruction_start,
             idle_frame,
             stop_request_frame,
-            cancellation_calls,
-            transitions,
             tick_calls,
-            commands,
             ..
         } = playback.guest;
         let idle_frame = idle_frame.ok_or("XA render: guest never reached idle")?;
@@ -469,7 +418,7 @@ impl Prepared {
         let output_frames = body_frames + options.release_frames;
         let queue = e.bus.cd_audio()?.statistics();
         Ok(Report {
-            schema: "bof3.xa-render/v3",
+            schema: "bof3.xa-render/v4",
             engine: "owned_us_driver",
             sample_rate: SAMPLE_RATE,
             source,
@@ -477,9 +426,6 @@ impl Prepared {
             cue,
             history: options.history,
             startup,
-            initialization_calls,
-            play_call,
-            cancellation_calls,
             requested_duration_frames: options.duration_frames,
             body_frames,
             release_frames: options.release_frames,
@@ -490,8 +436,6 @@ impl Prepared {
             idle_frame,
             tick_wait_vblanks: TICK_WAIT_VBLANKS,
             tick_calls,
-            states_at_tick_return: transitions,
-            commands,
             final_queue: serde_json::json!({"queued_frames":queue.queued_frames,"pending_frames":queue.pending_frames,
             "admitted_sectors":queue.admitted_sectors,"muted_sectors":queue.muted_sectors,
             "dropped_sectors":queue.dropped_sectors,"consumed_frames":queue.consumed_frames,
@@ -517,48 +461,16 @@ impl Player {
     fn tick(&mut self, frame: u64, cancel: bool) -> Result<()> {
         let e = &mut self.execution;
         let b = &self.bindings;
-        let mut observe = |e: &Execution| {
-            if e.cpu.pc() == b.command {
-                self.commands.push(e.cpu.register(4) as u8);
-            }
-            Ok(())
-        };
         if cancel {
-            self.cancellation_calls.extend(e.copy_input(
-                b.copy,
-                b.state + 0x20,
-                &[1],
-                &mut observe,
-            )?);
+            e.copy_input(b.copy, b.state + 0x20, &[1], &mut |_| Ok(()))?;
             self.stop_request_frame = Some(frame);
         }
-        e.call_observed(
-            b.wait,
-            [TICK_WAIT_VBLANKS, 0, 0, 0],
-            1_000_000,
-            &mut observe,
-        )?;
-        e.call_observed(b.tick, [0; 4], 1_000_000, &mut observe)?;
+        e.call(b.wait, [TICK_WAIT_VBLANKS, 0, 0, 0], 1_000_000)?;
+        e.call(b.tick, [0; 4], 1_000_000)?;
         if cancel {
-            self.cancellation_calls.extend(e.copy_input(
-                b.copy,
-                b.state + 0x20,
-                &[0],
-                &mut observe,
-            )?);
+            e.copy_input(b.copy, b.state + 0x20, &[0], &mut |_| Ok(()))?;
         }
         self.tick_calls += 1;
-        let state = e.bus.read(b.state + 0x21, Width::Byte)? as u8;
-        if self
-            .transitions
-            .last()
-            .is_none_or(|last| last.state != state)
-        {
-            self.transitions.push(Transition {
-                state,
-                frame: e.audio_frames()? - self.capture_start_frame,
-            });
-        }
         Ok(())
     }
 }
@@ -587,7 +499,10 @@ impl Guest for Player {
             let end = self.end();
             let finished = current == 0 && end.is_some_and(|last| frame >= last);
             if end.is_some_and(|last| last > limit) || (!finished && frame >= limit) {
-                return Err(AudioError::new(AudioErrorKind::Timeout,format!("XA render: safety limit reached before cue stop and tail at frame {frame} (limit {limit}); no output published")).into());
+                return Err(AudioError::new(
+                    AudioErrorKind::Timeout,
+                    format!("XA render: safety limit reached before cue stop and tail at frame {frame} (limit {limit}); no output published"),
+                ).into());
             }
             if !pcm.is_empty() {
                 return Ok(Some(pcm));

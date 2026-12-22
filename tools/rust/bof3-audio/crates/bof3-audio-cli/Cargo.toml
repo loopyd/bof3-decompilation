@@ -17,8 +17,5 @@ emi-ex-v2.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
-[dev-dependencies]
-bof3-audio = { path = "../bof3-audio", features = ["reference"] }
-
 [lints]
 workspace = true

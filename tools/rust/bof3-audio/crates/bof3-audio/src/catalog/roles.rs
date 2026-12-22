@@ -105,9 +105,9 @@ pub(super) fn resolve(
 }
 
 fn resolve_samples(catalog: &mut Catalog, load_address: u32, lookup: &[u8; 256]) {
-    let halfword = |address: u32| {
-        let at = (address - 0x8018_21e0) as usize;
-        u16::from_le_bytes(lookup[at..at + 2].try_into().unwrap()) as usize
+    let halfword = |address: usize| {
+        let at = address - 0x8018_21e0;
+        usize::from(u16::from_le_bytes([lookup[at], lookup[at + 1]]))
     };
     let mut samples = BTreeMap::<String, Role>::new();
     for bank in &catalog.assets {
@@ -150,9 +150,9 @@ fn resolve_samples(catalog: &mut Catalog, load_address: u32, lookup: &[u8; 256])
             let extra = usize::from((record[3] >> 5) & 3);
             // Cue attributes use fixed original tables, independently of the
             // SDK's packed program block used for the sample halfword below.
-            let program_offset = halfword(0x8018_21e0 + u32::from(program_id) * 2);
+            let program_offset = halfword(0x8018_21e0 + usize::from(program_id) * 2);
             if (first..=first + extra).any(|tone| {
-                program_offset + halfword(0x8018_21e8 + tone as u32 * 2) + 0x820 + 7
+                program_offset + halfword(0x8018_21e8 + tone * 2) + 0x820 + 7
                     > content.header_bytes as usize
             }) {
                 continue;

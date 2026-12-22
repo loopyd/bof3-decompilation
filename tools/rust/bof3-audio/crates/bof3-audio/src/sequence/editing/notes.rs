@@ -76,7 +76,11 @@ pub(super) fn rebuild(
             return Err(format!("{reject}: generated conductor setup changed").into());
         }
     }
-    let last = baseline.report.mappings.last().unwrap();
+    let last = baseline
+        .report
+        .mappings
+        .last()
+        .ok_or("SEP: missing source end mapping")?;
     let before = &baseline.midi.tracks[1].events;
     let after = &edited.tracks[1].events;
     let first = performance_start(after, options.initialize_channels);
@@ -91,58 +95,56 @@ pub(super) fn rebuild(
         return Err(format!("{reject}: original source end marker duplicated or misplaced").into());
     }
     let final_tick = end_event.tick;
-    if conductor.last().unwrap().message != Message::end()
-        || conductor.last().unwrap().tick != final_tick
+    if !conductor
+        .last()
+        .is_some_and(|event| event.message.is_end() && event.tick == final_tick)
     {
         return Err(
             format!("{reject}: conductor termination must match the source end tick").into(),
         );
     }
     let mut normalized = edited.clone();
-    let bend_lows = bend_lows(baseline, &after[first..end])?;
-    let mut bend_lows = bend_lows.into_iter();
+    let mut bend_lows = bend_lows(baseline, &after[first..end])?.into_iter();
     let mut messages = Vec::<(u64, u8, Vec<u8>)>::new();
     for event in &mut normalized.tracks[1].events[first..end] {
-        let location = format!("{reject}: performance tick {}", event.tick);
-        let bytes = if is_note(&event.message) {
-            let Message::Channel { status, data } = &mut event.message else {
-                unreachable!()
-            };
-            if *status & 0xf0 == 0x80 {
+        let location = || format!("{reject}: performance tick {}", event.tick);
+        let Message::Channel { status, data } = &mut event.message else {
+            return Err(format!("{}: unsupported performance message", location()).into());
+        };
+        let bytes = match *status & 0xf0 {
+            0x80 => {
                 if data[1] != 0 {
                     return Err(format!(
-                        "{location}: nonzero note-off release velocity is unrepresentable"
+                        "{}: nonzero note-off release velocity is unrepresentable",
+                        location()
                     )
                     .into());
                 }
                 *status = 0x90 | (*status & 15);
+                vec![*status, data[0], 0]
             }
-            vec![*status, data[0], data[1]]
-        } else {
-            let Message::Channel { status, data } = &event.message else {
-                return Err(format!("{location}: unsupported performance message").into());
-            };
-            let mut bytes = vec![*status];
-            match *status & 0xf0 {
-                0xc0 => bytes.extend_from_slice(data),
-                0xb0 => {
-                    if !matches!(data[0], 7 | 10) {
-                        return Err(format!("{location}: unsupported controller identity {}; only volume 7 and pan 10 are representable channel events", data[0]).into());
-                    }
-                    bytes.extend_from_slice(data);
+            0x90 => vec![*status, data[0], data[1]],
+            0xc0 => vec![*status, data[0]],
+            0xb0 => {
+                if !matches!(data[0], 7 | 10) {
+                    return Err(format!("{}: unsupported controller identity {}; only volume 7 and pan 10 are representable channel events", location(), data[0]).into());
                 }
-                0xe0 => {
-                    if data[0] != 0 {
-                        return Err(format!(
-                            "{location}: nonzero bend low byte is unrepresentable"
-                        )
-                        .into());
-                    }
-                    bytes.extend([bend_lows.next().unwrap(), data[1]]);
-                }
-                _ => return Err(format!("{location}: unsupported channel message").into()),
+                vec![*status, data[0], data[1]]
             }
-            bytes
+            0xe0 => {
+                if data[0] != 0 {
+                    return Err(format!(
+                        "{}: nonzero bend low byte is unrepresentable",
+                        location()
+                    )
+                    .into());
+                }
+                let low = bend_lows
+                    .next()
+                    .ok_or("SEP: missing original bend low byte")?;
+                vec![*status, low, data[1]]
+            }
+            _ => return Err(format!("{}: unsupported channel message", location()).into()),
         };
         messages.push((event.tick, 1, bytes));
     }
@@ -169,7 +171,11 @@ pub(super) fn rebuild(
     updated.tempo_us = tempo(&conductor[2].message)?;
     updated.data_bytes = bytes.len();
     let verified = translate(&updated, &bytes, options)?;
-    let new_end = verified.report.mappings.last().unwrap();
+    let new_end = verified
+        .report
+        .mappings
+        .last()
+        .ok_or("SEP: missing reconstructed end mapping")?;
     normalized.tracks[1].events[end].message = verified.midi.tracks[1].events[new_end.event]
         .message
         .clone();
@@ -281,8 +287,8 @@ fn bend_lows(baseline: &Translation, events: &[Event]) -> Result<Vec<u8>> {
         .enumerate()
         .map(|(index, key)| {
             if !inserting {
-                return unique_low(&occurrences, key, earliest[index], latest[index] + 1)
-                    .map(|low| low.unwrap());
+                return unique_low(&occurrences, key, earliest[index], latest[index] + 1)?
+                    .ok_or_else(|| "SEP bend removal: no corresponding source bend".into());
             }
             let first = latest.partition_point(|&position| position < index);
             let end = earliest.partition_point(|&position| position <= index);

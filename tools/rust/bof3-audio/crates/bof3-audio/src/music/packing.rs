@@ -50,10 +50,7 @@ pub(crate) fn songs(
     let documents = crate::music::manifest::documents(inputs)?;
     let driver = Image::embedded()?;
     let mapping_data = crate::catalog::mapping::Mapping::read(&driver)?;
-    let context = pitch_context
-        .map(crate::voice::tuning::FrozenPitchContext::from_bytes)
-        .transpose()?;
-    let mut reference = Reference::from_driver(&driver, context.as_ref())?;
+    let mut reference = Reference::from_driver(&driver, pitch_context)?;
     let mut envelopes = BTreeMap::new();
     let mut pending = BTreeMap::<String, Pending>::new();
     let mut ids = BTreeSet::new();
