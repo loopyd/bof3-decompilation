@@ -20,6 +20,7 @@ sources = [
     "src/bof3/ui/advanceFrontRouteTransition.c",
     "src/bof3/ui/bank2CompleteOperation.c",
     "src/bof3/ui/bank2FinalUpdates.c",
+    "src/bof3/ui/finishFrontRouteTransition.c",
     "src/bof3/ui/bank2Init.c",
     "src/bof3/ui/clearAllRecords.c",
     "src/bof3/ui/clearRecord.c",
