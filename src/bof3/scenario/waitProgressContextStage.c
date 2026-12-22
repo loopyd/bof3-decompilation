@@ -15,7 +15,7 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern u32 renderPairXState; /* @source 0x80149308 */
 extern u32 D_8014930C;
@@ -60,7 +60,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * seeds that row of the 0x74-byte table at recordTable (+0 = 1, +5 = 0x51,
  * +1 = 0, word 0x158000 at +0x34, word 0x418000 at +0x38 and the shifted
  * sampleMapHeight answer at +0x3C), then advances to 3. Sub-state 3, at progress
- * 6, arms countdown D_80146876 with 0x20, advances to 4 and starts
+ * 6, arms countdown frontStepCountdownState with 0x20, advances to 4 and starts
  * func_8015D4F8 through D_80181EBA/D_80181EBB with 0x64 and 0x20; sub-state 4
  * decrements the countdown, and at zero runs func_801BFE34(0x1C8000, 0x418000,
  * 0x20), raises progress, runs func_8015D404 with the selection pair and
@@ -150,7 +150,7 @@ void waitProgressContextStage(void) {
         break;
       }
 
-      D_80146876 = 0x20;
+      frontStepCountdownState = 0x20;
       D_80146875 = 4;
       func_8015D4F8(D_80181EBA[(u32)frontSelectionState * 4u],
                     D_80181EBB[(u32)frontSelectionState * 4u], 0x64, 0x20);
@@ -161,7 +161,7 @@ void waitProgressContextStage(void) {
       u16 value;
       u8* progress;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {
@@ -182,7 +182,7 @@ void waitProgressContextStage(void) {
         break;
       }
 
-      D_80146876 = 0x61;
+      frontStepCountdownState = 0x61;
       D_80146875 = 6;
       break;
 
@@ -191,7 +191,7 @@ void waitProgressContextStage(void) {
       u16 value;
       u8* progress;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {
@@ -209,7 +209,7 @@ void waitProgressContextStage(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {
@@ -307,7 +307,7 @@ void waitProgressContextStage(void) {
         row[5] = 0x63;
       }
 
-      D_80146876 = 0x3c;
+      frontStepCountdownState = 0x3c;
       D_80146875 = 0x10;
       break;
     }
@@ -317,7 +317,7 @@ void waitProgressContextStage(void) {
       u16 value;
       u8* progress;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {
@@ -336,7 +336,7 @@ void waitProgressContextStage(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {

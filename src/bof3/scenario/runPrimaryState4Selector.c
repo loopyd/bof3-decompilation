@@ -17,7 +17,7 @@ extern u16 D_80146258;
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-state 1 arms with 0x3C and sub-state 6 ticks. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte of the main executable, cleared by sub-state 2. */
 extern u8 D_8014832E;
 /* Shared tint channel byte sub-state 3 saturates. */
@@ -54,7 +54,7 @@ void func_801BE1B0(u32 arg0);
  * that holds it across a call keeps one base for the whole block.
  * Sub-state 0 runs the main-exe helper func_801BE1B0(0) and advances to 1.
  * Sub-state 1 waits until the progress byte reads 4, then selects local mode 0
- * through setFrontLocalMode, arms the countdown D_80146876 with 0x3C and advances
+ * through setFrontLocalMode, arms the countdown frontStepCountdownState with 0x3C and advances
  * to 2. Sub-state 2 waits for the gate halfword to clear, requests action 0x20
  * through startFrontendAction, parks the front-end mode byte at 2, clears the effect
  * bank byte and advances to 3. Sub-state 3 refuses to act while the mode byte
@@ -105,7 +105,7 @@ void runPrimaryState4Selector(void) {
       break;
     }
     setFrontLocalMode(0);
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 2;
     break;
   case 2:
@@ -148,7 +148,7 @@ void runPrimaryState4Selector(void) {
     D_80146875 = 0xA;
     break;
   case 6:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;

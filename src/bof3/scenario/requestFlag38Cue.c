@@ -9,7 +9,7 @@ extern u32 D_8014686C;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 /* @source 0x80146876 @kind data */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared main-RAM front-end flag bank, passed by address to the bit helpers. */
 extern u8 exeFlagBank; /* @source 0x80144F28 */
 
@@ -28,7 +28,7 @@ void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
  * helper startFrontendSession, clears the shared main-RAM bytes D_80146866 and
  * D_80146867, sounds the shared cue helper queueFrontendCue with 0x202, advances
  * the shared sub-state byte D_80146875 to 1 and clears the shared halfword
- * D_80146876, and answers 1. It takes no arguments and the 0x18-byte frame only
+ * frontStepCountdownState, and answers 1. It takes no arguments and the 0x18-byte frame only
  * keeps $ra across the calls; both -1 exits materialise their constant in their
  * branch delay slot while the 1 outcome is materialised once in $v0 (the return
  * value) and once in $v1 (the D_80146875 store). Both rejection tests are the
@@ -58,6 +58,6 @@ s32 requestFlag38Cue(void) {
   D_80146867 = 0;
   queueFrontendCue(0x202);
   D_80146875 = 1;
-  D_80146876 = 0;
+  frontStepCountdownState = 0;
   return 1;
 }

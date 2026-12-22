@@ -9,7 +9,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern s16 D_801492D8;
 extern s16 D_801492DA;
@@ -71,7 +71,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * D_8014686C, seeds the selector context (0x8F, 0x350000, 0x330000, 0x84),
  * arms D_80143F1D and D_80143F1F with 0xFF and advances to 5. Sub-state 5 waits
  * for the gate halfword frontModeGateState to clear, clears bit 0x20 of D_8014686C,
- * arms the countdown D_80146876 with 0x3C and advances to 6. Sub-state 6
+ * arms the countdown frontStepCountdownState with 0x3C and advances to 6. Sub-state 6
  * decrements that countdown and, at zero, runs setFrontLocalMode(1), arms the
  * effect bank D_8014832E with 0x1F, stores -0x1CE in D_801492D8 and -0x780 in
  * D_8014932C, claims a front-end record through findFreeRecord, publishes it in
@@ -198,11 +198,11 @@ void statePrimary6Substeps(void) {
       break;
     }
     clearSharedFlagBit(D_8014686C, 0x20);
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 6;
     break;
   case 6: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
     u8 index;
     u8 slot;
     s32 da;
@@ -269,12 +269,12 @@ void statePrimary6Substeps(void) {
     if (frontModeGateState != 0) {
       break;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_8014832E = 0;
     D_80146875 = 0xB;
     break;
   case 11: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (--*countdown != 0u) {
       break;

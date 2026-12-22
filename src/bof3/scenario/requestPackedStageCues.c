@@ -6,7 +6,7 @@ extern u8 recordGameModeTable; /* @source 0x80145E98 */
 extern u32 D_8014686C;
 extern s8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 g_ScenarioProgress;
 
 s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
@@ -66,7 +66,7 @@ s32 requestPackedStageCues(s32 arg0, s32 arg1) {
           startFrontendSession();
           *handler = 8;
           D_80146875 = 0xa;
-          D_80146876 = 0x14;
+          frontStepCountdownState = 0x14;
           return 1;
         }
       }

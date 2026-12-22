@@ -2,14 +2,14 @@
 
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FA074
  * @behavior Overlay state-request handler of the four-word handler table at
  * 0x801FA230: it runs the shared front-end startup helper startFrontendSession
- * (0x8015C088), arms the shared unsigned halfword frame countdown D_80146876
+ * (0x8015C088), arms the shared unsigned halfword frame countdown frontStepCountdownState
  * with 10, requests primary front-selector state 2 by storing 2 in the shared
  * state byte D_80146874 and leaves the shared sub-state byte D_80146875 at 0,
  * in that store order. It reads no other memory and writes none; the 0x18-byte
@@ -34,7 +34,7 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  */
 void requestPrimaryArmSub(void) {
   startFrontendSession();
-  D_80146876 = 10;
+  frontStepCountdownState = 10;
   D_80146874 = 2;
   D_80146875 = 0;
 }

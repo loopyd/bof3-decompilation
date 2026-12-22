@@ -2,7 +2,7 @@
 
 extern u8 D_80144EA2;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 void startFrontendSession(void); /* @source 0x8015C088 */
 
@@ -22,7 +22,7 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  * When the nibble is 0xF it runs the shared front-end startup helper
  * startFrontendSession (0x8015C088), requests secondary sub-state 6 by storing 6 in
  * the shared sub-state byte D_80146875 and arms the shared unsigned halfword
- * countdown D_80146876 with 0x1E (30), then answers 1; the shared primary state
+ * countdown frontStepCountdownState with 0x1E (30), then answers 1; the shared primary state
  * byte D_80146874 is left unchanged, unlike its table neighbours
  * requestPrimarySequence and requestPrimaryArm,
  * which request a primary state of their own. The 0x18-byte frame only keeps
@@ -46,7 +46,7 @@ s32 requestFlagSubstateCountdown(void) {
   if ((D_80144EA2 & 0xF) == 0xF) {
     startFrontendSession();
     D_80146875 = 6;
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     return 1;
   }
 

@@ -21,17 +21,17 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * word frontModeGate is clear, runs setFrontLocalMode(1), func_8016C0C0(0, 0) and
  * activateFrontendSelection(6, 0x50, 8), raises flag 0x80 in the mode word D_80146258 and
  * advances; state 1 draws the 0x7A/0x64 window from D_80010020 over the shared
- * VRAM base and, while the gate word is clear, clears D_80146876 and advances;
- * state 2 counts D_80146876 up, runs func_8016C0C0(counter, counter),
+ * VRAM base and, while the gate word is clear, clears frontStepCountdownState and advances;
+ * state 2 counts frontStepCountdownState up, runs func_8016C0C0(counter, counter),
  * re-draws that window and, at 0x7F, runs
  * setFrontLocalMode(0), clears the counter and advances; state 3 keeps re-drawing
  * that window while the gate word is set and otherwise arms effect bank 0x1F in
  * D_8014832E, runs startFrontendSession/func_8015C100/setFrontLocalMode(1), stores 1 in
- * D_80146867, clears D_80146876 and advances; state 4 at D_80146867 = 0x54 runs
+ * D_80146867, clears frontStepCountdownState and advances; state 4 at D_80146867 = 0x54 runs
  * setFrontLocalMode(0) and advances; state 5, while the gate word is clear, clears
  * D_8014832E, runs setFrontLocalMode(1) and advances; state 6 draws the 0x50/0x50
  * window from D_80010022 and, while the gate word is clear, reloads 0x7F into
- * D_80146876 and advances; state 7 re-draws that window, counts D_80146876 down
+ * frontStepCountdownState and advances; state 7 re-draws that window, counts frontStepCountdownState down
  * and at zero runs setFrontLocalMode(0) and advances; state 8 draws the second window
  * while the gate word is set and otherwise seeds the front selector context
  * resolveFrontSelection(4, 0x440000, 0x80000, 5) before advancing; state 9, at
@@ -75,13 +75,13 @@ void runSecondaryState2Controller(void) {
     case 1:
       SCENA16_DRAW_TEXT_OFFSET(0x7a, 100, D_80010020);
       if (frontModeGate == 0u) {
-        D_80146876 = 0u;
+        frontStepCountdownState = 0u;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
       break;
 
     case 2: {
-      u16* counter = (u16*)&D_80146876;
+      u16* counter = (u16*)&frontStepCountdownState;
 
       *counter = (u16)(*counter + 1u);
       func_8016C0C0((s32)(s16)*counter, (s32)(s16)*counter);
@@ -104,7 +104,7 @@ void runSecondaryState2Controller(void) {
       func_8015C100();
       setFrontLocalMode(1u);
       ((u8 *)&g_ScenarioProgress)[3] = 1u;
-      D_80146876 = 0u;
+      frontStepCountdownState = 0u;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
 
@@ -134,13 +134,13 @@ void runSecondaryState2Controller(void) {
     case 6:
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010022);
       if (frontModeGate == 0u) {
-        D_80146876 = 0x7fu;
+        frontStepCountdownState = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
       break;
 
     case 7: {
-      u16* counter = (u16*)&D_80146876;
+      u16* counter = (u16*)&frontStepCountdownState;
 
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010022);
       *counter = (u16)(*counter - 1u);

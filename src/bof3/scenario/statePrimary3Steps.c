@@ -21,7 +21,7 @@ extern u8 D_80146875;
 /* Shared tick halfword the decrement arm ticks down once per frame.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms hand to the bit helper.
  * @source 0x8014686C @kind data
@@ -99,7 +99,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           resolveFrontSelection(0x96, 0x158000, 0x230000, 3), publishes 0xFF
  *           in D_80143F1D and 4 in D_80143F1E and advances to 2. Sub-state 2
  *           advances to 3 once the gate halfword frontModeGateState is clear. Sub-state
- *           3 ticks D_80146876 down and, at zero, runs setFrontLocalMode(1),
+ *           3 ticks frontStepCountdownState down and, at zero, runs setFrontLocalMode(1),
  *           publishes 0x1F in D_8014832E and 4 in D_80146875 and increments the
  *           progress byte. Sub-state 4, at progress 0xA, requests
  *           resolveFrontSelection(0x96, 0x3C8000, 0xD0000, 0x83) and advances to
@@ -182,7 +182,7 @@ void statePrimary3Steps(void) {
     D_80146875 = 3;
     return;
   case 3: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     *counter = *counter - 1;

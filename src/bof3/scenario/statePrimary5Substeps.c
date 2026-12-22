@@ -32,7 +32,7 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared record angle word of the shared EXE image: the two rotation arms read
  * it, mask its low 12 bits and publish the rotated value back into it. */
@@ -97,7 +97,7 @@ void stateSharedAngleOffsets(
  *
  * Sub-state 5 arms sprite ids 0x20A and 0x209, cues the front end with
  * activateFrontendSelection(frontSelectionState, 0x6E, 0x20), seeds the countdown halfword
- * D_80146876 (0x80146876) with 0x30 and advances to 6. Sub-state 6 decrements
+ * frontStepCountdownState (0x80146876) with 0x30 and advances to 6. Sub-state 6 decrements
  * that countdown through its own address and, when the halfword reaches zero,
  * runs the release helper releaseFrontendOverlay and func_801BE1B0(1) and then clears
  * both D_80146874 and D_80146875. Sub-state 0x0A re-arms sprite ids 0x20A and
@@ -189,11 +189,11 @@ void statePrimary5Substeps(void) {
     queueFrontendCue(0x20A);
     queueFrontendCue(0x209);
     activateFrontendSelection(frontSelectionState, 0x6E, 0x20);
-    D_80146876 = 0x30;
+    frontStepCountdownState = 0x30;
     D_80146875 = 6;
     break;
   case 6: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     *countdown = *countdown - 1;
     if (*countdown != 0) {
@@ -212,11 +212,11 @@ void statePrimary5Substeps(void) {
   case 10:
     queueFrontendCue(0x20A);
     queueFrontendCue(0x209);
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 0xB;
     break;
   case 11: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     *countdown = *countdown - 1;
     if (*countdown != 0) {
@@ -241,12 +241,12 @@ void statePrimary5Substeps(void) {
       *(u32 *)(effectGridYCoordinates + (u32)index * 0x74u) = 0x68000;
       *(u32 *)(effectRowGridSamples + (u32)index * 0x74u) = 0xF000000;
     }
-    D_80146876 = 0x28;
+    frontStepCountdownState = 0x28;
     D_80146875 = 0xD;
     break;
   }
   case 13: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     *countdown = *countdown - 1;
     if (*countdown != 0) {

@@ -3,7 +3,7 @@
 extern u8 g_ScenarioProgress;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 void startFrontendSession(void); /* @source 0x8015C088 */
 
@@ -12,8 +12,8 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  * byte g_ScenarioProgress (0x80146864) to zero, runs the shared front-end
  * startup helper startFrontendSession and then requests primary front-selector state 7
  * by storing 7 in the shared state byte D_80146874, arms the shared unsigned
- * halfword countdown D_80146876 with 0x20 and leaves the shared sub-state byte
- * D_80146875 at 0 (stores 7 to D_80146874, then 0x20 to D_80146876, then 0 to
+ * halfword countdown frontStepCountdownState with 0x20 and leaves the shared sub-state byte
+ * D_80146875 at 0 (stores 7 to D_80146874, then 0x20 to frontStepCountdownState, then 0 to
  * D_80146875, in that order). It ignores the record pointer and the second
  * argument its caller passes, reads no other memory and writes none; the
  * 0x18-byte frame only keeps $ra across the call, each of the three stores
@@ -28,7 +28,7 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  * stateProgressRequestPrimary at
  * 0x801FE0A0, which clears the same progress byte, runs the same startup helper
  * and requests the same primary state 7 but with sub-state 0x0A and without
- * touching D_80146876. D_80146876 is the shared unsigned halfword frame
+ * touching frontStepCountdownState. frontStepCountdownState is the shared unsigned halfword frame
  * countdown that the exact scena16 lifts load, decrement and re-arm (0x7F, 0x20,
  * 0x130, 0x200).
  * @status exact
@@ -39,6 +39,6 @@ void stateProgressPrimaryArm(void) {
   g_ScenarioProgress = 0;
   startFrontendSession();
   D_80146874 = 7;
-  D_80146876 = 0x20;
+  frontStepCountdownState = 0x20;
   D_80146875 = 0;
 }

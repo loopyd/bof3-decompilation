@@ -10,11 +10,11 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * @source 0x801FB744
  * @behavior Ticks the SCENA00 route-entry controller selected by the state
  * byte D_80146875: state 0 waits until func_8015BEA0(0x2D, 10) returns 0, then
- * arms the 0x32-frame countdown D_80146876 and advances to state 1; state 1,
+ * arms the 0x32-frame countdown frontStepCountdownState and advances to state 1; state 1,
  * while bit 0 of the shared mode byte D_80146866 is set, disturbs the world
  * offsets worldOffsetXState and worldOffsetYState by (rand() & 7) - 3 scaled by 0x400 around
  * their 0x1A8000/0x158000 baselines, and while D_80146866 reads 3 either
- * counts D_80146876 down or, at zero, seeds the front selector context
+ * counts frontStepCountdownState down or, at zero, seeds the front selector context
  * (1, 0x1A0000, 0x160000, 1) and advances to state 2; state 2 waits until
  * func_8015BEA0(0xF, 10) returns 0, then stores 4 in D_80146866 and advances to
  * state 3; state 3, when D_80146866 reads 9, clears flag 0x80 in the mode word
@@ -39,7 +39,7 @@ void stateWorldOffsetEntry(void)
     switch (status) {
     case 0:
         if (func_8015BEA0(0x2D, 10) == 0) {
-            D_80146876 = 0x32u;
+            frontStepCountdownState = 0x32u;
             *state = 1u;
         }
         break;
@@ -51,8 +51,8 @@ void stateWorldOffsetEntry(void)
             worldOffsetYState = (((rand() & 7) - 3) << 10) + 0x158000;
         }
         if (*mode == 3u) {
-            if (D_80146876 != 0u) {
-                D_80146876 = (u16)(D_80146876 - 1u);
+            if (frontStepCountdownState != 0u) {
+                frontStepCountdownState = (u16)(frontStepCountdownState - 1u);
             } else {
                 resolveFrontSelection(1u, 0x1A0000u, 0x160000u, 1u);
                 *state = 2u;
@@ -71,7 +71,7 @@ void stateWorldOffsetEntry(void)
             D_80146258 &= 0xFF7Fu;
             resolveFrontSelection(0x19u, 0xB8000u, 0x5A0000u, 1u);
             D_80146874 = 0xBu;
-            D_80146876 = 0x258u;
+            frontStepCountdownState = 0x258u;
             *state = 0u;
         }
         break;

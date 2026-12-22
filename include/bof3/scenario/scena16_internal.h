@@ -40,7 +40,7 @@ extern s8  D_80146874;
 /* @source 0x80146875 @kind unknown */
 extern u8  D_80146875;
 /* @source 0x80146876 @kind unknown */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* @source 0x8014686C @kind unknown */
 extern volatile u32 D_8014686C;
 /* @source 0x80146872 @kind unknown */

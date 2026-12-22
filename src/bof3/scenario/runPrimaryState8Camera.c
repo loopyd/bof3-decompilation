@@ -21,7 +21,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-states 2, 5, 6, 7 through 13 and 18 tick, and
  * sub-states 4, 5 and 17 arm. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte the sequence arms arm and clear, and the shared
  * mode-index byte sub-state 16 hands to the shared cue helper. */
 extern u8 D_8014832E;
@@ -124,7 +124,7 @@ void stateAdvanceCameraToggle(void);
  * and the selector halfword D_801490A8 reads 1. Sub-state 1, while the mode
  * byte reads anything but 2, resets the primary state byte D_80146874 and the
  * sub-state byte and clears bit 0x100 of the shared mode halfword D_80146258.
- * Sub-state 2 ticks the countdown D_80146876 while it reads non-zero and
+ * Sub-state 2 ticks the countdown frontStepCountdownState while it reads non-zero and
  * advances to 3 once it reads zero. Sub-state 3 runs func_8015D4F8(0, 0, 0x64,
  * 0x20) and func_801BE1B0(0) and advances to 4. Sub-state 4, once progress
  * reads 0x10, asks the shared allocator findFreeRecord for a front-end record
@@ -228,7 +228,7 @@ void runPrimaryState8Camera(void) {
     }
     break;
   case 2: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -257,7 +257,7 @@ void runPrimaryState8Camera(void) {
       *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = 0x192;
       frontEntryValueTable[(u32)slot[0] * 0x74u] = 0x10;
     }
-    D_80146876 = 0x10;
+    frontStepCountdownState = 0x10;
     D_80146875 = 5;
     break;
   case 5: {
@@ -266,7 +266,7 @@ void runPrimaryState8Camera(void) {
     if (g_ScenarioProgress != 0x13u) {
       break;
     }
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       count = D_8014932C;
@@ -279,7 +279,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 6: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -289,7 +289,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 7: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0x20u) {
@@ -306,7 +306,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 8: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0x30u) {
@@ -322,7 +322,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 9: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0x50u) {
@@ -339,7 +339,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 10: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0x90u) {
@@ -363,7 +363,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 11: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0xA0u) {
@@ -381,7 +381,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 12: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0x110u) {
@@ -399,7 +399,7 @@ void runPrimaryState8Camera(void) {
     break;
   }
   case 13: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     value = *countdown;
     if (value == 0x130u) {
@@ -448,11 +448,11 @@ void runPrimaryState8Camera(void) {
     renderPairXState = 0x240000;
     D_8014930C = 0x4A0000;
     func_80153DE8();
-    D_80146876 = 0xA;
+    frontStepCountdownState = 0xA;
     D_80146875 = 0x12;
     break;
   case 18: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
     u8 *progress;
 
     if (*countdown != 0u) {

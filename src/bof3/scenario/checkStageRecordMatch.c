@@ -16,7 +16,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 /* Halfword of the same shared state tuple, stored with one `sh`.
  * @source 0x80146876 @kind unknown */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Leading byte of the main-RAM game-mode record table 0x80145E98, taken here
  * with one `lbu`; etc/game/00 (func_801C090C) publishes it.
  * @source 0x80145E98 @kind unknown */
@@ -50,7 +50,7 @@ s32 queueFrontEndPrimary(s32 arg0);
  *   before testing it, since the store sits between the two tests - and then
  *   runs the front-end startup helper startFrontendSession, commits bank stage 2 with
  *   setSharedFlagBit, submits cue 0x204 through queueFrontendCue, stores 0x1E into the
- *   shared halfword D_80146876, requests primary state 1 with sub-state 1
+ *   shared halfword frontStepCountdownState, requests primary state 1 with sub-state 1
  *   (D_80146874 = 1, D_80146875 = 1) and returns 1.
  *   Stage 3 (the stage-2 wait reports nonzero and the stage-3 wait zero) takes a
  *   first word type in 0x57..0x5A with a second word type in 0xB..0x10 under the
@@ -133,7 +133,7 @@ s32 checkStageRecordMatch(
       startFrontendSession();
       setSharedFlagBit(D_8014686C, 2);
       queueFrontendCue(0x204);
-      D_80146876 = 0x1E;
+      frontStepCountdownState = 0x1E;
       D_80146874 = 1;
       D_80146875 = 1;
       return 1;

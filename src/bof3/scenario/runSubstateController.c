@@ -25,7 +25,7 @@ extern u8 D_80146875;
  * of this body and armed by others.
  * @source 0x80146876 @kind unknown
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Substate-independent cue selector byte read by substate 1.
  * @source 0x80145029 @kind unknown
@@ -146,7 +146,7 @@ void addSignedTableStep(void);
  *           addSignedTableStep, which
  *           is what makes this body one per-frame substate controller.
  *           Substates 0, 3, 5, 11, 12 and 13 wait out the shared countdown
- *           D_80146876 and decrement it while it is non-zero; substates 9, 10,
+ *           frontStepCountdownState and decrement it while it is non-zero; substates 9, 10,
  *           18, 19 and 21 decrement it first and test the result, and substate
  *           16 ticks D_8014932C up by 9 with a clamp at 0x400 on frames where
  *           the countdown is still non-zero. Expiry of the countdown loads this
@@ -223,7 +223,7 @@ void addSignedTableStep(void);
 void runSubstateController(void) {
   switch (D_80146875) {
     case 0: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -252,12 +252,12 @@ void runSubstateController(void) {
       }
 
       overlayDrawMode = 1u;
-      D_80146876 = 0x60u;
+      frontStepCountdownState = 0x60u;
       D_80146875 = 3u;
       break;
 
     case 3: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -273,12 +273,12 @@ void runSubstateController(void) {
       renderPairXState = 0x4e0000u;
       D_8014930C = 0x280000;
       func_80153DE8();
-      D_80146876 = 4u;
+      frontStepCountdownState = 4u;
       D_80146875 = 5u;
       break;
 
     case 5: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u8*  progress;
 
       if (*counter != 0) {
@@ -315,12 +315,12 @@ void runSubstateController(void) {
         break;
       }
 
-      D_80146876 = 4u;
+      frontStepCountdownState = 4u;
       D_80146875 = 8u;
       break;
 
     case 8: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       s16* position;
       u8*  progress;
       u8*  scratch;
@@ -360,7 +360,7 @@ void runSubstateController(void) {
     }
 
     case 9: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u8*  progress;
       u16  count;
       s32  distance;
@@ -387,7 +387,7 @@ void runSubstateController(void) {
     }
 
     case 10: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
       u8*  scratch;
       u8   object_index;
@@ -418,7 +418,7 @@ void runSubstateController(void) {
     }
 
     case 11: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u8*  progress;
 
       if (*counter != 0) {
@@ -434,7 +434,7 @@ void runSubstateController(void) {
     }
 
     case 12: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u8*  progress;
 
       if (*counter != 0) {
@@ -450,7 +450,7 @@ void runSubstateController(void) {
     }
 
     case 13: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -505,13 +505,13 @@ void runSubstateController(void) {
         frontEntryValueTable[(u32)*scratch * 0x74u] = 0x1eu;
       }
 
-      D_80146876 = 0xa0u;
+      frontStepCountdownState = 0xa0u;
       D_80146875 = 0x10u;
       break;
     }
 
     case 16: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
       s32  distance;
 
@@ -543,12 +543,12 @@ void runSubstateController(void) {
       }
 
       func_8015D4F8(0u, 1u, 0x6e, 0x10);
-      D_80146876 = 0x1fu;
+      frontStepCountdownState = 0x1fu;
       D_80146875 = 0x12u;
       break;
 
     case 18: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
       u8*  scratch;
       u8   object_index;
@@ -578,7 +578,7 @@ void runSubstateController(void) {
     }
 
     case 19: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
       u8*  scratch;
       u8   object_index;
@@ -612,12 +612,12 @@ void runSubstateController(void) {
         break;
       }
 
-      D_80146876 = 0x1eu;
+      frontStepCountdownState = 0x1eu;
       D_80146875 = 0x15u;
       break;
 
     case 21: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
 
       count = *counter - 1;

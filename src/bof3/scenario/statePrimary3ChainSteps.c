@@ -29,7 +29,7 @@ extern u8 D_80146875;
  * and four arms seed it with 0xF0 or 0xA.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms hand to the bit helper.
  * @source 0x8014686C @kind data
@@ -152,11 +152,11 @@ void statePrimary3ChainSteps(void) {
     }
     recordTable[(u32)D_801FE748 * 0x74U] = 1;
     frontEntryHandlerState[(u32)D_801FE748 * 0x74U] = 0x9C;
-    D_80146876 = 0xF0;
+    frontStepCountdownState = 0xF0;
     D_80146875 = 3;
     return;
   case 3: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;
@@ -194,11 +194,11 @@ void statePrimary3ChainSteps(void) {
       return;
     }
     seedRaisedDistanceRecord(0x2E8000, 0x6D0000, 0, 0x13, 0);
-    D_80146876 = 0xA;
+    frontStepCountdownState = 0xA;
     D_80146875 = 7;
     return;
   case 7: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -213,11 +213,11 @@ void statePrimary3ChainSteps(void) {
     if (g_ScenarioProgress != 0x13) {
       return;
     }
-    D_80146876 = 0xA;
+    frontStepCountdownState = 0xA;
     D_80146875 = 9;
     return;
   case 9: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {

@@ -13,7 +13,7 @@ s32 requestArmPackedMatch(s32 arg0, s32 arg1);
  * matches the first word's high half against the record kinds 0x0E..0x11 and
  * the second against 0x490000, then runs startFrontendSession and requests the shared
  * primary state 8 with sub-state 2, D_80146874 = 8 / D_80146875 = 2 /
- * D_80146876 = 0x1E) and returns the sign-extended low byte of that result, so
+ * frontStepCountdownState = 0x1E) and returns the sign-extended low byte of that result, so
  * it reports 1 only on that path; for every other route value it reports 0,
  * materialised as `addu $v0,$zero,$zero` in the jump delay slot of the return-0
  * path, without reading or writing any other state. The 0x18-byte frame only

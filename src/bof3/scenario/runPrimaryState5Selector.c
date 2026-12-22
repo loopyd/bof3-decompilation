@@ -25,7 +25,7 @@ extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-states 2, 3, 6, 7, 8 and 9 arm and tick. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
@@ -101,7 +101,7 @@ void func_801C601C(s32 arg0);
  * halfword D_801490A8 to read 0x12 and then advances to 1. Sub-state 1, while
  * the mode byte reads anything but 2, returns the sub-state byte to 0 and
  * clears bit 0x100 of D_80146258. Sub-state 2 waits for progress 8, arms the
- * countdown D_80146876 with 0xA, clears the effect bank byte D_8014832E and
+ * countdown frontStepCountdownState with 0xA, clears the effect bank byte D_8014832E and
  * advances to 3. Sub-state 3 ticks that countdown and, once it reads zero,
  * raises bit 0x80 of D_80146258, requests selector context seed 0x2D with the
  * context words 0x280000 and 0x220000 and kind 0x86 through
@@ -172,12 +172,12 @@ void runPrimaryState5Selector(void) {
     if (g_ScenarioProgress != 8u) {
       break;
     }
-    D_80146876 = 0xA;
+    frontStepCountdownState = 0xA;
     D_8014832E = 0;
     D_80146875 = 3;
     break;
   case 3:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;
@@ -214,11 +214,11 @@ void runPrimaryState5Selector(void) {
     }
     setFrontLocalMode(1);
     D_8014832E = 0x1F;
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 7;
     break;
   case 7:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;
@@ -241,14 +241,14 @@ void runPrimaryState5Selector(void) {
       *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = 0x376;
       frontEntryValueTable[(u32)slot[0] * 0x74u] = 0x80;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 9;
     break;
   case 9:
     if (g_ScenarioProgress != 3u) {
       break;
     }
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;

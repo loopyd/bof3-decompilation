@@ -21,7 +21,7 @@ extern u8 frontEntryHandlerState[];
  * the two waiting arms poll, and the 16-bit countdown the timed arm walks. */
 extern u32 D_8014686C;
 extern u16 frontModeGateState;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared mode-flag halfword: the last arm clears its bit 3. */
 extern u16 D_80146258;
 /* Shared front-end effect-bank byte, cleared on the way in and re-armed with
@@ -73,7 +73,7 @@ void func_801C16B8(void);
  * alone, or no cell at all, with 0xFF, and advance to 3, 5 and 7. Sub-state 7
  * waits for the progress byte to read 1, sets the front-end local mode 0 through
  * setFrontLocalMode, clears the progress byte and advances to 8. Sub-state 8 waits
- * for the gate halfword frontModeGateState to clear, arms the countdown D_80146876 with
+ * for the gate halfword frontModeGateState to clear, arms the countdown frontStepCountdownState with
  * 0x78, clears the effect-bank byte D_8014832E and advances to 9. Sub-state 9
  * decrements that countdown and, when it reaches zero, runs dispatchSceneHandler(3),
  * func_801636A0(0, 1), sets bit 5 of D_8014686C through setSharedFlagBit and
@@ -110,7 +110,7 @@ void func_801C16B8(void);
  * because the original keeps that address in $s0 across setFrontLocalMode, where
  * every other cell re-forms its own base with a fresh lui. The countdown of
  * sub-state 9 reaches its load and its store through one local pointer for the
- * same reason: the direct-symbol spelling of `if (--D_80146876 != 0u)` measured
+ * same reason: the direct-symbol spelling of `if (--frontStepCountdownState != 0u)` measured
  * 308 of 312 instructions at unchanged size, with `lui`/`lhu` through %lo plus a
  * fresh `lui at` for the store in place of the original `lui`/`addiu` base held
  * in $v1, and the pointer spelling measured 312 of 312.
@@ -233,13 +233,13 @@ void statePrimary2Substeps(void) {
       break;
     }
 
-    D_80146876 = 0x78u;
+    frontStepCountdownState = 0x78u;
     D_8014832E = 0u;
     D_80146875 = 9u;
     break;
 
   case 9: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (--*countdown != 0u) {
       break;

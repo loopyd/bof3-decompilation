@@ -41,7 +41,7 @@ void advanceSelectorCueSelect(void) {
     *selector = next;
     queueFrontendCue(0x20D);
     if (((World00Area008Entity*)g_areaWork)->unk_58 < 5) {
-      D_80146876 = 0xFF;
+      frontStepCountdownState = 0xFF;
     }
     selectActiveWorkSequence(2);
     state->mode = 7;

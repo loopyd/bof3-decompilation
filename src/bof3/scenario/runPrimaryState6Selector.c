@@ -29,7 +29,7 @@ extern u8 D_80146875;
 extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 /* Shared halfword countdown sub-states 1, 2, 6, 8, 9, 19, 20, 21, 23, 24, 26
  * and 27 arm and tick. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
@@ -73,7 +73,7 @@ void func_801C16B8(void);
  * Sub-state 0, while the mode byte D_80143BB0 reads anything but 2, clears the
  * progress byte g_ScenarioProgress, selects local mode 0 through
  * setFrontLocalMode and advances to 1. Sub-state 1, once the gate halfword
- * frontModeGateState reads zero, arms the countdown D_80146876 with 0x3C, clears the
+ * frontModeGateState reads zero, arms the countdown frontStepCountdownState with 0x3C, clears the
  * effect bank byte D_8014832E and advances to 2. Sub-state 2 ticks that
  * countdown and once it reads zero requests selector context seed 0x63 with the
  * context words 0x60000 and 0x260000 and kind 0x80 through
@@ -145,12 +145,12 @@ void runPrimaryState6Selector(void) {
     if (frontModeGateState != 0u) {
       break;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_8014832E = 0;
     D_80146875 = 2;
     break;
   case 2: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -187,7 +187,7 @@ void runPrimaryState6Selector(void) {
     }
     break;
   case 6: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -210,12 +210,12 @@ void runPrimaryState6Selector(void) {
     if (frontModeGateState != 0u) {
       break;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_8014832E = 0;
     D_80146875 = 9;
     break;
   case 9: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -296,11 +296,11 @@ void runPrimaryState6Selector(void) {
     break;
   case 18:
     D_8014832E = 0x1F;
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0x13;
     break;
   case 19: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       if (*countdown == 0x32u) {
@@ -320,11 +320,11 @@ void runPrimaryState6Selector(void) {
     renderPairXState = 0x58000;
     D_8014930C = 0xB8000;
     func_80153DE8();
-    D_80146876 = 0xA;
+    frontStepCountdownState = 0xA;
     D_80146875 = 0x15;
     break;
   case 21: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -353,11 +353,11 @@ void runPrimaryState6Selector(void) {
     renderPairXState = 0x68000;
     D_8014930C = 0x230000;
     func_80153DE8();
-    D_80146876 = 0xA;
+    frontStepCountdownState = 0xA;
     D_80146875 = 0x18;
     break;
   case 24: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
@@ -389,7 +389,7 @@ void runPrimaryState6Selector(void) {
     D_80146875 = 0x1B;
     break;
   case 27: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0u) {
       *countdown = *countdown - 1;

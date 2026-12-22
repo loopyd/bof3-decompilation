@@ -36,7 +36,7 @@ extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared effect-bank byte the front-end arms clear and re-arm, and the shared
  * gate halfword the two late arms wait on. */
@@ -113,7 +113,7 @@ void func_801C601C(s32 arg0);
  * and the words entryOriginXTable, entryOriginZTable and entryOriginYTable set to -0x370 or -0x2AA,
  * 0x299 or 0x200, and the shared angle halfword D_801492DA, with the byte
  * frontEntryValueTable set to 0xFF or 0x40. Sub-state 0 then lowers the shared halfword
- * D_80149338 by 0x800, seeds the countdown D_80146876 with 0x80 and advances to
+ * D_80149338 by 0x800, seeds the countdown frontStepCountdownState with 0x80 and advances to
  * 1; sub-state 2 seeds that countdown with 0x20 and advances to 3. Sub-states 1
  * and 3 decrement the countdown through its own address and, at zero, store 1
  * or 0 into the shared byte overlayDrawMode and advance to 2 or 4. Sub-state 1
@@ -183,12 +183,12 @@ void statePrimary3Substeps(void) {
       *(s32 *)(entryOriginZTable + slot * 116) = 0x299;
       *(s32 *)(entryOriginYTable + slot * 116) = angle;
       D_80149338 = delta - 0x800;
-      D_80146876 = 0x80;
+      frontStepCountdownState = 0x80;
       D_80146875 = 1;
     }
     break;
   case 1: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     *countdown = *countdown - 1;
     if (*countdown != 0) {
@@ -216,12 +216,12 @@ void statePrimary3Substeps(void) {
       *(s32 *)(entryOriginZTable + slot * 116) = 0x200;
       frontEntryValueTable[slot * 116] = 0x40;
       *(s32 *)(entryOriginYTable + slot * 116) = angle;
-      D_80146876 = 0x20;
+      frontStepCountdownState = 0x20;
       D_80146875 = 3;
     }
     break;
   case 3: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     *countdown = *countdown - 1;
     if (*countdown != 0) {
@@ -327,11 +327,11 @@ void statePrimary3Substeps(void) {
     if (frontModeGateState != 0) {
       break;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0x16;
     break;
   case 22: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
     u8 slot;
 
     if (*countdown != 0) {
@@ -348,7 +348,7 @@ void statePrimary3Substeps(void) {
     break;
   }
   case 23: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0) {
       *countdown = *countdown - 1;

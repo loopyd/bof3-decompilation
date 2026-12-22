@@ -29,7 +29,7 @@ extern u8 D_80146875;
  * 0xA, 0x13 and 0x14 arms seed.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms hand to the bit helper.
  * @source 0x8014686C @kind data
@@ -151,12 +151,12 @@ void statePrimary4ChainSteps(void) {
       *(u32*)(rec + 0x10) = 0x220000;
       *(u32*)(rec + 0x14) = 0x06000000;
     }
-    D_80146876 = 0x20;
+    frontStepCountdownState = 0x20;
     D_80146875 = 2;
     return;
   }
   case 2: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;
@@ -203,11 +203,11 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0x12) {
       return;
     }
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 7;
     return;
   case 7: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -250,12 +250,12 @@ void statePrimary4ChainSteps(void) {
     } else {
       D_801FE74C = 0xFF;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0xB;
     return;
   }
   case 0xB: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (*counter == 0) {
@@ -365,7 +365,7 @@ void statePrimary4ChainSteps(void) {
       return;
     }
     (*progress)++;
-    D_80146876 = 0x5A;
+    frontStepCountdownState = 0x5A;
     D_80146875 = 0x14;
     return;
   }
@@ -375,7 +375,7 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0x26) {
       return;
     }
-    counter = &D_80146876;
+    counter = &frontStepCountdownState;
     if (--*counter != 0) {
       return;
     }

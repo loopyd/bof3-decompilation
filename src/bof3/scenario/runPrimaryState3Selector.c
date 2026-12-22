@@ -25,7 +25,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-state 2 arms with 0x2D, sub-states 3, 4 and 21
  * tick and sub-state 20 arms with 0x78. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
@@ -121,7 +121,7 @@ void func_801C7A54(s32 arg0);
  * through setFrontLocalMode, arms the effect bank byte D_8014832E with 0x1F, runs
  * func_801BE1B0(0) and func_801C601C(0) and advances to 2. Sub-state 2 waits for
  * progress 0x22, clears the effect bank byte, runs queueFrontendCue(0x203), arms
- * the countdown D_80146876 with 0x2D and advances to 3. Sub-state 3 ticks that
+ * the countdown frontStepCountdownState with 0x2D and advances to 3. Sub-state 3 ticks that
  * countdown and, once it reads zero, clears bit 0x80 of D_80146258, requests
  * selector context seed 0x29 with the context words 0x230000 and 0x2D0000 and
  * kind 5 through resolveFrontSelection, stores 0x31 in D_80143F1F and advances
@@ -204,11 +204,11 @@ void runPrimaryState3Selector(void) {
     }
     D_8014832E = 0;
     queueFrontendCue(0x203);
-    D_80146876 = 0x2D;
+    frontStepCountdownState = 0x2D;
     D_80146875 = 3;
     break;
   case 3:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     *countdown = *countdown - 1;
     if (*countdown != 0u) {
       break;
@@ -222,7 +222,7 @@ void runPrimaryState3Selector(void) {
     if (frontModeGateState != 0u) {
       break;
     }
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;
@@ -363,12 +363,12 @@ void runPrimaryState3Selector(void) {
     renderPairXState = 0x5E0000;
     D_8014930C = 0x80000;
     D_8014932E = 0x20;
-    D_80146876 = 0x78;
+    frontStepCountdownState = 0x78;
     D_8014832E = 0;
     D_80146875 = 0x15;
     break;
   case 21:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;

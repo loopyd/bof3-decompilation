@@ -12,7 +12,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80146875 while the shared mode byte D_80146866 is below 0x14 and the held
  * key word D_80149314 still reads 0x5000, rebasing D_80149322, D_8014930C,
  * D_80147A90, basePointYState and D_80143F80 and running func_80154698. State 0
- * decrements the countdown D_80146876 and, at zero, sets D_80146866 = 0x10,
+ * decrements the countdown frontStepCountdownState and, at zero, sets D_80146866 = 0x10,
  * arms D_8014832E = 0x1F, runs setFrontLocalMode(1), queues frontend cue 0x203,
  * reloads the countdown with 0x3C and advances to state 3; states 1 and 2 are
  * empty; state 3 branches on the running countdown, advancing through
@@ -78,7 +78,7 @@ void stateTurnInputChain(void)
 
     switch (D_80146875) {
     case 0: {
-        u16 *countdown = &D_80146876;
+        u16 *countdown = &frontStepCountdownState;
 
         *countdown -= 1;
         if (*countdown == 0) {
@@ -95,7 +95,7 @@ void stateTurnInputChain(void)
     case 2:
         break;
     case 3: {
-        u16 *countdown = &D_80146876;
+        u16 *countdown = &frontStepCountdownState;
 
         if (*countdown != 0) {
             *countdown -= 1;
@@ -107,7 +107,7 @@ void stateTurnInputChain(void)
         break;
     }
     case 4: {
-        u16 *countdown = &D_80146876;
+        u16 *countdown = &frontStepCountdownState;
 
         *countdown -= 1;
         if ((GAME_FRONT_PAD_STATE & 0xF000) != 0 || *countdown == 0) {
@@ -159,11 +159,11 @@ void stateTurnInputChain(void)
         if (scenarioWindowState >= 0x1F) {
             D_80146866 = 0x13;
             D_80146875 = 6;
-            D_80146876 = 0;
+            frontStepCountdownState = 0;
         }
 
         {
-            u16 *countdown = &D_80146876;
+            u16 *countdown = &frontStepCountdownState;
 
             *countdown -= 1;
 

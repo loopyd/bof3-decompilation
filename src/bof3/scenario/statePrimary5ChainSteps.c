@@ -30,7 +30,7 @@ extern u8 D_80146875;
  * 0x3C and the 0x11 arm walks up to 0x20 before clearing it.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms hand to the bit helper.
  * @source 0x8014686C @kind data
@@ -197,12 +197,12 @@ void statePrimary5ChainSteps(void) {
           sampleMapHeight(*(u32*)(effectGridXCoordinates + row), 0x278000) << 16;
     }
     activateFrontendSelection(0x82, 0x64, 8);
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0xC;
     return;
   }
   case 0xC: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -217,11 +217,11 @@ void statePrimary5ChainSteps(void) {
     if (g_ScenarioProgress != 0x1F) {
       return;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0xE;
     return;
   case 0xE: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;
@@ -259,7 +259,7 @@ void statePrimary5ChainSteps(void) {
     if (g_ScenarioProgress != 3) {
       return;
     }
-    counter = &D_80146876;
+    counter = &frontStepCountdownState;
     if (*counter < 0x20) {
       blendPaletteChannels(0);
       (*counter)++;
@@ -283,12 +283,12 @@ void statePrimary5ChainSteps(void) {
     if (frontModeGateState != 0) {
       return;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_8014832E = 0;
     D_80146875 = 0x14;
     return;
   case 0x14: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;
@@ -302,11 +302,11 @@ void statePrimary5ChainSteps(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0x16;
     return;
   case 0x16: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;

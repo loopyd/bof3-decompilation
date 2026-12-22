@@ -33,7 +33,7 @@ extern u8 D_80146875;
  * 6, 9, 12, 18 and 20 and armed by substates 4, 5, 11, 17 and 19.
  * @source 0x80146876 @kind unknown
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Signed allocator answer byte: substate 3 publishes the object index that
  * findFreeRecord returns into it, and substates 3 and 4 index the shared record
@@ -176,7 +176,7 @@ void func_801C16B8(void);
  *           leaves primary state 1 - it stores 0 into D_80146874 and D_80146875
  *           and clears bit 8 of D_80146258 - unless the area-mode byte
  *           D_80143BB0 already reads 2. Substates 1, 5, 9, 12, 18 and 20 wait
- *           out the shared countdown D_80146876 and decrement it while it is
+ *           out the shared countdown frontStepCountdownState and decrement it while it is
  *           non-zero; substate 1 then arms a scene change through
  *           func_801BE1B0(0); substate 5 calls queueFrontendCue(0x200), arms the
  *           countdown to 0x3C and increments the progress byte; substates 9 and
@@ -238,7 +238,7 @@ void func_801C16B8(void);
  *           progress byte, releases the front selector with releaseFrontendOverlay and
  *           resets both D_80146874 and D_80146875 to 0. The body takes no
  *           arguments, returns nothing, and its 0x18-byte frame holds $ra over
- *           $s0, which keeps the address of D_80146876 across the calls of
+ *           $s0, which keeps the address of frontStepCountdownState across the calls of
  *           substates 5 and 8.
  *
  * Shape notes from the original bytes: this body was seeded on the exact
@@ -283,7 +283,7 @@ void runPrimarySubstateSequence(void) {
       break;
 
     case 1: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -331,12 +331,12 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      D_80146876 = 0x1eu;
+      frontStepCountdownState = 0x1eu;
       D_80146875 = 5u;
       break;
 
     case 5: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u8*  progress;
 
       if (*counter != 0) {
@@ -353,7 +353,7 @@ void runPrimarySubstateSequence(void) {
     }
 
     case 6: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
       u8*  progress;
 
@@ -387,7 +387,7 @@ void runPrimarySubstateSequence(void) {
       break;
 
     case 8: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16  count;
 
       count = *counter;
@@ -408,7 +408,7 @@ void runPrimarySubstateSequence(void) {
     }
 
     case 9: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -434,13 +434,13 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      D_80146876 = 0x3cu;
+      frontStepCountdownState = 0x3cu;
       D_8014832E = 0;
       D_80146875 = 0xcu;
       break;
 
     case 12: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -517,13 +517,13 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      D_80146876 = 0xau;
+      frontStepCountdownState = 0xau;
       D_8014832E = 0;
       D_80146875 = 0x12u;
       break;
 
     case 18: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;
@@ -543,14 +543,14 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      D_80146876 = 0xau;
+      frontStepCountdownState = 0xau;
       D_8014832E = 0;
       D_80146875 = 0x14u;
       D_80146258 = D_80146258 | 0x80u;
       break;
 
     case 20: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
 
       if (*counter != 0) {
         *counter = *counter - 1;

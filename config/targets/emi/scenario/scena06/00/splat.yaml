@@ -87,7 +87,7 @@ segments:
       running func_8019FA28 with 0x27, 0x1E0000, 0x270000 and 0x82; state 2
       runs func_801C601C mode 1, releases the overlay with mode 3 and arms
       secondary state 3; state 3, at progress 0x11, clears the progress byte,
-      arms secondary state 4, seeds the countdown halfword D_80146876 with
+      arms secondary state 4, seeds the countdown halfword frontStepCountdownState with
       0xB4, clears D_8014832E and runs func_8019FA28 with 0x27, 0x598000,
       0x100000 and 0x82; state 4 decrements that countdown on every call and,
       once the value it read was 0, runs setFrontLocalMode mode 5, writes 0x1F into

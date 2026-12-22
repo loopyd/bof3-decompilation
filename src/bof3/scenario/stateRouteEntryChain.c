@@ -18,7 +18,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * pair to 0x2F0000 and the D_80143F80/D_8014930C pair to 0x1D0000, runs
  * func_80153DE8, commits viewScaleCommitState = 0x5800000, runs func_80154FD8(0x580) and
  * seeds D_801492D8 = -0x30A, D_801492DC = 0x180, D_8014932C = 0x480 and the
- * 0x1E-frame countdown D_80146876 before advancing to state 5; state 5, while
+ * 0x1E-frame countdown frontStepCountdownState before advancing to state 5; state 5, while
  * the gate word frontModeGate is clear, decrements that countdown and, at zero,
  * reruns func_801C601C(2), recommits viewScaleCommitState = 0x5800000, runs
  * func_80154FD8 with the re-read high halfword of that committed word, stores the object byte findFreeRecord() in
@@ -84,7 +84,7 @@ void stateRouteEntryChain(void) {
         *(s16 *)&D_801492D8 = -0x30a;
         D_801492DC = 0x180u;
         D_8014932C = 0x480u;
-        D_80146876 = 0x1eu;
+        frontStepCountdownState = 0x1eu;
         D_80146875 = 5u;
         break;
 
@@ -97,7 +97,7 @@ void stateRouteEntryChain(void) {
             break;
         }
 
-        counter = (u16 *)&D_80146876;
+        counter = (u16 *)&frontStepCountdownState;
 
         if (--*counter != 0u) {
             break;
@@ -128,7 +128,7 @@ void stateRouteEntryChain(void) {
     }
 
     case 6: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
 
         if (*counter != 0u) {
             u16 next = (u16)(*counter - 1u);

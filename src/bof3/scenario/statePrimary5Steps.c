@@ -28,7 +28,7 @@ extern u8 D_80146875;
  * one arm seeds it with 0x78, 0x10 or 0x64, and one arm tests it.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms pass to the bit helpers.
  * @source 0x8014686C @kind data
@@ -183,7 +183,7 @@ void signedTableStepScaled(
  * 0x0D arms, the front-end step and state-tuple clear in the 0x10, 0x15, 2 and
  * 0x21 arms - which is what the original's single cross-jumped copies at
  * 0x801F9620 and 0x801F9808 are. Losing spellings measured on the way here: the
- * plain `--D_80146876` decrements with the field-record stores through two
+ * plain `--frontStepCountdownState` decrements with the field-record stores through two
  * separate table indexes scored 241/328 instructions with a 1312-byte body, and
  * the same body with the per-case tick pointers but direct `g_ScenarioProgress++`
  * increments scored 282/326 with a 1304-byte body; the present shape measured
@@ -237,11 +237,11 @@ void statePrimary5Steps(void) {
       return;
     }
     setSharedFlagBit(D_8014686C, 0xE);
-    D_80146876 = 0x78;
+    frontStepCountdownState = 0x78;
     D_80146875 = 7;
     return;
   case 7: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;
@@ -264,11 +264,11 @@ void statePrimary5Steps(void) {
     D_80146158 = 1;
     D_80146018 = 1;
     D_80145ED8 = 1;
-    D_80146876 = 0x10;
+    frontStepCountdownState = 0x10;
     D_80146875 = 0x0C;
     return;
   case 0x0C: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       D_80149333 = 2;
@@ -288,7 +288,7 @@ void statePrimary5Steps(void) {
     return;
   }
   case 0x0D: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter == 0) {
@@ -302,7 +302,7 @@ void statePrimary5Steps(void) {
     return;
   }
   case 0x0E: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       D_80149333 = 2;

@@ -4,7 +4,7 @@ extern u16 frontModeGateState;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern s16 D_801492D8;
 extern s16 D_801492DA;
@@ -67,7 +67,7 @@ extern s32 findFreeRecord(void);
  * func_8015D404(0, 0) and advances the sub-state byte to 1. Sub-state 1, once
  * the shared gate halfword frontModeGateState reads zero, clears the shared front-end
  * phase byte D_8014832E, queues the cue activateFrontendSelection(0x6F, 0x64, 0x10), arms
- * the shared countdown halfword D_80146876 at 0x96 and advances to 2.
+ * the shared countdown halfword frontStepCountdownState at 0x96 and advances to 2.
  * Sub-states 2, 4, 6 and 9 run the overlay palette ramp at 0x801FAFA0 with
  * (6, 5), (7, 5), (8, 0x0A) and (9, 5); sub-states 5 and 8 do not ramp. Each of
  * 2, 4, 5, 6, 8 and 9 then decrements the shared countdown and returns while it
@@ -155,7 +155,7 @@ void statePrimary7Substeps(void) {
     }
     D_8014832E = 0;
     activateFrontendSelection(0x6F, 0x64, 0x10);
-    D_80146876 = 0x96;
+    frontStepCountdownState = 0x96;
     D_80146875 = 2;
     break;
   case 2: {
@@ -164,7 +164,7 @@ void statePrimary7Substeps(void) {
 
     armWindowStepChannels(
         6, 5);
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0) {
       *countdown = *countdown - 1;
       break;
@@ -196,7 +196,7 @@ void statePrimary7Substeps(void) {
       *(s32 *)(frontEntryStepTable + slot * 116) = 0;
       frontEntryValueTable[slot * 116] = 0x3C;
     }
-    D_80146876 = 0x96;
+    frontStepCountdownState = 0x96;
     D_80146875 = 4;
     break;
   }
@@ -206,7 +206,7 @@ void statePrimary7Substeps(void) {
 
     armWindowStepChannels(
         7, 5);
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0) {
       *countdown = *countdown - 1;
       break;
@@ -218,7 +218,7 @@ void statePrimary7Substeps(void) {
     break;
   }
   case 5: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0) {
       *countdown = *countdown - 1;
@@ -233,7 +233,7 @@ void statePrimary7Substeps(void) {
 
     armWindowStepChannels(
         8, 0xA);
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0) {
       *countdown = *countdown - 1;
       break;
@@ -245,11 +245,11 @@ void statePrimary7Substeps(void) {
     if (g_ScenarioProgress != 0xE) {
       break;
     }
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 8;
     break;
   case 8: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (*countdown != 0) {
       *countdown = *countdown - 1;
@@ -265,7 +265,7 @@ void statePrimary7Substeps(void) {
 
     armWindowStepChannels(
         9, 5);
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0) {
       *countdown = *countdown - 1;
     } else {
@@ -306,11 +306,11 @@ void statePrimary7Substeps(void) {
       break;
     }
     func_8015D4F8(0, 0, 0x64, 0x10);
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 0x15;
     break;
   case 21: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
     u8 index;
 
     D_8014932C = (u16)(D_8014932C + 0x50);
@@ -330,7 +330,7 @@ void statePrimary7Substeps(void) {
   case 22: {
     u8 *progress;
 
-    if (D_80146876 != 0) {
+    if (frontStepCountdownState != 0) {
       break;
     }
     progress = &g_ScenarioProgress;
@@ -342,11 +342,11 @@ void statePrimary7Substeps(void) {
     if (g_ScenarioProgress != 0xB) {
       break;
     }
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 0x18;
     break;
   case 24: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     D_8014932C = (u16)(D_8014932C - 0x50);
     if (--*countdown != 0) {

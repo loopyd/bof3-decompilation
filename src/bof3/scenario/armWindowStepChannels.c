@@ -6,7 +6,7 @@ void copyPaletteSerial(void);
 
 /* Shared scenario countdown halfword that this overlay's states reload through
  * their own stores. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared status halfword published by the world and scene controllers. */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind data */
 /* Scratchpad halfwords holding the fade step difference and the fade step
@@ -76,7 +76,7 @@ void armWindowStepChannels(
   limit = total & 0xFFFFu;
   *steps = (u16)total;
   D_801490A8 = (u16)id;
-  scratchpadTypeFlagsTable[0] = (u16)(total - D_80146876);
+  scratchpadTypeFlagsTable[0] = (u16)(total - frontStepCountdownState);
 
   if (scratchpadTypeFlagsTable[0] < limit) {
     drawEncodedTextAt(0x50, 0x3C, 0, 0xFFu,

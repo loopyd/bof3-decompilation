@@ -12,7 +12,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern s16 D_801492D8;
 extern s16 D_801492DA;
 extern s16 D_801492DC;
@@ -39,7 +39,7 @@ void func_801C7A54(s32 arg0);
  * returning without touching the tail. Sub-state 0 starts the front selection
  * effect through func_8015D4F8 with the two 0x4-stride table bytes of the
  * shared selection index frontSelectionState (D_80181EBA and D_80181EBB), the levels
- * 0x64 and 0x20, then arms the shared countdown halfword D_80146876 with 0x20
+ * 0x64 and 0x20, then arms the shared countdown halfword frontStepCountdownState with 0x20
  * and advances to 1. Sub-state 1 decrements that countdown and, when the value
  * it replaced was zero, queues the front-end cue triggerFrontendSelectionCue(frontSelectionState,
  * 0x64, 0x20), clears the shared scenario progress byte g_ScenarioProgress,
@@ -95,7 +95,7 @@ void audioFxObjectRows(
       selection = frontSelectionState;
       func_8015D4F8(D_80181EBA[selection * 4], D_80181EBB[selection * 4], 0x64,
                     0x20);
-      D_80146876 = 0x20;
+      frontStepCountdownState = 0x20;
       D_80146875 = 1;
       break;
     }
@@ -104,7 +104,7 @@ void audioFxObjectRows(
       u16* count;
       u16 countdown;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       countdown = *count;
       *count = countdown - 1;
       if (countdown != 0u) {

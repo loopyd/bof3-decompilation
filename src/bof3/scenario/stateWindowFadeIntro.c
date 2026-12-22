@@ -17,23 +17,23 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80146875 through a ten-entry absolute jump table: state 0, while the gate
  * word frontModeGate is clear, runs setFrontLocalMode(1) and advances; state 1 draws
  * the 0x50/0x50 window from D_80010004 over the shared VRAM base and, while the
- * gate word is clear, reloads 0x7F into D_80146876 and advances; state 2
- * re-draws that window, counts D_80146876 down and at zero runs
+ * gate word is clear, reloads 0x7F into frontStepCountdownState and advances; state 2
+ * re-draws that window, counts frontStepCountdownState down and at zero runs
  * setFrontLocalMode(0) before advancing; state 3 keeps re-drawing that window while
  * the gate word is set and otherwise runs setFrontLocalMode(1), stores 0x30 in
  * D_80146866, arms effect bank 0x1F in D_8014832E, publishes findFreeRecord() in
  * scratchpad 0x1F800000 and, unless that byte is 0xFF, seeds the 0x74-byte row
  * recordTable + index * 0x74 (+0 = 1, +5 = 0x13, the signed words D_801492D8 +
  * 0x1C0, D_801492DA and D_801492DC at +0x64/+0x68/+0x6C, +9 = 0xFF) before
- * advancing; state 4, while the gate word is clear, clears D_80146876 and
+ * advancing; state 4, while the gate word is clear, clears frontStepCountdownState and
  * advances; state 5 draws the 0x48/0x50 window from D_80010006, counts
- * D_80146876 up and, at 0x20, copies the palette block, reloads 0x7F and
+ * frontStepCountdownState up and, at 0x20, copies the palette block, reloads 0x7F and
  * advances; at other values it clamps the palette channels with the count.
- * State 6 re-draws that window, counts D_80146876 down and at zero
- * reloads 0x20 and advances; state 7 counts D_80146876 down and, above zero,
+ * State 6 re-draws that window, counts frontStepCountdownState down and at zero
+ * reloads 0x20 and advances; state 7 counts frontStepCountdownState down and, above zero,
  * re-draws that window and clamps the palette channels with the fresh count,
  * otherwise copies the palette block, reloads 0x1E and advances; state 8 counts
- * D_80146876 down and advances at zero; state 9 runs activateFrontendSelection(2, 100,
+ * frontStepCountdownState down and advances at zero; state 9 runs activateFrontendSelection(2, 100,
  * 0x20), seeds the front selector context resolveFrontSelection(2, 0x340000, 0x430000,
  * 3), requests secondary state 4 in D_80146874 and returns the state byte to 0.
  * The advancing states either increment D_80146875 through its address or
@@ -61,7 +61,7 @@ void stateWindowFadeIntro(void) {
     case 1:
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010004);
       if (frontModeGate == 0u) {
-        D_80146876 = 0x7fu;
+        frontStepCountdownState = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
       break;
@@ -70,7 +70,7 @@ void stateWindowFadeIntro(void) {
       u16* timer;
 
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010004);
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       *timer = (u16)(*timer - 1u);
       if (*timer == 0u) {
         setFrontLocalMode(0u);
@@ -117,7 +117,7 @@ void stateWindowFadeIntro(void) {
         break;
       }
 
-      D_80146876 = 0u;
+      frontStepCountdownState = 0u;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
 
@@ -126,7 +126,7 @@ void stateWindowFadeIntro(void) {
       u16  count;
 
       SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       count = (u16)(*timer + 1u);
       *timer = count;
       if (count == 0x20u) {
@@ -143,7 +143,7 @@ void stateWindowFadeIntro(void) {
       u16* timer;
 
       SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       *timer = (u16)(*timer - 1u);
       if (*timer == 0u) {
         *timer = 0x20u;
@@ -155,7 +155,7 @@ void stateWindowFadeIntro(void) {
     case 7: {
       u16* timer;
 
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       *timer = (u16)(*timer - 1u);
       if (*timer != 0u) {
         SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
@@ -171,7 +171,7 @@ void stateWindowFadeIntro(void) {
     case 8: {
       u16* timer;
 
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       *timer = (u16)(*timer - 1u);
       if (*timer != 0u) {
         break;

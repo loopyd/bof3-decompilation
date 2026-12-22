@@ -3,7 +3,7 @@
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void startFrontendSession(void); /* @source 0x8015C088 */
@@ -20,7 +20,7 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  * fails. On that path it calls the shared no-argument helper startFrontendSession,
  * requests primary scene state 8 with sub-state 2 by storing 8 in the shared
  * state byte D_80146874 and then 2 in the shared sub-state byte D_80146875,
- * arms the shared frame countdown D_80146876 with 0x1E and answers 1. The
+ * arms the shared frame countdown frontStepCountdownState with 0x1E and answers 1. The
  * 0x98 bytes use a 0x20-byte frame that keeps $s0, $s1 and $ra across the two
  * calls, with the D_8014686C pointer load scheduled between the second
  * saved-argument copy and the $ra store, and every return-0 path materialises
@@ -46,6 +46,6 @@ s32 requestArmPackedMatch(s32 arg0, s32 arg1) {
   startFrontendSession();
   D_80146874 = 8;
   D_80146875 = 2;
-  D_80146876 = 0x1E;
+  frontStepCountdownState = 0x1E;
   return 1;
 }

@@ -30,7 +30,7 @@ extern u8 D_80146875;
  * the frame to the move helper.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared scenario byte the first arm compares against 0x14 before it stages the
  * opening effect.
@@ -334,7 +334,7 @@ void statePrimary6Steps(void) {
       recordTable[(u32)object_index * 0x74u] = 1;
       frontEntryHandlerState[(u32)D_801FC4C0 * 0x74u] = 0x94;
     }
-    D_80146876 = 0x5A;
+    frontStepCountdownState = 0x5A;
     D_80146875 = 0x0D;
     return;
   }
@@ -342,7 +342,7 @@ void statePrimary6Steps(void) {
     u16* count;
     u8* progress;
 
-    count = &D_80146876;
+    count = &frontStepCountdownState;
     if (--*count != 0) {
       return;
     }
@@ -442,7 +442,7 @@ void statePrimary6Steps(void) {
     if (frontModeGateState != 0) {
       return;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = D_80146875 + 1;
     return;
   case 0x18:
@@ -454,7 +454,7 @@ void statePrimary6Steps(void) {
   case 0x3C: {
     u16* count;
 
-    count = &D_80146876;
+    count = &frontStepCountdownState;
     if (--*count != 0) {
       return;
     }
@@ -546,7 +546,7 @@ void statePrimary6Steps(void) {
     if (frontModeGateState != 0) {
       return;
     }
-    D_80146876 = 0x32;
+    frontStepCountdownState = 0x32;
     D_80146875 = 0x30;
     return;
   case 0x31:
@@ -569,7 +569,7 @@ void statePrimary6Steps(void) {
     if (frontModeGateState != 0) {
       return;
     }
-    D_80146876 = 0x28;
+    frontStepCountdownState = 0x28;
     D_80146875 = 0x36;
     return;
   case 0x37:
@@ -592,7 +592,7 @@ void statePrimary6Steps(void) {
     if (frontModeGateState != 0) {
       return;
     }
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 0x3C;
     return;
   case 0x3D:
@@ -706,14 +706,14 @@ void statePrimary6Steps(void) {
       return;
     }
     setSharedFlagBit(D_8014686C, 0x14);
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 0x47;
     return;
   case 0x47: {
     u16* count;
     u8* progress;
 
-    count = &D_80146876;
+    count = &frontStepCountdownState;
     if (--*count != 0) {
       return;
     }

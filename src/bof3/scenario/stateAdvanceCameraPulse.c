@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* @source 0x80145ECE @kind data */
 extern u16 sharedPositionDistanceState;
 /* @source 0x8014600E @kind data */
@@ -12,7 +12,7 @@ extern s8 signedStepTable[];
 
 /* @source 0x801FC3B4
  * @behavior Indexes the four signed bytes at 0x801FD004 with the low two
- * bits of D_80146876. Adds sixteen times the selected byte to the halfword
+ * bits of frontStepCountdownState. Adds sixteen times the selected byte to the halfword
  * at 0x80145ECE, then rereads the table entry and adds sixteen times that
  * byte to the halfword at 0x8014600E. Both stores wrap modulo 65536.
  * Takes no arguments and returns no value.
@@ -24,7 +24,7 @@ void stateAdvanceCameraPulse(void) {
     u32 index;
     u16* first;
 
-    index = D_80146876 & 3;
+    index = frontStepCountdownState & 3;
     first = &sharedPositionDistanceState;
     *first += signedStepTable[index] * 16;
     progressMapHeightState += signedStepTable[index] * 16;

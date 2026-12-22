@@ -6,7 +6,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 g_ScenarioProgress;
 
 extern void dispatchSoundCue(u32 cue_id);
@@ -29,8 +29,8 @@ void func_801C601C(s32 arg0);
  * runs func_801C601C(0), writes sub-state 1 and then raises bit 3 of the shared
  * mode halfword D_80146258. Sub-state 1 reaches the progress byte through one
  * address taken into a pointer, and while that byte still reads 0x14 it stores
- * its sum with 1, arms the shared countdown halfword D_80146876 with 0x78 and
- * advances to sub-state 2. Sub-state 2 decrements D_80146876 and, when the
+ * its sum with 1, arms the shared countdown halfword frontStepCountdownState with 0x78 and
+ * advances to sub-state 2. Sub-state 2 decrements frontStepCountdownState and, when the
  * unsigned halfword reaches zero, advances to sub-state 3. Sub-state 3 waits
  * for g_ScenarioProgress to read 0 and then runs the shared front-end startup
  * helper releaseFrontendOverlay, dispatches the front selector context
@@ -40,8 +40,8 @@ void func_801C601C(s32 arg0);
  * advances to sub-state 6. Sub-state 6 waits for g_ScenarioProgress to read 5,
  * claims an object index from findFreeRecord, publishes it at scratchpad
  * 0x1F800000 and, unless that byte reads 0xFF, seeds the object 0x74-byte row
- * at 0x80143FC8 (+0 = 1, +5 = 0x5F, +1 = 6); it then arms D_80146876 with 0x1E
- * and advances to sub-state 7. Sub-state 7 decrements D_80146876 and, at zero,
+ * at 0x80143FC8 (+0 = 1, +5 = 0x5F, +1 = 6); it then arms frontStepCountdownState with 0x1E
+ * and advances to sub-state 7. Sub-state 7 decrements frontStepCountdownState and, at zero,
  * clears g_ScenarioProgress, runs releaseFrontendOverlay, dispatches sound cue 0x203,
  * sets scenario flag 0x10 through setSharedFlagBit(D_8014686C, 0x10), dispatches
  * front selector context resolveFrontSelection(0xF, 0x198000, 0x510000, 1) and falls
@@ -89,12 +89,12 @@ void runGatedSubstatesObject(void) {
       }
 
       *progress = progress_value + 1;
-      D_80146876 = 0x78;
+      frontStepCountdownState = 0x78;
       D_80146875 = 2;
       break;
 
     case 2:
-      countdown = &D_80146876;
+      countdown = &frontStepCountdownState;
       countdown_value = *countdown - 1;
       *countdown = countdown_value;
       if (countdown_value != 0u) {
@@ -138,12 +138,12 @@ void runGatedSubstatesObject(void) {
         record[1] = 6;
       }
 
-      D_80146876 = 0x1e;
+      frontStepCountdownState = 0x1e;
       D_80146875 = 7;
       break;
 
     case 7:
-      countdown = &D_80146876;
+      countdown = &frontStepCountdownState;
       countdown_value = *countdown - 1;
       *countdown = countdown_value;
       if (countdown_value != 0u) {

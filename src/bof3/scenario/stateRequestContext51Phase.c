@@ -21,7 +21,7 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 /* @source 0x80146876 @kind data */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* @source 0x80148FD8 @kind data */
 extern u8 D_80148FD8;
 /* @source 0x80149008 @kind data */
@@ -69,8 +69,8 @@ void func_801C601C(u32 arg0);
  * func_8015D404(0, 0), sounds cue 0x208, stores 0x7F into D_80149008, clears
  * D_80148FD8 and advances to 9. Sub-state 9, once g_ScenarioProgress reads 1,
  * advances to 0xA. Sub-state 10, once g_ScenarioProgress reads 5, advances to
- * 0xB and clears the shared halfword D_80146876. Sub-state 11 increments
- * D_80146876 through a local pointer and, once the new value reaches 0xC8,
+ * 0xB and clears the shared halfword frontStepCountdownState. Sub-state 11 increments
+ * frontStepCountdownState through a local pointer and, once the new value reaches 0xC8,
  * sounds cue 0x209, clears the counter and advances to 0xC; it then calls
  * func_8015D104(0x10, 4) and func_8015D228(0x10) and, while the signed byte
  * D_80149008 is below 9, sounds cue 0x209, clears the counter and advances to
@@ -202,11 +202,11 @@ void stateRequestContext51Phase(void) {
   case 10:
     if (g_ScenarioProgress == 5) {
       D_80146875 = 0xB;
-      D_80146876 = 0;
+      frontStepCountdownState = 0;
     }
     break;
   case 11: {
-    u16* count = &D_80146876;
+    u16* count = &frontStepCountdownState;
     u16 next;
     next = *count + 1;
     *count = next;

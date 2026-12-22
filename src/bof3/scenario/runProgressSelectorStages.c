@@ -22,7 +22,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 typedef struct ScenaSelectorRow {
   u8 pad_00[0x34];
   s32 word_34;
@@ -85,7 +85,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * sub-state 8, at zero gate, returns unless D_80143BB0 reads 5, then runs
  * setFrontLocalMode(1), sets D_8014832E to 0x1F, clears progress, runs
  * releaseFrontendOverlay() and returns the overlay to handler 0. Sub-state 0xA decrements
- * the countdown D_80146876 and at zero runs releaseFrontendOverlay() and
+ * the countdown frontStepCountdownState and at zero runs releaseFrontendOverlay() and
  * func_801BE1B0(0) and advances to 0xB; sub-state 0xB, at progress 2, seeds an
  * object row (+0 = 1, +5 = 0x13, signed D_801492D8 at +0x64, word 0x2B0 at
  * +0x6C, byte 0x20 at +9 and signed D_801492DA at +0x68), then advances to
@@ -248,7 +248,7 @@ void runProgressSelectorStages(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {
@@ -280,7 +280,7 @@ void runProgressSelectorStages(void) {
         *(s32*)(entryOriginZTable + offset) = 0x2b0;
         frontEntryValueTable[offset] = 0x20;
         D_80146875 = 0xc;
-        D_80146876 = 0x20;
+        frontStepCountdownState = 0x20;
         func_8015D4F8(D_80181EBA[(u32)frontSelectionState * 4u],
                       D_80181EBB[(u32)frontSelectionState * 4u], 0x64, 0x20);
       }
@@ -291,7 +291,7 @@ void runProgressSelectorStages(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {
@@ -442,7 +442,7 @@ void runProgressSelectorStages(void) {
       releaseFrontendOverlay();
       triggerFrontendSelectionCue(frontSelectionState, 0x64, 8);
       setSharedFlagBit(D_8014686C, 0xd);
-      D_80146876 = 0x3c;
+      frontStepCountdownState = 0x3c;
       D_80146875 = 0x19;
       break;
 
@@ -450,7 +450,7 @@ void runProgressSelectorStages(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count;
       *count = value - 1;
       if (value != 0u) {

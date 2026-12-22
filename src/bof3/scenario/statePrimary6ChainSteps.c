@@ -31,7 +31,7 @@ extern u8 D_80146875;
  * 0x11, 0x15, 0x17, 0x1C, 0x35 arms seed.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms hand to the bit helper; the 0x29 arm
  * also tests the bit bank at 0x80144F28.
@@ -188,11 +188,11 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 9) {
       break;
     }
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 4;
     break;
   case 4: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -221,11 +221,11 @@ void statePrimary6ChainSteps(void) {
     if ((recordTable[(u32)D_801FE748 * 0x74U] & 1) != 0) {
       break;
     }
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 7;
     break;
   case 7: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8 index;
 
     if (--*counter != 0) {
@@ -273,12 +273,12 @@ void statePrimary6ChainSteps(void) {
       frontEntryHandlerState[(u32)index * 0x74U] = 0xAA;
     }
     func_8015D404(0, 0);
-    D_80146876 = 4;
+    frontStepCountdownState = 4;
     D_80146875 = 0xC;
     break;
   }
   case 0xC: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       break;
@@ -320,12 +320,12 @@ void statePrimary6ChainSteps(void) {
       recordTable[(u32)index * 0x74U] = 1;
       frontEntryHandlerState[(u32)index * 0x74U] = 0xAB;
     }
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 0x11;
     break;
   }
   case 0x11: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       break;
@@ -338,7 +338,7 @@ void statePrimary6ChainSteps(void) {
     break;
   }
   case 0x12: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter == 0) {
       g_ScenarioProgress = 2;
@@ -349,13 +349,13 @@ void statePrimary6ChainSteps(void) {
   }
   case 0x13:
     if (g_ScenarioProgress == 0) {
-      D_80146876 = 0x3C;
+      frontStepCountdownState = 0x3C;
       D_80146875 = 0x14;
     }
     cycleRandomCountdown();
     break;
   case 0x14: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter == 0) {
       setFrontLocalMode(0);
@@ -370,11 +370,11 @@ void statePrimary6ChainSteps(void) {
     }
     D_8014832E = 0;
     queueFrontendCue(0x206);
-    D_80146876 = 0x78;
+    frontStepCountdownState = 0x78;
     D_80146875 = 0x16;
     break;
   case 0x16: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       break;
@@ -394,11 +394,11 @@ void statePrimary6ChainSteps(void) {
     D_801FE750 = 1;
     D_801FE754 = 4;
     queueFrontendCue(0x205);
-    D_80146876 = 8;
+    frontStepCountdownState = 8;
     D_80146875 = 0x18;
     break;
   case 0x18: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -452,12 +452,12 @@ void statePrimary6ChainSteps(void) {
       recordTable[(u32)index * 0x74U] = 1;
       frontEntryHandlerState[(u32)index * 0x74U] = 0xAE;
     }
-    D_80146876 = 0xC;
+    frontStepCountdownState = 0xC;
     D_80146875 = 0x1D;
     break;
   }
   case 0x1D: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -654,11 +654,11 @@ void statePrimary6ChainSteps(void) {
     if (frontModeGateState != 0) {
       break;
     }
-    D_80146876 = 0x96;
+    frontStepCountdownState = 0x96;
     D_80146875 = 0x36;
     break;
   case 0x36: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       break;

@@ -35,7 +35,7 @@ extern s8 D_801FC44C[];
  * and uses no stack frame, being a leaf that keeps no saved register. Three
  * in-image jal sites reach it, at 0x801F81B8 and 0x801F8258 inside
  * func_801F7FB8 and at 0x801F9620 inside func_801F9320; each passes 4 in $a0
- * for a D_80146876 countdown tick, so the parameter is the per-tick step scale.
+ * for a frontStepCountdownState countdown tick, so the parameter is the per-tick step scale.
  * The $a0 truncation to eight bits is this body's own andi $a0, $a0, 0xFF, so the
  * declared width is the callee's own.
  * @status exact

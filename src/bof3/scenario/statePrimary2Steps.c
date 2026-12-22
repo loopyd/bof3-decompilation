@@ -21,7 +21,7 @@ extern u8 D_80146875;
 /* Shared tick halfword the countdown arms decrement and four arms seed.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the seeding arms hand to the bit helpers.
  * @source 0x8014686C @kind data
@@ -272,11 +272,11 @@ void statePrimary2Steps(void) {
     D_80146158 = 1;
     D_80146018 = 1;
     D_80145ED8 = 1;
-    D_80146876 = 0xF0;
+    frontStepCountdownState = 0xF0;
     D_80146875 = 1;
     return;
   case 1: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     *counter = *counter - 1;
     if (*counter != 0) {
@@ -298,11 +298,11 @@ void statePrimary2Steps(void) {
     }
     overlayDrawMode = 1;
     queueFrontendCue(0x202);
-    D_80146876 = 0x1E;
+    frontStepCountdownState = 0x1E;
     D_80146875 = 3;
     return;
   case 3: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (*counter != 0) {
@@ -321,11 +321,11 @@ void statePrimary2Steps(void) {
       return;
     }
     queueFrontendCue(0x202);
-    D_80146876 = 0x3C;
+    frontStepCountdownState = 0x3C;
     D_80146875 = 5;
     return;
   case 5: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (*counter != 0) {
@@ -346,11 +346,11 @@ void statePrimary2Steps(void) {
     }
     overlayDrawMode = 3;
     queueFrontendCue(0x200);
-    D_80146876 = 0xD2;
+    frontStepCountdownState = 0xD2;
     D_80146875 = 7;
     return;
   case 7: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (*counter != 0) {
@@ -498,7 +498,7 @@ void statePrimary2Steps(void) {
     D_80146875 = 0x22;
     return;
   case 0x22: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* steps;
 
     *counter = *counter - 1;

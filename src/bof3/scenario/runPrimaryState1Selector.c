@@ -16,7 +16,7 @@ extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-state 5 arms with 0x20 and sub-state 6 ticks. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_80143F1D;
@@ -108,7 +108,7 @@ void checkAbilityGrant(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  * advances to 5. Sub-state 5 claims and seeds the record the same way, with
  * byte 5 = 0x13, word 0x64 = -0x31A, word 0x68 = the shared coordinate
  * halfword D_801492DA, word 0x6C = 0x360 and byte 9 = 0xF0, arms the shared
- * countdown D_80146876 with 0x20 and advances to 6. Sub-state 6 ticks that
+ * countdown frontStepCountdownState with 0x20 and advances to 6. Sub-state 6 ticks that
  * countdown while it is non-zero and advances to 7 once it reads zero.
  * Sub-state 7 waits for the progress byte to read 2, raises flag bit 2 of
  * D_8014686C and bit 0x80 of D_80146258, requests seed 0x27 with the context
@@ -198,11 +198,11 @@ void runPrimaryState1Selector(void) {
       *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = 0x360;
       frontEntryValueTable[(u32)slot[0] * 0x74u] = 0xF0;
     }
-    D_80146876 = 0x20;
+    frontStepCountdownState = 0x20;
     D_80146875 = 6;
     break;
   case 6:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;

@@ -29,7 +29,7 @@ extern u8 D_80146875;
  * three arms seed it with 8, 0xA, 0x78 or 0x40.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared flag-bank word the six seeding arms pass to setSharedFlagBit.
  * @source 0x8014686C @kind data
@@ -302,11 +302,11 @@ void statePrimary7Steps(void) {
     }
     D_8014832E = 0;
     triggerFrontendSelectionCue(frontSelectionState, 0x64, 4);
-    D_80146876 = 8;
+    frontStepCountdownState = 8;
     D_80146875 = 7;
     return;
   case 7: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -334,12 +334,12 @@ void statePrimary7Steps(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    D_80146876 = 0x0A;
+    frontStepCountdownState = 0x0A;
     D_8014832E = 0;
     D_80146875 = 0x0C;
     return;
   case 0x0C: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
     u8* progress;
 
     if (--*counter != 0) {
@@ -396,7 +396,7 @@ void statePrimary7Steps(void) {
     if (g_ScenarioProgress != 0x0A) {
       return;
     }
-    D_80146876 = 0x78;
+    frontStepCountdownState = 0x78;
     D_80146875 = 0x13;
     return;
   case 0x14: {
@@ -478,7 +478,7 @@ void statePrimary7Steps(void) {
     }
     D_8014832E = 0x1F;
     setFrontLocalMode(1);
-    D_80146876 = 0x40;
+    frontStepCountdownState = 0x40;
     D_80146875 = 0x18;
     row = findFreeRecord();
     if (row != 0xFF) {
@@ -493,7 +493,7 @@ void statePrimary7Steps(void) {
     return;
   }
   case 0x18: {
-    u16* counter = &D_80146876;
+    u16* counter = &frontStepCountdownState;
 
     if (--*counter != 0) {
       return;

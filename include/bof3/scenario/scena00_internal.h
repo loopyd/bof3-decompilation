@@ -157,7 +157,7 @@ extern s8                  D_80146874;
 /* @source 0x80146875 @kind unknown */
 extern u8                  D_80146875;
 /* @source 0x80146876 @kind unknown */
-extern u16                 D_80146876;
+extern u16                 frontStepCountdownState;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x80143C40 @kind unknown */

@@ -13,7 +13,7 @@ extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 extern s8 D_80146872;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 
 /* Target-local scenario entry points in this overlay. */
@@ -58,7 +58,7 @@ s32 func_80162D00(void);
  * scenarioWindowState through D_80146867, D_80146875, sets D_80146874 to 2 and raises
  * mode bits 0x30. Events 0x12, 0x16, 0x17, 0x1D and 0x2D clear progress,
  * scenarioWindowState through D_80146867, D_80146875, D_80146874 and the halfword
- * D_80146876. Event 0x1A switches D_80146866: case 0 releases, clears progress
+ * frontStepCountdownState. Event 0x1A switches D_80146866: case 0 releases, clears progress
  * and scenarioWindowState through D_80146867; case 1 or 3, when flag 7 or 0xC of
  * D_8014686C is clear, clears progress, scenarioWindowState, D_80146867 and sets
  * D_80146875 to 4 or 0xF respectively. Event 0x1B switches D_80146866: case 0,
@@ -71,7 +71,7 @@ s32 func_80162D00(void);
  * clear, sets flag 2, runs func_8015D404(0, 0), calls func_80161BBC(0x4D), loops
  * func_80162D00 until non-zero while calling func_8014B87C(1), then queues
  * activateFrontendSelection(0x4D, 0x64, 8). Event 0x10 clears progress, scenarioWindowState
- * through D_80146867, D_80146875, D_80146874 and D_80146876 and, when bit 0 (mask 0x01) of
+ * through D_80146867, D_80146875, D_80146874 and frontStepCountdownState and, when bit 0 (mask 0x01) of
  * sharedFrontFlagState is set and D_80143F04 reads 0x5A, clears flag 2, runs
  * func_8015D404(0, 0), calls func_80161BBC(0x11), loops func_80162D00 until
  * non-zero while calling func_8014B87C(1), then queues activateFrontendSelection(0x11,
@@ -207,7 +207,7 @@ void runStartupEventHandlers(void) {
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
-    D_80146876 = 0;
+    frontStepCountdownState = 0;
   }
   if (D_80143F00 == 0x1A) {
     u8 *mode = &D_80146866;
@@ -301,7 +301,7 @@ void runStartupEventHandlers(void) {
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
-    D_80146876 = 0;
+    frontStepCountdownState = 0;
     if ((sharedFrontFlagState & 1) != 0 && D_80143F04 == 0x5A) {
       clearSharedFlagBit(D_8014686C, 2);
       func_8015D404(0, 0);

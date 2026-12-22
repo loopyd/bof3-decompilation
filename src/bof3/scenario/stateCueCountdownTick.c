@@ -9,7 +9,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /**
  * @source 0x801FB67C
  * @behavior Ticks the scenario sub-state byte D_80146875: while it is zero,
- * arms the 0x3C-frame countdown D_80146876 and moves the state byte to 2 when
+ * arms the 0x3C-frame countdown frontStepCountdownState and moves the state byte to 2 when
  * the shared mode byte D_80146866 reads 0x71; in state 2 it decrements that
  * countdown and, when it reaches zero, seeds the front selector context
  * (1, 0xF0000, 0x210000, 1), queues frontend cue 0x206, clears the scenario
@@ -33,13 +33,13 @@ void stateCueCountdownTick(void)
     switch (status) {
     case 0:
         if (D_80146866 == 0x71u) {
-            D_80146876 = 0x3Cu;
+            frontStepCountdownState = 0x3Cu;
             *state = 2u;
         }
         break;
     case 2:
-        if (D_80146876 != 0u) {
-            D_80146876 = (u16)(D_80146876 - 1u);
+        if (frontStepCountdownState != 0u) {
+            frontStepCountdownState = (u16)(frontStepCountdownState - 1u);
         } else {
             resolveFrontSelection(1u, 0xF0000u, 0x210000u, 1u);
             game_queue_frontend_cue(0x206u);

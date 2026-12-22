@@ -263,12 +263,12 @@ segments:
     - c
     - requestFlag38Cue
     - '@source: src/bof3/scenario/requestFlag38Cue.c'
-    - '@behavior: Overlay handler that answers -1 while bit 6 of the shared flag word D_8014686C is clear or bit 9 is set, and otherwise sets bit 0x26 of the front-end flag bank exeFlagBank, runs the shared front-end startup helper, clears D_80146866 and D_80146867, sounds cue 0x202, advances the shared sub-state byte D_80146875 to 1, clears the shared halfword D_80146876 and answers 1.'
+    - '@behavior: Overlay handler that answers -1 while bit 6 of the shared flag word D_8014686C is clear or bit 9 is set, and otherwise sets bit 0x26 of the front-end flag bank exeFlagBank, runs the shared front-end startup helper, clears D_80146866 and D_80146867, sounds cue 0x202, advances the shared sub-state byte D_80146875 to 1, clears the shared halfword frontStepCountdownState and answers 1.'
   - - 26120
     - c
     - requestFlag37Cue
     - '@source: src/bof3/scenario/requestFlag37Cue.c'
-    - '@behavior: Overlay handler that answers -1 while bit 6 of the shared flag word D_8014686C is clear or bit 9 is set, and otherwise sets bit 0x25 of the front-end flag bank exeFlagBank, runs the shared front-end startup helper, clears D_80146866 and D_80146867, sounds cue 0x202, advances the shared sub-state byte D_80146875 to 0x19, clears the shared halfword D_80146876 and answers 1.'
+    - '@behavior: Overlay handler that answers -1 while bit 6 of the shared flag word D_8014686C is clear or bit 9 is set, and otherwise sets bit 0x25 of the front-end flag bank exeFlagBank, runs the shared front-end startup helper, clears D_80146866 and D_80146867, sounds cue 0x202, advances the shared sub-state byte D_80146875 to 0x19, clears the shared halfword frontStepCountdownState and answers 1.'
   - - 26264
     - c
     - markIndexedRecord

@@ -17,7 +17,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern u16 D_801490A8;
 extern s16 D_801492DA;
@@ -56,15 +56,15 @@ void stateSignedStepAdvance(void);
  * startFrontendAction(6), latches D_80143BB0 to 2 and advances to 0x0B; state 11 sets
  * func_801C1E3C(1) and func_801BE1B0(1) and advances to 0x0C when D_80143BB0
  * is not 2; state 12 at progress 3 claims row state 0, stores 0x160000 and
- * 0x3E0000 in its words 0x34 and 0x38, arms D_80146876 with 0xC8 and advances
- * to 0x0D; state 13 claims row state 1 when D_80146876 reads 0x88, decrements
+ * 0x3E0000 in its words 0x34 and 0x38, arms frontStepCountdownState with 0xC8 and advances
+ * to 0x0D; state 13 claims row state 1 when frontStepCountdownState reads 0x88, decrements
  * that countdown while non-zero and otherwise advances g_ScenarioProgress and
  * sets state 0x0E; state 14 at progress 7 claims row 0 with words 0x34 =
- * 0x360000 and 0x38 = 0x410000, arms D_80146876 with 0xA8 and advances to
- * 0x0F; state 15 decrements D_80146876, and on zero claims row state 2, seeds
+ * 0x360000 and 0x38 = 0x410000, arms frontStepCountdownState with 0xA8 and advances to
+ * 0x0F; state 15 decrements frontStepCountdownState, and on zero claims row state 2, seeds
  * words 0x0C = 0x270000, 0x10 = 0x410000, 0x34 = 0x390000, 0x38 = 0x410000 and
  * 0x3C = distance(0x270000, 0x410000) << 16, then arms countdown 8 and state
- * 0x10; states 16, 17, 24, 25 and 26 decrement D_80146876 and on zero arm the
+ * 0x10; states 16, 17, 24, 25 and 26 decrement frontStepCountdownState and on zero arm the
  * next state byte (17 also raises progress); state 18 at progress 0x13 raises
  * bit 0x80 of D_80146258, calls func_801BFE34 with the shared coordinate pair
  * and 0x1F, and func_801C7A54(0x1F); state 20 clears flag mode 9, plays
@@ -159,13 +159,13 @@ void runPrimaryStateSwitch(void) {
         u8* row = claimEntryReturnRow(0);
         *(s32*)(row + 0x34) = 0x160000;
         *(s32*)(row + 0x38) = 0x3E0000;
-        D_80146876 = 0xC8;
+        frontStepCountdownState = 0xC8;
         D_80146875 = 0xD;
       }
       break;
 
     case 13: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown == 0x88) {
         claimEntryReturnRow(1);
@@ -187,14 +187,14 @@ void runPrimaryStateSwitch(void) {
         u8* row = claimEntryReturnRow(0);
         *(s32*)(row + 0x34) = 0x360000;
         *(s32*)(row + 0x38) = 0x410000;
-        D_80146876 = 0xA8;
+        frontStepCountdownState = 0xA8;
         D_80146875 = 0xF;
       }
       break;
 
     case 15: {
       u8* row;
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown != 0) {
         *countdown = *countdown - 1;
@@ -212,7 +212,7 @@ void runPrimaryStateSwitch(void) {
     }
 
     case 16: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown != 0) {
         *countdown = *countdown - 1;
@@ -224,7 +224,7 @@ void runPrimaryStateSwitch(void) {
     }
 
     case 17: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown != 0) {
         *countdown = *countdown - 1;
@@ -285,14 +285,14 @@ void runPrimaryStateSwitch(void) {
         *(s32*)(row + 0x20) = 0x3000000;
         queueFrontendCue(0x203);
         queueFrontendCue(0x206);
-        D_80146876 = 0x78;
+        frontStepCountdownState = 0x78;
         D_80146875 = 0x17;
       }
       break;
 
     case 23: {
       u8* row;
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown == 0) {
         row = claimEntryReturnRow(9);
@@ -315,7 +315,7 @@ void runPrimaryStateSwitch(void) {
     }
 
     case 24: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown != 0) {
         *countdown = *countdown - 1;
@@ -331,7 +331,7 @@ void runPrimaryStateSwitch(void) {
     }
 
     case 25: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown != 0) {
         *countdown = *countdown - 1;
@@ -343,7 +343,7 @@ void runPrimaryStateSwitch(void) {
     }
 
     case 26: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown == 0) {
         D_80146875 = 0x1B;
@@ -410,14 +410,14 @@ void runPrimaryStateSwitch(void) {
         row = claimEntryReturnRow(4);
         *(s32*)(row + 0x34) = 0x258000;
         *(s32*)(row + 0x38) = 0x410000;
-        D_80146876 = 0x70;
+        frontStepCountdownState = 0x70;
         D_80146875 = 0x21;
       }
       break;
 
     case 33: {
       u8* row;
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown != 0) {
         *countdown = *countdown - 1;
@@ -440,7 +440,7 @@ void runPrimaryStateSwitch(void) {
     }
 
     case 34: {
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown == 0) {
         D_80146875 = 0x23;
@@ -457,7 +457,7 @@ void runPrimaryStateSwitch(void) {
 
     case 35: {
       u8* row;
-      u16* countdown = &D_80146876;
+      u16* countdown = &frontStepCountdownState;
 
       if (*countdown == 0) {
         row = claimEntryReturnRow(6);

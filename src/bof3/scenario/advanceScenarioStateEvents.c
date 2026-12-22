@@ -48,7 +48,7 @@ extern u8 D_80146875;
 /* Shared tick halfword the 0x96 arm seeds with 0x3C.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared front-end step byte cleared by the 0x96 arm and published 0x1F by the
  * 0xAC arm.
@@ -136,7 +136,7 @@ void dispatchSceneHandler(s32 arg0);
  * func_801BE1B0(0) at D_80143F03 reading 0, then publishes 3 in D_80143F03 and
  * 1 in overlayDrawMode; otherwise, when flag 0xB is clear and D_80143F03 reads 0,
  * it runs dispatchSceneHandler(2), func_801BE1B0(2), clears D_8014832E and
- * seeds D_80146876 with 0x3C. Event 0xAC, when D_80143F03 reads 0, tests the
+ * seeds frontStepCountdownState with 0x3C. Event 0xAC, when D_80143F03 reads 0, tests the
  * flags in order: with flag 0x12 clear it stores -0x2AA and 6 in D_801492D8
  * and D_801492DC, stores 0x900 in D_8014932C and runs
  * claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x3A2, 0xE7, 0); otherwise
@@ -293,7 +293,7 @@ void advanceScenarioStateEvents(void) {
         dispatchSceneHandler(2);
         func_801BE1B0(2);
         D_8014832E = 0;
-        D_80146876 = 0x3C;
+        frontStepCountdownState = 0x3C;
       }
     }
   }

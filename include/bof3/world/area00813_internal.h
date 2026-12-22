@@ -63,7 +63,7 @@ extern u8           D_80146866;
 /* @source 0x80146867 @kind unknown */
 extern u8           D_80146867;
 /* @source 0x80146876 @kind unknown */
-extern u16          D_80146876;
+extern u16          frontStepCountdownState;
 /* @source 0x80146888 @kind unknown */
 extern World00Area008Entity workRecordTable[];
 /* @source 0x80146C4C */

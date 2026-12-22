@@ -23,8 +23,8 @@
  * startFrontendAction, arms D_80143BB0 = 2 and advances; state 1 advances once that
  * mode byte leaves 2; state 2 waits for scenario progress byte 3, re-queues mode
  * 2 and re-arms D_80143BB0; state 3 waits for mode byte 2 to drop and progress
- * byte 4, then reloads the 0x130-frame countdown D_80146876; state 4 publishes
- * 0x130 - D_80146876 into the scratchpad halfword 0x1F800000 and, while that
+ * byte 4, then reloads the 0x130-frame countdown frontStepCountdownState; state 4 publishes
+ * 0x130 - frontStepCountdownState into the scratchpad halfword 0x1F800000 and, while that
  * value stays below 0xBF, draws the 0x48/0x50 window from D_80010006 over the
  * shared VRAM base and clamps the palette channels with that value (below 0x20
  * with the value itself, from 0xA0 up with 0xBF - value, and copies the palette
@@ -96,7 +96,7 @@ void stateWindowFadeHold(void) {
         break;
       }
 
-      D_80146876 = 0x130u;
+      frontStepCountdownState = 0x130u;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
 
@@ -105,7 +105,7 @@ void stateWindowFadeHold(void) {
       u16* counter;
 
       published = (u16*)&scratchpadTypeFlagsTable;
-      *published = (u16)(0x130u - D_80146876);
+      *published = (u16)(0x130u - frontStepCountdownState);
       if (*published < 0xbfu) {
         SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
         if (*published < 0x20u) {
@@ -119,7 +119,7 @@ void stateWindowFadeHold(void) {
         copyPaletteSerial();
       }
 
-      counter = &D_80146876;
+      counter = &frontStepCountdownState;
       if (*counter != 0u) {
         u16 remaining = (u16)(*counter - 1u);
 
@@ -179,7 +179,7 @@ void stateWindowFadeHold(void) {
         frontEntryValueTable[(u32)*scratch * 0x74u] = 0x20u;
       }
 
-      D_80146876 = 0x200u;
+      frontStepCountdownState = 0x200u;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
     }
@@ -188,7 +188,7 @@ void stateWindowFadeHold(void) {
       u16* counter;
       u32  count;
 
-      counter = &D_80146876;
+      counter = &frontStepCountdownState;
       count = (u32)*counter;
       if (count != 0u) {
         u16 remaining = (u16)(*counter - 1u);
@@ -208,7 +208,7 @@ void stateWindowFadeHold(void) {
       }
 
       setFrontLocalMode(0u);
-      D_80146876 = 0u;
+      frontStepCountdownState = 0u;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
 
@@ -227,7 +227,7 @@ void stateWindowFadeHold(void) {
     case 10:
       SCENA16_DRAW_TEXT_OFFSET(0x46, 100, D_80010008);
       if (frontModeGate == 0u) {
-        D_80146876 = 0x7fu;
+        frontStepCountdownState = 0x7fu;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
       break;
@@ -236,7 +236,7 @@ void stateWindowFadeHold(void) {
       u16* counter;
 
       SCENA16_DRAW_TEXT_OFFSET(0x46, 100, D_80010008);
-      counter = &D_80146876;
+      counter = &frontStepCountdownState;
       *counter = (u16)(*counter - 1u);
       if (*counter != 0u) {
         break;

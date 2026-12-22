@@ -14,7 +14,7 @@ extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -39,7 +39,7 @@ extern void stateClearWorkHead(void);
  * restores the caller's cursor, reads that record's byte at +9 into a local and
  * stores the read value plus 0xFF back (the original spells the countdown step
  * as an addition of 0xFF rather than a subtraction), and when the read value
- * was zero it clears the shared halfword countdown D_80146876 and stores 1 into
+ * was zero it clears the shared halfword countdown frontStepCountdownState and stores 1 into
  * the record's state byte at +1, i.e. arms the mode 1 that the exact sibling
  * stateScratchPadMatches also arms. That
  * mode-1 store goes through the cell again, so it re-reads the restored pointer
@@ -77,7 +77,7 @@ void endCountdownRearm(
   count = work[9];
   work[9] = count + 0xFF;
   if (count == 0) {
-    D_80146876 = 0;
+    frontStepCountdownState = 0;
     D_1F800044[1] = 1;
   }
 }

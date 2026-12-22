@@ -12,7 +12,7 @@ typedef struct {
 } SeedEntry;
 
 extern SeedEntry D_801FDE40[];
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 u8 findFreeRecord(void);
 void queueFrontendCue(u32 cue);
@@ -21,7 +21,7 @@ void queueFrontendCue(u32 cue);
  * @behavior Seeds the cue records matching the current countdown halfword. It
  * walks twelve 6-byte entries at 0x801FDE40 with an unsigned byte counter and,
  * when the entry's signed halfword at +4 equals the shared countdown halfword
- * D_80146876, asks findFreeRecord for a free record index; when that index reads
+ * frontStepCountdownState, asks findFreeRecord for a free record index; when that index reads
  * 0xFF it returns at once. Otherwise it seeds the 0x74-byte record at
  * 0x80143FC8 plus index * 0x74 with byte 0 = 1, byte 5 = 0x18, byte 0x0B =
  * 0x18, the entry's two unsigned halfwords at +0 and +2 into the record
@@ -39,7 +39,7 @@ void seedMatchedCueRecords(void) {
 
   i = 0;
   do {
-    if (D_801FDE40[i].w2 == D_80146876) {
+    if (D_801FDE40[i].w2 == frontStepCountdownState) {
       index = findFreeRecord();
       if (index == 0xFF) {
         return;

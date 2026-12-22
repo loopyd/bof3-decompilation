@@ -18,7 +18,7 @@ extern u32 D_8014686C;
 extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern s16 D_801492D8;
 extern s16 D_801492DA;
@@ -46,13 +46,13 @@ void queueFrontendCue(u32 cue);
  * D_80143BB0 to 2 and advances to 1. States 2 and 3, while D_80143BB0 is not 2,
  * release the overlay or run setFrontLocalMode(0) and advance to 4 (state 3 also
  * queues triggerFrontendSelectionCue at frontSelectionState unless that byte reads 0xFF). State 4, at
- * frontModeGateState zero, arms D_80146876 with 0x1E, clears D_8014832E and advances to
- * 5; state 5 decrements D_80146876 and on zero raises bit 0 of sharedFrontFlagState,
+ * frontModeGateState zero, arms frontStepCountdownState with 0x1E, clears D_8014832E and advances to
+ * 5; state 5 decrements frontStepCountdownState and on zero raises bit 0 of sharedFrontFlagState,
  * calls dispatchSceneHandler(0), plays resolveFrontSelection(0xAF, 0x240000, 0x1E0000, 0x81),
  * sets D_80143F1E and D_80143F1D to 0xFF and advances to 6. States 6 and 7, at
  * frontModeGateState zero, arm or advance (6 sets D_8014832E=0x1F, calls
- * setFrontLocalMode(1) and advances to 7; 7 arms D_80146876=0x1E and advances to
- * 8). State 8 decrements D_80146876 and on zero sets g_ScenarioProgress=1 and
+ * setFrontLocalMode(1) and advances to 7; 7 arms frontStepCountdownState=0x1E and advances to
+ * 8). State 8 decrements frontStepCountdownState and on zero sets g_ScenarioProgress=1 and
  * advances to 9. States 9, 11, 13, 14, 19, 21 and 28 claim a free row at
  * scratchpadTypeFlagsTable when the progress byte matches their gate (3, 5, 0xB, 0xC, 0x22,
  * 0x45, 0x46 or unconditional for 28) and fill its occupancy and selector bytes
@@ -113,7 +113,7 @@ void runSceneStageSequence(void) {
 
     case 4:
       if (frontModeGateState == 0) {
-        D_80146876 = 0x1E;
+        frontStepCountdownState = 0x1E;
         D_8014832E = 0;
         D_80146875 = 5;
       }
@@ -121,7 +121,7 @@ void runSceneStageSequence(void) {
 
     case 5: {
       u16* timer;
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       (*timer)--;
       if (*timer != 0) {
         break;
@@ -145,14 +145,14 @@ void runSceneStageSequence(void) {
 
     case 7:
       if (frontModeGateState == 0) {
-        D_80146876 = 0x1E;
+        frontStepCountdownState = 0x1E;
         D_80146875 = 8;
       }
       break;
 
     case 8: {
       u16* timer;
-      timer = &D_80146876;
+      timer = &frontStepCountdownState;
       (*timer)--;
       if (*timer != 0) {
         break;
@@ -228,7 +228,7 @@ void runSceneStageSequence(void) {
           *(s32*)(entryOriginYTable + (u32)(*scratch_cell) * 0x74u) = D_801492DA;
           *(s32*)(entryOriginZTable + (u32)(*scratch_cell) * 0x74u) = 0x48;
           frontEntryValueTable[(u32)(*scratch_cell) * 0x74u] = 0x30;
-          D_80146876 = 0x30;
+          frontStepCountdownState = 0x30;
           D_80146875 = 0xE;
         }
       }

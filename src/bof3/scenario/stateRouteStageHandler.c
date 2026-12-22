@@ -20,7 +20,7 @@
  * route word reads 25 it arms workSlotArmTable/workSlotValueTable = 2 and
  * routePairAState = 1/routePairBState = 3, queues frontend cue 0x200, requests
  * front-selector mode 11 in D_80146874, arms the 0x14-frame countdown
- * D_80146876 and clears D_8014832E; when it reads 31 it seeds the shared
+ * frontStepCountdownState and clears D_8014832E; when it reads 31 it seeds the shared
  * channel words D_801492D8 = 0x100, D_801492DC = 0, D_801492DA = 0 and
  * D_8014932C = 0x100 and then waits through testSharedFlagBit(D_8014686C, 1),
  * clearing D_8014832E, rerunning setSharedFlagBit(D_8014686C, 1) and requesting
@@ -114,7 +114,7 @@ void stateRouteStageHandler(void) {
     routePairBState = 3u;
     game_queue_frontend_cue(0x200u);
     D_80146874 = 11u;
-    D_80146876 = 20u;
+    frontStepCountdownState = 20u;
     D_8014832E = 0u;
   }
 

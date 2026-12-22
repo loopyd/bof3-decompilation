@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern void clearWorkFlags(void); /* @source 0x80196070 @kind function */
-extern u16 D_80146876;            /* @source 0x80146876 @kind data */
+extern u16 frontStepCountdownState;            /* @source 0x80146876 @kind data */
 
 /* @source 0x801F2DF0
  * @behavior Overlay step handler, entry 8 and the last word of the nine-word
@@ -20,5 +20,5 @@ extern u16 D_80146876;            /* @source 0x80146876 @kind data */
  */
 void stateClearWorkCountdown(void) {
   clearWorkFlags();
-  D_80146876 = 0u;
+  frontStepCountdownState = 0u;
 }

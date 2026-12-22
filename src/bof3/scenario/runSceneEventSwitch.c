@@ -27,7 +27,7 @@ extern s32 D_801468C0;
 extern s32 D_801468C4;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_80181B28[];
 extern s16 D_801492DA;
 extern s16 D_801492DC;
@@ -57,18 +57,18 @@ void seedMatchedCueRecords(void);
  * 0x64, 8) and advances to 4. State 4 at progress 0x0A claims a record through
  * findFreeRecord published at scratchpad scratchpadTypeFlagsTable and seeds its row with
  * occupancy 1, selector 0x3B, word 0x34 = scenarioBandBoundTable, word 0x38 = D_801468C0
- * and word 0x3C = D_801468C4 + 0x01000000, arms D_80146876 with 0x8C and
- * advances to 5. State 5 decrements D_80146876 while it is non-zero, otherwise
+ * and word 0x3C = D_801468C4 + 0x01000000, arms frontStepCountdownState with 0x8C and
+ * advances to 5. State 5 decrements frontStepCountdownState while it is non-zero, otherwise
  * claims a record at scratchpadTypeFlagsTable and seeds occupancy 1, selector 0x13, word 0x64
  * = -0x33E, word 0x68 = D_801492DA, word 0x6C = D_801492DC and byte 9 = 0xA0,
  * increments g_ScenarioProgress, queues queueFrontendCue(0x205) and advances to 6.
  * States 6 and 7 advance at progress 0x0C and 0x0D respectively, clearing
- * D_80146876 in state 7. State 8 at progress 0x0E claims a row at scratchpadTypeFlagsTable
+ * frontStepCountdownState in state 7. State 8 at progress 0x0E claims a row at scratchpadTypeFlagsTable
  * with occupancy 1, selector 0x13, word 0x64 = -0x2AA, words 0x68 and 0x6C =
  * D_801492DA and D_801492DC and byte 9 = 0x90 before advancing to 9; every
  * path of state 8 and the non-trigger path of state 9 then call
- * seedMatchedCueRecords and increment D_80146876. State 9 at progress 0x0F
- * queues activateFrontendSelection(0x5E, 0x64, 8), clears D_80146876 and advances to 0x0A.
+ * seedMatchedCueRecords and increment frontStepCountdownState. State 9 at progress 0x0F
+ * queues activateFrontendSelection(0x5E, 0x64, 8), clears frontStepCountdownState and advances to 0x0A.
  * State 10 at progress 0x12 calls func_801C7A54(0x1E) and advances to 0x0B.
  * State 11 is empty; state 12 clears flag mode 3 through setSharedFlagBit,
  * releases with releaseFrontendOverlay and clears g_ScenarioProgress, D_80146874,
@@ -136,14 +136,14 @@ void runSceneEventSwitch(void) {
           *(s32*)(effectGridYCoordinates + (u32)(*scratch_cell) * 0x74u) = D_801468C0;
           *(s32*)(effectRowGridSamples + (u32)(*scratch_cell) * 0x74u) =
               D_801468C4 + 0x01000000;
-          D_80146876 = 0x8C;
+          frontStepCountdownState = 0x8C;
           D_80146875 = 5;
         }
       }
       break;
 
     case 5: {
-      u16* timer = &D_80146876;
+      u16* timer = &frontStepCountdownState;
       if (*timer == 0) {
         index = findFreeRecord();
         scratch_cell = &scratchpadTypeFlagsTable;
@@ -176,7 +176,7 @@ void runSceneEventSwitch(void) {
 
     case 7:
       if (g_ScenarioProgress == 0xD) {
-        D_80146876 = 0;
+        frontStepCountdownState = 0;
         D_80146875 = 8;
       }
       break;
@@ -199,7 +199,7 @@ void runSceneEventSwitch(void) {
       }
       seedMatchedCueRecords();
       {
-        u16* timer = &D_80146876;
+        u16* timer = &frontStepCountdownState;
         (*timer)++;
       }
       break;
@@ -207,12 +207,12 @@ void runSceneEventSwitch(void) {
     case 9:
       if (g_ScenarioProgress == 0xF) {
         activateFrontendSelection(0x5E, 0x64, 8);
-        D_80146876 = 0;
+        frontStepCountdownState = 0;
         D_80146875 = 0xA;
       } else {
         seedMatchedCueRecords();
         {
-          u16* timer = &D_80146876;
+          u16* timer = &frontStepCountdownState;
           (*timer)++;
         }
       }

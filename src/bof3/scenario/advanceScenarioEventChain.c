@@ -7,7 +7,7 @@ extern u32 D_8014686C;
 extern u8 D_80146872;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
@@ -42,7 +42,7 @@ extern void func_801C601C(s32 arg0);
  * effect bank byte D_8014832E; event 0x26 queues func_801A4BC0(0xC, 0x1C, 0)
  * and (0xC, 0x1E, 0); event 0x27, when bit 3 is clear, clears the progress word
  * g_ScenarioProgress and that effect bank byte; event 0x29, when bit 3 is
- * clear, arms the countdown D_80146876 with 0x3C, stores -0x344 in D_801492D8,
+ * clear, arms the countdown frontStepCountdownState with 0x3C, stores -0x344 in D_801492D8,
  * clears the progress word and D_801492DA, stores 0x10E in D_801492DC and runs
  * func_801BE1B0(0); event 0x2D, when bit 1 is set and bit 2 clear, runs
  * startFrontendSession, dispatchSceneHandler(0), clears the progress word, arms
@@ -101,7 +101,7 @@ void advanceScenarioEventChain(void) {
 
   if (D_80143F00 == 0x29) {
     if (testSharedFlagBit(D_8014686C, 3) == 0) {
-      D_80146876 = 0x3C;
+      frontStepCountdownState = 0x3C;
       D_801492D8 = -0x344;
       g_ScenarioProgress = 0;
       D_801492DA = 0;
@@ -189,7 +189,7 @@ void advanceScenarioEventChain(void) {
         func_801BE1B0(1);
         D_8014832E = 0;
         setSharedFlagBit(D_8014686C, 0x1B);
-        D_80146876 = 0x1E;
+        frontStepCountdownState = 0x1E;
         D_80146874 = 6;
         D_80146875 = 6;
       }

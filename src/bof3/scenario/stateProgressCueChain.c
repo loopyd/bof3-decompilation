@@ -14,7 +14,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * mode byte leaves 2; state 2 waits for scenario progress byte 3 and state 3
  * for progress byte 4, each queueing startFrontendAction(2)/startFrontendAction(3) and
  * arming D_80143BB0 = 2, with state 3 also loading the 0x130-frame countdown
- * D_80146876; state 4 counts that countdown down, and while it still runs
+ * frontStepCountdownState; state 4 counts that countdown down, and while it still runs
  * publishes the ramp ((0x130 - remaining) * 0x57943) >> 16 in D_8014932C
  * before advancing to state 5 when it reaches zero; state 5, on progress byte
  * 5, stores the object byte findFreeRecord() in scratchpad 0x1F800000 and seeds
@@ -69,12 +69,12 @@ void stateProgressCueChain(void) {
         }
         startFrontendAction(3u);
         D_80143BB0 = 2u;
-        D_80146876 = 0x130u;
+        frontStepCountdownState = 0x130u;
         D_80146875 = 4u;
         break;
 
     case 4: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
 
         if (*counter != 0u) {
             u16 next = (u16)(*counter - 1u);
@@ -134,13 +134,13 @@ void stateProgressCueChain(void) {
             frontEntryValueTable[(u32)*scratch * 0x74u] = 0x20u;
         }
 
-        D_80146876 = 0x200u;
+        frontStepCountdownState = 0x200u;
         D_80146875 = 7u;
         break;
     }
 
     case 7: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
         u32  count = (u32)*counter;
 
         if (count != 0u) {

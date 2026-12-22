@@ -21,7 +21,7 @@ extern u8 D_80146875;
  * scenario family loads, decrements and re-arms (0x1E, 0x20, 0x130, 0x200).
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared front-end action helper of the main executable, outside this payload:
  * it starts the action its argument ids.
@@ -52,7 +52,7 @@ extern void startFrontendSession(void);
  * startFrontendAction, latches the shared front-end phase byte D_80143BB0 to 2, runs
  * the shared front-end startup helper startFrontendSession, and then requests primary
  * scene state 7 by storing 7 in the shared state byte D_80146874, clears the
- * shared sub-state byte D_80146875 and arms the shared countdown D_80146876
+ * shared sub-state byte D_80146875 and arms the shared countdown frontStepCountdownState
  * with 0x1E (30) in the original order 0x1E, then 7, then 0. It answers
  * nothing: the body ends on `jr $ra` with no value setup, and the 7 that the
  * last store leaves in $v0 is that store's own constant, not a returned value.
@@ -78,7 +78,7 @@ void stateLatchActionPhase(void) {
   startFrontendAction(0x19);
   D_80143BB0 = 2;
   startFrontendSession();
-  D_80146876 = 0x1E;
+  frontStepCountdownState = 0x1E;
   D_80146874 = 7;
   D_80146875 = 0;
 }

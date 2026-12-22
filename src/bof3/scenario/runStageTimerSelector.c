@@ -35,7 +35,7 @@ extern u8 overlayDrawMode;
  * it down and the opening arm clears it.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared work-shadow byte of the main executable: the opening arm stores 0x7F
  * in it.
@@ -214,7 +214,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * The opening arm holds two selector lanes over the shared signed halfwords
  * sharedScrollXState (0x80145EC6) and sharedScrollYState (0x80145ECA): when sharedScrollXState reads
  * 0x1B, and separately when it reads 0x1C, with sharedScrollYState below 0x24, it runs
- * startFrontendSession (0x8015C088), clears the frame counter halfword D_80146876
+ * startFrontendSession (0x8015C088), clears the frame counter halfword frontStepCountdownState
  * (0x80146876), stores 1 in the sub-state byte and in the scenario progress byte
  * g_ScenarioProgress (0x80146864), clears D_80146867 (0x80146867), stores 0x7F
  * in D_8014900F (0x8014900F), clears D_80148FDF (0x80148FDF), opens window 6
@@ -223,13 +223,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  *
  * Sub-state 1 returns unless g_ScenarioProgress reads 3 and the position wait
  * helper func_8015BBA4 (0x8015BBA4) answers zero for (-0x5A, -2); otherwise it
- * advances to 2. Sub-state 2 increments D_80146876 and returns while it stays
- * below 0x6E; at the bound it stores 5 in g_ScenarioProgress, clears D_80146876
+ * advances to 2. Sub-state 2 increments frontStepCountdownState and returns while it stays
+ * below 0x6E; at the bound it stores 5 in g_ScenarioProgress, clears frontStepCountdownState
  * and advances to 3, dispatches sound cue 0x200 through queueFrontendCue
  * (0x8015DF18) and publishes mode 2 in overlayDrawMode. Sub-state 3 counts
- * D_80146876 against 0xB4, then dispatches sound cue 0x207, clears the counter,
+ * frontStepCountdownState against 0xB4, then dispatches sound cue 0x207, clears the counter,
  * stores 8 in g_ScenarioProgress and advances to 4. Sub-state 4 advances to 5
- * once func_8015BBA4 answers zero for (-0x3C, 2). Sub-state 5 counts D_80146876
+ * once func_8015BBA4 answers zero for (-0x3C, 2). Sub-state 5 counts frontStepCountdownState
  * against 0x6E, then clears the counter, advances to 6 and stores 0xF in
  * g_ScenarioProgress.
  *
@@ -242,10 +242,10 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * then stores 4 in D_80146866, advances to 0xF and seeds the same selector
  * context with (0x17, 0x4B0000, 0x50000, 0x88).
  *
- * Sub-state 15 arms D_80146876 with 0x78, releases the front-end records
+ * Sub-state 15 arms frontStepCountdownState with 0x78, releases the front-end records
  * through func_8015D404 (0x8015D404) with (0, 0), runs func_801636A0
  * (0x801636A0) with (0, 1) and advances to 0x10. Sub-state 16 decrements
- * D_80146876 on every pass and returns while the pre-decrement value is
+ * frontStepCountdownState on every pass and returns while the pre-decrement value is
  * nonzero; when it was zero it dispatches sound cue 0x204 through queueFrontendCue,
  * starts action 0x13 through startFrontendAction (0x80150224), latches the shared
  * phase byte D_80143BB0 (0x80143BB0) to 2 and advances to 0x11.
@@ -272,7 +272,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * 0x80 of D_80146258. Sub-state 59 advances to 0x3C and stores 0x28 in
  * g_ScenarioProgress. Sub-state 60 returns unless g_ScenarioProgress reads 0x28;
  * it then clears scenarioWindowState (0x80146865), D_80146866, the sub-state byte,
- * D_80146874 and D_80146876, runs releaseFrontendOverlay and sets flag bit 0xA of
+ * D_80146874 and frontStepCountdownState, runs releaseFrontendOverlay and sets flag bit 0xA of
  * D_8014686C through setSharedFlagBit.
  *
  * The function takes no arguments and returns nothing; its 0x18-byte frame
@@ -290,7 +290,7 @@ void runStageTimerSelector(void) {
   case 0:
     if (sharedScrollXState == 0x1B && sharedScrollYState < 0x24) {
       startFrontendSession();
-      D_80146876 = 0;
+      frontStepCountdownState = 0;
       D_80146875 = 1;
       g_ScenarioProgress = 1;
       D_80146867 = 0;
@@ -302,7 +302,7 @@ void runStageTimerSelector(void) {
     }
     if (sharedScrollXState == 0x1C && sharedScrollYState < 0x24) {
       startFrontendSession();
-      D_80146876 = 0;
+      frontStepCountdownState = 0;
       D_80146875 = 1;
       g_ScenarioProgress = 1;
       D_80146867 = 0;
@@ -323,7 +323,7 @@ void runStageTimerSelector(void) {
     D_80146875 = 2;
     break;
   case 2: {
-    u16 *counter = &D_80146876;
+    u16 *counter = &frontStepCountdownState;
 
     *counter = *counter + 1;
     if (*counter < 0x6E) {
@@ -337,7 +337,7 @@ void runStageTimerSelector(void) {
     break;
   }
   case 3: {
-    u16 *counter = &D_80146876;
+    u16 *counter = &frontStepCountdownState;
 
     *counter = *counter + 1;
     if (*counter < 0xB4) {
@@ -356,7 +356,7 @@ void runStageTimerSelector(void) {
     D_80146875 = 5;
     break;
   case 5: {
-    u16 *counter = &D_80146876;
+    u16 *counter = &frontStepCountdownState;
 
     *counter = *counter + 1;
     if (*counter < 0x6E) {
@@ -390,12 +390,12 @@ void runStageTimerSelector(void) {
     resolveFrontSelection(0x17, 0x4B0000, 0x50000, 0x88);
     break;
   case 15:
-    D_80146876 = 0x78;
+    frontStepCountdownState = 0x78;
     func_8015D404(0, 0);
     func_801636A0(0, 1);
     D_80146875 = 0x10;
   case 16: {
-    u16 *counter = &D_80146876;
+    u16 *counter = &frontStepCountdownState;
     u16 remaining;
 
     remaining = *counter;
@@ -478,7 +478,7 @@ void runStageTimerSelector(void) {
     D_80146866 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
-    D_80146876 = 0;
+    frontStepCountdownState = 0;
     releaseFrontendOverlay();
     setSharedFlagBit(D_8014686C, 0xA);
     break;

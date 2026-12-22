@@ -13,7 +13,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern s8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern u8 D_80181B17[];
 extern u8 D_80181B18;
@@ -42,7 +42,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * table entry 4 at 0x801FE964) that callProgressHandler indexes with the
  * signed byte D_80146872, driving the shared sub-state byte D_80146875 through
  * its thirteen value switch at 0x801F6C04: sub-state 0 decrements the shared
- * countdown D_80146876, and at zero runs func_80161B24(0x2B, 0x64, 0x40),
+ * countdown frontStepCountdownState, and at zero runs func_80161B24(0x2B, 0x64, 0x40),
  * re-arms the countdown with 0x3C and advances to 1 (falling through into the
  * sub-state 1 decrement); sub-state 1 decrements to zero and moves to 2 while
  * arming style byte D_8014832E to 0x1F and progress byte g_ScenarioProgress to
@@ -85,7 +85,7 @@ void waitProgressObjectRows(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {
@@ -101,7 +101,7 @@ void waitProgressObjectRows(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {
@@ -136,7 +136,7 @@ void waitProgressObjectRows(void) {
             (sampleMapHeight(*(s32*)(row + 0x34), 0x550000) << 16);
       }
 
-      D_80146876 = 0x3c;
+      frontStepCountdownState = 0x3c;
       D_80146875 = 3;
       break;
     }
@@ -177,7 +177,7 @@ void waitProgressObjectRows(void) {
       }
 
       D_8014832E = 0;
-      D_80146876 = 0x40;
+      frontStepCountdownState = 0x40;
       func_8015D4F8(D_80181EBA[(u32)frontSelectionState * 4u],
                     D_80181EBB[(u32)frontSelectionState * 4u], 0x64, 0x40);
       D_80146875 = 6;
@@ -188,7 +188,7 @@ void waitProgressObjectRows(void) {
       u16 value;
       s32 offset;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {
@@ -232,7 +232,7 @@ void waitProgressObjectRows(void) {
         break;
       }
 
-      D_80146876 = 0x1e;
+      frontStepCountdownState = 0x1e;
       D_80146875 = 9;
       break;
 
@@ -240,7 +240,7 @@ void waitProgressObjectRows(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {

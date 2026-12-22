@@ -64,7 +64,7 @@ extern u8 D_8014832E;
 /* Shared frame counter halfword of the main executable: arm 21 clears it.
  * @source 0x80146876 @kind data
  */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Shared content flag halfword of the main executable: arm 0 returns unless it
  * reads 2.
@@ -319,7 +319,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  *
  * Sub-state 21 returns unless g_ScenarioProgress reads 0x1E; it then stores
  * 0x1F in g_ScenarioProgress, clears scenarioWindowState, D_80146866, D_80146867 and the
- * frame counter halfword D_80146876 (0x80146876), queues the cue activateFrontendSelection
+ * frame counter halfword frontStepCountdownState (0x80146876), queues the cue activateFrontendSelection
  * with (9, 0x64, 8), claims two front-end records with the 0x15 and 0x55
  * selectors, publishes both the work-record base and the following 0x140-byte
  * record into publishedWorkRecordState and the scratchpad work pointer, raises bit 0x40 of
@@ -329,7 +329,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * returns unless g_ScenarioProgress reads 0xF and D_80149332 (0x80149332) reads
  * 0; it then toggles mode bit 0x10 of D_80146258 (0x80146258), sets flag bit 7
  * of D_8014686C through setSharedFlagBit, runs releaseFrontendOverlay and clears scenarioWindowState,
- * D_80146866, D_80146867, D_80146875, D_80146876 and D_80146874.
+ * D_80146866, D_80146867, D_80146875, frontStepCountdownState and D_80146874.
  *
  * The function takes no arguments and returns nothing; its 0x20-byte frame
  * keeps $ra, $s1 and $s0, the saved registers holding the 0xFF sentinel and the
@@ -508,7 +508,7 @@ void runWorkPointerSelector(void) {
     scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
-    D_80146876 = 0;
+    frontStepCountdownState = 0;
     activateFrontendSelection(9, 0x64, 8);
     scratchpadTypeFlagsTable[0] = findFreeRecord();
     if (scratchpadTypeFlagsTable[0] != 0xFF) {
@@ -549,7 +549,7 @@ void runWorkPointerSelector(void) {
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
-    D_80146876 = 0;
+    frontStepCountdownState = 0;
     D_80146874 = 0;
     break;
   }

@@ -14,10 +14,10 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80143E6C has its low nibble clear, it reseeds D_80146867 with 1 << (rand()
  * % 3) and, when that byte leaves 0/1, bumps the shared mode byte D_80146866 by
  * 0x10; state 0 raises flag 0x80 in the mode word D_80146258, runs
- * setSharedFlagBit(D_8014686C, 0..3), arms D_80146876 = 0x90 and advances to state
- * 1; states 1 and 2 count D_80146876 down while publishing (count * 8) in
+ * setSharedFlagBit(D_8014686C, 0..3), arms frontStepCountdownState = 0x90 and advances to state
+ * 1; states 1 and 2 count frontStepCountdownState down while publishing (count * 8) in
  * D_8014932C and, at zero, store 2 in D_80149333, clear D_8014932C and advance
- * to state 3; state 3, on progress byte 0xC, arms D_80146876 = 0x3C, clears the
+ * to state 3; state 3, on progress byte 0xC, arms frontStepCountdownState = 0x3C, clears the
  * mode byte and advances to state 4; state 4 counts that word down, and once it
  * expires stores state 5, increments the scenario progress byte and then, while
  * the mode byte is non-zero, decrements it and steps workDistanceState by the signed
@@ -74,13 +74,13 @@ void stateCameraStageChain(void) {
         setSharedFlagBit(D_8014686C, 1);
         setSharedFlagBit(D_8014686C, 2);
         setSharedFlagBit(D_8014686C, 3);
-        D_80146876 = 0x90u;
+        frontStepCountdownState = 0x90u;
         D_80146875 = 1u;
         break;
 
     case 1:
     case 2: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
         u32  count = (u32)*counter;
 
         if (count != 0u) {
@@ -99,14 +99,14 @@ void stateCameraStageChain(void) {
 
     case 3:
         if (*(u8 *)&g_ScenarioProgress == 0xcu) {
-            D_80146876 = 0x3cu;
+            frontStepCountdownState = 0x3cu;
             D_80146875 = 4u;
             D_80146866 = 0u;
         }
         break;
 
     case 4: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
         u8  *mode;
         u16 *world;
         u8   table_value;
@@ -135,7 +135,7 @@ void stateCameraStageChain(void) {
         u8   table_value;
 
         if (*(u8 *)&g_ScenarioProgress == 0x11u) {
-            D_80146876 = 0x3cu;
+            frontStepCountdownState = 0x3cu;
             D_80146875 = 6u;
         }
 
@@ -151,7 +151,7 @@ void stateCameraStageChain(void) {
     }
 
     case 6: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
         u8  *scratch;
         u8   object_index;
 
@@ -187,7 +187,7 @@ void stateCameraStageChain(void) {
     }
 
     case 7: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
         u16  next = (u16)(*counter - 1u);
 
         *counter = next;
@@ -201,7 +201,7 @@ void stateCameraStageChain(void) {
     }
 
     case 8: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
 
         if (*counter != 0u) {
             /* Preserve the original counter-store-before-clear order. */
@@ -221,13 +221,13 @@ void stateCameraStageChain(void) {
     case 9:
         if (*(u8 *)&g_ScenarioProgress == 0x14u) {
             func_80164020(0, 1);
-            D_80146876 = 0x25cu;
+            frontStepCountdownState = 0x25cu;
             D_80146875 = 0xau;
         }
         break;
 
     case 10: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
 
         if (*counter != 0u) {
             *counter = (u16)(*counter - 1u);
@@ -258,13 +258,13 @@ void stateCameraStageChain(void) {
 
     case 13:
         if (*(u8 *)&g_ScenarioProgress == 5u) {
-            D_80146876 = 0x20u;
+            frontStepCountdownState = 0x20u;
             D_80146875 = 0xeu;
         }
         break;
 
     case 14: {
-        u16 *counter = (u16 *)&D_80146876;
+        u16 *counter = (u16 *)&frontStepCountdownState;
         u16  remaining = *counter;
 
         if (remaining != 0u) {

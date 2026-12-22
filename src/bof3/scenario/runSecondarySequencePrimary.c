@@ -7,7 +7,7 @@ extern u8 D_80146874;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146876 @kind unknown */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* @source 0x8014686C @kind unknown */
 extern u32 D_8014686C;
 /* @source 0x80143BB0 @kind unknown */
@@ -46,7 +46,7 @@ void func_801C601C(u32 arg0);
  *           mode 1, hands the same flag word and mode 3 to setSharedFlagBit and
  *           arms secondary state 3; state 3, at progress 0x11, raises the
  *           progress byte to 0, arms secondary state 4, seeds the shared
- *           countdown halfword D_80146876 with 0xB4, clears D_8014832E and runs
+ *           countdown halfword frontStepCountdownState with 0xB4, clears D_8014832E and runs
  *           resolveFrontSelection with 0x27, 0x598000, 0x100000 and 0x82; state 4
  *           decrements that countdown on every call and, once the value it read
  *           was already 0, runs setFrontLocalMode with mode 5, writes 0x1F into
@@ -110,14 +110,14 @@ void runSecondarySequencePrimary(
 
       *progress = 0u;
       D_80146875 = 4u;
-      D_80146876 = 0xB4;
+      frontStepCountdownState = 0xB4;
       D_8014832E = 0u;
       resolveFrontSelection(0x27u, 0x598000, 0x100000, 0x82u);
       break;
     }
 
     case 4: {
-      u16* counter = &D_80146876;
+      u16* counter = &frontStepCountdownState;
       u16 remaining = *counter;
 
       *counter = remaining - 1;

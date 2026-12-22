@@ -8,9 +8,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                           u8 context_kind);
 
 /* @behavior Runs the primary SCENA00 state controller selected by the state byte
- * D_80146875: state 0 clears the tick word D_80146876 and raises flag 0x80 in the
+ * D_80146875: state 0 clears the tick word frontStepCountdownState and raises flag 0x80 in the
  * mode word D_80146258 when the gate word frontModeGate is clear; state 1 ticks
- * D_80146876 up to 0x7C before arming effect bank 0x1F in D_8014832E,
+ * frontStepCountdownState up to 0x7C before arming effect bank 0x1F in D_8014832E,
  * D_80146867 = 1 and state 2; state 2 advances to state 3 when D_80146867 reads
  * 0x54; state 3 clears D_8014832E and requests primary mode 2 in D_80143BB0;
  * state 4 seeds the front selector context (4, 0x440000, 0x80000, 5); state 5
@@ -38,13 +38,13 @@ void statePrimaryStageChain(void) {
       startFrontendAction(0x10u);
       D_80143BB0 = 2u;
       activateFrontendSelection(6u, 0x5a, 8);
-      D_80146876 = 0u;
+      frontStepCountdownState = 0u;
       D_80146875 = 1u;
       D_80146258 |= 0x80u;
       break;
 
     case 1: {
-      u16* counter = (u16*)&D_80146876;
+      u16* counter = (u16*)&frontStepCountdownState;
 
       func_8016C0C0((s32)(s16)*counter, (s32)(s16)*counter);
       if (*counter < 0x7cu) {

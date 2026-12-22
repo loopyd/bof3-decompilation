@@ -19,7 +19,7 @@ extern u32 D_8014686C;
 extern u8 D_80146872;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 slotPanelFlagTable; /* @source 0x80146889 */
 extern u8 D_801468FF;
 extern u8 D_80146921;
@@ -85,7 +85,7 @@ void func_8014B87C(u16 countdown);
  * runs func_80153DE8(), sets flag 0x14 and leaves D_80146874 and D_80146875
  * both at 0xA. On route word 0x20 it handles D_80143F03 = 5 (clear flag 0,
  * startFrontendSession(), D_8014832E = 0, func_801BE1B0(0), D_80146874 = 1,
- * D_80146875 = 0, D_80146876 = 0x96), D_80143F03 = 1 (clear flag 0 runs
+ * D_80146875 = 0, frontStepCountdownState = 0x96), D_80143F03 = 1 (clear flag 0 runs
  * func_801BE1B0(1) and D_8014832E = 0x1F; otherwise clear flag 1 runs
  * dispatchSceneHandler(1), func_801BE1B0(2) and D_8014832E = 0) and D_80143F03 = 0
  * (clear flag 2 runs dispatchSceneHandler(2), func_801BE1B0(3),
@@ -255,7 +255,7 @@ void stateProgressRouteSteps(void) {
         func_801BE1B0(0);
         D_80146874 = 1;
         D_80146875 = 0;
-        D_80146876 = 0x96;
+        frontStepCountdownState = 0x96;
       }
     }
 

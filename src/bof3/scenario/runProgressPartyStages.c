@@ -16,7 +16,7 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern u8 D_80148660;
 extern u32 renderPairXState; /* @source 0x80149308 */
@@ -67,7 +67,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * func_80162D00() is nonzero and D_80149332 is zero, claims an object index
  * through findFreeRecord, publishes it at scratchpad 0x1F800000 and seeds that
  * row of the 0x74-byte table at recordTable (+0 = 1, +5 = 0x5F, +1 = 8), then
- * arms countdown D_80146876 with 0x10 and advances to 0x64; sub-state 0x64
+ * arms countdown frontStepCountdownState with 0x10 and advances to 0x64; sub-state 0x64
  * decrements the countdown and at zero runs func_80166F84(7, 8, 4, 0), advances
  * to 3 and raises progress; sub-state 3, at progress 3 and nonzero
  * func_80162D00(), runs dispatchSceneHandler(5) and func_801BE1B0(1), advances to 4
@@ -160,7 +160,7 @@ void runProgressPartyStages(void) {
         row[1] = 8;
       }
 
-      D_80146876 = 0x10;
+      frontStepCountdownState = 0x10;
       D_80146875 = 0x64;
       break;
     }
@@ -169,7 +169,7 @@ void runProgressPartyStages(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {
@@ -222,7 +222,7 @@ void runProgressPartyStages(void) {
       }
 
       dispatchSoundCue(0x200);
-      D_80146876 = 0xc;
+      frontStepCountdownState = 0xc;
       D_80146875 = 5;
       break;
     }
@@ -232,7 +232,7 @@ void runProgressPartyStages(void) {
       u16 value;
       u8* progress;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {
@@ -343,7 +343,7 @@ void runProgressPartyStages(void) {
       dispatchSceneHandler(6);
       resolveFrontSelection(0x2b, 0x110000, 0x170000, 0x84);
       D_80143F1F = 0xff;
-      D_80146876 = 0x78;
+      frontStepCountdownState = 0x78;
       D_80146875 = 0xf;
       break;
 
@@ -351,7 +351,7 @@ void runProgressPartyStages(void) {
       u16* count;
       u16 value;
 
-      count = &D_80146876;
+      count = &frontStepCountdownState;
       value = *count - 1;
       *count = value;
       if (value != 0u) {

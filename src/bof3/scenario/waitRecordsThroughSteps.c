@@ -4,7 +4,7 @@ extern u8 g_ScenarioProgress;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body addresses every field through its own
@@ -77,7 +77,7 @@ void func_801A78F8(void);
  * seeds a row the same way with selector 0x2B, row word 0x34 = 0x238000, row
  * word 0x38 = 0x1F8000 and row word 0x3C = the answer of sampleMapHeight re-read
  * from row word 0x34 and 0x1F8000, shifted left 16, and then, whether or not a
- * row was free, arms the shared countdown halfword D_80146876 to 0x5F and
+ * row was free, arms the shared countdown halfword frontStepCountdownState to 0x5F and
  * advances to 3. Sub-states 3, 9 and 11 decrement that countdown and, on it
  * reaching zero, advance to 4, 0x0A and 0x0C and increment the progress byte,
  * which the original emits as one shared tail. Sub-state 4, once the progress
@@ -157,12 +157,12 @@ void waitRecordsThroughSteps(
         *(s32*)(effectRowGridSamples + effectRowIndex * 0x74) =
             sampleMapHeight(*(s32*)(effectGridXCoordinates + row), 0x1F8000) << 16;
       }
-      D_80146876 = 0x5F;
+      frontStepCountdownState = 0x5F;
       D_80146875 = 3;
     }
     break;
   case 3: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (--*countdown == 0) {
       u8 *progress = &g_ScenarioProgress;
@@ -192,12 +192,12 @@ void waitRecordsThroughSteps(
     break;
   case 5:
     if (g_ScenarioProgress == 0x29) {
-      D_80146876 = 0x78;
+      frontStepCountdownState = 0x78;
       D_80146875 = 6;
     }
     break;
   case 6: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (--*countdown == 0) {
       index = findFreeRecord();
@@ -245,12 +245,12 @@ void waitRecordsThroughSteps(
   }
   case 8:
     if (g_ScenarioProgress == 0x32) {
-      D_80146876 = 0x5A;
+      frontStepCountdownState = 0x5A;
       D_80146875 = 9;
     }
     break;
   case 9: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (--*countdown == 0) {
       u8 *progress = &g_ScenarioProgress;
@@ -262,12 +262,12 @@ void waitRecordsThroughSteps(
   }
   case 10:
     if (g_ScenarioProgress == 0x35) {
-      D_80146876 = 0x1E;
+      frontStepCountdownState = 0x1E;
       D_80146875 = 0x0B;
     }
     break;
   case 11: {
-    u16 *countdown = &D_80146876;
+    u16 *countdown = &frontStepCountdownState;
 
     if (--*countdown == 0) {
       u8 *progress = &g_ScenarioProgress;

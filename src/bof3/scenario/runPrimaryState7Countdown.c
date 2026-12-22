@@ -24,7 +24,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown the two countdown arms decrement, and that
  * sub-state 9 re-arms with 10. */
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
@@ -109,7 +109,7 @@ void releaseFrontendOverlay(void); /* @source 0x8015C058 */
  * re-forms the shared base for each store and no local pointer survives across
  * a call.
  * Sub-state 0 refuses to act while the shared front-end mode byte D_80143BB0
- * reads 2; otherwise it decrements the shared halfword countdown D_80146876
+ * reads 2; otherwise it decrements the shared halfword countdown frontStepCountdownState
  * whenever that countdown is non-zero, and once the countdown reads zero it
  * clears the shared progress byte g_ScenarioProgress, runs func_801BE1B0(4) and
  * advances the sub-state byte to 1. Sub-state 1 waits until that progress byte
@@ -134,7 +134,7 @@ void releaseFrontendOverlay(void); /* @source 0x8015C058 */
  * first, and then advances to 7 on both paths. Sub-state 7 repeats sub-state 5
  * once progress reads 0x18, with word 0x64 = -0x2AA, and advances to 8.
  * Sub-state 8 waits for progress 0x27, clears the effect bank byte and advances
- * to 9. Sub-state 9 re-arms the countdown D_80146876 with 10, advances the
+ * to 9. Sub-state 9 re-arms the countdown frontStepCountdownState with 10, advances the
  * sub-state byte to 10 and adds one to the progress byte. Sub-state 10
  * decrements the countdown while it is non-zero and otherwise arms the effect
  * bank byte to 0x1F, advances to 11 and adds one to the progress byte.
@@ -188,7 +188,7 @@ void runPrimaryState7Countdown(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;
@@ -280,7 +280,7 @@ void runPrimaryState7Countdown(void) {
     break;
   case 9:
     value = 10;
-    D_80146876 = value;
+    frontStepCountdownState = value;
     progress = &g_ScenarioProgress;
     value = *progress + 1;
     next = 10;
@@ -288,7 +288,7 @@ void runPrimaryState7Countdown(void) {
     *progress = value;
     break;
   case 10:
-    countdown = &D_80146876;
+    countdown = &frontStepCountdownState;
     if (*countdown != 0u) {
       *countdown = *countdown - 1;
       break;

@@ -8,7 +8,7 @@ extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u32 D_8014686C;
 extern s8 D_80146874;
 extern u8 D_80146875;
-extern u16 D_80146876;
+extern u16 frontStepCountdownState;
 
 void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 void setSharedFlagBit(u32 arg0, s32 arg1);
@@ -32,7 +32,7 @@ void func_801C16B8(void);
  * is its only reference in this payload. It switches the shared sub-state byte
  * D_80146875 through the sixteen-entry absolute jump table jtbl_801F6CE4_main
  * at 0x801F6CE4, an overlay-local table in this payload leading table data.
- * Sub-state 0 decrements the shared halfword D_80146876 and, when the value it
+ * Sub-state 0 decrements the shared halfword frontStepCountdownState and, when the value it
  * replaced was zero, runs func_801BE1B0(0) and advances to 1. Sub-state 1, at
  * the shared scenario progress byte g_ScenarioProgress (0x80146864, read with
  * lbu) reading 0, sets scenario flag bit 9 through setSharedFlagBit on the shared
@@ -63,7 +63,7 @@ void func_801C16B8(void);
  * 0x801FBA70 supplied the statement order, the one-extern-per-cell bindings and
  * the release-and-reset tail, and this span's own bytes decided the two
  * read-modify-write sites, which take the cell address through a local pointer:
- * count = &D_80146876 in sub-state 0 and progress = &g_ScenarioProgress in
+ * count = &frontStepCountdownState in sub-state 0 and progress = &g_ScenarioProgress in
  * sub-state 0xE. That spelling is what keeps the address live in $v0 and lets
  * the scheduler move the sub-state 0 halfword store into the branch delay slot,
  * where the direct global spellings materialise a second %lo base in $at and
@@ -88,7 +88,7 @@ void waitSelectorContextStage(
     u16 *count;
     u16 value;
 
-    count = &D_80146876;
+    count = &frontStepCountdownState;
     value = *count;
     *count = value - 1;
     if (value != 0u) {

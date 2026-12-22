@@ -19,7 +19,7 @@ void rearmCountdownSelect(void)
   if ((D_80146867 & 0x80u) != 0u) {
     g_areaWork->mode = 9u;
   } else {
-    counter = &D_80146876;
+    counter = &frontStepCountdownState;
     D_80146866 = 0;
     if (*counter == 0xFFu) {
       *counter = 0;

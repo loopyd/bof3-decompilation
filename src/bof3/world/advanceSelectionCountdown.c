@@ -4,7 +4,7 @@
  * `lui`/`lw` pair before each of the four record accesses. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared countdown halfword that the scenario code steps. */
-extern u16 D_80146876; /* @source 0x80146876 @kind data */
+extern u16 frontStepCountdownState; /* @source 0x80146876 @kind data */
 /* Shared record pointer whose +0x0A halfword is the active step's countdown. */
 extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
@@ -37,7 +37,7 @@ void advanceSelectionCountdown(void) {
   if (count == 0) {
     D_1F800044[4] = 0;
   }
-  if (D_80146876 == 0) {
+  if (frontStepCountdownState == 0) {
     D_1F800044[4] = 0;
     D_1F800044[0xA] = 0;
   } else {
