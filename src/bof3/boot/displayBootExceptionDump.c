@@ -63,8 +63,8 @@ void displayBootExceptionDump(void) {
     label_table = exceptionLabelTable;
     DrawOTag((u_long*)(activeBootBufferState + 0x8c));
 
-    D_80143D44 = D_80143D44 ^ 1;
-    activeBootBufferState = &bootWorkBufferTable[D_80143D44 * 0x90];
+    framePageIndexState = framePageIndexState ^ 1;
+    activeBootBufferState = &bootWorkBufferTable[framePageIndexState * 0x90];
 
     ClearOTagR((u_long*)(activeBootBufferState + 0x70), 8);
     rebuildBootRenderTables();

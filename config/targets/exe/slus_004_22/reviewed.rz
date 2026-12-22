@@ -31,7 +31,7 @@ CC "DescHW=0xf0000000 DescSW=0xf4000000 EvMdINTR=0x1000 EvMdNOINTR=0x2000" @ 0x8
 fs data
 f data.activeBootBufferState 4 @ 0x80143e68
 CC "display work pointer; double-buffered (2x 0x90 bytes)" @ 0x80143e68
-f data.D_80143D44 1 @ 0x80143d44
+f data.framePageIndexState 1 @ 0x80143d44
 CC "frame toggle index (0/1 xor)" @ 0x80143d44
 f data.bootWorkBufferTable 4 @ 0x80143d48
 CC "work buffer base[2]" @ 0x80143d48

@@ -4,7 +4,7 @@
  * cell index is the sum of both position halves minus the s16 reference pair at
  * renderCellRefX/D_80149322, plus the extra byte and one per nonzero fractional
  * half. An out-of-table cell, or a cell whose block does not fit below the
- * primitive-arena limit (D_80143D44 * 0x9000 + 0x80028FCC), rolls the primitive
+ * primitive-arena limit (framePageIndexState * 0x9000 + 0x80028FCC), rolls the primitive
  * cursor back by rows * stride bytes. Otherwise, for each of rows iterations it
  * finds the largest remaining key in list[0..rows), clears that key, ORs the
  * low 24 bits of the packet at packet + best * stride into the code word of the
@@ -47,8 +47,8 @@ void renderLinkCellPackets(u32 pos0, u32 pos1, s32 *list, u8 *packet, u8 rows,
     g_PrimCursor -= rows * stride;
     return;
   }
-  if ((u8 *)(D_80143D44 * 0x9000 + 0x80028FCC) > g_PrimCursor + stride) {
-    offset = ((D_80143D44 + 4) << 3) + delta * 0x30;
+  if ((u8 *)(framePageIndexState * 0x9000 + 0x80028FCC) > g_PrimCursor + stride) {
+    offset = ((framePageIndexState + 4) << 3) + delta * 0x30;
     row = 0;
     while (row < rows) {
       best = 0;

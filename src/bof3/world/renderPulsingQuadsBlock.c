@@ -11,7 +11,7 @@ extern void func_8017A9A4(void* primitive);
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
-extern u8 D_80143D44; /* @source 0x80143D44 @kind data */
+extern u8 framePageIndexState; /* @source 0x80143D44 @kind data */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 D_8012D888[]; /* @source 0x8012D888 @kind table */
 extern u8 D_8012D88A[]; /* @source 0x8012D88A @kind table */
@@ -62,7 +62,7 @@ void renderPulsingQuadsBlock(void) {
           func_8017A9A4(primitive);
           SetSemiTrans(primitive, 1);
           record *= 0x50;
-          buffer = D_80143D44;
+          buffer = framePageIndexState;
           offset = record;
           if (!buffer) {
             offset += 0x28;

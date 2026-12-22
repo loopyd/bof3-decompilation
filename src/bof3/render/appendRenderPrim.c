@@ -1,6 +1,6 @@
 #include "bof3/core/slus_internal.h"
 
-extern u8    D_80143D44;
+extern u8    framePageIndexState;
 extern u8*   g_PrimCursor;
 extern void* bootOrderingTableHeads[];
 
@@ -18,7 +18,7 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size) {
 
   primitive = g_PrimCursor;
   size = (u8)primitive_size;
-  if ((u8*)(D_80143D44 * 0x9000 + 0x80028fcc) > (primitive + size)) {
+  if ((u8*)(framePageIndexState * 0x9000 + 0x80028fcc) > (primitive + size)) {
     ot_index &= 0xff;
     CatPrim(bootOrderingTableHeads[ot_index], primitive);
     bootOrderingTableHeads[ot_index] = g_PrimCursor;

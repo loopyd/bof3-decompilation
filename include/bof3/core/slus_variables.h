@@ -11,7 +11,7 @@ extern u32 stampMapBase;
 
 /* Core runtime state near the SLUS callback scheduler. */
 /* @source 0x80143D44 @kind unknown */
-extern u8  D_80143D44;
+extern u8  framePageIndexState;
 /* @source 0x80143D75 @kind unknown */
 extern u8  fadeChannelState[];
 /* @source 0x80143E05 @kind unknown */

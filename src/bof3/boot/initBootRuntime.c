@@ -16,7 +16,7 @@ void initBootRuntime(void) {
   clearBootOtEntry(work);
   clearBootOtEntry(work + 0x90);
   initCallbackSlots();
-  D_80143D44 = 0;
+  framePageIndexState = 0;
   activeBootBufferState = work;
   clearRenderRect(0, 0, 0x400, 0x200);
   DrawSync(0);

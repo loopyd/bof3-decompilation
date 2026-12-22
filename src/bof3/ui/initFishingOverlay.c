@@ -27,7 +27,7 @@ void initFishingOverlay(void) {
   rect.x = 0;
   rect.w = 0x40;
   rect.h = 0x78;
-  rect.y = D_80143D44 * 0xF0 + 0x50;
+  rect.y = framePageIndexState * 0xF0 + 0x50;
   SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x340, 0x100);
   appendRenderPrim(5, 24);
   stateOverlayFrameUpdate();

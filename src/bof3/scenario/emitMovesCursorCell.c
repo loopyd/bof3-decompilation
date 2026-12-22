@@ -23,7 +23,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  * draw-area origins' meaning remain unknown.
  * Retained clean-C shape: the row offset is bound to the `offset` local and
  * added to the cursor y as a variable, reassigned in each call group. Folding
- * the constant into one expression (`cursorY + (D_80143D44 * 0xF0 - 0x40)`)
+ * the constant into one expression (`cursorY + (framePageIndexState * 0xF0 - 0x40)`)
  * lets GCC reassociate the -0x40 onto the argument, which hoists one
  * `addiu a1,-0x40` into the entry block and drops the per-group bias
  * (56/59, first=+0x0000); the unparenthesized spelling measured 50/59.
@@ -38,7 +38,7 @@ void emitMovesCursorCell(s32 cursorX, s32 cursorY) {
   rect.x = cursorX - 0x40;
   rect.w = 0x40;
   rect.h = 0x80;
-  offset = D_80143D44 * 0xF0 - 0x40;
+  offset = framePageIndexState * 0xF0 - 0x40;
   rect.y = cursorY + offset;
   SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x340, 0x100);
   appendRenderPrim(2, 0x18);
@@ -46,7 +46,7 @@ void emitMovesCursorCell(s32 cursorX, s32 cursorY) {
   rect.x = cursorX;
   rect.w = 0x40;
   rect.h = 0x80;
-  offset = D_80143D44 * 0xF0 - 0x40;
+  offset = framePageIndexState * 0xF0 - 0x40;
   rect.y = cursorY + offset;
   SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x340, 0x180);
   appendRenderPrim(2, 0x18);

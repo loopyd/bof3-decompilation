@@ -43,7 +43,7 @@ extern u16 D_80104002;
  */
 extern u8 D_8012D880[];
 /* @source 0x80143D44 @kind data */
-extern u8 D_80143D44;
+extern u8 framePageIndexState;
 
 /* Shared cell-record resolver and texture attacher of the main executable, both
  * outside this payload, so this target's generated undefined_funcs_auto.txt
@@ -125,7 +125,7 @@ void stampShapeCellTexture(
       if (record != 0) {
         u8* textureBase;
         record *= 0x50;
-        textureBase = D_8012D880 + D_80143D44 * 0x28;
+        textureBase = D_8012D880 + framePageIndexState * 0x28;
         func_80155560(*entry, PSX_PTR(u8, record + (u32)textureBase), 1);
       }
       shapeOffset = FIELD_REF(s16, D_1F800044, 0x36) * 4;

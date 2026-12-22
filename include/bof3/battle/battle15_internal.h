@@ -479,7 +479,7 @@ extern volatile u8   menuRaisedFlagState; /* @source 0x8014862E @kind unknown */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 /* PsyQ SDK primitive arena bookkeeping shared with appendRenderPrim. */
-extern u8 D_80143D44; /* @source 0x80143D44 @kind unknown */
+extern u8 framePageIndexState; /* @source 0x80143D44 @kind unknown */
 extern u8 renderCellTable[]; /* @source 0x80142CC4 @kind unknown */
 
 /* Reference cell read as two s16 values by renderLinkCellPackets. */

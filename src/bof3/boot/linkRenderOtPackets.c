@@ -22,7 +22,7 @@ void linkRenderOtPackets(void) {
   work_offset = 0x70;
   do {
     AddPrims(activeBootBufferState + work_offset,
-             (void*)(((u32)D_80143D44 << 5) + (u32)packet), *ordering_table);
+             (void*)(((u32)framePageIndexState << 5) + (u32)packet), *ordering_table);
     ordering_table++;
     index++;
     packet += 4;

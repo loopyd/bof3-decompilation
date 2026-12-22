@@ -29,7 +29,7 @@ void rebuildBootRenderTables(void) {
 
   index = 0;
   ordering_table = bootOrderingTableHeads;
-  buffer_index = D_80143D44;
+  buffer_index = framePageIndexState;
   packet_table = bootPacketHeadTable;
   g_PrimCursor = 0x80020000u + ((buffer_index * 9) << 12);
   do {
@@ -39,7 +39,7 @@ void rebuildBootRenderTables(void) {
   } while (++index < 8);
 
   index = 0;
-  buffer_index = D_80143D44;
+  buffer_index = framePageIndexState;
   packet = bootPacketArenaTable;
   table_offset = (buffer_index + 4) << 3;
   do {

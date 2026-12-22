@@ -28,8 +28,8 @@ void bootMainLoop(void) {
     pollPadPressedEdges();
     pollSpuVoiceKeys();
 
-    D_80143D44 ^= 1;
-    work = bootWorkBufferTable + D_80143D44 * 0x90;
+    framePageIndexState ^= 1;
+    work = bootWorkBufferTable + framePageIndexState * 0x90;
     activeBootBufferState = work;
     ClearOTagR((u_long*)(work + 0x70), 8);
     rebuildBootRenderTables();
