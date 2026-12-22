@@ -43,7 +43,7 @@ def _section(text: str, heading: str, level: int) -> str:
 def test_combined_references_cover_every_active_registry_node() -> None:
     nodes = _nodes()
     files = {path.name for path in REFERENCES.glob("*.md")}
-    assert len(nodes) == 104
+    assert len(nodes) == 111
     assert files == {f"{domain}.md" for domain in DOMAINS}
     skill_text = (SKILL / "SKILL.md").read_text()
     for field in ActionInput.model_fields:
