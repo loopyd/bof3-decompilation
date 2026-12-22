@@ -983,9 +983,9 @@ extern GameEntry0StateHandler D_801C7B7C[];
 /* @source 0x801C7B88 @kind unknown */
 extern GameEntry0StateHandler D_801C7B88[];
 /* @source 0x801C7B98 @kind unknown */
-extern GameEntry0StateHandler D_801C7B98[];
+extern GameEntry0StateHandler equipmentPhaseTable[];
 /* @source 0x801C7BA4 @kind unknown */
-extern GameEntry0StateHandler D_801C7BA4[];
+extern GameEntry0StateHandler systemMenuPhaseTable[];
 /* @source 0x801C7BB0 @kind unknown */
 extern GameEntry0StateHandler frontWorldTransitionTable[];
 
@@ -1174,8 +1174,8 @@ void updateWorld(void);
 void updateWorldPosition(void);
 void dispatchSubstate3(void);
 void dispatchSubstate4(void);
-void dispatchSubstate5(void);
-void dispatchSubstate6(void);
+void dispatchEquipmentPhase(void);
+void dispatchSystemMenuPhase(void);
 void dispatchWorldTransition(void);
 void func_80199230(void);
 void adjustPairedValuesMask(void);

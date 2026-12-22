@@ -211,9 +211,9 @@ segments:
     - func_801984E8
   - - 12100
     - c
-    - dispatchSubstate5
-    - '@source: src/bof3/ui/dispatchSubstate5.c'
-    - '@behavior: dispatches the current front-end sub-state through the fifth local state-handler table.'
+    - dispatchEquipmentPhase
+    - '@source: src/bof3/ui/dispatchEquipmentPhase.c'
+    - '@behavior: dispatches the current front-end sub-state through the equipment phase table equipmentPhaseTable at 0x801C7B98, indexed by the u16 sub-state word at 0x80143B92.'
   - - 12160
     - c
     - loadBateStream
@@ -226,9 +226,9 @@ segments:
     - '@behavior: Yields twice, sets the shared EMI loader state byte to 0x20, starts family-0 stream slot D_80145024 & 0x7F, waits for loader ready, sets front local mode 3, drains effectBusy, sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
   - - 12548
     - c
-    - dispatchSubstate6
-    - '@source: src/bof3/ui/dispatchSubstate6.c'
-    - '@behavior: dispatches the current front-end sub-state through the sixth local state-handler table.'
+    - dispatchSystemMenuPhase
+    - '@source: src/bof3/ui/dispatchSystemMenuPhase.c'
+    - '@behavior: dispatches the current front-end sub-state through the system-menu phase table systemMenuPhaseTable at 0x801C7BA4, indexed by the u16 sub-state word at 0x80143B92.'
   - - 12608
     - c
     - loadSystemMenuStream
