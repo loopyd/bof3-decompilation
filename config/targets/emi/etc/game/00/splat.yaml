@@ -203,8 +203,13 @@ segments:
     - '@source: src/bof3/ui/dispatchSubstate3.c'
     - '@behavior: dispatches the current front-end sub-state through the third local state-handler table.'
   - - 10864
+    - c
+    - loadShopStream
+    - '@source: src/bof3/ui/loadShopStream.c'
+    - '@behavior: Routes a signed D_8014865C work-record selection or loads the shop stream slot 0x266 with palette copies and D_80143B92 advance.'
+  - - 11224
     - asm
-    - func_80198270
+    - func_801983D8
   - - 11436
     - c
     - dispatchSubstate4

@@ -175,6 +175,7 @@ dispatchWorldUpdate = 0x80198170;
 updateWorld = 0x801981B4;
 updateWorldPosition = 0x801981D4;
 dispatchSubstate3 = 0x80198234;
+loadShopStream = 0x80198270;
 dispatchSubstate4 = 0x801984AC;
 dispatchEquipmentPhase = 0x80198744;
 loadBateStream = 0x80198780;
