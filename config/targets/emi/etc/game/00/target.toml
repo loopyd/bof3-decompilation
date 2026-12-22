@@ -17,6 +17,7 @@ sources = [
     "src/bof3/ui/applyRemapRequest.c",
     "src/bof3/ui/applySelectionContext.c",
     "src/bof3/ui/bank2AdvanceWhenReady.c",
+    "src/bof3/ui/advanceFrontRouteTransition.c",
     "src/bof3/ui/bank2CompleteOperation.c",
     "src/bof3/ui/bank2FinalUpdates.c",
     "src/bof3/ui/bank2Init.c",
