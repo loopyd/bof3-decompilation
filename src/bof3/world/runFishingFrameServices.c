@@ -12,7 +12,7 @@
  * @match 100.00
  * @residual none
  */
-void runFrameServices(void) {
+void runFishingFrameServices(void) {
     updateWorldSceneFrame();
     func_801BDAB8();
     stateScrollActiveRecords();

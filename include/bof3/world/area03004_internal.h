@@ -687,7 +687,7 @@ void stateComputeScrollStep(void); /* per-record scroll updater on the 0x1F80004
 void func_80199440(void);
 /* Same-binary frame-service entries (executable space) run in this order by the
  * AREA030 frame chain functions stateOverlayFrameUpdate (jals at 0x801E0BE8,
- * 0x801E0BF0, 0x801E0BF8, 0x801E0C00, 0x801E0C08) and runFrameServices
+ * 0x801E0BF0, 0x801E0BF8, 0x801E0C00, 0x801E0C08) and runFishingFrameServices
  * (jals at 0x801E0C48, 0x801E0C50, 0x801E0C58, 0x801E0C60, 0x801E0C68). The
  * game00 view declares them void(void). Bodies not lifted in this target. */
 void updateWorldSceneFrame(void); /* @source 0x801527E4 */
@@ -706,7 +706,7 @@ void stateScrollActiveRecords(void);
 void stateOverlayFrameUpdate(void);
 /* Shared frame-service chain at 0x801E0C40: invoked by the front-end substate-4
  * wait loops func_801985C8 (jals 0x80198614, 0x80198694). */
-void runFrameServices(void);
+void runFishingFrameServices(void);
 
 void publishPanelTemplateSelect(void);
 void callWorkStepTable2(void);

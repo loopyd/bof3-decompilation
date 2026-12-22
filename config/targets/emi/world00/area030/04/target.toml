@@ -177,7 +177,7 @@ sources = [
     "src/bof3/world/checkMatchingSlotCount.c",
     "src/bof3/world/renderExtraIconEnabled.c",
     "src/bof3/world/queueIconStrip.c",
-    "src/bof3/world/runFrameServices.c",
+    "src/bof3/world/runFishingFrameServices.c",
     "src/bof3/world/seedMenuScratch.c",
     "src/bof3/world/submitPanelPair.c",
     "src/bof3/world/submitTpageDrawMode.c",

@@ -1058,8 +1058,8 @@ segments:
     - '@behavior: invokes the AREA030 companion dispatch entry.'
   - - 65600
     - c
-    - runFrameServices
-    - '@source: src/bof3/world/runFrameServices.c'
+    - runFishingFrameServices
+    - '@source: src/bof3/world/runFishingFrameServices.c'
     - '@behavior: runs the shared AREA030 frame-service chain updateWorldSceneFrame, func_801BDAB8, stateScrollActiveRecords, func_8019A0E4 and finishFrameServices in that order; the GAME.EMI entry-0 front-end substate-4 handler func_801985C8 calls it inside both of its wait loops (direct jals at 0x80198614 and 0x80198694) and stateOverlayFrameUpdate runs the same five services after its work-area publish and record dispatch.'
   - - 65664
     - c
