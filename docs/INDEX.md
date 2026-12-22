@@ -15,7 +15,7 @@ scoped documentation as maintenance/research input, not required runtime reading
 | Concrete Rizin analyzer question | [Project context](agents/project-context.md) | `$psx-rizin` |
 | PS1 emulator commands, breakpoints or captures | [`$psx-emulator`](../.agents/skills/psx-emulator/SKILL.md) | Harness `runtime`; [action catalog](../.agents/skills/psx-emulator/references/catalog.md) for mission discovery; [emulator integration](agents/pcsx-redux-agentic.md); `psx-rizin` for static interpretation |
 | Function/global index conflict or isolated `textbin` probe | [Boundary evidence](agents/boundary-evidence.md) | Tooling route for implementation; matching route before target edits |
-| Area dialogue text extraction, editing or repacking | [Dialogue text](specs/formats/dialogue-text.md) | [Tool usage](agents/tool-usage.md#area-text); binary-format evidence only, no runtime acceptance |
+| Area dialogue text extraction, editing or repacking | [Dialogue text](specs/formats/dialogue-text.md) | [Tool usage](agents/tool-usage.md#media-tools); binary-format evidence only, no runtime acceptance |
 | Tooling, Python harness, CLI, tests | [Coding standards](agents/coding-standards.md) | [Harness ownership](agents/harness.md), [Tool usage](agents/tool-usage.md) and owning code/tests |
 | Local disk usage and disposable outputs | [Disk cleanup](agents/disk-cleanup.md) | `bin/harness cleanup --dry-run`; optional evidence, session history and worktrees |
 | Test-unit organization, scoping or optimization | [Tests](agents/coding-standards.md#tests) | `$bof3-test`; [unit map](../.agents/skills/bof3-test/references/unit-map.md); `just check` (scoped) / `just check-all` / `just check-unit` |
@@ -67,6 +67,17 @@ scoped documentation as maintenance/research input, not required runtime reading
 | `$openspec-propose`, `$openspec-update-change`, `$openspec-apply-change` | change planning, revision and implementation |
 | [`$psx-rizin`](../.agents/skills/psx-rizin/SKILL.md) | concrete analyzer questions |
 | [`$psx-emulator`](../.agents/skills/psx-emulator/SKILL.md) | bounded PCSX-Redux Agentic missions and independent captures |
+
+## Media tools
+
+Start with the workspace guide for the resource you want to edit. Each guide covers the Rust library, command line and static C library.
+
+| Resource | Guide |
+| --- | --- |
+| Dialogue, menus and executable strings | [Text](../tools/rust/bof3-text/README.md) |
+| Images, palettes and animation frames | [Textures](../tools/rust/bof3-textures/README.md) |
+| AREA meshes, placement records and texture references | [Objects](../tools/rust/bof3-objects/README.md) |
+| Sample banks, music sequences and XA streams | [Audio](../tools/rust/bof3-audio/README.md) |
 
 ## Documentation map
 

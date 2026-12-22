@@ -11,6 +11,10 @@ BOF3 has two independent audio paths: **streaming XA ADPCM** (voice, SFX,
 magic) delivered through the CD hardware, and **synthesized music** (VAB sample
 banks + SEP sequences) driven by the PsyQ `libsnd`/`libspu` runtime.
 
+## Using this reference
+
+The command examples use the current CLI. The probe sections document measurements from earlier development tools. Probe arguments and report schemas describe the recorded experiments. Use the [workspace guide](../../../tools/rust/bof3-audio/README.md) for supported operations.
+
 ## Quick start
 
 ```sh
@@ -22,12 +26,7 @@ bin/harness audio compile --help
 bin/harness audio package out/bof3-audio-source.zip
 ```
 
-The harness builds the Rust host and owned guest driver, using the audio
-project's pinned Rust toolchain and the approved MIPS GNU binutils. Host output
-is `out/audio/release/bof3-audio`; driver output is `out/audio/driver/`.
-Production operations use supplied media and `--driver DIRECTORY`; they do not
-require a game executable or BIOS. The separate `compile` development command
-builds a PlayStation test player from original executable code.
+The harness builds `build/tools/rust/bof3-audio/release/bof3-audio` with the pinned Rust toolchain and MIPS GNU binutils. Cargo builds and embeds the guest driver. Run `build/tools/rust/bof3-audio/release/bof3-audio doctor --json` to inspect it. The `compile` command uses an original US executable to build a PlayStation test player.
 
 See the [audio tool instructions](../../../tools/rust/bof3-audio/README.md) for
 setup, command options, supported edits, codec settings and declared playback
@@ -118,7 +117,7 @@ one fixed interleave period. EOF sectors (submode & 0x80) remain valid audio.
 
 ### Rust XA decoding and arithmetic evidence
 
-[The Rust decoder](../../../tools/rust/bof3-audio/src/xa/mod.rs) handles 4-bit and
+[The Rust decoder](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/mod.rs) handles 4-bit and
 8-bit units, mono/stereo and both rates, with separate clipped channel histories.
 Callers supply the file/channel/coding key, initial history and arithmetic choice.
 History carries between groups and sectors; EOF does not implicitly reset it.
@@ -136,12 +135,12 @@ arithmetic also used by the [FFmpeg](https://github.com/FFmpeg/FFmpeg) 6.1.1 XA
 decoder in `libavcodec/adpcm.c`. `SplitFloor` retains separate product floors
 as a diagnostic alternate. Neither choice establishes hardware playback.
 
-[Synthetic checks](../../../tools/rust/bof3-audio/tests/xa/cases.rs) cover ordering,
+[Synthetic checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/cases.rs) cover ordering,
 rates/depths, all four predictors, shifts 0–12, clipping, history, EOF and malformed
-inputs. An independent [Rust integer model](../../../tools/rust/bof3-audio/tests/reference/xa.rs)
+inputs. An independent [Rust integer model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/reference/xa.rs)
 reproduces the frozen reference hashes for both arithmetic variants; FFmpeg
 additionally checks filtered 4-bit fixtures.
-The [disc corpus comparison](../../../tools/rust/bof3-audio/tests/xa/corpus.rs) reads
+The [disc corpus comparison](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/corpus.rs) reads
 complete original extents and compares every 4-bit audio sector to FFmpeg using
 explicit zero history per file/channel/coding stream. It passes byte-for-byte for
 `CombinedRounded`: 31 streams, 26,599 sectors, 84,174,048 frames and 107,247,168
@@ -159,14 +158,14 @@ game playback remains open.
 
 ### Rust XA encoding and stream reconstruction
 
-[The XA encoder](../../../tools/rust/bof3-audio/src/xa/encoder.rs) replaces one
+[The XA encoder](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/encoder.rs) replaces one
 existing sector's audio at its encoded rate, depth and channel layout. It requires
 exact PCM capacity, a file/channel/coding identity, explicit initial histories
 and either decoder arithmetic model above. It does not silently pad, truncate,
 resample, change coding or move cues. Emphasis and malformed source sectors remain
 unsupported. Errors leave caller-owned bytes and encoder history unchanged.
 
-[Shared quantization](../../../tools/rust/bof3-audio/src/codec/quantization.rs) now owns
+[Shared quantization](../../../tools/rust/bof3-audio/crates/bof3-audio/src/codec/quantization.rs) now owns
 the PSX/XA greedy unit search and decoded loss records. XA searches four predictors,
 shifts 0–12 for four-bit units and 0–8 for eight-bit units. For integer PCM,
 eight-bit shifts above eight supply no residual values beyond the shift-eight
@@ -178,14 +177,14 @@ fidelity are not established by these metrics.
 
 Subheader copies, including EOF/EOR bits, and the 20-byte spare region remain
 unchanged. Eight-bit mode also preserves unused parameter bytes. Active parameter
-copies are written consistently. [Form 2 EDC handling](../../../tools/rust/bof3-audio/src/codec/edc.rs)
+copies are written consistently. [Form 2 EDC handling](../../../tools/rust/bof3-audio/crates/bof3-audio/src/codec/edc.rs)
 follows the [sector-format and EDC description](https://psx-spx.consoledev.net/cdromformat/#cdrom-sector-format):
 the reflected polynomial is `0xD8018001`, with zero initial state and a
 little-endian checksum covering the first 2,332 extracted bytes. Absent EDC stays
 zero; present EDC must validate before editing and is recalculated afterward.
 No Form 1 ECC repair or disc-image rewriting is implied.
 
-[Whole-stream reconstruction](../../../tools/rust/bof3-audio/src/xa/reconstruction.rs)
+[Whole-stream reconstruction](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/reconstruction.rs)
 selects every audio sector with the requested identity, retaining the exact sector
 count and placement. It verifies all sector identities and byte equality of every
 unselected sector. Each original sector is reused unchanged if it decodes to the
@@ -199,9 +198,9 @@ reported as verified; other inputs remain unverified. Returned data stays in
 memory. The XML packing path below adds manifest validation, overlap/conflict
 checks and publication. Automatic cue padding remains unsupported.
 
-[Sector encoding tests](../../../tools/rust/bof3-audio/tests/xa/encoder.rs),
-[reconstruction tests](../../../tools/rust/bof3-audio/tests/xa/reconstruction.rs) and
-[EDC checks](../../../tools/rust/bof3-audio/tests/codec/edc.rs) establish:
+[Sector encoding tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/encoder.rs),
+[reconstruction tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/reconstruction.rs) and
+[EDC checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/codec/edc.rs) establish:
 
 - All eight supported rate/channel/depth combinations pass synthetic tests under
   both arithmetic models, including measured channel loss, unused-byte retention,
@@ -227,15 +226,15 @@ The shared-search refactor retains the prior PSX encoder results, including its
 
 ### Rust XA extraction and preservation
 
-[XA extraction](../../../tools/rust/bof3-audio/src/xa/extraction.rs) supports full
+[XA extraction](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/extraction.rs) supports full
 file/channel/coding streams and independently selected verified game cues:
 
 ```sh
 bof3-audio extract --mode audio --kind xa_stream --archive FILE.STR \
   --xa-arithmetic combined-rounded --xa-history zero \
-  --output NEW_DIR [--driver DIRECTORY]
+  --output NEW_DIR
 bof3-audio extract --mode audio --kind xa_cue --archive FILE.STR \
-  --driver DIRECTORY --xa-arithmetic split-floor --xa-history continuous \
+  --xa-arithmetic split-floor --xa-history continuous \
   --output NEW_DIR [--id ID]
 ```
 
@@ -284,8 +283,8 @@ unverified. Source snapshots are pinned to inventory hashes. The exporter shares
 the bank exporter's staged publication, read-back checks, existing-output rejection
 and ordinary-failure cleanup; this is not an adversarial multi-writer transaction.
 
-[XA extraction checks](../../../tools/rust/bof3-audio/tests/xa/extraction.rs) use an
-[independent Rust XML/WAV/FFmpeg consumer](../../../tools/rust/bof3-audio/tests/xa/consumer.rs)
+[XA extraction checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/extraction.rs) use an
+[independent Rust XML/WAV/FFmpeg consumer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/consumer.rs)
 and raw executable-table reads. The complete-disc check passed for 31 streams
 (26,599 sectors, 84,174,048 frames) and 896 cues (26,115 selected sectors,
 83,196,288 frames). Every exported WAV matches independent FFmpeg decoding with
@@ -303,7 +302,7 @@ history and hardware playback remain unaccepted.
 ### Byte-identical VAB payload groups
 
 After the owned-driver mapping resolves a single VB entry for a VH,
-[bank content comparison](../../../tools/rust/bof3-audio/src/catalog/content.rs)
+[bank content comparison](../../../tools/rust/bof3-audio/crates/bof3-audio/src/catalog/content.rs)
 checks that all declared samples fit the body. It groups banks only when both
 VH and VB payload lengths and SHA-256 values match. The complete declared VB
 payload is hashed, including bytes outside sample spans; archive-sector padding
@@ -313,24 +312,24 @@ diagnostics. Header equality alone is insufficient.
 The original 880-EMI corpus contains 1,020 banks and 424 distinct VH/VB payload
 pairs. There are 99 repeated pairs covering 695 bank identities. Independent
 Python TOC parsing and `hashlib` grouping agree with every Rust group; the
-[corpus mapping test](../../../tools/rust/bof3-audio/tests/catalog/loader.rs) also
+[corpus mapping test](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/catalog/loader.rs) also
 compares each group's header/body bytes directly. Local comparison evidence is
 `out/audio-migration/bank-content-reference.json`.
 
 `map` emits `shared_banks`; `index`/`query` with a validated owned driver annotate
 each resolved bank's `content`. Archive-qualified identities, game bank IDs,
 load slots and playback contexts remain separate even when payloads match.
-[Edited-fixture tests](../../../tools/rust/bof3-audio/tests/catalog/content.rs)
+[Edited-fixture tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/catalog/content.rs)
 cover changed headers/bodies, untouched archive padding, missing/multiple
 bodies, sample bounds and identical payloads assigned to distinct game IDs.
 This is byte-content evidence, not SFX/vocal classification or PCM equivalence.
 
 ### Source-qualified effects references
 
-With `--driver DIRECTORY`, `index --mode audio --type sfx` and `query`
+`index --mode audio --type sfx` and `query`
 select source-qualified bank and sample references in the original local effects
 dispatcher. Use `--kind bank` or `--kind sample` and a qualified `--id` to narrow
-selection. [Role resolution](../../../tools/rust/bof3-audio/src/catalog/roles.rs)
+selection. [Role resolution](../../../tools/rust/bof3-audio/crates/bof3-audio/src/catalog/roles.rs)
 requires one resolved body, bounded local auxiliary records and populated programs.
 Equal bank payloads do not transfer roles between source identities.
 
@@ -354,7 +353,7 @@ A reference can select a silent tone. These SFX roles do not establish active
 layout, loaded state, accepted arbitration, audibility or PCM fidelity.
 Unreferenced samples remain unresolved.
 
-`index` and `query` accept `--mode audio --type vocals --driver DIRECTORY` for
+`index` and `query` accept `--mode audio --type vocals` for
 XA cue `0x2000` from the complete original US `BIN/SCE_XA/VOICE.STR`, identified
 by SHA-256
 `f4f9d8ce9a2849501e8cd44dfcfee85aad4bc92cd9ff5113acde43c9362c65cc`.
@@ -387,12 +386,12 @@ of 2048 reproduces their sector counts. Original files were preserved.
 | VOICE | 3,536 | 3,101 | 0 |
 | CAPCOM30 | 1,155 | 1,013 | 18 |
 
-[Rust disc access](../../../tools/rust/bof3-audio/src/archive/disc.rs) reads the full
-extents; the [recovery example](../../../tools/rust/bof3-audio/examples/recovery.rs)
+[Rust disc access](../../../tools/rust/bof3-audio/crates/bof3-audio/src/archive/disc.rs) reads the full
+extents; the [recovery example](../../../tools/rust/bof3-audio/crates/bof3-audio/examples/recovery.rs)
 validates the supplied US executable and writes only to a new output directory.
 Local complete references are under `out/audio-migration/full-disc-streams`.
 Independent raw-track/hash comparison and
-[disc tests](../../../tools/rust/bof3-audio/tests/archive/disc.rs) cover the full extents.
+[disc tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/archive/disc.rs) cover the full extents.
 `verify` identifies known full/truncated snapshots by whole-file hash and reports
 completeness separately from byte equality. A known truncated source exits with
 failure even if unchanged comparison bytes match. Unknown hashes remain unchecked.
@@ -410,7 +409,7 @@ moving to the next cue. Low 15 bits are interleave-unit offsets, with stride 8
 for stream 0 and 16 for streams 1/2. The original leaf routine selects filter
 file 1 and computes a start LBA plus a separate stop threshold 150 sectors below
 the next offset's LBA. This threshold is not yet accepted as an audible endpoint.
-[Original-instruction checks](../../../tools/rust/bof3-audio/tests/reference/transport/calls.rs)
+[Original-instruction checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/calls.rs)
 verify all 896 supported positive-range records against the original selector's
 file, channel, start/current LBA and raw stop-threshold fields:
 
@@ -426,16 +425,16 @@ The last selected sector, not a contiguous exclusive endpoint, determines
 whether the cue fits the stream. VOICE channels 0–4 contain 71, 63, 61, 60
 and 42 interleave units respectively.
 
-[Cue bindings](../../../tools/rust/bof3-audio/src/xa/cue.rs) require recognized
+[Cue bindings](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/cue.rs) require recognized
 whole-file hashes and check every selected sector's file/channel membership.
 An incomplete cue has no selectable asset; its mapping reports the missing
 sector count. Complete cues within a truncated source remain selectable with
 the source's truncation status retained. Unknown or edited media do not acquire
 cue IDs from their filenames. Multiple matching sources require qualified IDs.
-[Disc-backed tests](../../../tools/rust/bof3-audio/tests/xa/cue.rs) independently
+[Disc-backed tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/cue.rs) independently
 read all 26,115 selected sectors' subheaders from the original raw track.
 
-`index` and `query --mode audio --kind xa_cue --driver DIRECTORY` expose these
+`index` and `query --mode audio --kind xa_cue` expose these
 source-qualified identities; `--id` accepts decimal or `0x`-prefixed packed IDs.
 These prefixes do not establish caller bounds beyond them. XA content roles
 other than the source-qualified vocal observation for cue `0x2000` remain
@@ -445,7 +444,7 @@ retains the unmapped sectors.
 
 ### US XA scheduler control flow
 
-The [scheduler tests](../../../tools/rust/bof3-audio/tests/reference/transport/scheduler.rs) execute
+The [scheduler tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/scheduler.rs) execute
 original US instructions with explicitly injected CD responses. They establish
 control flow, not response latency or audible duration. Addresses below belong
 to `exe/slus_004_22`; full executable offsets are `address - 0x80096800 + 0x800`.
@@ -461,7 +460,7 @@ to `exe/slus_004_22`; full executable offsets are `address - 0x80096800 + 0x800`
 | `0x80175ADC` | `0xDFADC` | Linked SDK logical-sector to BCD position conversion |
 | `0x80175BE0` | `0xDFBE0` | Linked SDK BCD position to logical-sector conversion |
 
-[CD position conversion](../../../tools/rust/bof3-audio/src/machine/cd/position.rs)
+[CD position conversion](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/position.rs)
 adds/removes the 150-sector lead-in, validates BCD digits, seconds below 60 and
 sector numbers below 75, and rejects unrepresentable positions. It agrees with
 the linked SDK for all supported cue starts/thresholds and boundary cases;
@@ -626,7 +625,7 @@ NRPN extensions: loop start (20), loop end (30), VAB attribute control.
 Retained [MIDI research notes](../../reference/standard-midi-files.md) identify
 the inspected specification, page locations and BOF3 translation distinctions.
 
-[The MIDI codec](../../../tools/rust/bof3-audio/src/interchange/midi.rs) reads and writes
+[The MIDI codec](../../../tools/rust/bof3-audio/crates/bof3-audio/src/interchange/midi.rs) reads and writes
 Standard MIDI Files, formats 0 and 1, with nonzero PPQN timing. Format 2 and
 SMPTE division fail explicitly; independent SEP sequences must use separate
 files. This is interchange framing, not SEP translation or a game-event validator.
@@ -653,7 +652,7 @@ different track layout requires explicitly constructing a new file. The reader
 also rejects truncated chunks/events, header-count mismatches, duplicate headers,
 unsupported file statuses and running status used after cancellation.
 
-[Five tests](../../../tools/rust/bof3-audio/tests/interchange/midi.rs) cover exact preservation,
+[Five tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/interchange/midi.rs) cover exact preservation,
 edited-track isolation, all channel-message shapes, VLQ boundaries, unknown data
 and malformed input/edits. RustySynth independently accepts a format-1 conductor
 and performance fixture and computes its duration as 1.5 seconds; changing a
@@ -664,7 +663,7 @@ complete music packing and playback acceptance remain open.
 
 ### SEP execution-order MIDI translation
 
-[The timeline](../../../tools/rust/bof3-audio/src/sequence/timeline.rs) traverses
+[The timeline](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/timeline.rs) traverses
 one freshly initialized sequence using the shared message reader and verified
 single-cursor loop transitions. It decodes each jump target with the **current**
 running status rather than replaying statically parsed events. Finite loops use
@@ -682,7 +681,7 @@ controllers, malformed input and deltas overflowing the positive signed runtime
 delay after multiplication by ten fail explicitly. Opaque post-EOT bytes remain
 outside traversal. Logical ticks are not scheduler calls or hardware time.
 
-[The translator](../../../tools/rust/bof3-audio/src/sequence/midi.rs) writes one
+[The translator](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/midi.rs) writes one
 format-1 SMF per selected sequence: a conductor track for header/tempo and one
 ordered performance track. Sequence index and game ID remain distinct. Every
 executed source event maps to a generated track/event position. Game loop controls
@@ -700,15 +699,15 @@ SEP bytes must still be preserved in XML; a MIDI expansion is not a lossless
 replacement. Song-folder extraction now uses this component with shared channel
 setup; the inverse below does not accept arbitrary MIDI edits.
 
-[Timeline tests](../../../tools/rust/bof3-audio/tests/sequence/timeline.rs) retain
+[Timeline tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/timeline.rs) retain
 literal cursor/tick expectations for finite/infinite loops, dynamic channels,
 overwritten starts and rejection limits. The
-[original-dispatch test](../../../tools/rust/bof3-audio/tests/sequence/runtime.rs)
+[original-dispatch test](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/runtime.rs)
 compares every pre-EOT step for counts 0/1/2/3/127 against unchanged executable
 instructions and retains its earlier literal assertions. It uses controlled RAM
 contexts, not independent gameplay audio traces.
 
-[Translation tests](../../../tools/rust/bof3-audio/tests/sequence/midi.rs) check
+[Translation tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/midi.rs) check
 conductor/performance order, source mappings, bend normalization, validation,
 independent MIDI timing and a synthetic SEP→MIDI/SF2→PCM path producing 100 Hz.
 All 476 corpus sequences translate independently with the two-traversal policy:
@@ -721,7 +720,7 @@ frame. Corpus structure/timing agreement does not establish instrument fidelity.
 <a id="fixed-layout-midi-to-sep-reconstruction"></a>
 ### Event-preserving MIDI-to-SEP reconstruction
 
-[The inverse validator](../../../tools/rust/bof3-audio/src/sequence/editing.rs)
+[The inverse validator](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/editing.rs)
 regenerates correspondence from original SEP bytes, sequence headers and explicit
 loop limits. It never trusts manifest event mappings. Song export and inverse
 validation share channel initialization in the forward translator; callers may
@@ -774,7 +773,7 @@ calls this library component with manifest and bank-program validation. Arbitrar
 edits, broader transformations and complete musical acceptance remain required. Forward playback
 approximations, scheduler fidelity and independent audio acceptance remain open.
 
-[Four synthetic checks and one corpus check](../../../tools/rust/bof3-audio/tests/sequence/editing.rs)
+[Four synthetic checks and one corpus check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/editing.rs)
 cover mixed edits, running channel/meta status, noncanonical deltas, ignored bend
 bytes, opaque suffixes, other-sequence isolation, finite/infinite loop agreement,
 container edits and explicit unsupported-event rejection. All 476 corpus sequences
@@ -787,7 +786,7 @@ gameplay fidelity or full song-folder packing.
 <a id="linear-midi-note-reconstruction"></a>
 ### Linear MIDI event reconstruction
 
-[The linear inverse](../../../tools/rust/bof3-audio/src/sequence/editing/notes.rs)
+[The linear inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/editing/notes.rs)
 rebuilds a sequence that reaches its source end marker without controller-loop
 operations. Notes, timed tempos, programs, volume controller 7 and pan controller
 10 support insertion and removal. Notes, programs, volume and pan may use any
@@ -840,7 +839,7 @@ remain open.
 
 ### MIDI timing reconstruction
 
-[The delta inverse](../../../tools/rust/bof3-audio/src/sequence/timing.rs)
+[The delta inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/timing.rs)
 derives requested ticks in original execution order across both MIDI tracks.
 The first tick constrains the initial delta; subsequent differences constrain
 the delta consumed after the preceding message, including a finite loop-end
@@ -862,19 +861,19 @@ have passed source-identity and supported count-value validation. Initial
 tempo/setup stay at tick zero, and generated all-notes-off/end events must match
 the new final tick.
 
-[Timing tests](../../../tools/rust/bof3-audio/tests/sequence/timing.rs) cover
+[Timing tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/timing.rs) cover
 VLQ growth/shrinkage, combined value edits, other-sequence isolation, finite and
 infinite loops, repeated-visit disagreement, cross-track ordering, termination
 placement and signed scaling limits. The
-[corpus probe](../../../tools/rust/bof3-audio/tests/support/corpus/timing.rs)
+[corpus probe](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/corpus/timing.rs)
 triples all 476 sequences' ticks, checks every reconstructed event and verifies
 tripled duration through RustySynth: 240,915 deltas change and 117 entries resize.
 All 119 original SEP entries still round-trip byte-exactly.
-[Original-US execution](../../../tools/rust/bof3-audio/tests/support/runtime/timing.rs)
+[Original-US execution](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/runtime/timing.rs)
 checks 15 streams through delta reader `0x8016AAD4` and dispatcher `0x8016D0E0`,
 including relocated loop targets and requested ticks. These synthetic RAM probes
 do not establish original scheduler timing or independent audio fidelity.
-[Music packing](../../../tools/rust/bof3-audio/src/music/packing.rs) requires a grown
+[Music packing](../../../tools/rust/bof3-audio/crates/bof3-audio/src/music/packing.rs) requires a grown
 SEP to fit the selected bank slot's sequence capacity in every known game layout.
 EMI allocation capacity is checked separately; the active game layout remains
 unresolved. The linear event path above handles supported insertion, removal and
@@ -883,8 +882,8 @@ structural loop editing and full musical acceptance remain open.
 
 ## Rust SoundFont reading
 
-[The reader](../../../tools/rust/bof3-audio/src/soundfont/reader/mod.rs) and
-[table validator](../../../tools/rust/bof3-audio/src/soundfont/tables.rs) inspect
+[The reader](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/reader/mod.rs) and
+[table validator](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/tables.rs) inspect
 SF2 2.00, 2.01 and 2.04 without passing through the writer's narrower authored-bank
 model. The [primary-source notes](../../reference/soundfont.md#reader-research-and-preservation)
 record table, sample and hierarchy evidence. This is structural reading, not
@@ -913,7 +912,7 @@ nonportable length/rate, missing/nonzero guard data and loops outside the sample
 are diagnostics for later playback/edit validation. Defaults bound files to
 256 MiB, 65,536 chunks, one million table records and 32 million sample points.
 
-[Reader tests](../../../tools/rust/bof3-audio/tests/soundfont/reader/cases.rs) cover
+[Reader tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/reader/cases.rs) cover
 writer/consumer agreement, exact PCM, global zones, custom modulators, unknown
 operators/chunks, odd padding, duplicate names, opaque terminal payloads,
 24-bit signed extremes, stereo/ROM handling, malformed indices/links, resource
@@ -930,7 +929,7 @@ sample reading, not those rejected contexts or arbitrary external SF2 semantics.
 
 ## Rust SoundFont sample packing
 
-[The sample inverse](../../../tools/rust/bof3-audio/src/soundfont/packing/sample.rs)
+[The sample inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/packing/sample.rs)
 compares an edited SF2 against a fresh binding/export regenerated from preserved
 VAB bytes, the validated owned driver and the selected pitch context.
 The sample-only API accepts fixed-length PCM edits and shared-consistent
@@ -953,7 +952,7 @@ Content comparison uses exact signed PCM24 and loop meaning. SF2 2.01 PCM16 and
 2.04 PCM24 with zero low bytes therefore reuse identical original ADPCM, including
 opaque allocation tails and original predictor-dependent loops. Edited PCM24
 rounds to nearest PCM16, ties toward positive infinity, with endpoint saturation.
-[Shared sample reconstruction](../../../tools/rust/bof3-audio/src/sample/editing.rs),
+[Shared sample reconstruction](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sample/editing.rs),
 also used by WAV packing, encodes only changed PCM/loops within the original
 allocation and verifies the reconstructed decode. Unused allocation tails and
 unrelated body bytes survive. Sub-PCM16 edits may retain original ADPCM while
@@ -965,7 +964,7 @@ encoded hashes, retained/replaced tail sizes, PCM24 rounding and total decoded
 loss separately from the encoder's PCM16 loss. It does not establish runtime
 pitch, interpolation, mixing or PC/PSX audio fidelity.
 
-[Tests](../../../tools/rust/bof3-audio/tests/soundfont/packing/sample.rs) cover shared
+[Tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/sample.rs) cover shared
 layered samples, PCM16/24 equivalence and rounding loss, added/removed/moved loops,
 loop conflicts, allocation preservation and rejection of unsupported edits.
 All 842 constructible corpus banks retain their original body bytes through this
@@ -978,7 +977,7 @@ reconstruction remains unsupported.
 
 ## Rust SoundFont tone-control packing
 
-[The tone inverse](../../../tools/rust/bof3-audio/src/soundfont/packing/tone.rs)
+[The tone inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/packing/tone.rs)
 accepts uniform instrument-zone `initialAttenuation` and `pan` edits when a
 seven-bit VAB tone volume/pan pair reproduces both requested generators exactly
 under the recorded gain model. It regenerates the original ordinary-sequence
@@ -1009,7 +1008,7 @@ through the sample inverse before accepting results. Music packing stages header
 body and sequence replacements together; selected songs sharing either bank entry
 must agree, including unchanged copies.
 
-[Tests](../../../tools/rust/bof3-audio/tests/soundfont/packing/tone.rs) exercise both
+[Tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/tone.rs) exercise both
 gain models, layered tone edits, exact SF2 re-export, opaque header preservation,
 combined PCM/control edits, ambiguous center-pan choices and explicit rejection
 of unsupported edits. Independent RustySynth parsing checks the regenerated
@@ -1019,7 +1018,7 @@ acceptance.
 
 ## Rust SoundFont pitch packing
 
-[The pitch inverse](../../../tools/rust/bof3-audio/src/soundfont/packing/pitch.rs)
+[The pitch inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/packing/pitch.rs)
 accepts instrument `overridingRootKey`, `coarseTune` and `fineTune` edits against
 the fresh original-US export. It compares their combined pitch in integer cents,
 `-100*root + 100*coarse + fine`; the unchanged MIDI key contributes the same term
@@ -1057,7 +1056,7 @@ selected per-key measurements, with executable identity, SPU registers, table
 lookup witnesses and SF2 quantization error. Representation-only edits retain
 original VH/VB bytes but still record their validated requests.
 
-[Tests](../../../tools/rust/bof3-audio/tests/soundfont/packing/pitch.rs) cover required
+[Tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/pitch.rs) cover required
 executable evidence, layered tuning plus gain edits, equivalent representations,
 ignored-bit preservation, opaque header bytes, independent consumer parsing and
 rejection of an unrepresentable one-cent key edit or scale-tuning change. The
@@ -1069,7 +1068,7 @@ establish bend/controller equivalence, complete bank coverage or PSX/PC PCM fide
 
 ## Rust SoundFont sample assignment packing
 
-[The assignment inverse](../../../tools/rust/bof3-audio/src/soundfont/packing/assignment.rs)
+[The assignment inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/packing/assignment.rs)
 accepts changes to a fixed tone's `sampleID` generators when every key zone
 selects the same validated PCM allocation. Existing targets resolve through the
 freshly regenerated bank binding. The enclosing sample inverse may also validate
@@ -1101,7 +1100,7 @@ publication.
 The `bof3.audio.sf2-assignment-pack/v1` report records each changed
 program/tone/instrument, original and chosen signed reference, SF2 sample index
 and game sample ID. Gain report header hashes cover the final combined header.
-[Four tests](../../../tools/rust/bof3-audio/tests/soundfont/packing/assignment.rs)
+[Four tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/assignment.rs)
 cover opaque high-byte/zero-alias preservation, layered assignment and exact
 SF2 re-export, no-user loop retention, combined PCM editing, shared-loop conflicts,
 per-key rejection, generated silence and the noise slot. Independent RustySynth
@@ -1113,7 +1112,7 @@ independent full-runtime/audio fidelity remain separate obligations.
 
 ## Rust SoundFont envelope packing
 
-[The envelope inverse](../../../tools/rust/bof3-audio/src/soundfont/packing/envelope.rs)
+[The envelope inverse](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/packing/envelope.rs)
 accepts a uniform volume-envelope tuple across every key zone of an audible,
 non-stopped tone. It searches these source field families in order, preserving
 every other source bit, including unused ADSR2 bit 13:
@@ -1182,20 +1181,20 @@ re-export omits the now-unused synthetic sample when no muted tones remain;
 all real source PCM and allocation identities survive. Otherwise, unchanged
 sample bodies and exact edited SF2 re-export are checked independently.
 
-[Focused checks](../../../tools/rust/bof3-audio/tests/soundfont/packing/activation.rs)
+[Focused checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/activation.rs)
 exercise both gain models, layered unmuting, unchanged-gain activation, alias
 preservation, last-user removal and rejected incomplete edits. The
-[corpus probe](../../../tools/rust/bof3-audio/tests/support/corpus/activation.rs)
+[corpus probe](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/corpus/activation.rs)
 selects one eligible muted tone per bank, validates fresh semantic re-export
 and independent RustySynth parsing, and requires byte-exact source PCM.
-[Music-folder checks](../../../tools/rust/bof3-audio/tests/support/music/activation.rs)
+[Music-folder checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/music/activation.rs)
 reject disagreeing shared-song requests before publication and verify agreed
 edits change only the bank header. Evidence uses `out/audio-migration/unmute-*`;
 arbitrary topology/envelope editing and full runtime fidelity remain open.
 
 ## Rust SoundFont writing
 
-[The SF2 writer](../../../tools/rust/bof3-audio/src/soundfont/mod.rs) emits the
+[The SF2 writer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/mod.rs) emits the
 16-bit SoundFont 2.01 subset. Its typed model retains distinct preset bank/program
 identities, ordered layered zones, shared mono samples, key/velocity ranges,
 per-zone root/coarse/fine tuning, scale tuning, pan, attenuation, volume envelopes
@@ -1211,7 +1210,7 @@ choose musical approximations. Custom modulators and other unmodeled generators
 are not accepted inputs. Unspecified synthesis behavior uses SoundFont consumer
 defaults, which are not asserted to match BOF3.
 
-[Six synthetic tests](../../../tools/rust/bof3-audio/tests/soundfont/cases.rs) check
+[Six synthetic tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/cases.rs) check
 structure and independent RustySynth parsing/playback. They verify layered shared
 samples, range gating, pan, octave tuning, continuous/until-release loops and
 release tails. A generated format-1 MIDI and generated SF2 play together through
@@ -1222,7 +1221,7 @@ reconstruction remain pending; the complete song/renderer gates remain open.
 
 ### VAB bank binding with explicit rendering contexts
 
-[The bank binder](../../../tools/rust/bof3-audio/src/soundfont/bank.rs) constructs
+[The bank binder](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/bank.rs) constructs
 an authored SoundFont from VH/VB bytes and a rendering context for **every** tone.
 The qualified source, VH/VB entry indices, runtime bank ID and VAB header ID remain
 separate in its report. Sparse logical program numbers are retained; each source
@@ -1248,7 +1247,7 @@ channel-10 consumers; this requires base bank zero. Other explicit preset banks
 can use 0–128 without that alias. The writer's sample/loop portability diagnostics
 remain visible. Full original archive bytes still belong in preservation XML.
 
-[Five default tests](../../../tools/rust/bof3-audio/tests/soundfont/bank.rs) verify
+[Five default tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/bank.rs) verify
 sparse programs, layers, shared/empty sample identities, rejection paths and
 explicit loop policy. RustySynth independently reads generated banks and plays
 both layers, the percussion alias and key-range silence. An opt-in synthetic-bank
@@ -1272,7 +1271,7 @@ does not establish native playback or hardware fidelity.
 
 ### US runtime sample-reference resolution
 
-[The resolver](../../../tools/rust/bof3-audio/src/sample/reference.rs) models the
+[The resolver](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sample/reference.rs) models the
 identified US ordinary note-on path, not a universal VAB convention. It retains
 the encoded signed word, selected low byte, resolved one-based sample allocation
 and address-table slot separately. The binder also retains the source PCM and
@@ -1313,7 +1312,7 @@ remains rejected if reached, but an earlier pitch failure masks it in first-erro
 counts; the absence of a sample-error category does not resolve every reference.
 Constructed banks retain 5,397 silent tones across 332 banks.
 
-[Five focused checks](../../../tools/rust/bof3-audio/tests/sample/reference.rs)
+[Five focused checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sample/reference.rs)
 cover resolver limits, prefix offsets, 22 synthetic original-loader/note-on cases,
 three noise-branch cases and the corpus loader comparison. Three require local
 media. The synthetic note-on setup marks the bank ready after opening; it does
@@ -1323,7 +1322,7 @@ PCM and prefix-independent sample decoding through RustySynth.
 
 ### Original note-on gain, pan and tone modes
 
-[The gain model](../../../tools/rust/bof3-audio/src/voice/gain.rs) reproduces
+[The gain model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/voice/gain.rs) reproduces
 initial left/right SPU volume registers for ordinary sequence note-on contexts.
 It accepts explicit seven-bit bank/program/tone volume, velocity, channel volume,
 sequence left/right volume, three pans and mono state. It does not assign those
@@ -1379,7 +1378,7 @@ This proves routing, not reverb preset, depth, processing or audible equivalence
 to a SoundFont consumer. Other tone-mode bits have no effect on the inspected
 note-on outputs; their use on other runtime paths remains unestablished.
 
-[Four checks](../../../tools/rust/bof3-audio/tests/voice/gain.rs) cover endpoints
+[Four checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/voice/gain.rs) cover endpoints
 and malformed contexts, 2,432 original-routine gain comparisons (1,408 single-field
 sweeps plus 1,024 mixed contexts), all 256 program/tone mode values, and set/clear
 flush writes for all 24 voices. Three checks require `BOF3_AUDIO_EXE`. The bus
@@ -1393,7 +1392,7 @@ records measured live-control differences; full execution remains separate.
 
 ### SF2 static gain and reverb mapping
 
-[The gain fitter](../../../tools/rust/bof3-audio/src/soundfont/gain.rs) records the
+[The gain fitter](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/gain.rs) records the
 source context, original register pair, chosen model, integer SF2 attenuation/pan,
 predictions for both models and maximum channel error. Registers are normalized
 by `16383 * sqrt(2)`, so full-volume game center maps to the selected unattenuated
@@ -1427,7 +1426,7 @@ CC91 must be zero to avoid an additional channel send. The caller's policy and
 unresolved PSX preset/depth are recorded. Full send is an explicit approximation
 used by the corpus probe, not recovered game behavior.
 
-[Three fitting/consumer tests](../../../tools/rust/bof3-audio/tests/soundfont/gain.rs)
+[Three fitting/consumer tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/gain.rs)
 cover 60 quantized contexts, explicit silence/range handling, ten steady-state PCM
 comparisons against RustySynth and dry/full/half reverb sends. Measured normalized
 channel gains agree with the engine prediction within 0.00001. A first prediction
@@ -1465,7 +1464,7 @@ reconstruction, but manifest publication and edited game packing remain open.
 Invalid sample references, unsupported pitches, incomplete tuning and other
 bank checks still reject silent tones instead of hiding unsupported execution.
 
-[Two tests](../../../tools/rust/bof3-audio/tests/soundfont/silence/binding.rs) preserve distinct
+[Two tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/silence/binding.rs) preserve distinct
 source samples behind shared silent playback, check exact-zero PCM across 27
 velocity/volume/pan combinations with sustain/reverb/release, restore audible
 output by relinking a zone, and reject temporary/forged silence and invalid
@@ -1476,7 +1475,7 @@ and consumer evidence, not a completed archive round trip or game-audio oracle.
 
 ### SF2 note-on tuning calibration
 
-[The tuning reference](../../../tools/rust/bof3-audio/src/voice/tuning.rs) executes
+[The tuning reference](../../../tools/rust/bof3-audio/crates/bof3-audio/src/voice/tuning.rs) executes
 the owned driver's relocated `audio_sequence_note_to_pitch` entry in private
 Rust-machine RAM. It obtains tone-selection globals and both verified pitch
 tables from driver symbols and supplies a synthetic tone record at `0x80010000`.
@@ -1505,7 +1504,7 @@ pitch tables. Explicit frozen pitch contexts can supply the intervening gap as
 described below. No declared key is silently omitted. Readable adjacent EXE
 bytes alone do not establish initialized-game state.
 
-[Corpus checks](../../../tools/rust/bof3-audio/tests/voice/tuning.rs) cover 21,112 tones
+[Corpus checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/voice/tuning.rs) cover 21,112 tones
 in 1,020 banks: 236,302 tone/key contexts, with 30,119 distinct key/center/shift
 inputs and 1,549 distinct tone tuning/range contexts. Original execution agrees
 with independent instruction-derived arithmetic for every result, including
@@ -1586,7 +1585,7 @@ original-instruction observations, not a complete sound initialization or timing
 claim. The full initializer still stops at unsupported BIOS `A0:72` after 4,550
 instructions in the current developer probe.
 
-[Pitch-context checks](../../../tools/rust/bof3-audio/tests/voice/context.rs)
+[Pitch-context checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/voice/context.rs)
 pin both consumers and this state-dependent counterexample. The original-reference
 probe witnesses the actual halfword read and records its runtime address, full EXE offset, value,
 region and `isolated_executable` state. It requires exactly one such load; the
@@ -1622,7 +1621,7 @@ Music extraction, PC rendering from a music archive and music packing accept
 `0x80184406..0x8018445C` and its source hashes. Production validates the document
 and imports only that gap; it does not load a full RAM image.
 
-The development [`context` example](../../../tools/rust/bof3-audio/examples/context.rs)
+The development [`context` example](../../../tools/rust/bof3-audio/crates/bof3-audio/examples/context.rs)
 converts a supported US executable and validated 2 MiB RAM image into this JSON.
 It checks the 252-byte original pitch routine and both 386-byte tables before
 writing the context. Song reports and song XML retain the whole RAM, gap, routine
@@ -1636,7 +1635,7 @@ only with a zero held initial sample under the `Published` model and the documen
 limitation. Capture history, natural reachability, concurrent scheduling and
 PCM fidelity remain unverified.
 
-The extended [initialized-state probe](../../../tools/rust/bof3-audio/examples/tuning.rs)
+The extended initialized-state probe
 executes original BGM004 sequence 0 for 1,700,000 reference-clock frames, watches
 CPU store attempts overlapping either table, and checks both hashes afterward.
 The final observer decodes instructions in RAM and immutable BIOS ROM; other
@@ -1661,7 +1660,7 @@ This does not close bank conversion or independent runtime-fidelity gates.
 
 ### Rust ADSR state and evidence models
 
-[The Rust ADSR component](../../../tools/rust/bof3-audio/src/machine/spu/voice/envelope.rs)
+[The Rust ADSR component](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/voice/envelope.rs)
 advances explicit attack/decay/sustain/release state once per output-frame call.
 Callers choose `Published` or `EmulatorReference` arithmetic. `Published` retains
 its Q15 accumulator, frozen-rate and transition rules. `EmulatorReference`
@@ -1685,7 +1684,7 @@ configuration: sustain level 15 and decreasing sustain, while both raw ADSR
 register mirrors remain zero. An ADSR1 or ADSR2 write replaces only its own
 parameters and mirror. Key-on resets envelope progress and retains configuration.
 
-[Existing checks](../../../tools/rust/bof3-audio/tests/machine/spu/voice/envelope.rs) cover phase traces,
+[Existing checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/voice/envelope.rs) cover phase traces,
 rate intervals, model differences, component injection and key/register changes.
 The opt-in corpus probe compares VAB register pairs over 250 ms held notes and
 250 ms release. It compares level and phase because the models use different
@@ -1694,7 +1693,7 @@ PCM agreement or a general SF2 approximation.
 
 ### Measured SF2 envelope fitting
 
-[The envelope fitter](../../../tools/rust/bof3-audio/src/soundfont/envelope/mod.rs) approximates
+[The envelope fitter](../../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/envelope/mod.rs) approximates
 one explicit `Published` or `EmulatorReference` ADSR model with SF2 attack, decay,
 fixed sustain and release generators. It uses bounded coordinate search over
 representable integer parameters, seeded by observed phase durations. It is
@@ -1719,7 +1718,7 @@ parameter to the SF2 range does not establish representability of the original
 envelope. The fit is an approximation with measured error, not a fidelity gate
 or a globally optimal solution. Other SF2 consumers may differ.
 
-[Four focused tests and an opt-in corpus check](../../../tools/rust/bof3-audio/tests/soundfont/envelope/cases.rs)
+[Four focused tests and an opt-in corpus check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/envelope/cases.rs)
 cover moving sustain, fast transients, frozen release, model selection, invalid
 probes and the minimum release. A generated constant-sample SoundFont verifies
 the target curve against actual RustySynth synthesis at selected points, with
@@ -1734,11 +1733,11 @@ probes, sample termination and gain/pan/mixer behavior remain separate work.
 
 ## Rust music extraction with explicit approximations
 
-[`music_extract`](../../../tools/rust/bof3-audio/src/music/extraction.rs) connects
+[`music_extract`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/music/extraction.rs) connects
 catalog/runtime associations, bank-to-SF2 binding and independent SEP translation:
 
 ```sh
-bof3-audio extract --mode music --archive BGM004.EMI --driver DIRECTORY \
+bof3-audio extract --mode music --archive BGM004.EMI \
   --output NEW_DIRECTORY --allow-approximations --json
 ```
 
@@ -1804,7 +1803,7 @@ staging helper; failures leave no output. Render an already expanded MIDI with
 traversals again. One file play is now the generic PC renderer's default;
 explicit `--repeats` requests additional whole-file restarts.
 
-[Extraction checks](../../../tools/rust/bof3-audio/tests/music/extraction.rs) cover
+[Extraction checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/music/extraction.rs) cover
 two independent synthetic sequences, layered sparse programs, shared samples,
 percussion aliases, tempo/controller/bend mappings, finite loop expansion,
 archive preservation, compatible-consumer parsing/playback and rejected inputs.
@@ -1820,21 +1819,21 @@ semantic music packing and full playback acceptance remain required.
 
 ### Music-folder packing
 
-`pack --mode music --input FOLDER --driver DIRECTORY --output NEW_DIR [--pitch-context CONTEXT_JSON] [--json]`
+`pack --mode music --input FOLDER --output NEW_DIR [--pitch-context CONTEXT_JSON] [--json]`
 accepts one `song.xml` folder or a `music.xml` extraction root.
-[The packer](../../../tools/rust/bof3-audio/src/music/packing.rs) uses the validated
+[The packer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/music/packing.rs) uses the validated
 owned driver and selected pitch context. Each song manifest retains the complete
 archive, so packing does not need the original EMI files. Paths resolve under the input
 root; MIDI/SF2 references may be renamed. Duplicate manifest paths, duplicate song
 identities, duplicate MIDI paths, ambiguous root/folder manifests and disagreeing
 preserved copies of one source archive fail before publication.
 
-[Shared preparation](../../../tools/rust/bof3-audio/src/music/document.rs) owns
+[Shared preparation](../../../tools/rust/bof3-audio/crates/bof3-audio/src/music/document.rs) owns
 the exporter and packer's original-source bank binding, SoundFont construction,
 sequence translation and canonical song metadata. Packing regenerates these from
 the preserved archive, validated owned driver, selected pitch context and declared
 positive loop limit. XML mapping claims cannot authorize an edit. The
-[manifest validator](../../../tools/rust/bof3-audio/src/music/manifest.rs) checks
+[manifest validator](../../../tools/rust/bof3-audio/crates/bof3-audio/src/music/manifest.rs) checks
 schema, runtime/export contexts, qualified identities, sequence headers, source
 hashes, generated setup counts, bank/program/tone/sample mappings and complete
 binding/timeline/translation JSON. Unknown fields, altered evidence, missing or
@@ -1863,7 +1862,7 @@ resident bytes and open sequence record to establish a live sequence context.
 Multiple songs sharing one bank/source merge their selected SEP, bank-header and
 sample-body replacements into one archive. Every selected song sharing a header
 or body, including an unchanged copy, must request identical rebuilt entry bytes.
-[Shared archive staging](../../../tools/rust/bof3-audio/src/archive/packing.rs)
+[Shared archive staging](../../../tools/rust/bof3-audio/crates/bof3-audio/src/archive/packing.rs)
 checks every replacement and unrelated entry, requires whole-file byte equality
 when unchanged, reparses read-back files and publishes only after report read-back
 verification. Changed entries refresh the EMI cached first word; unchanged entries
@@ -1874,7 +1873,7 @@ Source strings are identities, never output paths: generated files use
 reconstruction and per-song SoundFont sample/loss and tone-control reports. Existing destinations
 survive failed publication.
 
-[Packing tests](../../../tools/rust/bof3-audio/tests/music/packing.rs) exercise
+[Packing tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/music/packing.rs) exercise
 standalone/root reconstruction, renamed references, two independent sequences,
 layered programs, two songs sharing one bank, supported MIDI, sample and tone-control edits,
 source-copy/shared-bank conflicts, metadata tampering, unsupported instrument,
@@ -1889,8 +1888,8 @@ C retirement remains gated.
 
 ## Rust PC interchange rendering
 
-The [PC renderer](../../../tools/rust/bof3-audio/src/render/pc/mod.rs) and
-[CLI](../../../tools/rust/bof3-audio/src/cli/rendering.rs) synthesize supplied SMF/SF2
+The [PC renderer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/render/pc/mod.rs) and
+[CLI](../../../tools/rust/bof3-audio/crates/bof3-audio-cli/src/cli/rendering.rs) synthesize supplied SMF/SF2
 through the approved, pinned RustySynth 1.3.6. This is an executable playback path
 for interchange assets, including the explicitly approximate song export above.
 Complete game-to-PC playback acceptance remains unfinished.
@@ -1945,7 +1944,7 @@ See the [codec contract](../../reference/audio-codecs.md) for numerical quality
 acceptance and its representative-content limits. Other Vorbis qualities and
 MP3 bitrates remain unsupported. The harness forwards audio commands to Rust.
 
-[PC renderer tests and the opt-in consumer check](../../../tools/rust/bof3-audio/tests/render/pc/mod.rs)
+[PC renderer tests and the opt-in consumer check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/render/pc/mod.rs)
 cover tempo/order and fractional-frame accumulation, 100/200 Hz synthetic output,
 repeat equality, live pan/bend changes, release, clipping, rejected events/presets/durations, CLI cutoff,
 publication conflicts and absence of output on failure. The independent engine
@@ -1956,14 +1955,14 @@ BOF3-to-SF2 translation or PC/PSX differences.
 
 ### Direct PC archive rendering
 
-The [archive adapter](../../../tools/rust/bof3-audio/src/render/pc/archive.rs) shares
+The [archive adapter](../../../tools/rust/bof3-audio/crates/bof3-audio/src/render/pc/archive.rs) shares
 canonical music preparation with extraction. It requires one song entry in the
 selected EMI, the validated owned driver, an independent SEP index, and explicit
 acceptance of the same MIDI/SF2 approximations:
 
 ```sh
 bof3-audio render --mode music --engine pc --archive BGM004.EMI \
-  --driver DIRECTORY --sequence 0 --allow-approximations \
+  --sequence 0 --allow-approximations \
   --loops 2 --output new-render --json
 ```
 
@@ -1985,7 +1984,7 @@ It retains source hashes and the original EXE hash as provenance, qualified
 song/bank/sequence IDs, translation stop reason and mappings, expanded loop limit,
 approximations and the nested PC rendering report.
 
-[Archive rendering checks](../../../tools/rust/bof3-audio/tests/render/pc/archive.rs)
+[Archive rendering checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/render/pc/archive.rs)
 compare PCM against extracted MIDI/SF2 played once, retain independent sequence
 selection, verify intro/finite/infinite-loop and fixed-duration behavior, and
 exercise option failures and verified publication. These establish shared
@@ -2018,13 +2017,13 @@ independent audio-fidelity oracle.
 
 ## Rust SPU RAM transfers and DMA4
 
-[SPU transfer state](../../../tools/rust/bof3-audio/src/machine/spu/transfer.rs),
-[DMA4](../../../tools/rust/bof3-audio/src/machine/spu/dma.rs) and the
-[interconnect](../../../tools/rust/bof3-audio/src/machine/interconnect.rs) share
+[SPU transfer state](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/transfer.rs),
+[DMA4](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/dma.rs) and the
+[interconnect](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/interconnect.rs) share
 512 KiB sound RAM. Manual data-port reads and writes take effect immediately in
 every SPUCNT transfer mode. Each halfword advances the transfer address, wrapping
 within sound RAM. TSA reads expose that advancing address in eight-byte units.
-The [elapsed clock](../../../tools/rust/bof3-audio/src/machine/cpu/clock.rs) counts
+The [elapsed clock](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cpu/clock.rs) counts
 supplied CPU cycles without servicing transfers.
 
 DMA4 accepts exact active CHCR values `0x01000200` for SPU-to-RAM and `0x01000201`
@@ -2118,7 +2117,7 @@ eventually returns `-2` without launching DMA. A rounded upload includes bytes
 beyond the requested length, so future callers must establish readable padding;
 the test initializes that entire range deliberately.
 
-[Seven synthetic tests plus an opt-in original-executable test](../../../tools/rust/bof3-audio/tests/machine/spu/transfer.rs)
+[Seven synthetic tests plus an opt-in original-executable test](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/transfer.rs)
 cover these transfers and explicit failures. The original dispatcher and its
 callees execute unchanged for 16 upload/download pairs: lengths 1, 63, 64, 65,
 127, 128, 129 and 256, each at an ordinary address and across the RAM boundary.
@@ -2132,7 +2131,7 @@ the source fixtures.
 
 ## Rust SPU sample and voice execution
 
-[The sample reader](../../../tools/rust/bof3-audio/src/machine/spu/sample.rs)
+[The sample reader](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/sample.rs)
 fetches ADPCM blocks from shared 512 KiB SPU RAM and preserves decoder and
 interpolation history across blocks and loops. Both models ignore the low
 start-address bit. Native-reference construction uses fresh-open address defaults.
@@ -2184,7 +2183,7 @@ step through key-on and zero or absent modulation input, after pending writes. [
 and [retained research](../../reference/spu-samples.md) describe the remaining
 reader and integration limits. Neither model establishes hardware fidelity.
 
-[Voice execution](../../../tools/rust/bof3-audio/src/machine/spu/voice/mod.rs) connects
+[Voice execution](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/voice/mod.rs) connects
 24 sample readers to explicitly selected ADSR models, manual envelope writes,
 fixed signed stereo gain, key-on/off and end flags. Pitch modulation uses the
 preceding voice's post-envelope signal before stereo gain; voice zero is excluded.
@@ -2193,7 +2192,7 @@ the native Q14 register decoder, including its fixed sweep approximation, and
 divide signed stereo products by `0x4000` toward zero. Published voices retain
 their Q15 sweeps, input clipping and arithmetic-shift gain. Per-voice stereo sends
 are `i32` through accumulation; capture remains clipped to `i16` before routing.
-The [pitch owner](../../../tools/rust/bof3-audio/src/machine/spu/pitch.rs) accepts
+The [pitch owner](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/pitch.rs) accepts
 scheduled writes through `Player::write_pitch()`; frame calls consume that state.
 For native-reference arithmetic, a supplied nonzero source scales raw pitch by
 `(32768 + source) / 32768` with division toward zero, clamps the result to
@@ -2273,17 +2272,17 @@ initial inactive fetches and CPU/device synchronization remain open. An executio
 error can follow earlier voices' updates; callers must stop rather than retry a
 partially executed frame.
 
-[Sample checks](../../../tools/rust/bof3-audio/tests/machine/spu/sample.rs) cover all 256
+[Sample checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/sample.rs) cover all 256
 interpolation phases with independently calculated signed boundary vectors,
 modulation glitches, block/loop transitions, zero pitch, address wrap, retrigger
-history and malformed data. [Voice checks](../../../tools/rust/bof3-audio/tests/machine/spu/voice/mod.rs)
+history and malformed data. [Voice checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/voice/mod.rs)
 cover all 24 voices, gain polarity, envelope ordering, modulation before panning,
 release and mute. BGM000/BGM004 checks traverse 37 original samples, including
 10 repeated loops, for 808,388 frames, comparing sample progression against
 linear decoding. This uses reference pitch `0x1000`, not verified game playback
 contexts or independent reference audio.
 
-[MMIO checks](../../../tools/rust/bof3-audio/tests/machine/spu/voice/ports.rs) execute the
+[MMIO checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/voice/ports.rs) execute the
 original US final register-flush block at `exe/slus_004_22@0x801709C4` through
 `0x80170A34` (exclusive; full EXE offset `0xDA9C4`). It loads staged key-off masks
 from `0x80190C58/5A`, key-on masks from `0x8018DB50/52` and reverb masks from
@@ -2295,7 +2294,7 @@ full flush-function execution and final audio fidelity are not established.
 
 ## Rust SPU noise, mixing and capture
 
-[The noise component](../../../tools/rust/bof3-audio/src/machine/spu/noise.rs)
+[The noise component](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/noise.rs)
 implements a shared generator with a six-bit SPUCNT clock.
 `Interconnect::configure_spu_noise(spu_noise::State)` and `Noise::new` require
 model-qualified initial state. `Published { level, timer }` uses a 16-bit level
@@ -2316,7 +2315,7 @@ modulation. The published and native fractional rates differ; selecting a model
 does not establish hardware agreement. See
 [retained noise and mixer research](../../reference/spu-samples.md#noise-mixing-and-capture).
 
-[The mixer](../../../tools/rust/bof3-audio/src/machine/spu/mixer.rs) preserves wide
+[The mixer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/mixer.rs) preserves wide
 voice sums and separate reverb sends. Published output retains its input routing,
 signed gains, main sweeps, clipping order and bit-14 send gate.
 
@@ -2368,13 +2367,13 @@ capture cadence remain unverified. Published queue output and direct `SpuInputs`
 retain their supplied CD frames. Sample reads precede these scheduled writes.
 The [selected IRQ model](#rust-spu-ram-transfers-and-dma4) follows the voice cursor.
 
-[Noise tests](../../../tools/rust/bof3-audio/tests/machine/spu/noise.rs) compare 65,536
+[Noise tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/noise.rs) compare 65,536
 frames at each of 64 clocks against an independently calculated Python integer
 trace (little-endian samples SHA-256
 `734409073f749d57a47b078e194d6f9377bd137aff6d3a635f9d3aa843f363c7`).
-[Mixer/capture tests](../../../tools/rust/bof3-audio/tests/machine/spu/mixer.rs) cover
+[Mixer/capture tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/mixer.rs) cover
 clipping order, signed gains, mute/input/send routing, tails, register failures
-and ring wrap. [Output integration tests](../../../tools/rust/bof3-audio/tests/machine/spu/output.rs)
+and ring wrap. [Output integration tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/output.rs)
 exercise all 24 noise voices at different pitches, continued ENDX without noise
 muting, per-frame clocking, capture before pan/mute/input gain and rejection before
 pending keys are consumed. These ten new checks validate component behavior;
@@ -2383,7 +2382,7 @@ original-game runtime acceptance remain required.
 
 ## Rust SPU volume sweeps
 
-[The volume component](../../../tools/rust/bof3-audio/src/machine/spu/volume.rs)
+[The volume component](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/volume.rs)
 owns separate published voice sweeps and native voice gain. Its `Volume` type
 retains raw registers, signed current gains, rate counters and terminal state for
 Published voices and Published main output. Fixed writes expand signed
@@ -2422,18 +2421,18 @@ does not run a sweep envelope. Native worker write timing and hardware fidelity
 remain separate obligations. See
 [retained sweep research](../../reference/spu-envelopes.md#volume-sweeps).
 
-[Sweep checks](../../../tools/rust/bof3-audio/tests/machine/spu/volume.rs) cover all eight
+[Sweep checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/volume.rs) cover all eight
 modes, 128 rates and five signed starting levels across 512 frames per context,
 against separately calculated integer traces for both models. Literal checks
 cover saturation, frozen rates, reset/rearm behavior and model boundaries.
-[Integration checks](../../../tools/rust/bof3-audio/tests/machine/spu/output.rs) verify
+[Integration checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/output.rs) verify
 voice/main output ordering, key preservation and all 24 current-volume register
 pairs. Passing these checks does not establish original runtime timing or
 reference-audio fidelity.
 
 ## Rust SPU reverb execution
 
-[The reverb engine](../../../tools/rust/bof3-audio/src/machine/spu/reverb.rs)
+[The reverb engine](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/reverb.rs)
 implements stereo reflections, four comb paths and two all-pass stages through
 the shared SPU RAM. The interconnect maps ESA and all 32 preset registers after
 `configure_spu_reverb(EmulatorReference)`. This explicit model selects inspected
@@ -2465,7 +2464,7 @@ adds `0x3ffff-base`, so this model is not ordinary modulo by work-area size.
 RAM writes take effect immediately. Later aliased reads, including the second
 all-pass stage, observe those writes.
 
-[Reverb checks](../../../tools/rust/bof3-audio/tests/machine/spu/reverb.rs) cover signed
+[Reverb checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/reverb.rs) cover signed
 rounding, cross-channel reflection, write-disabled output, FIR gain/phase,
 cursor wrap, history retention, alias order and the `-32768` reflection
 coefficient. Host comparisons against the unchanged native C++ unit cover
@@ -2475,7 +2474,7 @@ The exact-hash US executable contains the 32 published Room register values at
 full-file offset `0xEE024`, runtime `exe/slus_004_22@0x80184024`. This is preset
 identity, not proof that a game path selected or executed that preset.
 
-[Output integration checks](../../../tools/rust/bof3-audio/tests/machine/spu/output.rs)
+[Output integration checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/output.rs)
 upload stored audio through immediate SPU RAM ports, observe wet/main gain and preserve RAM
 with writes disabled. A bounded native mixed-PCM capture agrees with steady
 stored-RAM reverb output after the separately identified native host Volume,
@@ -2487,7 +2486,7 @@ unconfigured audible reverb path still fails.
 
 ## Rust CD decoder host registers
 
-[The host interface](../../../tools/rust/bof3-audio/src/machine/cd/host.rs) maps
+[The host interface](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/host.rs) maps
 the four banked byte registers at `0x1F801800..0x1F801803` after explicit
 `Interconnect::configure_cd_host` configuration. The supplied volume coefficients
 and empty FIFO/interrupt state are a test/execution context, not recovered BIOS
@@ -2658,12 +2657,12 @@ timing and broader IRQ phase remain acceptance obligations. Retained
 [register research](../../reference/cd-audio.md#cd-decoder-host-interface)
 qualifies the native comparison separately from hardware acceptance.
 
-[Host checks](../../../tools/rust/bof3-audio/tests/machine/cd/host.rs) exercise FIFO
+[Host checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/host.rs) exercise FIFO
 capacity/wrap, command readiness, queued response retention, automatic reset-host
 command execution, manual mask/partial acknowledgement, IRQ relatching, volume
 application/mute and rejected accesses.
 The
-[original US driver check](../../../tools/rust/bof3-audio/tests/machine/cd/host/runtime.rs)
+[original US driver check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/host/runtime.rs)
 runs command submission at `exe/slus_004_22@0x80176734` (full EXE `0xE0734`)
 for Getstat, Setloc, Setmode and Setfilter. It verifies parameter bytes and return
 values, then executes response handling at `0x80175C60` (`0xDFC60`) to drain and
@@ -2681,7 +2680,7 @@ execution, scheduler timing and independent audio fidelity remain open.
 
 ## Rust CD sector data and DMA3
 
-[The data FIFO](../../../tools/rust/bof3-audio/src/machine/cd/data.rs) accepts an
+[The data FIFO](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/data.rs) accepts an
 explicitly supplied 2,048- or 2,340-byte block. It does not select sectors or
 schedule their arrival. Configuration selects `Model::EmulatorReference`: repeated
 BFRD assertion preserves the read cursor, clearing BFRD rewinds a partial block,
@@ -2694,7 +2693,7 @@ Unavailable data and overreads fail explicitly, without fabricated padding. The
 about overread values; this model is not hardware acceptance.
 
 Without an attached controller,
-[DMA3](../../../tools/rust/bof3-audio/src/machine/cd/dma.rs) supports burst-mode
+[DMA3](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/dma.rs) supports burst-mode
 device-to-RAM transfers, incrementing or decrementing addresses, explicit DPCR
 enable and existing DICR/IRQ acknowledgement. Zero BCR count means 65,536 words;
 non-chopped bursts preserve visible MADR/BCR while the internal cursor advances.
@@ -2758,10 +2757,10 @@ COM_DELAY=`0x1325`. The Rust bus accepts those observed control configurations;
 other bus timings are not inferred. Bounded Rizin 1.0.0 listings end at helper
 address `0x80177250` and use `out/audio-migration/cd-sector-*-rizin.json`.
 
-[Six device tests](../../../tools/rust/bof3-audio/tests/machine/cd/sector.rs) cover mixed
+[Six device tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/sector.rs) cover mixed
 access widths, rewind/exhaustion, zero count, address wrapping, priority gating,
 budgets, RAM aliases, IRQ acknowledgement and failure preservation.
-[Original routine tests](../../../tools/rust/bof3-audio/tests/machine/cd/sector/runtime.rs)
+[Original routine tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/sector/runtime.rs)
 execute 12 combinations of block size, service budget and whole/split transfers.
 They also copy the first 16 raw VOICE sectors' 2,340-byte data fields exactly:
 37,440 bytes, read through `DiscImage::read_sector` from `BOF3_AUDIO_TRACK`.
@@ -2774,7 +2773,7 @@ full BIOS startup. Independent drive timing and audio fidelity remain open.
 
 ## Rust CD drive commands and sector routing
 
-[The functional drive](../../../tools/rust/bof3-audio/src/machine/cd/drive.rs)
+[The functional drive](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/drive.rs)
 requires an explicit already-authenticated, closed, spinning disc context,
 including position, mode and filter. It implements Getstat, Setloc, Setmode,
 Setfilter, Getparam, GetlocL, SeekL/SeekP, ReadN/ReadS, Pause, Init and
@@ -2870,10 +2869,10 @@ The CDDA-read bit `0x01` and 2,328-byte sector bit `0x10` reject explicitly.
 Report `0x04` and autopause `0x02` control Play; Play does not require the
 CDDA-read bit. Read-error retry behaviour remains unsupported.
 
-[Existing checks](../../../tools/rust/bof3-audio/tests/machine/cd/drive.rs) cover
+[Existing checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/drive.rs) cover
 command errors, seek/read/pause/restart transitions, routing, header progression,
 malformed sectors and the existing host acknowledgement contract.
-[Original US SDK checks](../../../tools/rust/bof3-audio/tests/machine/cd/drive/runtime.rs)
+[Original US SDK checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/drive/runtime.rs)
 submit commands through `0x80176734` (full EXE `0xE0734`) and consume drive-produced
 responses through `0x80175C60` (`0xDFC60`). The explicit prior completion and
 GPUSTAT input remain as documented for the host-register fixture. Mode `0xC8`,
@@ -2899,7 +2898,7 @@ seek/sector/IRQ timing, SPU scheduling, BIOS startup and reference audio remain 
 
 ## Original XA scheduler with drive responses
 
-[The integrated fixture](../../../tools/rust/bof3-audio/tests/reference/transport/loops.rs)
+[The integrated fixture](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/loops.rs)
 executes the US cue initializer `exe/slus_004_22@0x801636A0` (full EXE `0xCD6A0`),
 tick dispatcher `0x801638B0` (`0xCD8B0`), their state handlers, SDK command path
 and game completion callback against the functional drive. It does not patch
@@ -2942,7 +2941,7 @@ work must be drained. The method reports displaced unread bytes when the old blo
 BFRD read remains protected. Clearing BFRD explicitly releases/rewinds that old
 selection. Missing configuration, invalid sizes and pending work fail before
 replacing data or publishing a response. Four
-[delivery tests](../../../tools/rust/bof3-audio/tests/machine/cd/delivery.rs) cover these
+[delivery tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/delivery.rs) cover these
 transitions, atomic failures and IRQ wiring. Direct `present_cd_data` retains
 its strict no-replacement contract. This serialized path does not implement
 multiple pending sectors, buffer overruns or asynchronous retry timing.
@@ -2957,7 +2956,7 @@ external buffer-selection evidence is retained in
 
 ## Rust CD/XA sample processing
 
-[The CD audio component](../../../tools/rust/bof3-audio/src/machine/cd/audio.rs)
+[The CD audio component](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/audio.rs)
 connects selected XA sectors to stereo 44.1 kHz frames through the existing
 explicit decoder arithmetic and retained filter history. It supports mono/stereo
 and 4/8-bit sectors at both encoded rates, with no implicit channel switch, EOF
@@ -3002,20 +3001,20 @@ same post-clamp coefficient; its selected-sector path bypasses interpolation.
 The CD host register owner above decodes the bank and offset writes;
 drive-command execution, sector scheduling and FIFO/audio lifecycle remain open.
 
-[CD processing checks](../../../tools/rust/bof3-audio/tests/machine/cd/audio.rs) compare
+[CD processing checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/audio.rs) compare
 three signed resampling vectors against a separate integer calculation, preserve
 sample-by-sample versus whole-buffer equivalence, exercise all eight coding
 combinations, and cover gain staging, mono, swap, mute, saturation and failures.
 A bounded original VOICE prefix provides 16 selected sectors and 75,264 output
 frames at coding `0x00`; this is not complete stream/cue playback evidence.
-[SPU integration](../../../tools/rust/bof3-audio/tests/machine/spu/output.rs) confirms
+[SPU integration](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/output.rs) confirms
 that drive-routed XA reaches capture before SPU CD gain and final main gain.
 Actual game seek/filter/mute state, timed delivery, buffer underflow/overflow,
 de-emphasis and independent hardware audio remain required.
 
 ## Rust XA audio queue and SPU consumption
 
-[The XA queue](../../../tools/rust/bof3-audio/src/machine/cd/queue.rs) connects
+[The XA queue](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/queue.rs) connects
 sector decoding/resampling to frame consumption. `Model::EmulatorReference`
 uses the native stream-1 ring predicate: queued plus incoming frames must be
 less than 16,384. A batch that cannot fit returns `Admission::Pending` without
@@ -3087,7 +3086,7 @@ use the same 33,868,800 Hz domain. Callback-output consumption remains separate
 from the capture ring below.
 
 Native-reference CD capture uses a separate
-[16,384-frame ring](../../../tools/rust/bof3-audio/src/machine/cd/queue/capture.rs).
+[16,384-frame ring](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/queue/capture.rs).
 Unmuted XA/CDDA frames enter it after drive gain, before callback-output admission
 or waiting. Callback consumption and timeout drops do not consume or discard
 capture data. Both ring indices wrap modulo 16,384; equal indices mean empty,
@@ -3097,7 +3096,7 @@ strictly below `33_868_800 * 4 / 75`. Otherwise it supplies zero. Cycle zero is
 the inactive timestamp sentinel. `consume_capture` commits a buffered frame after
 successful output. `Queue::reset` clears this feed ring and timestamp.
 
-[The output clock](../../../tools/rust/bof3-audio/src/machine/clock.rs)
+[The output clock](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/clock.rs)
 consumes configured CD audio at each 768-CPU-tick sample boundary, including when
 advanced by `Execution`. It uses the same capture, routing and gain path as
 `step_spu_cd_output`. An absent or empty callback-output source supplies zero; external input
@@ -3119,7 +3118,7 @@ retains its per-frame guest-cycle schedule. Matching guest write intervals does
 not establish native key admission or PCM timing; worker admission requires
 separate validation.
 
-[Queue checks](../../../tools/rust/bof3-audio/tests/machine/cd/queue.rs)
+[Queue checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/queue.rs)
 exercise strict whole-batch capacity, pending retry and timeout, advanced histories
 after timeout, rollback on errors, mute before admission, buffered volume changes,
 capture staging, empty output and failed SPU consumption. A raw-disc check feeds
@@ -3267,10 +3266,10 @@ A bounded native guest comparison qualifies response bytes, phase positions,
 SeekP adjustment and cached-header validity under supplied cycles. It does not
 establish automatic drive scheduling, broader command overlap or natural startup.
 
-[Lifecycle checks](../../../tools/rust/bof3-audio/tests/machine/cd/lifecycle.rs) cover
+[Lifecycle checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/lifecycle.rs) cover
 fresh context, preserved buffers, invalid/DMA-active failures, independent mute
 sources and restarted-Read predictor resets. The
-[original scheduler fixture](../../../tools/rust/bof3-audio/tests/reference/transport/loops.rs)
+[original scheduler fixture](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/loops.rs)
 applies the same command effects. Its cue restart retains previously queued
 output and selected data. Located ReadS resets predictors once, and the new
 channel decodes through the retained interpolation state. Output agrees with
@@ -3305,7 +3304,7 @@ submissions. EOF has no queue-level binding effect. Malformed or unsupported
 selected input rejects without queue mutation. The first successful decode latches
 the format as described below. Full reset establishes a fresh decoder/filter context.
 
-[Selection checks](../../../tools/rust/bof3-audio/tests/machine/cd/selection.rs) cover
+[Selection checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/selection.rs) cover
 filter routing, EOF/EOR, matching channel 255 rejection, retained histories and
 output, invalid data and published-model emphasis rejection. The original media
 check explicitly filters file 1/channel 0 across the full VOICE extent and compares
@@ -3343,14 +3342,14 @@ An actual format change after reset requires `EmulatorReference`; the separate
 `Published37800` resampler rejects it. A later ignored coding byte cannot trigger
 that rejection.
 
-[Three coding checks](../../../tools/rust/bof3-audio/tests/xa/coding.rs) compare
+[Three coding checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/coding.rs) compare
 192 vectors, all 64 first/later format pairs with queued, muted and dropped output,
 followed by another sector. Timeout cases prefill with the first format and
 consume enough output to leave 16,383 frames after the tested first batch. The
 second batch stays pending until explicit `WaitOutcome::TimedOut`. The
-[independent integer model](../../../tools/rust/bof3-audio/tests/reference/xa.rs)
+[independent integer model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/reference/xa.rs)
 generates counts and full PCM hashes for the retained
-[fixture](../../../tools/rust/bof3-audio/tests/reference/xa_transitions.json).
+[fixture](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/reference/xa_transitions.json).
 It shares numeric FIR coefficients, with separately checked fixed-format vectors.
 The checks also cover malformed-input rollback, initial coding rejection,
 ignored later fields, reset model boundaries and selected-identity changes.
@@ -3390,11 +3389,11 @@ the selected engine and its evidence limits.
 | Owner | Contract |
 | --- | --- |
 | [Guest driver](../../../tools/rust/bof3-audio/driver/README.md) | Relocated game audio routines, required constants and bounded kernel services |
-| [Machine](../../../tools/rust/bof3-audio/src/machine/) | R3000 execution, memory, interrupts, timers, SPU, DMA and CD devices |
-| [Audio orchestration](../../../tools/rust/bof3-audio/src/machine/audio/) | Bank transfer, music preparation, effects and cue calls |
-| [PSX rendering](../../../tools/rust/bof3-audio/src/render/psx.rs) | Owned music and effects execution, duration, controls and output collection |
-| [XA rendering](../../../tools/rust/bof3-audio/src/render/xa.rs) | Owned selector and CD/XA playback through the shared machine |
-| [PC rendering](../../../tools/rust/bof3-audio/src/render/pc/) | Supported archive and interchange rendering with explicit translation limits |
+| [Machine](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/) | R3000 execution, memory, interrupts, timers, SPU, DMA and CD devices |
+| [Audio orchestration](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/audio/) | Bank transfer, music preparation, effects and cue calls |
+| [PSX rendering](../../../tools/rust/bof3-audio/crates/bof3-audio/src/render/psx.rs) | Owned music and effects execution, duration, controls and output collection |
+| [XA rendering](../../../tools/rust/bof3-audio/crates/bof3-audio/src/render/xa.rs) | Owned selector and CD/XA playback through the shared machine |
+| [PC rendering](../../../tools/rust/bof3-audio/crates/bof3-audio/src/render/pc/) | Supported archive and interchange rendering with explicit translation limits |
 
 Production operations use the owned driver without opening an original game
 executable or BIOS. Development reference providers retain those inputs for
@@ -3403,18 +3402,18 @@ explicitly.
 
 ### Hardware coverage
 
-The [SPU model](../../../tools/rust/bof3-audio/src/machine/spu/) owns 24 voices,
+The [SPU model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/) owns 24 voices,
 512 KiB sound RAM, live ADPCM decoding, interpolation, ADSR, volume sweeps, noise,
 pitch modulation and half-rate reverb. Transfer, DMA and IRQ models preserve
 register and sound-RAM behavior separately from synthesis. The
-[CD model](../../../tools/rust/bof3-audio/src/machine/cd/) owns command delivery,
+[CD model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/) owns command delivery,
 sectors, XA filtering and queued audio mixed through the SPU.
 
 The functional output clock advances a sample every 768 CPU ticks. Production
 playback selects the cooperative native-reference context before the first guest
 instruction. It preserves producer and consumer queue state across guest calls;
 its explicit scheduling contract is documented in the
-[audio tool guide](../../../tools/rust/bof3-audio/README.md#development-native-audio-scheduling).
+[audio tool guide](../../../tools/rust/bof3-audio/README.md#psx-playback-timing).
 
 Bounded comparisons cover cold music, repeated SFX and combined vocal/XA
 playback against the emulator fork. They do not establish arbitrary incoming
@@ -3458,7 +3457,7 @@ used.
 
 ### Rust sample decoding and loop export limits
 
-[The Rust `History` decoder](../../../tools/rust/bof3-audio/src/codec/adpcm/mod.rs) decodes complete
+[The Rust `History` decoder](../../../tools/rust/bof3-audio/crates/bof3-audio/src/codec/adpcm/mod.rs) decodes complete
 16-byte SPU ADPCM blocks to 28 signed PCM frames, carrying clipped predictor
 history between blocks. Standalone sample inspection starts with zero history
 and includes the first end block's PCM. Bytes after that block remain opaque
@@ -3480,13 +3479,13 @@ jump, consistent with the [SPU loop flags](https://psx-spx.consoledev.net/soundp
 The decoder reports whether re-decoding the loop with carried history reproduces
 the first-pass PCM. This check does not model Gaussian interpolation or ADSR.
 
-[Synthetic checks](../../../tools/rust/bof3-audio/tests/codec/adpcm/decoder.rs) cover all five
+[Synthetic checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/codec/adpcm/decoder.rs) cover all five
 predictors and shifts 0–12, signed nibble order, clipping/history, malformed
 headers, loop markers and opaque tails. An installed FFmpeg 6.1.1 independently
 decodes the unfiltered synthetic VAG fixture identically; it is a development
 check, not a production dependency or a general SPU fidelity oracle.
 
-[Corpus checks](../../../tools/rust/bof3-audio/tests/codec/adpcm/corpus.rs) agree with
+[Corpus checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/codec/adpcm/corpus.rs) agree with
 independent Python TOC/sample-table traversal and integer decoding for all
 8,385 sample slots (1,180 unique encoded allocations). There are 55 empty slots,
 7,392 end/mute samples and 938 looped samples, totaling 138,296,704 decoded
@@ -3499,7 +3498,7 @@ This validates decoding and sample structure, not full PSX rendering.
 
 ### Rust edited-sample PSX ADPCM encoding
 
-[The encoder](../../../tools/rust/bof3-audio/src/codec/adpcm/encoder.rs) accepts mono
+[The encoder](../../../tools/rust/bof3-audio/crates/bof3-audio/src/codec/adpcm/encoder.rs) accepts mono
 PCM16 and produces complete 16-byte blocks of 28 frames. It searches all five
 supported predictors and shifts 0–12 per block, using greedy nearest reconstructed
 samples and selecting the least squared block error. This is deterministic, not
@@ -3530,7 +3529,7 @@ unused allocation bytes: archive reconstruction must retain unrelated padding,
 prefixes and opaque tails according to its edit policy. Unchanged assets must
 reuse their original encoding, not pass through this lossy encoder.
 
-[Eight checks](../../../tools/rust/bof3-audio/tests/codec/adpcm/encoder.rs) include six
+[Eight checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/codec/adpcm/encoder.rs) include six
 default tests for exact endpoints/silence, deterministic filtered encoding,
 independently recomputed error metrics, alignment/capacity rejection, explicit
 padding, full-scale discontinuities and eight further loop traversals. Two opt-in
@@ -3558,7 +3557,7 @@ remain unfinished. This codec alone does not enable the `pack` command.
 
 ### Rust WAV interchange
 
-[The WAV reader/writer](../../../tools/rust/bof3-audio/src/interchange/wave.rs) supports
+[The WAV reader/writer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/interchange/wave.rs) supports
 little-endian mono/stereo PCM16 with explicit sample rates. It validates RIFF
 and chunk lengths, byte rates, frame alignment, duplicate structural chunks,
 sampler sizes and frame bounds. RF64, RIFX, segmented `wavl`, non-PCM16 encodings
@@ -3580,7 +3579,7 @@ the format rate changes. Multiple, alternating, backward, fractional and finite
 loops remain inspectable; requesting normal SPU loop semantics rejects them.
 Opaque metadata preservation does not establish a game mapping for those fields.
 
-[WAV checks](../../../tools/rust/bof3-audio/tests/interchange/wave.rs) cover exact unchanged
+[WAV checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/interchange/wave.rs) cover exact unchanged
 WAV bytes, edited PCM/rates/counts, inclusive endpoints, malformed inputs and
 unsupported loops. An independent FFmpeg consumer reads the synthetic stereo
 PCM fixture with sampler/opaque chunks. The sample corpus test also serializes
@@ -3592,11 +3591,11 @@ now records those differences; edited archive reconstruction remains unimplement
 
 ### Rust bank extraction and preservation XML
 
-[Bank extraction](../../../tools/rust/bof3-audio/src/bank/extraction.rs) is available as:
+[Bank extraction](../../../tools/rust/bof3-audio/crates/bof3-audio/src/bank/extraction.rs) is available as:
 
 ```sh
 bof3-audio extract --mode audio --kind bank --archive FILE.EMI \
-  --driver DIRECTORY --output NEW_DIR [--id ID] [--type sfx] [--reference-rate HZ] [--json]
+  --output NEW_DIR [--id ID] [--type sfx] [--reference-rate HZ] [--json]
 ```
 
 Use repeated `--archive` arguments or `--disc-root` for direct media input.
@@ -3655,8 +3654,8 @@ These rules follow the W3C XML 1.0
 [character range](https://www.w3.org/TR/xml/#charsets) and
 [attribute normalization](https://www.w3.org/TR/xml/#AVNormalize) requirements.
 
-[Extraction tests](../../../tools/rust/bof3-audio/tests/bank/extraction.rs) and a
-[development-only Rust consumer](../../../tools/rust/bof3-audio/tests/bank/consumer.rs)
+[Extraction tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/bank/extraction.rs) and a
+[development-only Rust consumer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/bank/consumer.rs)
 verify XML/RIFF independently, including all 1,020 banks and 8,385 samples.
 Every embedded archive equals its input; WAV PCM and loop metadata reproduce
 the independent corpus reference (138,296,704 frames, 790 approximate loops).
@@ -3666,7 +3665,7 @@ not archive packing or PSX rendering fidelity; bank packing is checked separatel
 
 ### Rust extraction manifest reader
 
-[The manifest reader](../../../tools/rust/bof3-audio/src/document/manifest.rs) uses
+[The manifest reader](../../../tools/rust/bof3-audio/crates/bof3-audio/src/document/manifest.rs) uses
 `roxmltree = 0.21.1`, explicitly authorized by the user's XML-crate approval on
 2026-09-24. Its published source is pure Rust with no build script; the only
 dependency is the already-locked `memchr 2.8.3`. The crate declares Rust 1.60 and
@@ -3704,10 +3703,10 @@ Canonical path checks reject absolute paths and symlink escapes. Parent-relative
 links are allowed when their resolved target stays within the extraction root,
 as required by XA asset-to-source references.
 
-[Six parser checks](../../../tools/rust/bof3-audio/tests/document/manifest.rs) cover
+[Six parser checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/document/manifest.rs) cover
 normalization, Unicode, malformed/ambiguous input, declarations, limits, source
 hashes, scalar conflicts and path confinement. Two
-[extraction integration checks](../../../tools/rust/bof3-audio/tests/document/extraction.rs)
+[extraction integration checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/document/extraction.rs)
 read real writer output: synthetic multiplexed XA with escaped source names and
 relative snapshot links, and a fresh original BGM000 export with 21 samples /
 408,212 frames. Embedded EMI bytes, program/tone/sample scalar metadata, WAV
@@ -3720,18 +3719,18 @@ packing still requires schema-specific edit decisions and reconstruction.
 
 ### Rust bank packing
 
-[`pack`](../../../tools/rust/bof3-audio/src/packing.rs) accepts one bank folder or
+[`pack`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/packing.rs) accepts one bank folder or
 an extraction root:
 
 ```sh
 bof3-audio pack --mode audio --input EXTRACTED_FOLDER \
-  --driver DIRECTORY --output NEW_DIRECTORY --json
+  --output NEW_DIRECTORY --json
 ```
 
 The validated owned driver supplies the source profile, relocated slot layouts
 and song associations. The catalog is reconstructed from XML preservation bytes,
 so packing does not need the original EMI files.
-[Bank schema validation](../../../tools/rust/bof3-audio/src/bank/manifest.rs)
+[Bank schema validation](../../../tools/rust/bof3-audio/crates/bof3-audio/src/bank/manifest.rs)
 checks identities, header/body selection, programs, tones, diagnostics, loader
 layouts, auxiliary/song links and export context against that catalog. Unknown,
 missing, duplicate or conflicting fields fail explicitly. Cue lists use the same
@@ -3740,7 +3739,7 @@ depend on other archives. Numeric spelling and collection order may vary without
 changing their meaning. XML metadata is preservation evidence; edits to programs, tuning and allocation tables are not
 supported. Older manifests missing required fields must be re-extracted.
 
-[`sample_pack`](../../../tools/rust/bof3-audio/src/bank/packing.rs) validates each
+[`sample_pack`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/bank/packing.rs) validates each
 sample's original hashes, frame/allocation counts, termination and loop evidence,
 then reads its confined relative WAV path. Edit detection compares parsed PCM
 and forward `smpl` loop ranges with a fresh decode of preserved ADPCM. Unchanged
@@ -3774,8 +3773,8 @@ single-writer publication limits still apply.
 Published files use `archives/<SHA-256-of-source-identity>.EMI`; historical source
 paths never become output paths. `pack.json` (`bof3.audio-pack-report/v1`) maps
 identities to files and separates byte equality, changed entries, sample encoding
-loss and limitations. [Sample tests](../../../tools/rust/bof3-audio/tests/bank/packing.rs)
-and [packing tests](../../../tools/rust/bof3-audio/tests/packing.rs) cover unchanged
+loss and limitations. [Sample tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/bank/packing.rs)
+and [packing tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/packing.rs) cover unchanged
 and edited samples, loops, capacity/metadata failures, standalone/root use,
 missing original inputs, combined bank edits, preservation conflicts and CLI
 publication. The opt-in whole-corpus check uses `BOF3_AUDIO_CORPUS` and
@@ -3804,19 +3803,15 @@ XA manifests use the separate path below.
 
 ### Rust XA manifest packing
 
-[`xa_pack`](../../../tools/rust/bof3-audio/src/xa/packing.rs) is selected by
-`pack --mode audio --input EXTRACTION_ROOT --output NEW_DIRECTORY [--driver
-DIRECTORY] [--xa-padding reject|zero] [--json]` when `audio.xml` names
+[`xa_pack`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/packing.rs) is selected by
+`pack --mode audio --input EXTRACTION_ROOT --output NEW_DIRECTORY [--xa-padding reject|zero] [--json]` when `audio.xml` names
 `xa_stream`, `xa_cue` or `xa_views`. The root must
 retain its source snapshots; an isolated asset folder without that root is not a
-self-contained input. The owned driver is required for cue/mixed roots and any
-recorded runtime metadata. Mixed roots require continuous selected-stream history
-for every view. Stream roots exported without runtime metadata can pack without
-a driver. Original STR paths need not exist.
+self-contained input. The embedded driver supplies cue and runtime mappings. Mixed roots require continuous selected-stream history for every view. Original STR paths need not exist.
 
 Source manifests validate complete preserved bytes, hashes, extent status and
 sector counts. Known truncated extents fail; unrecognized extents remain explicitly
-unverified. [Asset validation](../../../tools/rust/bof3-audio/src/xa/manifest.rs)
+unverified. [Asset validation](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/manifest.rs)
 reconstructs physical identities from preserved media, checks profile-backed cue
 placement and BCD fields, and validates file/channel/coding, decoder arithmetic,
 source-derived initial histories under the selected zero/continuous policy,
@@ -3844,7 +3839,7 @@ Existing per-sector loss covers the complete encoded sector, including padding.
 Assets that need no padding retain a null `padding` record and remain eligible
 for unchanged-byte reuse.
 
-[`xa_selection`](../../../tools/rust/bof3-audio/src/xa/selection.rs) encodes
+[`xa_selection`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/xa/selection.rs) encodes
 selected sectors without repeatedly rebuilding a whole STR for every cue. A
 selection must be one ordered contiguous slice of its multiplexed stream.
 Unchanged sectors reuse original bytes. Changed partial selections must have the
@@ -3869,9 +3864,9 @@ Output files are `streams/<SHA-256-of-source-identity>.STR`. `pack.json` uses
 per-asset encoding/error evidence and remaining limitations. The same existing
 single-writer publication limits as bank packing apply.
 
-[Selection tests](../../../tools/rust/bof3-audio/tests/xa/selection.rs) cover
+[Selection tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/selection.rs) cover
 entry/exit history rejection, accepted partial edits and unchanged cue reuse.
-[Packing tests](../../../tools/rust/bof3-audio/tests/xa/packing.rs) cover all eight
+[Packing tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/xa/packing.rs) cover all eight
 supported rate/channel/depth combinations, missing original files, interleaving
 and opaque-sector preservation, malformed metadata, capacity failures, CLI dispatch
 and failed-publication cleanup. On 2026-09-24 the original disc/executable corpus
@@ -3983,7 +3978,7 @@ PMON modulates voice `n` from voice `n-1`; voice 0 cannot be modulated. NON
 replaces ADPCM with a shared hardware noise source, so `VxPitch` does not set
 noise frequency. Reverb is a half-rate SPU-RAM feedback pipeline with per-voice
 send bits and master enable/output controls. The Rust
-[SPU model](../../../tools/rust/bof3-audio/src/machine/spu/) implements the shared
+[SPU model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/) implements the shared
 noise source, modulation from the preceding voice, per-voice sends and half-rate
 reverb feedback during synthesis.
 
@@ -4048,8 +4043,8 @@ its first call reaches the BIOS B0/0x4C memory-card routine. The map is unchange
 The Rust bootstrap probe executes original game/libsnd instructions and modeled
 kernel services; it currently stops at unsupported BIOS CD-ROM removal `A0:72`
 after 4,550 integer instructions. It does not skip this service or claim playback.
-See the [Rust profile](../../../tools/rust/bof3-audio/src/machine/image/profile.rs) and
-[runtime checks](../../../tools/rust/bof3-audio/tests/reference/execution.rs) for this bounded
+See the [Rust profile](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/image/profile.rs) and
+[runtime checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/execution.rs) for this bounded
 probe. Independent sound-state, timing and PCM acceptance, complete driver closure
 and standalone initialization remain open.
 
@@ -4062,7 +4057,7 @@ returns through `0x80168604`. These addresses belong to `exe/slus_004_22` and
 the exact profile identified above. Bounded Rizin 1.0.0 inspection and execution
 use unchanged original instructions; no symbol-table names were promoted.
 
-The [initializer check](../../../tools/rust/bof3-audio/tests/machine/spu/bootstrap.rs)
+The [initializer check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/bootstrap.rs)
 starts at this low-level entry in an explicit zeroed device context. Argument
 zero uploads the sixteen-byte dummy block at `0x80183AF0` (file `0xEDAF0`) to
 SPU byte address `0x1000`, sets all 24 voices to zero gain/ADSR parameter registers, pitch `0x3FFF`
@@ -4096,8 +4091,8 @@ bit-14 mute timing and independent trace/audio acceptance remain required.
 
 ### Rust system control and critical sections
 
-[COP0 state](../../../tools/rust/bof3-audio/src/machine/cpu/cop0.rs) and the
-[CPU](../../../tools/rust/bof3-audio/src/machine/cpu/mod.rs) now implement status/cause
+[COP0 state](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cpu/cop0.rs) and the
+[CPU](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cpu/mod.rs) now implement status/cause
 transfers, delayed MFC0 loads and RFE. Explicit exception delivery records EPC,
 branch-delay/direction, target and bad-address information, and shifts the status
 stack. The scheduler can supply an external interrupt line at an instruction
@@ -4105,7 +4100,7 @@ boundary; mask/current-enable checks decide delivery. This API does not advance
 device time or establish interrupt latency. New CPUs start with zero status for
 bounded loaded-program execution, not a claimed hardware-reset/BIOS-boot state.
 
-The [kernel](../../../tools/rust/bof3-audio/src/machine/kernel/mod.rs) handles BIOS
+The [kernel](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/mod.rs) handles BIOS
 critical-section syscalls 1 and 2 through those transitions. Entry returns the
 prior enable state; exit preserves the return-value register. The original US
 wrappers at `exe/slus_004_22@0x8017EE0C` and `0x8017EE1C` (full EXE offsets
@@ -4121,7 +4116,7 @@ returns the old word. It uses the active functional or configured guest RAM
 allocation. Startup must establish the required flag state separately
 from these service-return semantics.
 
-[Checks](../../../tools/rust/bof3-audio/tests/machine/cpu/cop0.rs) also cover transfer delay,
+[Checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cpu/cop0.rs) also cover transfer delay,
 cause write masks, taken/untaken delay-slot exceptions, RFE in a return jump's
 delay slot, address errors, hardware/software interrupt masks and ROM-vector
 selection. Cache-isolated/user execution, unsupported COP0 registers/commands,
@@ -4151,7 +4146,7 @@ symbols and a `kernel.json` manifest. The `bof3.audio-driver/v1` manifest names
 the `mips1-le-o32` ABI and SHA-256 hashes of the binary and symbol bytes.
 The production PSX music renderer consumes this component. The source package
 includes the authored inputs and [portable build instructions](../../../tools/rust/bof3-audio/driver/README.md).
-Other production operations and complete vocal closure still require migration.
+The standalone Make target exports files for inspection. Cargo builds the embedded copy in its target directory.
 
 Load `audio_kernel_image..audio_kernel_image_end` at its linked address, then call
 `audio_kernel_initialize` on an eight-byte-aligned RAM stack with interrupts
@@ -4201,7 +4196,7 @@ This service allocation
 does not initialize game audio state, admit device timing, or establish complete
 standalone startup.
 
-[`Execution::with_kernel`](../../../tools/rust/bof3-audio/src/machine/execution.rs)
+[`Execution::with_kernel`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/execution.rs)
 owns a prepared Kernel and its exception environment. It admits IRQs and syscalls
 through that owner, prepares before selecting a service or instruction, rereads
 PC before stopping, and completes guards before advancing devices. Instructions
@@ -4959,14 +4954,7 @@ every counter. Reset writes only the count halfword. These leaves preserve the
 device write order; callback registration and elapsed timer timing are separate
 requirements.
 
-The [`bank`](../../../tools/rust/bof3-audio/examples/bank.rs)
-development example consumes the linked component directly:
-
-```text
-bank DRIVER_DIRECTORY US_EXE BGM_EMI [SEQUENCE TICKS [WAV]]
-```
-
-The maintained [driver loader](../../../tools/rust/bof3-audio/src/machine/driver.rs)
+The maintained [driver loader](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/driver.rs)
 checks the manifest hashes, allocation bounds, stack alignment and required
 service symbols before returning a machine. It starts the CPU at `0xBFC00000`
 with zeroed RAM and the immutable owned 512 KiB ROM from `Image::reset_rom`.
@@ -5034,7 +5022,7 @@ comparison. Production still stages archives and enters routines from the host.
 Original-game loading and timing, XA playback and wider bank histories remain
 unverified.
 
-The PSX CLI requires `--driver DIRECTORY` and rejects reference-only options.
+The PSX CLI runs the embedded guest and rejects reference-only options.
 `machine::reference` retains explicit original EXE/BIOS preparation and rendering
 for development comparisons and the current compiled player. Its music renderer
 starts the functional output clock before sound initialization with the explicit
@@ -5046,7 +5034,7 @@ operations and independent timing/PCM acceptance remain incomplete.
 ### Owned cold-bank effects rendering
 
 The PSX `render --mode sfx` path runs one SDK note or local game cue through the
-owned driver. It requires `--archive`, `--driver`, `--header-entry`,
+owned driver. It requires `--archive`, `--header-entry`,
 `--body-entry`, `--history cold`, a positive `--duration` and a new `--output`
 directory. `--layout 0|1|2` selects a layout with the existing bank-capacity
 checks. Output is stereo at 44,100 Hz. `--tail` defaults to two seconds and
@@ -5082,7 +5070,7 @@ in SFX mode. Native timing and independent PCM agreement remain open.
 ### Owned cold XA rendering
 
 `render --mode xa --engine psx` executes an original packed US cue ID through the
-owned driver, without an original executable or BIOS. It requires `--driver`,
+owned driver, without an original executable or BIOS. It requires
 `--track`, `--toc`, `--cue`, `--history cold` and a new `--output` directory.
 Cue IDs accept decimal or `0x` hexadecimal. Output is stereo at 44,100 Hz.
 Cold playback starts with zero XA predictor history; incoming and repeated
@@ -5153,7 +5141,7 @@ and hardware fidelity remain outside this path.
 
 ### Rust BIOS event state
 
-[Event operations](../../../tools/rust/bof3-audio/src/machine/kernel/event/mod.rs) use the
+[Event operations](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/event/mod.rs) use the
 guest EvCB descriptor at RAM `0x120` (base pointer) and `0x124` (byte size).
 Each `0x1C`-byte record retains class, status, spec, mode, handler and two opaque
 words. No host-only event registry or assumed BIOS allocation is installed.
@@ -5178,7 +5166,7 @@ The developer probe reports a pending wait instead of spinning or claiming
 completion. BIOS race timing and general thread/interrupt scheduling are not
 modeled by this state transition API.
 
-[Checks](../../../tools/rust/bof3-audio/tests/machine/kernel/event/mod.rs) cover RAM layout,
+[Checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/kernel/event/mod.rs) cover RAM layout,
 capacity/reuse, opaque fields, handle aliases, exact delivery matching,
 readiness consumption, waiting, relocation, malformed inputs and callback yielding.
 Original `exe/slus_004_22` wrappers execute in a synthetic table context:
@@ -5197,7 +5185,7 @@ below.
 
 ### Rust BIOS event callbacks
 
-[Delivery continuations](../../../tools/rust/bof3-audio/src/machine/kernel/event/calls.rs)
+[Delivery continuations](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/event/calls.rs)
 yield each matching callback to the normal guest CPU loop. Delivery captures the
 table range, class and spec, but reads later records after each handler returns.
 A handler can therefore enable or close a later record before it is examined.
@@ -5252,7 +5240,7 @@ does both and reports pending continuations. The bounded exception dispatcher
 below permits explicit `B0:17` unwinding of callbacks created within that exception.
 Other nonlocal callback completion and timed event scheduling remain unsupported.
 
-[Callback checks](../../../tools/rust/bof3-audio/tests/machine/kernel/event/calls.rs) cover
+[Callback checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/kernel/event/calls.rs) cover
 live later-record changes, descriptor rebinding, nested delivery, callback waits,
 stack home-area isolation, invalid handlers, ABI violations, nesting limits and
 guest faults. The optional original-executable check runs US `0x80161DC8` and its
@@ -5263,7 +5251,7 @@ reference evidence. Full runtime fidelity remains an acceptance gate.
 
 ### Rust BIOS exception-chain registration
 
-[ExCB operations](../../../tools/rust/bof3-audio/src/machine/kernel/exception/chains.rs)
+[ExCB operations](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/exception/chains.rs)
 read the guest descriptor at `0x100`/`0x104` and require four eight-byte priority
 records. C0 service `02` inserts a sixteen-byte node at the selected head and
 returns zero; service `03` removes the exact matching pointer from any chain
@@ -5316,7 +5304,7 @@ owned implementation details. Original BIOS allocation/content, complete
 standalone startup and the full reproducible driver build remain separate
 obligations.
 
-Four default [checks](../../../tools/rust/bof3-audio/tests/machine/kernel/exception/chains.rs)
+Four default [checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/kernel/exception/chains.rs)
 cover all priorities, alias identity, opaque state, rebinding, malformed graphs
 and bounded traversal. The optional US check executes original wrappers at
 `exe/slus_004_22@0x8017F39C` / `0x8017F3AC` (full EXE `0xE939C` / `0xE93AC`),
@@ -5328,7 +5316,7 @@ BIOS initial state, exception dispatch, CD removal, interrupt timing or audio.
 
 ### Rust BIOS thread exception contexts
 
-[Thread contexts](../../../tools/rust/bof3-audio/src/machine/kernel/thread.rs)
+[Thread contexts](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/thread.rs)
 resolve the guest PCB descriptor at RAM `0x108`/`0x10C`, then its current-thread
 pointer into the TCB allocation described at `0x110`/`0x114`. Each TCB occupies
 `0xC0` bytes. Missing descriptors, overlapping metadata, invalid aliases/ranges,
@@ -5356,7 +5344,7 @@ exception dispatch, explicit `B0:17` can discard its owned continuations after
 successful restoration, as described below. General nested exception handling
 and thread scheduling remain open.
 
-[Checks](../../../tools/rust/bof3-audio/tests/machine/kernel/thread.rs) cover register and
+[Checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/kernel/thread.rs) cover register and
 opaque-state preservation, live aliases/descriptor rebinding, saved-state edits,
 branch restart, pending loads, malformed contexts, read-fault atomicity, COP2
 rejection and outstanding-continuation guards. The original US wrapper at
@@ -5370,9 +5358,9 @@ explicit event and chain state, as described above.
 
 ### Rust BIOS priority-chain execution
 
-[`Kernel::begin_exception`](../../../tools/rust/bof3-audio/src/machine/kernel/mod.rs)
+[`Kernel::begin_exception`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/mod.rs)
 captures the current guest thread after architectural exception entry, then
-[dispatches](../../../tools/rust/bof3-audio/src/machine/kernel/exception/calls.rs) the four
+[dispatches](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/kernel/exception/calls.rs) the four
 ExCB priorities in order. The caller supplies an aligned RAM stack, GP and an
 explicit missing-hook policy. Functional handlers get a sixteen-byte O32
 argument home area and return through reserved trap `0xBFC00104`. Handlers run
@@ -5605,7 +5593,7 @@ exception dispatch. Guest `B0:17` may end the chain early and discard callbacks
 or waits created within it, only after successful TCB restoration. Failed
 restoration retains them. Nested exceptions/syscalls remain unsupported.
 
-Five default [tests](../../../tools/rust/bof3-audio/tests/machine/kernel/exception/calls.rs)
+Five default [tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/kernel/exception/calls.rs)
 cover ordering, conditional calls, live link/table changes, hook exit, normal
 event callback return, explicit early return, failed restoration, malformed
 graphs, bounds, ABI errors and guest faults. The optional US check executes
@@ -5625,7 +5613,7 @@ BIOS tables or automatically dispatch interrupts.
 
 ### Original SDK CD interrupt hook integration
 
-The [XA scheduler fixture](../../../tools/rust/bof3-audio/tests/reference/transport/loops.rs)
+The [XA scheduler fixture](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/loops.rs)
 now also exercises COP0 interrupt entry and the existing BIOS context bridge,
 with the original SDK hook dispatching CD callbacks. Target is verified US
 `exe/slus_004_22`; full EXE offsets are runtime address minus `0x80096000`.
@@ -5669,30 +5657,24 @@ boot-state evidence gap remain explicit.
 
 ### Rust BIOS ROM execution probe
 
-[Firmware storage](../../../tools/rust/bof3-audio/src/machine/image/firmware.rs) accepts
+[Firmware storage](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/image/firmware.rs) accepts
 exactly 512 KiB, preserves every byte and records SHA-256. The interconnect can
 attach one immutable image at the physical/cached/uncached BIOS windows. Byte,
 halfword and word reads require alignment and bounds. Missing ROM, replacement,
 ordinary/masked ROM stores, unsupported aliases and image sizes reject explicitly;
 store rejection is a modeling limit, not a claim that hardware raises that fault.
-[`Ram::from_bytes`](../../../tools/rust/bof3-audio/src/machine/bus.rs) separately
+[`Ram::from_bytes`](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/bus.rs) separately
 accepts exactly 2 MiB. Constructing the bus from RAM leaves devices at model
 defaults and does not restore an emulator save-state.
 
-The bounded developer [firmware](../../../tools/rust/bof3-audio/examples/firmware.rs)
+The [firmware execution path](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/image/firmware.rs)
 executes every instruction through the CPU, including RAM BIOS vectors and ROM
 addresses reserved as traps by the separate HLE kernel. It does not call that
 kernel. Syscalls enter the architectural exception vector and execute supplied
 guest handler instructions; other unsupported execution stops with fault context.
-The caller must choose ROM execution or HLE dispatch explicitly, never intercept
-real ROM addresses as HLE continuation traps.
+Select ROM execution or HLE dispatch explicitly. Keep HLE continuation traps out of ROM execution.
 
-```sh
-cargo run --locked --manifest-path tools/rust/bof3-audio/Cargo.toml \
-  --example firmware -- /local/BIOS.bin /local/context.json
-```
-
-The context is strict JSON with schema `bof3.bios-probe-context/v1` and fields:
+The historical probe used strict JSON with schema `bof3.bios-probe-context/v1` and fields:
 
 | Field | Meaning |
 | --- | --- |
@@ -5712,7 +5694,7 @@ CPU state, final RAM hash and the last sixteen transitions. BIOS revision,
 clocks, hardware reset and audio fidelity remain unverified. Reaching `stop_pc`
 is only the selected execution boundary, never automatic runtime acceptance.
 
-Four [tests](../../../tools/rust/bof3-audio/tests/machine/image/firmware.rs) cover byte identity,
+Four [tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/image/firmware.rs) cover byte identity,
 mapping/bounds, immutable attachment, raw RAM/device separation, RAM-vector ROM
 calls, and syscall/RFE execution from the ROM exception vector. Eight additional
 probe checks cover successful calls, HLE-trap-address collisions, syscall entry,
@@ -5732,10 +5714,10 @@ contents. See the [service contract](#rust-bios-exception-chain-registration) an
 
 ### Independent BIOS handoff and sound initialization comparison
 
-The original-ROM [bootstrap](../../../tools/rust/bof3-audio/src/machine/boot.rs)
+The original-ROM [bootstrap](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/boot.rs)
 executes the supported US BIOS and loads the EXE at `exe/slus_004_22@0x8014AA0C`
 before its first instruction. The offline
-[capture reader](../../../tools/rust/bof3-audio/tests/reference/runtime.rs) checks
+[capture reader](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/reference/runtime.rs) checks
 ROM, EXE, script and capture hashes and the selected
 [PCSX-Redux Agentic](../../../third_party/pcsx-redux-agentic/) revision.
 
@@ -5749,7 +5731,7 @@ the interpreter's branch-delay boundary. An attached
 branch boundaries for FIFO service. These are reference-emulator costs,
 not physical CPU timing.
 
-The bounded [initializer comparison](../../../tools/rust/bof3-audio/tests/machine/boot.rs)
+The bounded [initializer comparison](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/boot.rs)
 sets PC, RA=`0x80010000` and zero A0..A3. It compares all 2 MiB RAM, 32 GPRs, PC
 and the return cycle for callback initialization at `0x801748E4` and sound
 initialization at `0x8015CD00`. Sound initialization crosses VBlank and invokes
@@ -5767,7 +5749,7 @@ value to hardcode or a reason to mask RAM. The current fork's
 reconstructs ENVX at the CPU read cycle and no longer forces that value.
 
 `Execution::configure_reference_spu` enables a separate
-[CPU readback owner](../../../tools/rust/bof3-audio/src/machine/spu/readback.rs)
+[CPU readback owner](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/readback.rs)
 before guest SPU initialization. Supply the effective native `key_on_delay` and
 `interpolation` settings. `enable_native_audio`, including the cooperative
 context, enables this owner with the configured key-on delay and Gaussian
@@ -5811,7 +5793,7 @@ For the verified US executable, `exe/slus_004_22@0x80161DC8` (full EXE offset
 the handle table at `0x80190308`. Record offset `+4` is the event cursor,
 `+0x11` the running status class, and `+0x12` the current channel. The original
 registration and bounded dispatcher/handler paths execute in the
-[Rust runtime tests](../../../tools/rust/bof3-audio/tests/sequence/runtime.rs).
+[Rust runtime tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/runtime.rs).
 These tests supply synthetic RAM contexts and stop at real downstream callees
 where stated; they do not establish voice allocation, scheduler timing or audio.
 
@@ -5838,7 +5820,7 @@ The runtime tests cover all eight handle/sequence contexts, non-canonical zero
 VLQs, multi-byte deltas, all channels, program running status, note arguments,
 all 128 bend low-byte values and non-integral tempo-to-BPM conversions.
 
-[The Rust event reader](../../../tools/rust/bof3-audio/src/sequence/events.rs)
+[The Rust event reader](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/events.rs)
 retains event order, encoded byte ranges, explicit/running status, both bend
 bytes and the opaque suffix after end. It rejects truncated or unsupported
 events, zero tempo, non-seven-bit channel data and VLQs longer than four bytes.
@@ -5847,7 +5829,7 @@ loop translation, usable delay ranges, pitch response and scheduler timing
 are separate gates. No MIDI/SF2 export or playback claim follows from parsing.
 
 All 476 original SEP sequences pass the
-[framing checks](../../../tools/rust/bof3-audio/tests/sequence/events.rs).
+[framing checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/events.rs).
 An independent raw-TOC Python survey agrees on 508,471 events: 462,686 notes,
 7,149 controllers, 1,902 program changes, 36,258 bends and 476 end markers.
 Every sequence has one preserved zero byte after end. The corpus contains no
@@ -5887,13 +5869,13 @@ Controller `99=30` behaves as follows:
   delta is still consumed by the original reader, including its accumulator
   side effect, but does not become the repeat delay.
 
-The [Rust loop model](../../../tools/rust/bof3-audio/src/sequence/loops.rs)
+The [Rust loop model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/loops.rs)
 preserves these transitions and rejects other NRPN contexts. It models cursor
 and count control only: it does not replace program-info lookup, other controller
 effects, end-of-sequence handling or the scheduler. Callers provide the initial
 saved cursor explicitly. Zero-delay loops still require bounded rendering.
 
-[Original-executable tests](../../../tools/rust/bof3-audio/tests/sequence/runtime.rs)
+[Original-executable tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/runtime.rs)
 compare model state and delays for both count controllers, counts
 0/1/2/3/126/127, alternating channels, overwritten starts and repeated count
 events. Controller 6 executes the actual program-info getter with an unopened
@@ -5930,7 +5912,7 @@ requested play count at `+0x46` is separate from controller-loop count `+0x28`.
 Restart does not clear the controller-loop active/count fields `+0x10/+0x28`.
 Signed counter wraparound is observable runtime behavior, not permission to
 accept arbitrary edited play counts. The
-[Rust end model](../../../tools/rust/bof3-audio/src/sequence/termination.rs) exposes these
+[Rust end model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/termination.rs) exposes these
 raw transitions; user-facing representability checks remain separate.
 
 On stop, a successor handle in byte `+0x3C` other than `FF` causes activation
@@ -5951,7 +5933,7 @@ zero-delay events in the same call. Nonzero next delays accumulate until they
 reach the current quantum; the remainder is saved as delay. It rereads the
 quantum after handlers, so a tempo change affects that same call.
 
-[The Rust clock model](../../../tools/rust/bof3-audio/src/sequence/clock.rs)
+[The Rust clock model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/clock.rs)
 matches this arithmetic and event order, including wrapping operations. A
 required event budget prevents zero-delay cycles from running forever; budget
 exhaustion or callback failure cannot be reported as successful rendering.
@@ -5959,7 +5941,7 @@ This is one scheduling call, not an established timer frequency or hardware IRQ
 model. Original timing still depends on callback cadence, initialization and
 SPU/device execution.
 
-[Original-executable checks](../../../tools/rust/bof3-audio/tests/sequence/runtime.rs)
+[Original-executable checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/runtime.rs)
 compare end-model fields in 320 contexts spanning all eight handle/sequence
 records, zero/finite/negative play counts, signed counter boundaries and two
 quantum values. Additional tests execute distinct-successor activation, 864
@@ -5997,7 +5979,7 @@ all 1,020 local corpus headers declare zero, while their loader slots span `0`�
 Following loader order associates all 1,020 bodies, 904 auxiliary entries, and
 119 SEP bundles. This does not classify sample content as SFX or vocals.
 
-[Rust mapping checks](../../../tools/rust/bof3-audio/tests/catalog/loader.rs) execute
+[Rust mapping checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/catalog/loader.rs) execute
 the initializer and original argument paths for all 21 layout/slot combinations.
 They stop before CD copy and SDK bank/sequence opening calls: transfer behavior,
 SPU timing, scheduler behavior, and rendered audio remain separate acceptance gates.
@@ -6008,7 +5990,7 @@ The original data track SHA-256 is
 `94835d58c8b19c39b551039010ee9669861f1421958002b2f6927bb2d50f2f55`.
 Its ISO directory independently verifies the 81 BGM paths, LBAs, sizes, and
 whole-file hashes recorded in the Rust
-[identity metadata](../../../tools/rust/bof3-audio/src/catalog/music.json); no game
+[identity metadata](../../../tools/rust/bof3-audio/crates/bof3-audio/src/catalog/music.json); no game
 payloads are embedded. File slots `209`–`289` agree with the US executable's
 LBA table at `exe/slus_004_22@0x80182444` (full EXE offset `0xEC444`). The linked
 lookup routine is `exe/slus_004_22@0x80162160` (file `0xCC160`).
@@ -6023,7 +6005,7 @@ cues' file IDs before requesting a load. This comparison does not verify the
 resident archive. Direct calls to `exe/slus_004_22@0x80161C20` (file `0xCBC20`)
 select resident bank/sequence resources from the cue record without loading its
 file. The current cue byte records that selection, not an archive identity.
-[Rust checks](../../../tools/rust/bof3-audio/tests/catalog/music.rs) verify the ISO extents,
+[Rust checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/catalog/music.rs) verify the ISO extents,
 archive bytes, and original file-selection/LBA routines for all supported cues.
 
 The original title path in `BIN/ETC/GAME.EMI#1` selects layout 2 and loads file
@@ -6034,7 +6016,7 @@ for this bank but retain separate whole-file identities. This caller establishes
 one loaded context; it does not assign a universal layout or history to either
 archive.
 
-`map --mode audio|music --driver DIRECTORY` uses the validated owned driver
+`map --mode audio|music` uses the validated owned driver
 and supplied media. `index` and `query` accept the same driver option for
 loader associations, music cue IDs, XA extents and qualified SFX or vocal roles.
 All three commands reject `--executable` and `--bios`. Source addresses,
@@ -6045,7 +6027,7 @@ non-music boundary halfword, the SFX lookup and complete XA selector tables.
 Its three XA base LBAs match the original US ISO directory extents. Mapping
 does not execute playback or establish a loaded game history.
 
-`query --mode music --cue NUMBER --driver DIRECTORY` resolves cues `0`–`164`
+`query --mode music --cue NUMBER` resolves cues `0`–`164`
 against supplied canonical archives, without inspecting resident runtime state.
 Song bundles retain multiple `game_song_ids`; SEP
 sequence indices and encoded sequence IDs remain separate. Full archive hashes
@@ -6077,10 +6059,13 @@ They are not production codec or playback dependencies.
 
 | Path | Content |
 | --- | --- |
-| `tools/rust/bof3-audio/src/` | Host operations, formats, codecs and PSX runtime |
+| `tools/rust/bof3-audio/crates/bof3-audio/src/` | Host operations, formats, codecs and PSX runtime |
 | `tools/rust/bof3-audio/driver/` | Authored guest audio and kernel code |
 | `tools/rust/bof3-audio/player/` | PlayStation test-player source |
-| `tools/rust/bof3-audio/tests/` | Rust component, workflow and reference checks |
+| `tools/rust/bof3-audio/crates/bof3-audio/tests/` | Public playback and interchange checks |
+| `tools/rust/bof3-audio/crates/bof3-audio/src/tests/` | Component and codec checks |
+| `tools/rust/bof3-audio/crates/bof3-audio-cli/src/` | CLI and file operations |
+| `tools/rust/bof3-audio/crates/bof3-audio-capi/` | C ABI and header |
 | `bin/harness audio` | Build, package and command integration |
 | `out/extracted/BIN/BGM/` | Extracted BGM archives |
 | `out/extracted/BIN/SCE_XA/` | Extracted XA streams |
@@ -6090,7 +6075,7 @@ They are not production codec or playback dependencies.
 The exact US executable's SEP open routine at `0x8016B38C` calls the initializer
 at `0x8016B4B8`. Its loop at `0x8016B580..0x8016B59C` writes channel index to
 sequence-record offset `0x2C+channel`, pan 64 to `0x17+channel`, and volume 127
-to `0x4E+channel*2`. The [original-runtime test](../../../tools/rust/bof3-audio/tests/sequence/runtime.rs)
+to `0x4E+channel*2`. The [original-runtime test](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/sequence/runtime.rs)
 checks all 16 channels across different handles and sequence records. MIDI setup
 uses these program defaults and retains source event ordering.
 
@@ -6284,17 +6269,17 @@ All 128 MIDI program selections are representable; unpopulated slots stay silent
 Current XML requires `initial_programs="channel_index"` and
 `empty_programs="silent"`. There is no older-export reconstruction branch;
 missing or different policies require re-extraction with the current tool.
-[Population tests](../../../tools/rust/bof3-audio/tests/soundfont/packing/population.rs)
+[Population tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/population.rs)
 verify layered reconstruction and exact PC playback after re-export.
-[Music integration](../../../tools/rust/bof3-audio/tests/music/programs.rs)
+[Music integration](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/music/programs.rs)
 checks whole-file unchanged BGM053 equality, failed capacity publication, and
 both original-runtime and PC playback before and after program 1 gains a tone.
 
 
 ## Standalone driver reachability audit
 
-The development-only [driver audit](../../../tools/rust/bof3-audio/src/driver/closure.rs)
-and [closure probe](../../../tools/rust/bof3-audio/examples/closure.rs) begin the
+The development-only [driver audit](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/closure.rs)
+and closure probe begin the
 standalone-driver work. They do not extract, prune or authorize removal of code.
 Reports qualify addresses by executable SHA-256, runtime address and full-file
 offset; RAM aliases map to the same payload offset. Bounded traversal retains
@@ -6303,7 +6288,7 @@ continuations. Indirect targets, register returns, exception handlers and unknow
 opcodes remain unresolved. Call targets are candidates, not recovered function
 boundaries; data closure and pruning authorization are explicitly false.
 
-The exact-US [root inventory](../../../tools/rust/bof3-audio/src/driver/roots.rs)
+The exact-US [root inventory](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/roots.rs)
 includes verified sound/sequence/pitch initialization, music selection, SFX
 `exe/slus_004_22@0x8015DF18` (file `0xC7F18`) and XA selector/start/callback/tick
 routines. Original SFX instructions at `0x8015DF1C..0x8015DF50` mask cue bits
@@ -6323,7 +6308,7 @@ selected SEP sequence for a bounded output interval. Preparation records all six
 stages and original call results. BIOS boot and host media staging are separate
 from those guest observations.
 
-The probe uses the shared [trace owner](../../../tools/rust/bof3-audio/src/driver/trace.rs)
+The probe uses the shared [trace owner](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/trace.rs)
 for original instruction locations, stage-qualified regions and BIOS calls,
 register targets, memory footprints and external transitions. It rejects changed
 executable instruction bytes. Each playback host call resets the trace's previous
@@ -6341,7 +6326,7 @@ Memory footprints record source PC, effective address, width, direction and hit
 count before instruction execution. They do not establish retirement, incoming
 values, writers or complete data ownership. Host staging, device-internal DMA,
 BIOS bootstrap, wider sequences and SFX/voice/XA histories require separate
-evidence. The [existing checks](../../../tools/rust/bof3-audio/tests/driver/closure.rs)
+evidence. The [existing checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/closure.rs)
 cover delay slots, indirect and exception boundaries, aliases, external targets,
 limits, profile rejection and the original cue table snapshot. No sampled trace
 authorizes pruning or standalone acceptance.
@@ -6349,18 +6334,18 @@ authorizes pruning or standalone acceptance.
 
 ### Driver preparation dependencies
 
-The [music preparation observer](../../../tools/rust/bof3-audio/src/machine/audio/music.rs)
+The [music preparation observer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/audio/music.rs)
 now labels every guest instruction in six stages: initialization, layout, VAB
 header, sample upload, SEP open and callback registration. It runs after IRQ
 admission and cannot mutate the machine. The ordinary preparation entry uses
 the same implementation with an empty observer. Observer failure aborts the
 call; BIOS boot, host archive staging and separate layout scouting are outside
-this observation scope. [Tests](../../../tools/rust/bof3-audio/tests/driver/preparation.rs)
+this observation scope. [Tests](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/preparation.rs)
 compare full RAM/SPU RAM, registers, guest-call results and instruction counts,
 then identical PCM after 8,192 reference frames. The observed instruction count
 equals successful guest instructions plus handled syscalls across every call.
 
-The [initialization probe](../../../tools/rust/bof3-audio/examples/initialization.rs)
+The initialization probe
 records BIOS vector/selector, stage, return PC, arguments and the jump buffer
 passed to `HookEntryInt`. Both BGM004 and BGM053 initialize through the same
 observed service sequence. Initialization uses 67,619 observed instructions:
@@ -6412,7 +6397,7 @@ No BIOS path was removed or replaced by a service-success stub in this step.
 
 ### Explicit SFX tone execution
 
-[Shared bank preparation](../../../tools/rust/bof3-audio/src/machine/audio/bank.rs)
+[Shared bank preparation](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/audio/bank.rs)
 initializes and uploads VABs without a SEP; music uses the same implementation
 before opening its sequence. It checks header/body and optional sequence ownership,
 layout capacities, DMA padding and transferred SPU bytes. Existing music checks
@@ -6424,7 +6409,7 @@ confirms the final result; expecting zero only worked for bank zero. Both effect
 archives below load into runtime bank 1 despite having VH header ID zero, and
 their final transfers return 1.
 
-The [explicit-tone adapter](../../../tools/rust/bof3-audio/src/machine/audio/effects.rs)
+The [explicit-tone adapter](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/audio/effects.rs)
 calls original `SsUtKeyOnV` at `0x8016E400` (EXE offset `0xD8400`). Its arguments
 are voice, bank, program, tone, note, fine, left volume and right volume. The
 first four use argument registers, the others caller SP+16..+28. The adapter
@@ -6440,7 +6425,7 @@ initialization calls `0x801737E8` with 16, setting `0x8018E264`. `SsUtAllKeyOff`
 at `0x8016DEBC` loops only over that managed count, so it cannot prove release
 of every explicit SFX voice.
 
-The [effects probe](../../../tools/rust/bof3-audio/examples/effects.rs) observes
+The effects probe observes
 bank preparation, callbacks, key-on, playback and per-voice release, excluding
 BIOS boot and host staging. It records original PCs, BIOS services, indirect
 targets, external re-entry, voice registers, WAV evidence and conservative closure.
@@ -6454,7 +6439,7 @@ Final probes use 1,024 body frames and 44,100 tail frames at the reference clock
 Both produce 45,124 stereo frames; envelopes fall from 32767 to zero after release.
 BATL tone 2 has left pan and fine tuning in its VH, explaining its zero right
 voice volume and non-4096 pitch at the center note. BATL tone 0 has zero volume;
-successful key-on correctly remains silent. [Media checks](../../../tools/rust/bof3-audio/tests/driver/effects.rs)
+successful key-on correctly remains silent. [Media checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/effects.rs)
 exercise all three cases, selected-voice key-on/off masks, ABI arguments, stack
 restoration and rejection without guest mutation. Later runtime flushes write
 zero to key registers; tests accumulate their latches throughout playback.
@@ -6475,7 +6460,7 @@ are not independent fidelity evidence or acceptance of standalone startup.
 
 ### Game SFX cue dispatch
 
-The [cue adapter](../../../tools/rust/bof3-audio/src/machine/audio/cues.rs) now stages
+The [cue adapter](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/audio/cues.rs) now stages
 source-qualified type-8 records and executes the original dispatcher at
 `exe/slus_004_22@0x8015DF18` (full EXE offset `0xC7F18`). The first validated
 path supported local-bank records for runtime slot 1;
@@ -6524,7 +6509,7 @@ at `0x8018E0E8 + voice`; it does not directly write SPU MMIO. The bounded
 `driver-cues-volume-rizin.txt` disassembly and observed call arguments identify
 this additional state needed by the driver's later flush path.
 
-The [cue probe](../../../tools/rust/bof3-audio/examples/cues.rs) records these
+The cue probe records these
 calls, preparation, BIOS services, register targets, external re-entry, closure
 and pre-lossy WAV output. Each of the 11 COMN_SE rows and four BATL_SE rows was
 run from a fresh prepared bank for 1,024 body frames plus 44,100 release-tail
@@ -6534,12 +6519,12 @@ uncovered observed original PCs. Each conservative closure has 9,279 instruction
 and 151 unresolved sites: 105 returns, 31 other indirect targets, 13 breaks and
 two syscalls. Distinct observed original PCs range from 4,624 to 4,792.
 
-[Media checks](../../../tools/rust/bof3-audio/tests/driver/cues.rs) assert ordered
+[Media checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/cues.rs) assert ordered
 arguments, program selection, volume calls and audible/silent outcomes. They
 also reject foreign archives, invalid entries/rows, capacity overflow, unsupported
 flags, missing programs, invalid voices/layers and changed staged data without
 executing guest instructions. Shared probe observation lives in
-[driver/trace.rs](../../../tools/rust/bof3-audio/src/driver/trace.rs).
+[driver/trace.rs](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/trace.rs).
 
 The shared observer also records effective memory addresses for original
 executable instructions. Repeating all 15 runs with this instrumentation leaves
@@ -6567,11 +6552,11 @@ service alone does not refresh it. `exe/slus_004_22@0x8015D044` (full EXE offset
 with masks `1 << voice`, and stores each result in the word array at
 `0x8018E140 + voice*4`. Its original callsite is `0x8014AB68` (EXE offset
 `0xB4B68`). This proves a separate poll dependency, not its full gameplay cadence.
-The [cue adapter](../../../tools/rust/bof3-audio/src/machine/audio/cues.rs) exposes this
+The [cue adapter](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/audio/cues.rs) exposes this
 original call explicitly and reads the snapshot without altering it; dispatch
 does not silently poll or synthesize activity from PCM.
 
-The [scheduled probe](../../../tools/rust/bof3-audio/examples/cues.rs) now reports
+The scheduled probe now reports
 `bof3.audio.driver-cues/v2`. Its EVENTS argument is an ordered comma-separated
 list of `ROW@FRAME`, `poll@FRAME` and `off@FRAME`. Equal frame numbers preserve
 the stated order; `off` releases voices keyed by preceding scheduled cues.
@@ -6617,13 +6602,13 @@ observe 4,792/4,820 distinct original instructions and 5,384/5,514 memory
 footprints. Both conservative closures contain 9,345 instructions, with all
 observed original PCs covered and 153 unresolved sites: 107 returns, 31 other
 indirect targets, 13 breaks and two syscalls. The poll is now an explicit root
-in the [driver inventory](../../../tools/rust/bof3-audio/src/driver/roots.rs).
+in the [driver inventory](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/roots.rs).
 
-[History coverage](../../../tools/rust/bof3-audio/tests/driver/history.rs) checks
+[History coverage](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/history.rs) checks
 all 24 original masks, live envelopes versus stale/refreshed snapshots, equal
 and lower arbitration, rejection without updating accepted history, and a change
 of first voice. It edits only in-memory auxiliary data, never patches guest
-activity flags. [Schedule checks](../../../tools/rust/bof3-audio/examples/support/events.rs)
+activity flags. Schedule checks
 reject malformed, out-of-order and oversized schedules. Receipts are
 `driver-history-common.json`, `driver-history-priority.json`,
 `driver-history-single.json` and bounded
@@ -6662,7 +6647,7 @@ offset table at `0x801821E8` to remain within the loaded VH payload. It no longe
 requires the attribute offset to equal the packed program block. An out-of-range
 lookup is rejected before guest execution.
 
-[Seven-slot checks](../../../tools/rust/bof3-audio/tests/driver/slots.rs) verify
+[Seven-slot checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/slots.rs) verify
 actual handler entry, SDK bank identity, bounded staging and nonzero PCM using
 BGM004, COMN_SE, AREA102, DRG08_00, DRG08_02, DRG08_01 and ENEMY086. The DRG08
 checks use row 4: their row-0 tones are silent. A separate check covers ENEMY086
@@ -6672,8 +6657,7 @@ receipts under `out/audio-migration/driver-slots-probes/` and
 `driver-slots-program3.*`; these observed original PCs are all covered by their
 conservative closures. These are representative checks, not full PCM coverage.
 
-The [corpus audit](../../../tools/rust/bof3-audio/examples/coverage.rs), invoked
-as `coverage US_EXE BIOS CORPUS_ROOT`, prepares a fresh bank for each auxiliary
+The recorded corpus audit prepared a fresh bank for each auxiliary
 table and dispatches its rows in file order without output-clock rendering or
 status polling. It records archive hashes, entries, original call arguments and
 errors. A runtime failure stops that table; a pre-execution rejection permits
@@ -6723,7 +6707,7 @@ consecutive layer list. A guard failure can follow earlier guest state changes
 or layers; it stops execution before the unsafe tone load and is not an atomic
 rollback. Existing identity/record/staging rejections still precede dispatch.
 
-The [limits probe](../../../tools/rust/bof3-audio/examples/limits.rs) compares
+The limits probe compares
 fresh executions through direct original dispatch and the guarded adapter for
 each rejection in a prior coverage receipt. It checks the archive hash against
 that receipt. The direct path is development-only evidence, not a production
@@ -6746,7 +6730,7 @@ decoder does not consume unrelated RAM.
 
 The updated corpus audit prepares all 904 tables and visits all 8,608 rows:
 8,607 dispatch successfully and only this missing-context case is rejected.
-No rows are skipped. [Focused checks](../../../tools/rust/bof3-audio/tests/driver/limits.rs)
+No rows are skipped. [Focused checks](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/limits.rs)
 cover exact call arguments and return values, audible and silent outcomes,
 corrupt sample references, out-of-bank SDK tone pointers and the remaining
 source cue. Receipts are
@@ -6850,9 +6834,9 @@ the missing playback context.
 
 ### XA driver closure with supplied kernel inputs
 
-The [XA runtime fixture](../../../tools/rust/bof3-audio/tests/reference/transport/loops.rs)
-now uses a [read-only observer](../../../tools/rust/bof3-audio/src/driver/trace.rs)
-and [transport evidence collector](../../../tools/rust/bof3-audio/tests/support/transport.rs)
+The [XA runtime fixture](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/loops.rs)
+now uses a [read-only observer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/trace.rs)
+and [transport evidence collector](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/transport.rs)
 to audit original `exe/slus_004_22` instructions during callback setup and the
 first S_XA (`0x0000`), MAGIC (`0x1000`) and VOICE (`0x2000`) cues. The executable
 SHA-256 is `0af39fb1ffcf25e4bdf2730173f397b5b5f6c44989114fe9b59b92ab7c0eb21a`.
@@ -6891,7 +6875,7 @@ BIOS independence or dead-code proof. No instruction is pruned and the report's
 data-closure/pruning flags remain false.
 
 Reproduce with the project-scoped mise toolchain and original media:
-`cargo test --locked --offline --test reference original_xa_stream_families_have_bounded_instruction_closures -- --ignored --nocapture`,
+`cargo +1.98.1 test --manifest-path tools/rust/bof3-audio/Cargo.toml --locked --offline -p bof3-audio --lib original_xa_stream_families_have_bounded_instruction_closures -- --ignored --nocapture`,
 setting `BOF3_AUDIO_EXE` and `BOF3_AUDIO_TRACK`. JSON lines use
 `bof3.audio.driver-transport/v1`; local receipts are
 `out/audio-migration/driver-transport-{0000,1000,2000}-{1,4}.json`.
@@ -6902,7 +6886,7 @@ Standalone-driver acceptance remains open.
 
 ### XA callback initialization and original ROM dispatch
 
-The [XA fixture machinery](../../../tools/rust/bof3-audio/tests/support/transport/machine.rs)
+The [XA fixture machinery](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/transport/machine.rs)
 now offers an explicit original-ROM comparison mode. It executes the verified US
 BIOS to the existing shell handoff, loads the verified US executable, and calls
 `exe/slus_004_22@0x80175534` (full EXE offset `0xDF534`) with mode 2. Original
@@ -6954,7 +6938,7 @@ Reproduce from the repository root with `BOF3_AUDIO_EXE`, `BOF3_AUDIO_BIOS` and
 `BOF3_AUDIO_TRACK` set to absolute local media paths:
 
 ```sh
-mise -C tools/rust/bof3-audio exec -- cargo test --locked --offline   --test reference original_xa_scheduler_uses_booted_rom_kernel_state   -- --ignored --nocapture
+cargo +1.98.1 test --manifest-path tools/rust/bof3-audio/Cargo.toml --locked --offline -p bof3-audio --lib original_xa_scheduler_uses_booted_rom_kernel_state   -- --ignored --nocapture
 ```
 
 The report schema is `bof3.audio.driver-transport/v2`, identifying the kernel
@@ -6966,7 +6950,7 @@ bounded `driver-startup-*-rizin.txt` listings.
 
 ### Original CD reset and host reset state
 
-The [Rust drive](../../../tools/rust/bof3-audio/src/machine/cd/drive.rs)
+The [Rust drive](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/drive.rs)
 implements Init (`0x0A`) as a caller-completed transition. It stops reading,
 resets the current and seek positions to `00:02:00` (LBA 0), clears pending
 Setloc. It preserves XA ended state, the raw mode byte, command mute,
@@ -6987,7 +6971,7 @@ preserving mode, command mute and filter. Its runtime autopause and report
 flags clear even though the mode byte survives, as implemented by the Rust
 drive. Opcode `0x1C` remains unsupported by the Rust drive.
 
-The [host integration](../../../tools/rust/bof3-audio/src/machine/interconnect/cd.rs)
+The [host integration](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/interconnect/cd.rs)
 retains its data-cursor and queued-XA-output policies. At an
 unrequested-sector boundary, native Init preserves the pending 2048-byte data
 payload, FIFO cursor and XA decoder history, readiness and format. Begin/end
@@ -6999,7 +6983,7 @@ signal parity with the current
 [XA submission path](../../../third_party/pcsx-redux-agentic/src/spu/xa.cc).
 Mechanical timing and hardware fidelity remain unverified.
 
-The [host reset constructor](../../../tools/rust/bof3-audio/src/machine/cd/host.rs)
+The [host reset constructor](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/host.rs)
 explicitly selects the emulator-reference reset state: interrupt mask `0x1F`,
 active volume matrix `(128,0,128,0)`, empty parameter/response queues and no pending
 interrupt or command. It seeds neither media nor an SDK completion response.
@@ -7009,7 +6993,7 @@ replacing an active host. With mask zero, the original initializer reaches
 `exe/slus_004_22@0x80176A1C` and exhausts the bounded wait after Getstat; that
 negative diagnostic is retained in `driver-reset-empty-host.log`.
 
-The [full-reset runtime case](../../../tools/rust/bof3-audio/tests/reference/transport/loops.rs)
+The [full-reset runtime case](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/loops.rs)
 boots the verified US BIOS, loads the verified game image and calls the original
 `0x80175534` dispatcher with mode 1. It executes Getstat `0x01`, Init `0x0A` and
 Demute `0x0C` through the original SDK and ROM interrupt paths, returns 1, and
@@ -7047,12 +7031,12 @@ Reproduce with absolute `BOF3_AUDIO_EXE`, `BOF3_AUDIO_BIOS` and
 `BOF3_AUDIO_TRACK` paths:
 
 ```sh
-mise -C tools/rust/bof3-audio exec -- cargo test --locked --offline --test reference original_cd_reset_establishes_readiness_before_xa_playback -- --ignored --nocapture
+cargo +1.98.1 test --manifest-path tools/rust/bof3-audio/Cargo.toml --locked --offline -p bof3-audio --lib original_cd_reset_establishes_readiness_before_xa_playback -- --ignored --nocapture
 ```
 
-Three new checks in [drive](../../../tools/rust/bof3-audio/tests/machine/cd/drive.rs),
-[host](../../../tools/rust/bof3-audio/tests/machine/cd/host.rs) and
-[lifecycle](../../../tools/rust/bof3-audio/tests/machine/cd/lifecycle.rs) cover reset
+Three new checks in [drive](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/drive.rs),
+[host](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/host.rs) and
+[lifecycle](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/cd/lifecycle.rs) cover reset
 boundaries, retained state/buffers and host reset/IRQ behavior. Runtime receipts
 are `out/audio-migration/driver-reset-{0000,1000,2000}-{1,4}.json` and
 `driver-reset-final-corpus.log`; earlier failed diagnostics remain separate.
@@ -7069,7 +7053,7 @@ counter from `0x801856C4`, and jumps to the epilogue at `0x80174830`. It restore
 The software counter remains a live input. Nonnegative waiting/display paths
 are outside this conclusion.
 
-The [bounded input check](../../../tools/rust/bof3-audio/tests/driver/inputs.rs)
+The [bounded input check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/tests/inputs.rs)
 executes the original US instructions with arguments `0x80000000`, `0xFFFF0000`
 and `0xFFFFFFFF`, GPU inputs `0`, `0xFFFFFFFF`, `0x14802000`, `0xA5A55A5A`, and
 timer inputs `0`, `0xFFFF`, `0xFFFFFFFF`. It also varies the software counter
@@ -7081,9 +7065,9 @@ and whole guest RAM after normalizing only the two intentionally changed code
 words. The returned counter varies with its input. No production image or
 assembly source is changed by this test.
 
-The [XA transport observer](../../../tools/rust/bof3-audio/tests/support/transport.rs)
+The [XA transport observer](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/transport.rs)
 also records each VSync argument and return PC, while the
-[bus fixture](../../../tools/rust/bof3-audio/tests/support/transport/machine.rs)
+[bus fixture](../../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/support/transport/machine.rs)
 counts actual GPU reads. In six full-reset S_XA/MAGIC/VOICE scenarios, every
 call has argument -1 and every GPU read is explained by those calls. Return PCs
 are `0x8017621C` (file `0xE021C`), `0x8017625C` (`0xE025C`) and `0x80176904`
@@ -7113,11 +7097,11 @@ the owned driver and its complete narrowing gates are accepted.
 Reproduce the isolated check with `BOF3_AUDIO_EXE` set to the absolute US image:
 
 ```sh
-mise -C tools/rust/bof3-audio exec -- cargo test --locked --offline --test driver inputs -- --ignored --nocapture
+cargo +1.98.1 test --manifest-path tools/rust/bof3-audio/Cargo.toml --locked --offline -p bof3-audio --lib driver::tests::inputs -- --ignored --nocapture
 ```
 
 For the complete comparison, also set `BOF3_AUDIO_BIOS` and `BOF3_AUDIO_TRACK`,
-then run `--test reference original_audio_vsync_calls_do_not_depend_on_gpu_status_bits`
+then run `-p bof3-audio --lib original_audio_vsync_calls_do_not_depend_on_gpu_status_bits`
 with `-- --ignored --nocapture`. Receipts are
 `out/audio-migration/driver-vsync-{0000,1000,2000}-{1,4}.json`,
 `driver-vsync-rizin.txt`, `driver-vsync-peripherals.log` and
@@ -7125,7 +7109,7 @@ with `-- --ignored --nocapture`. Receipts are
 
 ### Negative VSync candidate through original interrupts
 
-The [XA replay check](../../../tools/rust/bof3-audio/tests/reference/transport/loops.rs)
+The [XA replay check](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tests/transport/loops.rs)
 now compares the same two fixture-only NOP substitutions through full original
 CD reset, booted-ROM exception dispatch and the six first-cue XA scenarios.
 The unmodified baseline supplies GPUSTAT `0x14802000`; the candidate rejects
@@ -7165,14 +7149,14 @@ authorized by this result.
 Receipts are `out/audio-migration/driver-candidate-comparison.json`, the six
 `driver-candidate-original-{0000,1000,2000}-{1,4}.json` baseline reports and
 `driver-candidate-suite.log`. The comparison receipt includes original EXE/BIOS
-hashes and both substituted words. Run `--test reference
+hashes and both substituted words. Run `-p bof3-audio --lib
 negative_vsync_candidate_preserves_full_reset_and_interrupt_execution` with
 `-- --ignored --nocapture` and the same absolute EXE/BIOS/track variables as
 the preceding checks.
 
 ### Retired XA instruction and memory dependencies
 
-The development observer in `src/driver/retirement.rs` records the actual
+The development observer in [retirement.rs](../../../tools/rust/bof3-audio/crates/bof3-audio/src/driver/retirement.rs) records the actual
 fetched instruction returned by successful CPU steps, including BIOS ROM and
 kernel RAM. Pre-step registers retain effective addresses across delayed-load
 commits. Each memory record distinguishes the effective address, bus address and

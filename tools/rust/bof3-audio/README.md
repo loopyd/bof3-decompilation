@@ -6,6 +6,17 @@ renders offline or supplies PCM blocks at an exact frame position.
 The [C ABI](docs/c-abi.md) exposes these operations to C and C++.
 The `bof3-audio` command handles files and standalone packages.
 
+## Choose an audio workflow
+
+| Goal | Start here |
+| --- | --- |
+| Locate a bank, song or XA cue | [Catalog and interchange](#catalog-and-interchange) |
+| Change samples or sequences and rebuild the source | [Interchange API](docs/interchange.md) |
+| Render PCM or seek to a frame | [Playback](docs/playback.md) |
+| Build a PlayStation player with the original executable | [Standalone player](#standalone-player) |
+
+The CLI embeds the guest driver at build time. Use `bin/harness audio build` in the checkout, then run `build/tools/rust/bof3-audio/release/bof3-audio doctor --json` to inspect the embedded guest. The repository doctor checks the installed toolchain and build products separately.
+
 ## Build
 
 Run from the repository or extracted source root. Install Rust 1.98.1

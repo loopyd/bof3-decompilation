@@ -12,15 +12,14 @@ unaffected.
 | `-vv` | `debug` | Per-file detail, for example which codec a document was read as |
 | `-vvv`, `-vvvv` | `trace` | Everything |
 
-Log records go to **stderr**; command results go to **stdout**, so the two never
-interleave.
+The CLI sends log records to stderr and command results to stdout. Redirect the streams separately when parsing JSON.
 
 `RUST_LOG` overrides the computed level when set, using the standard
 `env_logger` filter syntax:
 
 ```sh
 RUST_LOG=debug bin/harness text index ARCHIVE.EMI
-RUST_LOG=bof3_text_v1=trace bin/harness text extract ARCHIVE.EMI -o /tmp/a.json
+RUST_LOG=bof3_text=trace bin/harness text extract ARCHIVE.EMI -o /tmp/a.json
 ```
 
 ## Colour
@@ -40,18 +39,16 @@ automatically.
 
 ## JSON
 
-`--json` makes the tool machine-readable in two independent ways:
+With `--json`, read reports and logs separately.
 
-1. Command output on **stdout** becomes a JSON document (see
-   [commands.md](commands.md)).
+1. For commands such as `index` and `query`, stdout contains a JSON report. For `extract`, read the document from the output file. See [command output](commands.md).
 2. Log records on **stderr** become one JSON object per line.
 
 ```sh
 bin/harness text index ARCHIVE.EMI --json
-# {"archive":"…","entries":[{"banks":1,"entry":11,"offset":753664,…}]}
 
-bin/harness text -vv index ARCHIVE.EMI --json -n 2>/tmp/log.jsonl
-# /tmp/log.jsonl: {"level":"info","message":"1 dialogue subfile(s) in …","target":"bof3_text_v1::cli"}
+bin/harness text index -vv out/extracted/BIN/WORLD00/AREA000.EMI --json -n 2>/tmp/log.jsonl
+# /tmp/log.jsonl: {"level":"info","message":"2 text subfile(s) in out/extracted/BIN/WORLD00/AREA000.EMI","target":"bof3_text::cli::reports"}
 ```
 
 Log objects have exactly `level`, `message` and `target`. With `--json`, colours
@@ -64,8 +61,8 @@ are irrelevant, so `-n` is unnecessary; it is accepted and ignored.
 bin/harness text pack --original A.EMI --text a.json -o B.EMI
 
 # full trace for a single failing archive
-bin/harness text -vvvv extract A.EMI -o /tmp/a.json
+bin/harness text extract -vvvv A.EMI -o /tmp/a.json
 
 # structured logs plus structured result
-bin/harness text -v query A.EMI --grep McNeil --json > matches.json 2> query.log
+bin/harness text query -v A.EMI --grep McNeil --json > matches.json 2> query.log
 ```

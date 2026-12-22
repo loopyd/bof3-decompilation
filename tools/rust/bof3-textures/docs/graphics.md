@@ -3,7 +3,7 @@
 Build [bof3-textures](../README.md#build) and start at the repository root.
 The examples use the original US PlayStation release (`SLUS_004.22`) in
 `out/extracted`. Keep the source tree available for index freshness checks.
-Use a new destination for each index, export and packed result.
+Use a new destination for each index, export and packed result. For AREA meshes, see [object records](catalog.md#area-object-records) before choosing between a binding edit and an image edit.
 
 ```sh
 tex=build/tools/rust/bof3-textures/release/bof3-textures

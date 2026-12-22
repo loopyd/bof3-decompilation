@@ -1,6 +1,31 @@
 # BOF3 objects
 
-The Rust workspace separates source interpretation, a C boundary and command-line access. Run `cargo test --locked --workspace` here to check its bounded readers.
+Use `bof3-objects` to inspect US EMI archives and edit supported AREA records. The tool follows shared records, checks proposed changes against the originals and verifies replacement archives before publication.
+
+## Build and inspect a mesh
+
+From the repository root with the US disc extracted under `out/extracted`, run the following commands.
+
+```sh
+bin/harness objects build
+bin/harness objects query out/extracted/BIN/WORLD00/AREA001.EMI --object 0 --json
+```
+
+Use the returned record ID to distinguish meshes with the same selector. The [round trip](#command-line-round-trip) shows how to make and verify an edit. Use [textures](../bof3-textures/README.md) to change image or palette contents. Object edits change supported geometry, placement fields and texture bindings.
+
+## Build without the harness
+
+Run from the checkout or extracted source package root with Rust 1.98.1 and the locked dependencies in the Cargo cache. Preserve the sibling texture, geometry and EMI sources.
+
+```sh
+workspace=tools/rust/bof3-objects
+build=build/tools/rust/bof3-objects
+cargo +1.98.1 build --workspace --locked --offline --release --manifest-path "$workspace/Cargo.toml" --target-dir "$build"
+"$build/release/bof3-objects" --help
+sh "$workspace/crates/bof3-objects-capi/tests/check.sh" "$build/release"
+```
+
+Rust callers use [bof3_objects](crates/bof3-objects/src/lib.rs). For C, C++ or Cython, link [libbof3objects.a](crates/bof3-objects-capi/README.md) with the matching header. The last command checks C11 and C++17 clients on Linux x86-64.
 
 ## Source qualification
 
@@ -65,7 +90,7 @@ Each quad record references a pair of blob ID and zero-based row index. The firs
 | 26–31 | Signed 16-bit normal components, 12 fractional bits |
 | 32–39 | Four unsigned byte UV pairs |
 
-`edits.json` contains the same schema, `manifest_sha256` of the exact manifest bytes, and an `edits` array. Each edit names a qualified `record`, a `field`, an optional zero-based `element`, and the proposed integer `value`. Use `vertex-x`, `vertex-y`, `vertex-z`, `u` or `v` for corners 0 through 3. Scalar fields are `palette`, `direction` and `lighting`. Duplicate field selections fail. Offsets come from the originals.
+`edits.json` contains the same schema, `manifest_sha256` of the exact manifest bytes, and an `edits` array. Each edit names a qualified `record`, a `field`, an optional zero-based `element`, and the proposed integer `value`. Use `vertex-x`, `vertex-y`, `vertex-z`, `u` or `v` for corners 0 through 3. Scalar fields include `palette`, `direction` and `lighting`. See [packed texture edits](#inspect-source-texels) for `texture-uv` and `texture-clut`. Duplicate field selections fail. Offsets come from the originals.
 
 Use `interchange::verify` to compare the supplied package with a fresh export of the originals. Keep the manifest and blobs unchanged. Send proposed field changes separately to `reconstruct::import`. It validates the package, plans edits with byte masks and returns complete replacement buffers keyed by archive name. Each result includes changed bytes and the selected records and their transitive consumers. An empty edit array returns an exact copy. Writing these buffers to disk remains the caller's responsibility.
 
@@ -91,13 +116,13 @@ bin/harness objects verify "$source" --package out/object-package --candidate ou
 bin/harness objects package out/bof3-objects-source.zip
 ```
 
-For a structured request, pipe this array to `bin/harness`.
+For a structured request, pipe this array to `bin/harness`. Check the response exit code before reading the JSON report from `stdout`.
 
 ```json
-[{"objects query":{"arguments":["out/extracted/BIN/WORLD00/AREA001.EMI","--object","0","--json"],"decode_json":true}}]
+[{"objects query":{"arguments":["out/extracted/BIN/WORLD00/AREA001.EMI","--object","0","--json"]}}]
 ```
 
-The executable at `build/tools/rust/bof3-objects/release/bof3-objects` takes the same domain arguments after `objects`. A verified result returns 0. Invalid sources, ambiguous selections, rejected edits, failed verification or publication errors return 1. Argument errors return 2. Pass `--require ID` to verify when a dependency must be present. Inspect the report even on failure. The package action writes a source ZIP with the Rust workspaces, local dependencies, public header, tests and licenses.
+The executable at `build/tools/rust/bof3-objects/release/bof3-objects` takes the same domain arguments after `objects`. A verified result returns 0. Invalid sources, ambiguous selections, rejected edits, failed verification or publication errors return 1. Argument errors return 2. Pass `--require ID` to verify when a dependency must be present. Inspect the report even on failure. The package action requires `zip` and `unzip`. It writes a source ZIP with the Rust workspaces, local dependencies, public header, tests and licenses.
 
 ## Verify a generated fixture
 

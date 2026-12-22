@@ -17,55 +17,18 @@ Context-heavy commands accept `--detail minimal|normal|full`:
 `-o FILE` always writes the complete artifact. For payload commands such as
 `m2c`, use `-o` and open only the file you need to edit.
 
-## Area text
+## Media tools
 
-`bin/harness text` wraps the project Rust tool `tools/rust/bof3-text`. It covers the **text**
-subfiles of an EMI archive: `dialogue` (load argument `0x80010000`, one per US area archive) and
-`battle` (two-bank system/battle text, `0x8001A000`), plus `heuristic` raw-text instances the
-scanner latches inside other subfiles — a lead, never verified text. It also builds a retained
-**corpus index** so a search covers every archive at once. The layout, character table and
-command bytecodes are owned by [the dialogue text spec](../specs/formats/dialogue-text.md).
+Run commands from the repository root. Use `bin/harness setup --component NAME` to build a workspace with its pinned toolchain and cached dependencies. Use `bin/harness doctor --component NAME` to check existing products.
 
-```sh
-bin/harness text index    ARCHIVE.EMI [--class CLASS] [--entry N]
-bin/harness text scan     ARCHIVE.EMI [--min-run N] [--class CLASS]
-bin/harness text extract  ARCHIVE.EMI -o OUT.json [--entry N] [--class CLASS] [--latch ENTRY:OFFSET+LENGTH]
-bin/harness text validate OUT.json [--commands]
-bin/harness text query    ARCHIVE.EMI [--entry N] [--grep TEXT] [-i] [--commands] [--class CLASS]
-bin/harness text pack     --original ARCHIVE.EMI --text OUT.json -o OUT.EMI [--entry N] [--class CLASS]
-bin/harness text build-index                # retained corpus index (rebuilds only when stale)
-bin/harness text search   --grep TEXT [--class CLASS] [--match-offset] [--windows PATH] [--payloads PATH]
-bin/harness text probe    ARCHIVE.EMI [--round-trip]   # structural evidence, class-agnostic
-bin/harness text map      [--out PATH]                 # read-only text-versus-data report
-bin/harness text verify                                # corpus round-trip gate
-bin/harness text windows                               # classified-window registry the latching modes honour
-bin/harness text payloads --root out/extracted/BIN     # the payloads the inventory identifies (audio, music)
-```
+| Component | First read | Editing guide |
+| --- | --- | --- |
+| `text` | `bin/harness text index out/extracted/BIN/WORLD00/AREA000.EMI` | [Inspect, extract, validate and pack text](../../tools/rust/bof3-text/docs/commands.md) |
+| `textures` | `bin/harness textures categories --json` | [Choose a graphics workflow](../../tools/rust/bof3-textures/README.md) |
+| `objects` | `bin/harness objects query out/extracted/BIN/WORLD00/AREA001.EMI --object 0 --json` | [Export, import and verify AREA records](../../tools/rust/bof3-objects/README.md#command-line-round-trip) |
+| `audio` | `bin/harness audio index --mode music --disc-root out/extracted --json` | [Extract, render and pack audio](../../tools/rust/bof3-audio/README.md) |
 
-`bin/harness text windows` derives the classified-window registry from the reviewed
-`textbin` ranges each target record declares, in `tools/rust/bof3-text/src/cli.rs`. It reads a
-target's identity from the **first** `disc_id` and `load_address` in that target's
-`target.toml`, so a multi-member manifest must declare its own archive first and list members
-after it. The builder also requires the named reviewed ranges (`ETC/COMMU00.EMI#0`,
-`SCENARIO/SCENA00.EMI#0`, `WORLD00/AREA026.EMI#13`) to be present, and fails rather than
-quietly producing a smaller registry.
-
-Documents are **JSON only**; there is no second codec. `-o` always names a separate output, and
-outputs are **create-new**: an existing destination is refused, so `pack` can never replace its
-source. Dialogue controls round-trip as `{command(arg, arg)}`; every byte with no known meaning is
-preserved as `{byte(0xNN)}` rather than guessed. A row's bytes are its **extent**
-(`[offsets[i], offsets[i+1])`), which also holds a choice row's option list, so an edit must fit
-that extent — overflow is refused, never relocated. All **244** US text subfiles (200 `dialogue`
-and 44 two-bank `battle`) parse and round-trip byte-identically, and `probe` confirms that no
-subfile outside those two classes has the banked structure. Token meanings are confirmed against
-the US renderer and the reference translation tool.
-
-`--grep` matches a **command-transparent** reading: control commands and their operands are
-transparent, so a phrase broken by a command is found while raw command bytes are never
-matchable. Rebuild with `just setup`, or
-`CARGO_TARGET_DIR=build/tools/rust/bof3-text cargo build --release --manifest-path tools/rust/bof3-text/Cargo.toml`;
-`bin/harness text` also builds on demand, and `PSX_BOF3_TEXT` overrides the binary path. Evidence
-is indexed in `out/text-format/README.md`.
+`bin/harness NAME build` publishes the executable and libraries under `build/tools/rust/bof3-NAME/release/`. Use `bin/harness NAME package OUTPUT.zip` for a source distribution. Keep game files and editable exports private. The text command honors `PSX_BOF3_TEXT` when set.
 
 ## Cleanup opportunity routing
 
@@ -554,7 +517,7 @@ not establish an end-to-end status speedup.
 | `bin/harness lift campaign` | lift campaign bookkeeping | `out/reviews/lift-campaign/` |
 | `bin/harness context <role>` | load role context once before discovery | terminal |
 | `bin/harness decomp diagnose` / `audit` | parent lift diagnosis and retained candidate audit | retained evidence |
-| `bin/harness audio build` / `package` | Cargo release build / Rust source package | `out/audio/release/bof3-audio` / `out/bof3-audio-source.zip` |
+| `bin/harness audio build` / `package` | Cargo release build / Rust source package | `build/tools/rust/bof3-audio/release/bof3-audio` / `out/bof3-audio-source.zip` |
 | `bin/harness audio index` / `query` / `map` / `extract` / `render` / `pack` / `verify` | invoke Rust audio operations; native `--help` describes supported inputs | selected output location |
 | `just setup --component bios` / `--component pcsx-redux` | prepare pinned US BIOS / build PCSX-Redux Agentic with local SDL3 | `inputs/external/bios/scph5501.bin` / `out/setup/pcsx-redux.json` |
 | `bin/harness setup --component psyqo` | build the native Nugget toolchain and PSYQo SDK | `toolchains/psyqo/`, `build/third_party/psyqo-toolchain/` |

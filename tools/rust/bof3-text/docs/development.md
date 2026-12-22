@@ -9,6 +9,7 @@ and the dependencies pinned in `Cargo.lock`.
 | Package | Responsibilities |
 | --- | --- |
 | [bof3-text](../crates/bof3-text) | In-memory source selection, analysis, discovery, search, editing and verification |
+| [bof3-text-capi](../crates/bof3-text-capi) | [C ABI](c-abi.md), caller-owned buffers and static library |
 | [bof3-text-cli](../crates/bof3-text-cli) | Arguments, logging, filesystem input, retained artifacts and staged publication |
 
 The [Rust API](rust-api.md) describes the public operations and includes a

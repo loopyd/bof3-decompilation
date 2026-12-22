@@ -29,7 +29,7 @@ The following are paraphrased research notes, not a reproduced specification.
 
 ## Repository implementation and limits
 
-[soundfont/mod.rs](../../tools/rust/bof3-audio/src/soundfont/mod.rs) writes authored 2.01
+[soundfont/mod.rs](../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/mod.rs) writes authored 2.01
 banks containing mono PCM, explicitly identified presets, shared samples,
 layered instrument zones, ranges, tuning, pan, attenuation, volume envelopes and
 loop modes. Typed inputs and checked indices reject invalid references,
@@ -42,7 +42,7 @@ Unspecified synthesis behavior uses consumer defaults. BOF3-specific translation
 and measured differences remain owned by the
 [audio specification](../specs/formats/audio.md#rust-soundfont-writing).
 
-[SoundFont tests](../../tools/rust/bof3-audio/tests/soundfont/) inspect table bounds and
+[SoundFont tests](../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/) inspect table bounds and
 guard points, then load output in the independent RustySynth 1.3.6 consumer.
 Synthetic playback checks shared-sample layers, pan, key/velocity limits, octave
 tuning, sustained and release-only loops, and release tails. A generated format-1
@@ -102,7 +102,7 @@ sample/instrument names must not cause records to disappear. Physical page 45,
 section 8.5 distinguishes instrument absolute generators from additive preset
 generators; reading raw records does not implement that synthesis model.
 
-[The Rust reader](../../tools/rust/bof3-audio/src/soundfont/reader/mod.rs) retains raw
+[The Rust reader](../../tools/rust/bof3-audio/crates/bof3-audio/src/soundfont/reader/mod.rs) retains raw
 generators/modulators, linked-sample metadata and original file bytes, and exposes
 exact signed PCM24 values. Its strict framing, resource limits and rejection policy
 are documented in the [audio spec](../specs/formats/audio.md#rust-soundfont-reading).
@@ -120,8 +120,7 @@ key-121/center-46/shift-114/register-192 case uses root 53, coarse -120 and fine
 -98. Independent RustySynth frequency measurement covers this extreme encoding.
 See [tuning calibration](../specs/formats/audio.md#sf2-note-on-tuning-calibration).
 
-The initialized-state probe at
-[`tuning.rs`](../../tools/rust/bof3-audio/examples/tuning.rs)
+The [initialized-state calibration](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/reference/tuning.rs)
 uses the exact US BIOS/executable and original BGM000 bank preparation, then
 runs 30,119 distinct corpus key/center/shift contexts with isolated synthetic
 tone records. It observes the original LHU instruction's effective address/value
@@ -184,10 +183,10 @@ render; a downward bend produces audio. An upward octave remains zero through
 records original pitch calls and SPU writes. This verifies behavior
 within the Rust machine, not independent hardware PCM or timing fidelity.
 
-[Packing tests](../../tools/rust/bof3-audio/tests/bank/) preserve unchanged
+[Packing tests](../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/bank/) preserve unchanged
 VH/VB bytes and a complete edited-fixture EMI through CLI extraction/repacking.
-[Stopped-tone pitch/reassignment edits](../../tools/rust/bof3-audio/tests/voice/tuning.rs), [synthetic-silence edits, and source edits
-whose re-encoded first sample changes the published held value](../../tools/rust/bof3-audio/tests/soundfont/packing/) reject explicitly. Later
+[Stopped-tone pitch/reassignment edits](../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/voice/tuning.rs), [synthetic-silence edits, and source edits
+whose re-encoded first sample changes the published held value](../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/soundfont/packing/) reject explicitly. Later
 PCM edits retaining a zero published held value remain supported with encoding-loss reports.
 
 This opt-in can make stopped-key banks representable, but later keys may still

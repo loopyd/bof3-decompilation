@@ -5,11 +5,23 @@ Use `bof3-text` on disk or link `libbof3text.a` from C or C++ with `bof3text.h`.
 The library requires the matching original bytes to validate and rebuild an editable JSON document.
 An unverified scan hit cannot be used as a write target.
 
+## Inspect an archive
+
+From the full checkout, run the following commands on a US AREA archive.
+
+```sh
+bin/harness text build
+bin/harness text index out/extracted/BIN/WORLD00/AREA000.EMI
+bin/harness text query out/extracted/BIN/WORLD00/AREA000.EMI --grep McNeil -i
+```
+
+For a corpus search, start with [prepare and search](docs/getting-started.md#run). For a single archive, [extract, validate and pack](docs/README.md#quick-start) an editable document. Keep the original bytes and use a new output path. Validation checks the document. Packing also checks the selected source and available space.
+
 ## Build
 
 Run from the root of the checkout or the extracted source package. Install Rust 1.98.1
 and populate the Cargo cache from the included lockfile before an offline build.
-The archive includes the sibling texture and EMI sources. Text builds need no
+The archive includes the sibling texture, geometry and EMI sources. Text builds need no
 PlayStation compiler, game files or audio driver.
 
 ```sh

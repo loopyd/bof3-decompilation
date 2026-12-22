@@ -11,6 +11,7 @@ BOF3 runtime, format and data evidence belongs in [specs](../specs/INDEX.md).
 | [Harness](harness.md) | Domain modules, transactions, native lifecycles and recovery |
 | [Target binary diagrams](target-binary-diagrams.md) | Byte classifications, canvas exploration and snapshot publication |
 | [PCSX-Redux Agentic harness](pcsx-redux-agentic.md) | Managed emulator build, embedded missions, skill links and runtime receipts |
+| [Media tools](tool-usage.md#media-tools) | Build and run the text, texture, object and audio tools |
 | [Text tool](../../.agents/skills/bof3-text/SKILL.md) | Text extraction, analysis, safe edits and source coverage refinement |
 | [Tool usage](tool-usage.md) | Ordered CLI workflows, flags and evidence gates |
 | [Codex](codex.md) | Skill-only session orchestration, local mission diagnosis/audit, global MCP and Pi migration |

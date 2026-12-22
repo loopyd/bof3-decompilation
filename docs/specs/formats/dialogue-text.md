@@ -10,7 +10,7 @@ tags: [dialogue, text, format]
 Area dialogue lives in an EMI subfile. This specification describes the supported
 US bank layout and codec. The original US file identities are pinned in
 [`config/original-us-disc.json`](../../../config/original-us-disc.json).
-The [command registry](../../../tools/rust/bof3-text/src/models.rs) defines the
+The [command registry](../../../tools/rust/bof3-text/crates/bof3-text/src/models.rs) defines the
 supported token names and operand widths.
 
 External investigation leads include `brisma/bof3-translation-tool`,

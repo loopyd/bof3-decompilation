@@ -39,6 +39,8 @@ Set `safety_frames` to cover the body and release. PSX music, effects and XA acc
 
 ## Render files
 
+The CLI uses the guest embedded in the build. To inspect its identity before comparing renders, run `build/tools/rust/bof3-audio/release/bof3-audio doctor --json`. Use the [driver guide](../driver/README.md) to compare the hashes with an explicit guest export. For PC music, retain any pitch context you supplied at extraction.
+
 `render::offline(selection)` drains the same playback logic into a complete PCM16 wave and a report. The decoder and the WAV contain the same frames. Use the decoder for incremental playback.
 
 Use `rendered.deliver(Encoding::Wave)` for WAV bytes. `Encoding::Vorbis` adds Ogg Vorbis at quality 0.7 without coupling. `Encoding::Mp3` adds MP3 at 192 kbit/s after timing and quality checks. Both compressed encoders accept 32,000, 44,100 and 48,000 Hz without resampling. Publish only after success and call `delivery.verify` on reopened files.

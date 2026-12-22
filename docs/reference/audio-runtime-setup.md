@@ -12,13 +12,9 @@ bin/harness setup --component audio
 bin/harness doctor --component audio
 ```
 
-Setup builds the Rust host and owned guest driver under `out/audio/`.
-Doctor validates the existing host and driver artifacts, source mapping and
-isolated pitch readiness. It does not build, download or require BIOS.
-These checks do not establish playback fidelity.
+Setup builds the host and embeds the guest driver. The repository doctor checks existing build products. To inspect the embedded driver, run `build/tools/rust/bof3-audio/release/bof3-audio doctor --json`. See the [build instructions](../../tools/rust/bof3-audio/README.md#build) for prerequisites.
 
-Production audio operations use `--driver DIRECTORY`; frozen tuning uses
-`--pitch-context CONTEXT_JSON`. Original EXE and RAM inputs belong to the
+For frozen tuning, pass the same `--pitch-context CONTEXT_JSON` to extraction and packing. Original EXE and RAM inputs belong to the
 development context converter and original-reference tools. The BIOS and
 PCSX-Redux instructions below support separate emulator observations.
 

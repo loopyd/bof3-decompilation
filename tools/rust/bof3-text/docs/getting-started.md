@@ -3,8 +3,8 @@
 ## Prerequisites
 
 - Rust 1.98.1 and Cargo. The workspace uses edition 2024.
-- The local [texture library](../../bof3-textures/README.md#build) and
-  [EMI crate](../../emi-ex/README.md) from this checkout. Cargo builds both
+- The local [texture library](../../bof3-textures/README.md#build), its shared geometry crate and
+  [EMI crate](../../emi-ex/README.md) from this checkout. Cargo builds these crates
   with the dependencies pinned in the text tool's `Cargo.lock`.
 - An extracted US BOF3 corpus under `out/extracted/BIN/` for corpus search,
   or one US EMI archive for the individual archive commands.
@@ -12,8 +12,8 @@
 ## Build and publish
 
 The harness looks for the binary at
-`build/tools/rust/bof3-text/release/bof3-text`, matching `repo_layout().bof3_text_bin`.
-Build the CLI with the pinned toolchain and cached dependencies.
+`build/tools/rust/bof3-text/release/bof3-text`, matching `repo_layout().media("text").binary`.
+Build the CLI with the pinned toolchain and cached dependencies. In a full checkout, `bin/harness text build` also builds the Rust and C libraries.
 
 ```sh
 rustup run 1.98.1 cargo build --offline --locked --release \
@@ -45,7 +45,7 @@ use the same root. See [commands.md](commands.md) for alternate artifact paths.
 Individual archive commands also work without a prepared vocabulary:
 
 ```sh
-bin/harness text --help          # modes and flags
+build/tools/rust/bof3-text/release/bof3-text --help
 bin/harness text index ARCHIVE.EMI
 bin/harness text extract ARCHIVE.EMI -o OUT.json
 bin/harness text validate OUT.json
@@ -67,14 +67,15 @@ published binary directly. Documents use JSON.
 ## Verify an installation
 
 ```sh
-# the tool's own corpus gate: every text subfile must reproduce exactly
+# compare rebuilt dialogue and battle banks with their original payloads
 bin/harness text verify
 
 # or round trip one archive by hand and compare the bytes
-bin/harness text extract out/extracted/BIN/WORLD00/AREA000.EMI -o /tmp/a.json
+work=$(mktemp -d)
+bin/harness text extract out/extracted/BIN/WORLD00/AREA000.EMI -o "$work/a.json"
 bin/harness text pack --original out/extracted/BIN/WORLD00/AREA000.EMI \
-    --text /tmp/a.json -o /tmp/a.EMI
-cmp out/extracted/BIN/WORLD00/AREA000.EMI /tmp/a.EMI && echo "byte-identical"
+    --text "$work/a.json" -o "$work/a.EMI"
+cmp out/extracted/BIN/WORLD00/AREA000.EMI "$work/a.EMI" && echo "byte-identical"
 ```
 
 ## Next

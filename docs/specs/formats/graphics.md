@@ -83,6 +83,8 @@ VRAM writes, and rendered appearance require runtime observations.
 
 ## Sprite storage and records
 
+The [object tool](../../../tools/rust/bof3-objects/README.md) edits supported AREA mesh and placement records. It uses the [texture catalog](../../../tools/rust/bof3-textures/docs/catalog.md#area-object-records) to resolve upload dependencies.
+
 The [texture tool](../../../tools/rust/bof3-textures/README.md) owns checked
 decoding and inverse encoding for the qualified US layouts:
 

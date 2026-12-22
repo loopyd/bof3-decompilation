@@ -101,7 +101,7 @@ and cents. These assignments come from the
 
 ### Repository application and limits
 
-The [PC renderer](../../tools/rust/bof3-audio/src/render/pc/mod.rs) accepts notes,
+The [PC renderer](../../tools/rust/bof3-audio/crates/bof3-audio/src/render/pc/mod.rs) accepts notes,
 program changes, bends and a checked subset of controllers. Its current bank
 selection uses CC0; CC32, pressure, RPN/NRPN and SysEx playback are rejected.
 The parser can preserve messages that the renderer cannot execute. The
@@ -148,7 +148,7 @@ stock GM timbres are not the fidelity target.
 ## Reusable timing example and implementation map
 
 This repository-authored example matches the two-track fixture in
-[the MIDI tests](../../tools/rust/bof3-audio/tests/interchange/midi.rs). At 96 PPQN,
+[the MIDI tests](../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/interchange/midi.rs). At 96 PPQN,
 put tempo 500000 microseconds/quarter at conductor tick 0 and tempo 1000000
 at tick 96. End both tracks at tick 192. The first quarter lasts 0.5 seconds,
 the second 1 second: total 1.5 seconds. Changing the second tempo to 250000
@@ -166,10 +166,10 @@ duration; it does not establish game playback fidelity.
 
 | Functionality | Owning source |
 | --- | --- |
-| SMF parsing, preservation and edited serialization | [interchange/midi.rs](../../tools/rust/bof3-audio/src/interchange/midi.rs) |
-| Game sequence execution order and finite loop expansion | [sequence/timeline.rs](../../tools/rust/bof3-audio/src/sequence/timeline.rs) |
-| SEP-to-format-1 translation | [sequence/midi.rs](../../tools/rust/bof3-audio/src/sequence/midi.rs) |
-| Accepted playback events and sample-frame timing | [render/pc/mod.rs](../../tools/rust/bof3-audio/src/render/pc/mod.rs) |
+| SMF parsing, preservation and edited serialization | [interchange/midi.rs](../../tools/rust/bof3-audio/crates/bof3-audio/src/interchange/midi.rs) |
+| Game sequence execution order and finite loop expansion | [sequence/timeline.rs](../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/timeline.rs) |
+| SEP-to-format-1 translation | [sequence/midi.rs](../../tools/rust/bof3-audio/crates/bof3-audio/src/sequence/midi.rs) |
+| Accepted playback events and sample-frame timing | [render/pc/mod.rs](../../tools/rust/bof3-audio/crates/bof3-audio/src/render/pc/mod.rs) |
 | Accompanying instrument format and synthesis differences | [SoundFont reference](soundfont.md) |
 
 Keep publisher rules, observed BOF3 behavior and current implementation limits
@@ -178,7 +178,7 @@ for offline use; it does not embed the copyrighted specification PDF.
 
 ## Current Rust implementation and verification
 
-[interchange/midi.rs](../../tools/rust/bof3-audio/src/interchange/midi.rs) owns framing and preservation;
+[interchange/midi.rs](../../tools/rust/bof3-audio/crates/bof3-audio/src/interchange/midi.rs) owns framing and preservation;
 [the audio spec](../specs/formats/audio.md#rust-midi-interchange) owns its public
 scope:
 
@@ -196,7 +196,7 @@ scope:
   ticks and excessive deltas fail. Changing track count requires constructing a
   new file explicitly rather than silently reusing an incompatible layout.
 
-[MIDI tests](../../tools/rust/bof3-audio/tests/interchange/midi.rs) cover exact unchanged
+[MIDI tests](../../tools/rust/bof3-audio/crates/bof3-audio/src/tests/interchange/midi.rs) cover exact unchanged
 preservation, isolated edits, malformed inputs, all channel-message shapes,
 VLQ boundaries and opaque metadata. The independent RustySynth 1.3.6 MIDI reader
 accepts a synthetic two-track fixture: 96 PPQN, two quarter notes at 500000 then

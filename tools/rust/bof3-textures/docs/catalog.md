@@ -18,6 +18,14 @@ The only external targets are the text owner of a text bank, the audio owner
 of an XA or mixed stream and the video owner of a mixed stream. The catalog
 checks each owner against the resource kind and the owner's path.
 
+## AREA object records
+
+For one qualified archive, `bof3_textures::catalog::area_object_records` returns placement, mesh and quad records. A successful empty result means the reader found no supported records. `Record::area_mesh_selector()` returns the local selector only for a mesh. Retain the source identity, entry and record ID when following that selector across archives.
+
+Use `codecs::area_sample` with the image and palette upload arguments, their payloads, a CLUT word and a UV pair. The result identifies the original texture byte, nibble, four-bit index, palette byte and color word. `codecs::area_page` requires a complete page. It returns 65,536 unpacked indices and 512 bytes of little-endian palette data. Missing data returns `None`.
+
+These values describe initial uploads. The active palette and visible placements depend on runtime state. The [object guide](../../bof3-objects/README.md#inspect-source-texels) explains how to change a quad binding while preserving uploaded bytes.
+
 ## Disc transfers
 
 In a full US tree, each EMI entry has a `transfer` with the SLUS disc slot,

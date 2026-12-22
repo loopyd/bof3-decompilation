@@ -19,6 +19,20 @@ Choose a workflow for the edit.
 Both workflows preserve file and entry sizes. An unchanged export rebuilds
 every original byte. Publish edits to a new destination.
 
+## Find a resource
+
+From the full checkout, list the supported categories and inspect one original US archive.
+
+```sh
+bin/harness textures build
+bin/harness textures categories --json
+mkdir -p out/textures
+bin/harness textures index out/extracted/BIN/WORLD00/AREA001.EMI --output out/textures/area001.json
+bin/harness textures query out/textures/area001.json --records --json
+```
+
+Check the source, entry and consumer links before editing a shared asset. Use [AREA objects](../bof3-objects/README.md) for mesh selectors, linked placement records and per-corner UV edits. The [graphics guide](docs/graphics.md) covers image and palette edits.
+
 ## Build
 
 The workspace uses Rust 2024 and requires Rust 1.98 or later. The commands
@@ -32,14 +46,16 @@ cargo +1.98.1 build --workspace --offline --locked --release \
 build/tools/rust/bof3-textures/release/bof3-textures --help
 ```
 
-Cargo writes all three products to `build/tools/rust/bof3-textures/release/`.
+Cargo writes the workspace products to `build/tools/rust/bof3-textures/release/`.
 To build one package, replace `--workspace` with `-p PACKAGE`.
 
 | Package | Product | Usage |
 | --- | --- | --- |
+| `bof3-geometry` | `libbof3_geometry.rlib` | Shared mesh, quad and placement layouts used by the texture and object libraries. |
 | `bof3-textures` | `libbof3_textures.rlib` | Import `bof3_textures` in a [Rust client](docs/targets.md). |
 | `bof3-textures-capi` | `libbof3textures.a` | Link [C or C++ on Linux x86-64](crates/bof3-textures-capi/README.md) with the matching [bof3textures.h](crates/bof3-textures-capi/include/bof3textures.h). |
-| `bof3-textures-cli` | `bof3-textures` | Run the commands below. |
+| `bof3-textures-cli` | `bof3-geometry` | `libbof3_geometry.rlib` | Shared mesh, quad and placement layouts used by the texture and object libraries. |
+| `bof3-textures` | Run the commands below. |
 
 For Cargo clients, point the `bof3-textures` dependency at
 [`crates/bof3-textures`](crates/bof3-textures/Cargo.toml). Use `targets` for

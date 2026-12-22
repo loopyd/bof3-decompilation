@@ -20,7 +20,7 @@ syntax. Logs go to stderr. Use `--json` for structured reports and
 [log records](logging.md). For `extract`, read the document at the output
 path. Standard output can contain a progress message.
 
-Global flags can appear before or after the command. `-v`, `-vv` and
+The standalone executable accepts global flags before or after the command. With `bin/harness text`, put the operation first, for example `bin/harness text index -v "$area"`. `-v`, `-vv` and
 `-vvv` select info, debug and trace logging. `-vvvv` also selects trace.
 Use `-n`, `--no-color`, `-nc` or `NO_COLOR` to disable colour.
 The [search filters](#search-filters) include the other global options.

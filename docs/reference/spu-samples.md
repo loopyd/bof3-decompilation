@@ -14,7 +14,7 @@ All 512 numeric coefficients agree between the published table and the fork's
 `gauss512` table. Encoded as
 little-endian signed 16-bit values, their SHA-256 is
 `3e221a5b25de34ca9ad1ea945ad90fbe8171c5e3f7c52af15b232f9c36fbd40d`.
-The [Rust ROM data](../../tools/rust/bof3-audio/src/machine/spu/coefficients.rs) preserves
+The [Rust ROM data](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/coefficients.rs) preserves
 those values literally. Replacing them with a mathematical Gaussian approximation
 would change the output.
 
@@ -29,7 +29,7 @@ Rust exposes two interpolation arithmetic policies:
   that value to a separate 16.16 step. Phase accumulation and block timing can
   differ. Zero-step behavior is described below.
 
-[The Rust reader](../../tools/rust/bof3-audio/src/machine/spu/sample.rs) requires an
+[The Rust reader](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/sample.rs) requires an
 explicit arithmetic model. Its block snapshots and scheduled retriggers remain
 component policies. Neither model reproduces the full native reader or
 claims complete hardware behavior.
@@ -93,7 +93,7 @@ The existing [ADSR source differences](spu-envelopes.md) remain independently
 selectable. A future accepted PSX renderer must resolve these discrepancies from
 independent traces/audio, rather than silently choose whichever source passes.
 
-The [pitch owner](../../tools/rust/bof3-audio/src/machine/spu/pitch.rs) retains
+The [pitch owner](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/pitch.rs) retains
 published signed pitch interpretation and low-16-bit wrapping before clamping.
 Native-reference pitch uses the clamped raw register and a supplied signed
 post-envelope source. Nonzero input scales raw pitch by `(32768 + source) / 32768`
@@ -163,7 +163,7 @@ The 39 coefficients sum to 32766. The twenty even-index coefficients sum to
 The [native reverb unit](../../third_party/pcsx-redux-agentic/src/spu/reverb.cc)
 supplies the current comparison for signed rounding, saturation, alternating
 left/right calculations and FIR phase. The
-[Rust reference model](../../tools/rust/bof3-audio/src/machine/spu/reverb.rs)
+[Rust reference model](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/reverb.rs)
 keeps sends and interpolated returns wide, applies signed wet gain before
 interpolation, and preserves immediate RAM alias ordering. Signed offsets fold
 repeatedly inside the work area. The lower fold adds `0x3ffff-base`, while the
@@ -197,7 +197,7 @@ samples at key-on, phase-zero Gaussian interpolation gives
 +1 for -32768, and zero for the remaining nonpositive values. Setting zero
 after playback has advanced can hold another value.
 
-[Reader tests](../../tools/rust/bof3-audio/tests/machine/spu/sample.rs) distinguish the
+[Reader tests](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/tests/spu/sample.rs) distinguish the
 published frozen position from native-reference progression. Both use a
 block-relative 16.16 counter. The
 current [PCSX-Redux Agentic interpolator](../../third_party/pcsx-redux-agentic/src/spu/interpolation.h)
@@ -214,12 +214,11 @@ Direct native-handler/class comparisons cover scheduled block endings and
 supplied looping blocks. They do not establish CPU/fetch alignment, complete mute
 transitions, native noise timing, mixed PCM or hardware behavior.
 
-The [corpus probe](../../tools/rust/bof3-audio/examples/pitch.rs)
-reports published held values and native first values separately in
+The recorded corpus probe reports published held values and native first values separately in
 `bof3.zero-pitch-probe/v2` output. Its 65-frame check verifies each model's
 counter policy after an explicit zero write without modulation. It does not
 establish behavior after prior modulation or lasting silence from an initially
-zero native value. Supply the US executable and extracted corpus root as its two arguments.
+zero native value. The probe used the US executable and extracted corpus.
 Keys 108/120 in
 `BIN/BPLCHAR/DRG04_00.EMI#entry=0`, program 2/tone 0, remain unresolved because
 sample reference 3 exceeds the declared two samples. No adjacent SPU bytes are
@@ -228,7 +227,7 @@ invented. Probe output retains source identities and archive hashes. See the exp
 
 ## Disable transition
 
-[Rust control writes](../../tools/rust/bof3-audio/src/machine/interconnect.rs)
+[Rust control writes](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/interconnect.rs)
 require explicit `DisableModel::EmulatorReference` selection when SPUCNT bit 15
 falls with voices configured. Scheduling a voice frame while bit 15 is clear
 also requires that model. Control writes

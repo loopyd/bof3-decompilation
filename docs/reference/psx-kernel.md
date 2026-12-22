@@ -15,7 +15,7 @@ Rust execution observations do not establish acceptance of the current fork.
 | [OpenBIOS CD driver](../../third_party/pcsx-redux-agentic/src/mips/openbios/cdrom/cdrom.c) | `_96_remove` comparison: critical section, five event closures, handler removal | Replacement BIOS behavior is not original Sony BIOS equivalence. |
 
 The native interpreter stores the full MTC0 status value and replaces cause with
-`value & ~0xFC00`. The [Rust COP0 model](../../tools/rust/bof3-audio/src/machine/cpu/cop0.rs)
+`value & ~0xFC00`. The [Rust COP0 model](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cpu/cop0.rs)
 retains status mask `0xF27FFF3F` and updates only cause bits `0x300`. These rules
 remain distinct; native comparison cannot silently replace the Rust policy or
 close its hardware evidence gate.
@@ -220,7 +220,7 @@ independent trace agreement, or audio fidelity.
 
 ## BIOS SPU initialization and elapsed cycles
 
-[The BIOS probe](../../tools/rust/bof3-audio/examples/firmware.rs) accepts
+The recorded BIOS probe used
 `bof3.bios-probe-context/v2`. Optional `spu` configuration requires sample and
 envelope arithmetic selections and permits disable and reverb models.
 Unknown fields and choices reject. The `bof3.bios-probe/v2` report records these
@@ -236,7 +236,7 @@ and the [PCSX-Redux Agentic register array](../../third_party/pcsx-redux-agentic
 `0x800543B4` and reads key-on state after configuring voices; the previous
 write-only model rejected that valid access.
 
-[The elapsed clock](../../tools/rust/bof3-audio/src/machine/cpu/clock.rs) counts
+[The elapsed clock](../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cpu/clock.rs) counts
 supplied cycles without advancing devices. This probe adds two base ticks per
 executed instruction or entered syscall. Manual SPU accesses take effect
 immediately. DMA payload copying occurs during its start-register write.
@@ -276,7 +276,7 @@ The handoff test compares all RAM outside the payload and all inherited GPRs aga
 separately executed pre-handoff ROM context, checks the BIOS-created PCB/TCB and
 executes the first original EXE instruction.
 
-`examples/runtime.rs` accepts `BIOS EXE entry|callback-init|sound-init`.
+The runtime probe recorded three stages with the original BIOS and executable.
 `entry` executes the original EXE startup. The other modes are explicitly marked
 diagnostic calls: they retain handoff GPR/COP0 state, select the original routine,
 set zero arguments/HI/LO and a return sentinel. They do not claim that the game
@@ -323,7 +323,7 @@ connects the game loader to these routines:
   archive padding beyond the declared VB data when its length is not a
   multiple of 64 bytes. Padding cannot be synthesized as zero.
 
-`examples/bank.rs DRIVER_DIRECTORY US_EXE BGM_EMI` starts the
+The recorded bank probe starts the
 [owned kernel](../specs/formats/audio.md#owned-kernel-allocation), then loads
 the original executable payload for development reference execution. It runs
 original sound/layout initialization, stages the archive buffers, and executes
@@ -496,7 +496,7 @@ unverified.
 
 `render::psx` and `render --mode music --engine psx` execute the
 [source-built owned driver](../specs/formats/audio.md#owned-kernel-allocation)
-with `--archive`, `--driver DIRECTORY`, explicit `--sequence`, and optional
+with `--archive`, explicit `--sequence`, and optional
 `--duration` or `--loops` (mutually exclusive). The renderer tries game layouts 0, 1, then 2 and selects the first
 whose VH/SEP capacities and SPU interval fit the archive's bank slot and aligned
 VB DMA size. No cue IDs or archive filenames participate. `--layout 0|1|2`
