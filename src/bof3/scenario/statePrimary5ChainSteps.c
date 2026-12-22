@@ -71,10 +71,10 @@ extern u8 D_80148660; /* @source 0x80148660 @kind data */
 /* Shared selector bytes the selector-context requests and the 0x24 arm publish.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -228,7 +228,7 @@ void statePrimary5ChainSteps(void) {
     }
     setSharedFlagBit(D_8014686C, 0x12);
     func_8019FA28(0xAC, 0x178000, 0x210000, 0x8C);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80146875 = 0xF;
     return;
   }
@@ -400,8 +400,8 @@ void statePrimary5ChainSteps(void) {
       return;
     }
     func_8019FA28(0xC6, 0x160000, 0x120000, 0x80);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_801FE750 = 0;
     D_80146874 = 6;

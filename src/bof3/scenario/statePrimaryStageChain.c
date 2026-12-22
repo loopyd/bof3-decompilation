@@ -92,7 +92,7 @@ void statePrimaryStageChain(void) {
       break;
 
     case 5:
-      if (D_80143F03 == 2u) {
+      if (frontSideRouteState == 2u) {
         D_8014832E = 0x1fu;
         D_80146875 = 6u;
       }
@@ -127,7 +127,7 @@ void statePrimaryStageChain(void) {
     case 7:
       if (D_80146867 == 0x60u) {
         resolveFrontSelection(0x1fu, 0x70000u, 0x140000u, 0u);
-        D_80143F1D = 0xffu;
+        frontRequestKindState = 0xffu;
         triggerFrontendSelectionCue(6u, 0x5a, 0x40);
         D_80146874 = 3u;
         D_80146875 = 0u;

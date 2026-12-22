@@ -3,8 +3,8 @@
 extern u8 scratchpadTypeFlagsTable;
 extern u8 D_80143BB0;
 extern u16 frontModeGateState; /* @source 0x80143C40 */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 frontEntryValueTable[];
@@ -49,7 +49,7 @@ void queueFrontendCue(u32 cue);
  * frontModeGateState zero, arms frontStepCountdownState with 0x1E, clears D_8014832E and advances to
  * 5; state 5 decrements frontStepCountdownState and on zero raises bit 0 of sharedFrontFlagState,
  * calls dispatchSceneHandler(0), plays resolveFrontSelection(0xAF, 0x240000, 0x1E0000, 0x81),
- * sets D_80143F1E and D_80143F1D to 0xFF and advances to 6. States 6 and 7, at
+ * sets pendingEntryModeState and frontRequestKindState to 0xFF and advances to 6. States 6 and 7, at
  * frontModeGateState zero, arm or advance (6 sets D_8014832E=0x1F, calls
  * setFrontLocalMode(1) and advances to 7; 7 arms frontStepCountdownState=0x1E and advances to
  * 8). State 8 decrements frontStepCountdownState and on zero sets g_ScenarioProgress=1 and
@@ -129,8 +129,8 @@ void runSceneStageSequence(void) {
       sharedFrontFlagState |= 1;
       dispatchSceneHandler(0);
       resolveFrontSelection(0xAF, 0x240000, 0x1E0000, 0x81);
-      D_80143F1E = 0xFF;
-      D_80143F1D = 0xFF;
+      pendingEntryModeState = 0xFF;
+      frontRequestKindState = 0xFF;
       D_80146875 = 6;
       break;
     }

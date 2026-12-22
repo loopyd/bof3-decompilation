@@ -28,8 +28,8 @@ extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 /* Shared coordinate halfwords the claim arms copy into the seeded record. */
 extern s16 D_801492DA;
 extern s16 D_801492DC;
@@ -116,7 +116,7 @@ void releaseFrontendOverlay(void); /* @source 0x8015C058 */
  * reads 2, then clears the shared effect bank byte D_8014832E and advances to
  * 2. Sub-state 2 requests front selector context seed 0x63 with the context
  * words 0x68000 and 0x230000 and kind 1 through resolveFrontSelection, stores 0xFF in
- * the two tint channel bytes D_80143F1D and D_80143F1E and advances to 3.
+ * the two tint channel bytes frontRequestKindState and pendingEntryModeState and advances to 3.
  * Sub-state 3 arms the effect bank byte to 0x1F and advances to 4. Sub-state 4
  * waits for progress 7 and then requests seed 0x63 with the context words
  * 0x230000 and 0x510000 and kind 0x85 through resolveFrontSelection, advancing to 5.
@@ -206,8 +206,8 @@ void runPrimaryState7Countdown(void) {
     break;
   case 2:
     resolveFrontSelection(0x63, 0x68000, 0x230000, 1);
-    D_80143F1D = 0xFF;
-    D_80143F1E = 0xFF;
+    frontRequestKindState = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80146875 = 3;
     break;
   case 3:

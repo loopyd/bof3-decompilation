@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 extern u8 D_80146866;
 extern u8 D_80146867;
@@ -26,7 +26,7 @@ void queueTaskFacingMarkers(void);
 
 /* @source 0x801F2CB0
  * @behavior Prepares the overlay's task-facing state from the shared mode byte
- *           D_80143F03. Modes 0 and 2 clear the task mode bytes D_80146866 and
+ *           frontSideRouteState. Modes 0 and 2 clear the task mode bytes D_80146866 and
  *           D_80146867 and clear event flags 0x16 and 0x17 of the exeFlagBank
  *           flag bank. Mode 1 reads the mode byte D_80146867 and seeds the two
  *           0x98-byte-stride task records: the record at D_80147A8C takes
@@ -45,7 +45,7 @@ void queueTaskFacingMarkers(void);
 void setupTaskFacing(void) {
   u8 mode;
 
-  mode = D_80143F03;
+  mode = frontSideRouteState;
   if (mode == 0 || mode == 2) {
     D_80146866 = 0;
     D_80146867 = 0;

@@ -9,7 +9,7 @@ extern s8 scenarioState; /* @source 0x80146870 @kind data */
 /* Front-side byte the front-selector update publishes once the player position
  * resolves into a pending world id's bounding box; read with `lbu` here, so it
  * stays u8. Bound by the shared map row. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Pending area-transition flag. This payload's own neighbour handler at
  * 0x801F33E4 stores 1 into it while the packed incoming coordinate pair falls
@@ -68,7 +68,7 @@ void setupModuleQueueCue(void) {
     func_801EECA4();
   }
   D_801455C7 = 0;
-  if (D_80143F03 != 0) {
+  if (frontSideRouteState != 0) {
     queueFrontendCue(0x20C);
   }
 }

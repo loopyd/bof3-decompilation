@@ -57,7 +57,7 @@ extern u8 D_80149332;
 /* Shared record flag byte of the main executable: sub-state 27 requires 4.
  * @source 0x80143F03 @kind data
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared content halfword of the main executable: the release lanes require
  * bit 0x02 of it.
@@ -265,7 +265,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * startFrontendSession and seeds the selector context with (0x16, 0x540000, 0xA0000,
  * 0x8C).
  *
- * Sub-state 27 returns unless the shared record flag byte D_80143F03
+ * Sub-state 27 returns unless the shared record flag byte frontSideRouteState
  * (0x80143F03) reads 4, then advances to 0x1A. Sub-state 30 stores 0x64 in
  * g_ScenarioProgress, dispatches sound cue 0x202 through queueFrontendCue
  * (0x8015DF18), stores 0x65 in g_ScenarioProgress, opens window 9 through
@@ -528,7 +528,7 @@ void runModeBitSelector(void) {
     resolveFrontSelection(0x16, 0x540000, 0xA0000, 0x8C);
     break;
   case 27:
-    if (D_80143F03 != 4) {
+    if (frontSideRouteState != 4) {
       break;
     }
     D_80146875 = 0x1A;

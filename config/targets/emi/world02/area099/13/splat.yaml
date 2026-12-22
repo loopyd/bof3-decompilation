@@ -71,7 +71,7 @@ segments:
     - c
     - queueSharedUiFlag
     - '@source: src/bof3/world/queueSharedUiFlag.c'
-    - '@behavior: While the shared front-side gate byte D_80143F03 reads 1, probes two flags of the main-RAM flag bank at 0x80144EA0 through the shared flag tester testSharedFlagBit: flag 0x1C set together with flag 0x1D clear queues the shared UI element at (0x23, 0x4F) with size 0x51, and every other combination of the pair queues the same element with size 0x50.'
+    - '@behavior: While the shared front-side gate byte frontSideRouteState reads 1, probes two flags of the main-RAM flag bank at 0x80144EA0 through the shared flag tester testSharedFlagBit: flag 0x1C set together with flag 0x1D clear queues the shared UI element at (0x23, 0x4F) with size 0x51, and every other combination of the pair queues the same element with size 0x50.'
   - - 1356
     - textbin
     - motionPhasePointerTable

@@ -21,7 +21,7 @@ extern u16 frontStepCountdownState;
 /* Shared effect bank byte of the main executable, cleared by sub-state 2. */
 extern u8 D_8014832E;
 /* Shared tint channel byte sub-state 3 saturates. */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* Shared scenario progress byte of the main executable: the waiting arms
  * compare it against a constant and the advancing arms add one to it. */
 extern u8 g_ScenarioProgress;
@@ -60,7 +60,7 @@ void func_801BE1B0(u32 arg0);
  * bank byte and advances to 3. Sub-state 3 refuses to act while the mode byte
  * still reads 2; otherwise it requests front selector context seed 0x25 with
  * the context words 0x2D0000 and 0x280000 and kind 0x81 through resolveFrontSelection,
- * saturates the tint channel byte D_80143F1E and advances to 4. Sub-state 4,
+ * saturates the tint channel byte pendingEntryModeState and advances to 4. Sub-state 4,
  * once the gate halfword reads zero, adds one to the progress byte and releases
  * through releaseFrontendOverlay before advancing to 5. Sub-state 5 waits for mode 2 and
  * for the selector halfword D_801490A8 to read 0x33, then jumps the sub-state
@@ -122,7 +122,7 @@ void runPrimaryState4Selector(void) {
       break;
     }
     resolveFrontSelection(0x25, 0x2D0000, 0x280000, 0x81);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80146875 = 4;
     break;
   case 4:

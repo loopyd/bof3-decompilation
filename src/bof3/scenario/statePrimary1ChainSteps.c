@@ -14,8 +14,8 @@ extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 extern u8 D_8014504B; /* @source 0x8014504B @kind data */
 extern u16 D_80144F54; /* @source 0x80144F54 @kind data */
 extern u8 D_80143F1F; /* @source 0x80143F1F @kind data */
-extern u8 D_80143F1E; /* @source 0x80143F1E @kind data */
-extern u8 D_80143F1D; /* @source 0x80143F1D @kind data */
+extern u8 pendingEntryModeState; /* @source 0x80143F1E @kind data */
+extern u8 frontRequestKindState; /* @source 0x80143F1D @kind data */
 extern u8 recordTable[]; /* @source 0x80143FC8 @kind table */
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 extern u8 D_8014504A; /* @source 0x8014504A @kind data */
@@ -53,8 +53,8 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  * bit 0 of sharedFrontFlagState; sub-states 20 and 25 share one arm that either runs
  * clearSharedFlagBit with flag 0x77 of exeFlagBank and requests selector context
  * 0x83 or sets flags 2 and 3 of the shared bank at D_80144EF8, requests selector
- * context 0x84 and publishes 0xFF in D_80143F1E, and both finish by setting flag
- * 0x8A of exeFlagBank, publishing 0xFF in D_80143F1D and D_80143F1F, clearing
+ * context 0x84 and publishes 0xFF in pendingEntryModeState, and both finish by setting flag
+ * 0x8A of exeFlagBank, publishing 0xFF in frontRequestKindState and D_80143F1F, clearing
  * D_80146874 and D_80146875 and clearing bit 0 of sharedFrontFlagState. The body takes no
  * arguments, returns nothing and its 0x20-byte frame keeps $ra at the top and
  * $s0 for the shared bank address across the paired flag calls. The jump table
@@ -162,10 +162,10 @@ void statePrimary1ChainSteps(void) {
       setSharedFlagBit((u32)&D_80144EF8, 2);
       setSharedFlagBit((u32)&D_80144EF8, 3);
       func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x84);
-      D_80143F1E = 0xFF;
+      pendingEntryModeState = 0xFF;
     }
     setSharedFlagBit((u32)&exeFlagBank, 0x8A);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146874 = 0;
     D_80146875 = 0;

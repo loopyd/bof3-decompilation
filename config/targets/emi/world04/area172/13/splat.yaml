@@ -240,7 +240,7 @@ segments:
     - c
     - audioPackedCommandMode
     - '@source: src/bof3/world/audioPackedCommandMode.c'
-    - '@behavior: Rejects a nonzero front-side byte D_80143F03, a first argument other than 0x248000, a packed second argument whose high half lies outside 0x35..0x37, and a game-mode byte recordGameModeTable outside {0,6,7}; on pass it runs startFrontendSession and stores state entry 0x23 with progress 0, returning 1 from that arm and 0 from every reject.'
+    - '@behavior: Rejects a nonzero front-side byte frontSideRouteState, a first argument other than 0x248000, a packed second argument whose high half lies outside 0x35..0x37, and a game-mode byte recordGameModeTable outside {0,6,7}; on pass it runs startFrontendSession and stores state entry 0x23 with progress 0, returning 1 from that arm and 0 from every reject.'
   - - 8536
     - c
     - queueSharedMarkerElement

@@ -4,7 +4,7 @@
  * outside this overlay's payload; this target's generated undefined-syms map
  * binds them, so no target-map row is needed. */
 /* @source 0x80143F03 @kind data */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* @source 0x80144F28 @kind data */
 extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 /* @source 0x801448EB @kind data */
@@ -19,7 +19,7 @@ extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 extern void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3A28
- * @behavior Requires the shared front-side byte D_80143F03 to read 1 and flag
+ * @behavior Requires the shared front-side byte frontSideRouteState to read 1 and flag
  *           0x74 of the main-RAM flag bank exeFlagBank to be clear, which it
  *           reads through the shared flag tester testSharedFlagBit. Only on that
  *           path it runs the shared UI refresh startFrontendSession once, writes 0x2F
@@ -34,7 +34,7 @@ extern void startFrontendSession(void); /* @source 0x8015C088 */
  */
 s32 stateFrontSideClear(
     void) {
-  if (D_80143F03 != 1) {
+  if (frontSideRouteState != 1) {
     return 0;
   }
   if (testSharedFlagBit((u32)&exeFlagBank, 0x74) != 0) {

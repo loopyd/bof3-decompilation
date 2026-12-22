@@ -3,7 +3,7 @@
 /* Shared main-RAM bytes this body reads and writes. None of them is named by
  * the composed shared map, so each binding keeps the raw address placeholder
  * and carries its own origin tag. */
-extern u8 D_80143F03;  /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState;  /* @source 0x80143F03 @kind data */
 extern u8 uiMode;  /* @source 0x801448EB @kind data */
 extern u8 fairyProgress;  /* @source 0x801448EC @kind data */
 extern u8 D_80146874;  /* @source 0x80146874 @kind data */
@@ -57,11 +57,11 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  *   argument shape the reviewed callers of that tester use.
  *
  *   Probes kept the losing spellings: opening with an early
- *   `if (D_80143F03 != 4) return 0;` and testing the tester with `!= 0` on
+ *   `if (frontSideRouteState != 4) return 0;` and testing the tester with `!= 0` on
  *   both arms measured 68/74 instructions with the first difference at offset
  *   0x10, the return-0 branch target: the compiler laid the shared tail block
  *   out last and emitted an extra jump for the 0xD8000 arm. Wrapping the body
- *   in `if (D_80143F03 == 4)` and leaving `return 0;` as the final statement
+ *   in `if (frontSideRouteState == 4)` and leaving `return 0;` as the final statement
  *   measured 74/74 exact, and so did the same shape with that trailing return
  *   in an `else` arm; folding the 0xD8000 arm into a chained
  *   `else if (querySharedSelector(0xD) != 0) return 0;` measured 68/74 with the same
@@ -72,7 +72,7 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  */
 s32 stateSelectRegionMode(
     s32 arg0, s32 arg1) {
-  if (D_80143F03 == 4) {
+  if (frontSideRouteState == 4) {
     if (((arg1 == 0x708000 || arg1 == 0x738000) &&
          ((u32)(arg0 >> 16) - 3u) < 3u) ||
         (arg0 == 0x28000 && ((u32)(arg1 >> 16) - 0x71u) < 3u) ||

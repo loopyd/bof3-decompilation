@@ -9,7 +9,7 @@ extern s8 scenarioState; /* @source 0x80146870 @kind data */
 /* Front-side byte published when the player position resolves into one of the
  * pending world id's bounding boxes; read here with `lbu`, so it stays u8. Bind
  * by the shared map row. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Transition arm byte of this overlay family: the transition handler at
  * 0x801F33E4 sets it to 1 while the incoming trigger coordinates lie outside
@@ -66,7 +66,7 @@ void setupModuleQueueCue(void) {
     func_801EECA4();
   }
   D_801455C7 = 0;
-  if (D_80143F03 != 0) {
+  if (frontSideRouteState != 0) {
     queueFrontendCue(0x20C);
   }
 }

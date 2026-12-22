@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80143F03; /* @source 0x80143F03 @kind unknown */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind unknown */
 
 /* Target-local flag transition at 0x801F2C80, an asm row of this target's
  * splat when this lift was written: its own bytes pass bit 2 to the shared
@@ -11,7 +11,7 @@ void transitionSharedFlags(void);
 
 /* @source 0x801F2CC0
  * @behavior Overlay dispatch handler. When the argument word is exactly
- *           0x4D8000 and the shared front-side byte D_80143F03 reads 0, it runs
+ *           0x4D8000 and the shared front-side byte frontSideRouteState reads 0, it runs
  *           the target-local flag transition at 0x801F2C80, which clears bit 2
  *           and sets bit 3 of the shared flag bank 0x80144F28. Every other
  *           arrival touches no state, and both paths return 0.
@@ -36,7 +36,7 @@ void transitionSharedFlags(void);
  */
 s32 stateSharedFrontSide(u32 arg0) {
   if (arg0 == 0x4D8000) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       transitionSharedFlags();
     }
   }

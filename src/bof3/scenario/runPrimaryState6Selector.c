@@ -21,7 +21,7 @@ extern u16 D_801490A8;
 extern u16 D_80146258;
 /* Shared event halfword sub-state 28 parks at 3 so the shared event chain picks
  * it up. */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146874;
 extern u8 D_80146875;
@@ -33,8 +33,8 @@ extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 /* Shared effect pair the sequence arms arm and sub-state 28 reloads. */
 extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
@@ -104,7 +104,7 @@ void func_801C16B8(void);
  * clears the effect bank byte and advances to 0x11. Sub-state 17 requests
  * selector context seed 0x63 with the context words 0x68000 and 0x230000 and
  * kind 0x83 through resolveFrontSelection, stores 0xFF in both tint channel
- * bytes D_80143F1D and D_80143F1E and advances to 0x12. Sub-state 18 arms the
+ * bytes frontRequestKindState and pendingEntryModeState and advances to 0x12. Sub-state 18 arms the
  * effect bank byte with 0x1F, arms the countdown with 0x3C and advances to
  * 0x13. Sub-state 19, while the countdown is zero, clears the effect bank byte
  * and advances to 0x14; otherwise it runs queueFrontendCue(0x201) when the
@@ -123,7 +123,7 @@ void func_801C16B8(void);
  * func_80153DE8 and advances to 0x1B. Sub-state 27 ticks the countdown and once
  * it reads zero arms the effect bank byte with 0x1F, advances the progress byte
  * and the sub-state byte to 0x1C. Sub-state 28 waits for progress 0xD, runs
- * releaseFrontendOverlay, stores 3 in the shared event halfword D_80143F03, raises flag
+ * releaseFrontendOverlay, stores 3 in the shared event halfword frontSideRouteState, raises flag
  * bit 0x1C of D_8014686C and resets the primary state and sub-state bytes.
  * It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and
  * $s0 across the calls.
@@ -290,8 +290,8 @@ void runPrimaryState6Selector(void) {
     break;
   case 17:
     resolveFrontSelection(0x63, 0x68000, 0x230000, 0x83);
-    D_80143F1D = 0xFF;
-    D_80143F1E = 0xFF;
+    frontRequestKindState = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80146875 = 0x12;
     break;
   case 18:
@@ -412,7 +412,7 @@ void runPrimaryState6Selector(void) {
       break;
     }
     releaseFrontendOverlay();
-    D_80143F03 = 3;
+    frontSideRouteState = 3;
     setSharedFlagBit(D_8014686C, 0x1C);
     D_80146874 = 0;
     D_80146875 = 0;

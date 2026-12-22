@@ -177,7 +177,7 @@ segments:
     - c
     - replaceBannerCrossedSide
     - '@source: src/bof3/world/replaceBannerCrossedSide.c'
-    - '@behavior: Overlay step handler in two parts. It remaps the shared front-end state-entry request byte uiMode: while that byte holds 0x33 it is replaced by 0x25, and any other value is left alone. It then runs the overlay banner routine at 0x801F3994 unconditionally. The cue is the last part: when the staged front-side byte D_80143F06 reads 2 with the live byte D_80143F03 reading 1, or when the staged byte reads 3 with the live byte reading 2, the handler requests frontend cue 0x20C through the shared dispatcher at 0x8015DF18. The staged byte is reloaded for the second pair. Takes no arguments and returns nothing; the 0x18-byte frame only keeps ra at 0x10.'
+    - '@behavior: Overlay step handler in two parts. It remaps the shared front-end state-entry request byte uiMode: while that byte holds 0x33 it is replaced by 0x25, and any other value is left alone. It then runs the overlay banner routine at 0x801F3994 unconditionally. The cue is the last part: when the staged front-side byte D_80143F06 reads 2 with the live byte frontSideRouteState reading 1, or when the staged byte reads 3 with the live byte reading 2, the handler requests frontend cue 0x20C through the shared dispatcher at 0x8015DF18. The staged byte is reloaded for the second pair. Takes no arguments and returns nothing; the 0x18-byte frame only keeps ra at 0x10.'
   - - 8024
     - c
     - stateProgressSequence

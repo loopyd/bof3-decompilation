@@ -32,7 +32,7 @@ void applySelectionContext(void) {
     return;
   }
 
-  request_kind = D_80143F1D;
+  request_kind = frontRequestKindState;
   if ((u8)(request_kind + 2u) >= 2u) {
     setFrontLocalMode(request_kind);
     waitTransition(1u);
@@ -44,11 +44,11 @@ void applySelectionContext(void) {
   }
 
   if (*(u8*)&D_80143F02 & 1u) {
-    D_80143F1E = 10u;
+    pendingEntryModeState = 10u;
   } else if (*(u16*)&D_80143F00 == 0xbdu) {
-    D_80143F1E = 20u;
+    pendingEntryModeState = 20u;
   } else {
-    D_80143F1E = 0u;
+    pendingEntryModeState = 0u;
   }
 
   pending_world = *(u16*)&D_80143F00;

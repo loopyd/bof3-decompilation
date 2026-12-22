@@ -16,11 +16,11 @@ f+ data.D_80145029 1 @ 0x80145029
 CC "selection index (0xff = none)" @ 0x80145029
 f+ data.D_80143F1F 1 @ 0x80143f1f
 CC "previous selection index" @ 0x80143f1f
-f+ data.D_80143F1E 1 @ 0x80143f1e
+f+ data.pendingEntryModeState 1 @ 0x80143f1e
 CC "entry mode selector" @ 0x80143f1e
 f+ data.D_80143F02 1 @ 0x80143f02
 CC "request flags" @ 0x80143f02
-f+ data.D_80143F1D 1 @ 0x80143f1d
+f+ data.frontRequestKindState 1 @ 0x80143f1d
 CC "request kind" @ 0x80143f1d
 f+ data.selectionContextSeedState 2 @ 0x80143f10
 CC "context seed" @ 0x80143f10

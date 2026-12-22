@@ -2,7 +2,7 @@
 
 /* @behavior searches the eleven u16 context-seed entries of acceptedContextSeedTable for the
  * current context seed selectionContextSeedState, stores request kind 11 (0xB) into the pending
- * request kind byte D_80143F1D on a hit, and otherwise stores 1 after the table
+ * request kind byte frontRequestKindState on a hit, and otherwise stores 1 after the table
  * has been exhausted.
  * @source 0x801A02E8
  * @status exact
@@ -23,11 +23,11 @@ void refreshPendingRequestKind(void) {
   seed = *(u16*)&selectionContextSeedState;
   for (; i < 11; i++) {
     if (seed == acceptedContextSeedTable[i]) {
-      D_80143F1D = 11;
+      frontRequestKindState = 11;
       return;
     }
   }
   if (i == 11) {
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
   }
 }

@@ -15,7 +15,7 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 /* Shared front-side byte and shared overlay state byte of the main executable,
  * both outside this overlay's payload and covered by the same generated map.
  * This step only reads them, so they are bound with plain byte externs. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Front-end phase byte of the main executable; the cue below only fires while
@@ -70,7 +70,7 @@ void stateCameraInsideWindow(
   s32 base;
   s32 limit;
 
-  if (D_80143F03 == 0 &&
+  if (frontSideRouteState == 0 &&
       overlayDrawMode == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
     if (D_80143BB0 == 0) {
       dispatchSoundCue(0x200);

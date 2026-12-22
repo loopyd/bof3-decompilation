@@ -4,7 +4,7 @@
  * nonzero. Shared map row; loaded with an unsigned byte read.
  * @source 0x80143F03 @kind data
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared main-RAM flag bank at 0x80144F28, probed through the shared flag
  * tester with ids 0x4F, 0x51, 0x52 and 0x53.
@@ -26,7 +26,7 @@ extern void stateEntry24SetProgress(s8 progress);
  * @behavior Entry-24 progress selector of the overlay, called by the shared
  *           game overlay dispatcher at 0x801A884C with two packed argument
  *           words. It returns 0 immediately when the shared gate byte
- *           D_80143F03 reads nonzero. Otherwise it probes the main-RAM flag
+ *           frontSideRouteState reads nonzero. Otherwise it probes the main-RAM flag
  *           bank 0x80144F28 through testSharedFlagBit: when flag 0x4F reads set, it
  *           checks flag 0x51 and then requires the packed pair (arg0, arg1) to
  *           be (high half of arg0 in 0x11 to 0x13) with arg1 = 0x248000 for
@@ -54,7 +54,7 @@ extern void stateEntry24SetProgress(s8 progress);
  * @residual none
  */
 s32 selectStateEntryProgress(s32 arg0, s32 arg1) {
-  if (D_80143F03 != 0) {
+  if (frontSideRouteState != 0) {
     return 0;
   }
   if (testSharedFlagBit((u32)&exeFlagBank, 0x4F) != 0) {

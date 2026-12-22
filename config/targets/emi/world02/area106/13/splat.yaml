@@ -76,7 +76,7 @@ segments:
     - c
     - selectStateEntryProgress
     - '@source: src/bof3/world/selectStateEntryProgress.c'
-    - '@behavior: Returns 0 while shared byte D_80143F03 reads nonzero; otherwise probes flags 0x4F, 0x51, 0x52 and 0x53 of bank 0x80144F28 and matches the packed argument pair against the 0x248000, 0xA8000, 0x258000, 0x268000 and 0x188000 halfword ranges to call stateEntry24SetProgress with the selected progress and return 1, or return 0 on any mismatch.'
+    - '@behavior: Returns 0 while shared byte frontSideRouteState reads nonzero; otherwise probes flags 0x4F, 0x51, 0x52 and 0x53 of bank 0x80144F28 and matches the packed argument pair against the 0x248000, 0xA8000, 0x258000, 0x268000 and 0x188000 halfword ranges to call stateEntry24SetProgress with the selected progress and return 1, or return 0 on any mismatch.'
   - - 4692
     - c
     - stateEntry24SetProgress

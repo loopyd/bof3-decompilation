@@ -24,7 +24,7 @@ extern volatile u16 frontModeGate;
  * 0x801F6D90 route switch with an unsigned halfword load. */
 extern u16 D_80143F00;
 /* @source 0x80143F03 @kind unknown */
-extern u8  D_80143F03;
+extern u8  frontSideRouteState;
 /* @source 0x80143F80 @kind unknown */
 extern s32          D_80143F80;
 /* @source 0x80145029 @kind unknown */
@@ -67,7 +67,7 @@ extern u16          D_80149322;
 extern s32          D_80147A90;
 /* @source 0x80143F1D @kind unknown. The plain cue-byte view agrees with
  * scena00; this target supplies no asynchronous writer evidence. */
-extern u8  D_80143F1D;
+extern u8  frontRequestKindState;
 /* @source 0x80143FC8 @kind table — base of the 0x74-byte object rows seeded by
  * the 0x801F7230 secondary controller. */
 extern u8 recordTable[];

@@ -93,7 +93,7 @@ extern s32 D_80143E6C;
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
 /* @source 0x80143F03 @kind unknown */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* @source 0x80145AA8 @kind unknown */
 extern u16 GAME_FRONT_PAD_STATE;
 /* @source 0x80145EB4 @kind unknown */
@@ -166,9 +166,9 @@ extern u16 frontModeGate;
  * Owned by the shared symbol map.
  */
 /* @source 0x80143F1E @kind unknown */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1D @kind unknown */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1F @kind unknown */
 extern u8 D_80143F1F;
 /* @source 0x80143FC8 @kind unknown */
@@ -267,7 +267,7 @@ extern u32 renderPairXState;
 /* @source 0x8017F974 @kind unknown */
 extern void *selectedRecordPointerTable[];
 /* Four route bytes (0x0A, 0x32, 0x14, 0x32) keyed by the front-side byte
- * D_80143F03.
+ * frontSideRouteState.
  */
 /* @source 0x801FCA5C @kind table */
 extern u8 frontSideRouteTable[];

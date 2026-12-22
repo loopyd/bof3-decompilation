@@ -596,10 +596,10 @@ extern volatile u32 selectionContextYState;
 extern volatile u8 selectionContextKindState;
 /* @behavior pending request kind — selects next front operation */
 /* @source 0x80143F1D @kind unknown */
-extern volatile u8 D_80143F1D;
+extern volatile u8 frontRequestKindState;
 /* @behavior pending mode after request resolution */
 /* @source 0x80143F1E @kind unknown */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @behavior selection seed for the entry-0 front callback bank */
 /* @source 0x80143F1F @kind unknown */
 extern u8 D_80143F1F;

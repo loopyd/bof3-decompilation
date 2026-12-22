@@ -59,10 +59,10 @@ extern u8 frontSelectionState;
 /* Shared selector bytes the selector-context requests publish.
  * @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -268,8 +268,8 @@ void statePrimary3ChainSteps(void) {
   case 0x18:
     setSharedFlagBit(D_8014686C, 2);
     func_8019FA28(0x58, 0x3E0000, 0x210000, 0x82);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0x8E;
     D_80146875 = 0x19;
     return;
@@ -288,7 +288,7 @@ void statePrimary3ChainSteps(void) {
       return;
     }
     func_8019FA28(0xAE, 0x440000, 0x38000, 0x82);
-    D_80143F1E = 0;
+    pendingEntryModeState = 0;
     D_80146875 = 0x1B;
     return;
   case 0x1B: {
@@ -353,7 +353,7 @@ void statePrimary3ChainSteps(void) {
   case 0x32:
     setSharedFlagBit(D_8014686C, 7);
     func_8019FA28(2, 0x1A0000, 0x170000, 0x87);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0x8E;
     D_80146875 = 0x33;
     return;

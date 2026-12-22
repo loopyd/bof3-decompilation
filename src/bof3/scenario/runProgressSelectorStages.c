@@ -3,8 +3,8 @@
 extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_80143BB0;
 extern u16 frontModeGateState; /* @source 0x80143C40 */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 D_80143F1F;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
@@ -68,7 +68,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * driving the shared sub-state byte D_80146875 through its twenty-eight-value
  * switch at 0x801F6D24; sub-states 9 and 15 through 19 are absent (default
  * exit). Sub-state 0, at zero gate frontModeGateState, runs resolveFrontSelection(0xB,
- * 0x138000, 0x238000, 0x84), sets D_80143F1D/D_80143F1E/D_80143F1F to 0xFF and
+ * 0x138000, 0x238000, 0x84), sets frontRequestKindState/pendingEntryModeState/D_80143F1F to 0xFF and
  * advances to 1; sub-state 1, at zero gate, runs startFrontendAction(0x27), arms
  * D_80143BB0 to 2 and advances to 2; sub-state 2, unless D_80143BB0 reads 2,
  * sets D_8014832E to 0x1F, runs func_80161B24(0xC, 0x64, 0x20) and
@@ -81,7 +81,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * sub-state 6, at zero gate, clears D_8014832E and advances to 7; sub-state 7,
  * unless D_80143BB0 reads 2, sets flag 0xC through setSharedFlagBit(D_8014686C,
  * 0xC), runs resolveFrontSelection(0xC, effectSlotPairState, D_801FEA78,
- * D_801FEA70), sets D_80143F1E and D_80143F1D to 0xFF and advances to 8;
+ * D_801FEA70), sets pendingEntryModeState and frontRequestKindState to 0xFF and advances to 8;
  * sub-state 8, at zero gate, returns unless D_80143BB0 reads 5, then runs
  * setFrontLocalMode(1), sets D_8014832E to 0x1F, clears progress, runs
  * releaseFrontendOverlay() and returns the overlay to handler 0. Sub-state 0xA decrements
@@ -137,8 +137,8 @@ void runProgressSelectorStages(void) {
       }
 
       resolveFrontSelection(0xb, 0x138000, 0x238000, 0x84);
-      D_80143F1D = 0xff;
-      D_80143F1E = 0xff;
+      frontRequestKindState = 0xff;
+      pendingEntryModeState = 0xff;
       D_80143F1F = 0xff;
       D_80146875 = 1;
       break;
@@ -222,8 +222,8 @@ void runProgressSelectorStages(void) {
 
       setSharedFlagBit(D_8014686C, 0xc);
       resolveFrontSelection(0xc, effectSlotPairState, D_801FEA78, D_801FEA70);
-      D_80143F1E = 0xff;
-      D_80143F1D = 0xff;
+      pendingEntryModeState = 0xff;
+      frontRequestKindState = 0xff;
       D_80146875 = 8;
       break;
 

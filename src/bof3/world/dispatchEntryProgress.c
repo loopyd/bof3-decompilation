@@ -23,7 +23,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u16 D_8014625A; /* @source 0x8014625A @kind data */
 
 /* Shared front-side byte the mode-11, mode-12 and mode-24 arms gate on. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Shared gate halfword the mode-31 arm waits on and shared overlay state byte
  * it arms with 0x20. */
@@ -55,12 +55,12 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           fairyProgress. Progress 10 waits for D_80146867 to read 0x64, runs
  *           func_801BE1B0(5) and advances to 0xB. Progress 11 waits for
  *           D_80146867 to read 0x74, requests one of two front contexts
- *           through func_8019FA28 with selection 0xA7: when D_80143F03 reads 2
+ *           through func_8019FA28 with selection 0xA7: when frontSideRouteState reads 2
  *           it passes 0x130000, 0x9A0000 and kind 0x87, otherwise 0xA0000,
  *           0x1E0000 and kind 0x86; it then sets flag 0x4B through
  *           func_8015B5F4, sets flag 0x4C through setSharedFlagBit and advances to
  *           0xC. Progress 12 waits for D_80146867 to read zero, queues cue
- *           0x206 when D_80143F03 reads zero, clears D_80146866 and then the
+ *           0x206 when frontSideRouteState reads zero, clears D_80146866 and then the
  *           shared state pair uiMode and fairyProgress. Progress 20 waits for
  *           D_80146867 to read 0x44 and runs func_801BE1B0(2); progress 21 runs
  *           func_801BE1B0(8); both advance to 0x18. Progress 24 waits for
@@ -71,7 +71,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           and clears 0x49; value 2 requests 0x290000, 0x8B0000 and kind 0x84
  *           and clears flag 0x48 then sets 0x49, while every other value
  *           touches neither bit. All three then queue cue 0x205 when
- *           D_80143F03 reads zero, set flag 0x4A of the shared bank and
+ *           frontSideRouteState reads zero, set flag 0x4A of the shared bank and
  *           advance to 0xC. Progress 30 stores 0x1F into fairyProgress. Progress
  *           31 waits for the shared gate halfword frontModeGateState to clear and then
  *           stores 0x20 into overlayDrawMode, 0x1E into frontendCountdownState and 0x20 into
@@ -140,7 +140,7 @@ void dispatchEntryProgress(
       if (D_80146867 != 0x74) {
         break;
       }
-      if (D_80143F03 == 2) {
+      if (frontSideRouteState == 2) {
         func_8019FA28(0xA7, 0x130000, 0x9A0000, 0x87);
       } else {
         func_8019FA28(0xA7, 0xA0000, 0x1E0000, 0x86);
@@ -155,7 +155,7 @@ void dispatchEntryProgress(
     if (D_80146867 != 0) {
       break;
     }
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       queueFrontendCue(0x206);
     }
     D_80146866 = 0;
@@ -198,7 +198,7 @@ void dispatchEntryProgress(
         clearSharedFlagBit(exeFlagBank, 0x48);
         setSharedFlagBit(exeFlagBank, 0x49);
       }
-      if (D_80143F03 == 0) {
+      if (frontSideRouteState == 0) {
         queueFrontendCue(0x205);
       }
       setSharedFlagBit(exeFlagBank, 0x4A);

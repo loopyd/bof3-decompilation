@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80143F06;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 D_80147ACF;
 
 /* @source 0x801F33BC
@@ -35,12 +35,12 @@ extern u8 D_80147ACF;
  */
 void selectCrossedFrontSide(void) {
   if (D_80143F06 == 1) {
-    if (D_80143F03 == 4) {
+    if (frontSideRouteState == 4) {
       D_80147ACF = 0x02;
     }
   }
   if (D_80143F06 == 4) {
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       D_80147ACF = 0x04;
     }
   }

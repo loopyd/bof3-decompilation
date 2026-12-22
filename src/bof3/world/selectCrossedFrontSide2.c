@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80143F06;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 D_80147ACF;
 
 /* @source 0x801F4D88
@@ -14,7 +14,7 @@ extern u8 D_80147ACF;
  *
  * Evidence: 0x80143F06 is the copy of 0x80143F03 that the front-entry staging
  * routine at 0x8019FAA0 (etc/game/00) publishes at its 0x8019FB48 store, so the
- * pair is the staged and the live front-side reading. D_80143F03's role as
+ * pair is the staged and the live front-side reading. frontSideRouteState's role as
  * byte 5 of the eight-byte box record that contains a point is recorded by
  * func_801A0348; this overlay's payload stores 0x80147ACF with 0x02 and 0x04 at
  * two other sites (world03/area136/13 0x801F33BC, this payload's sibling
@@ -33,12 +33,12 @@ extern u8 D_80147ACF;
  */
 void selectCrossedFrontSide(void) {
   if (D_80143F06 == 1) {
-    if (D_80143F03 == 4) {
+    if (frontSideRouteState == 4) {
       D_80147ACF = 0x0C;
     }
   }
   if (D_80143F06 == 4) {
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       D_80147ACF = 0x0E;
     }
   }

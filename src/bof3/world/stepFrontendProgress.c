@@ -7,7 +7,7 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 extern u16 D_80145AA4; /* @source 0x80145AA4 @kind data */
 extern u16 D_80143F00; /* @source 0x80143F00 @kind data */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 extern u8 D_801F4984[]; /* @source 0x801F4984 @kind data */
 
 /* @source 0x8015C058 @kind function */
@@ -35,7 +35,7 @@ extern void renderPulsingQuadsBlock(void);
  *           original high nibble; it calls renderPulsingQuadsBlock on every
  *           path. Every other progress value does nothing. The common tail
  *           returns without clearing only when D_80143F00 reads 0x28,
- *           progress is not 0xA and D_80143F03 reads 6; otherwise it clears
+ *           progress is not 0xA and frontSideRouteState reads 6; otherwise it clears
  *           uiMode and 0x801448EC and masks D_80146258 with 0xEFF9. Takes
  *           no arguments and returns nothing, keeping a 0x18-byte frame
  *           around ra and s0.
@@ -82,7 +82,7 @@ void stepFrontendProgress(void) {
     default:
       break;
   }
-  if (D_80143F00 == 0x28 && fairyProgress != 0xA && D_80143F03 == 6) {
+  if (D_80143F00 == 0x28 && fairyProgress != 0xA && frontSideRouteState == 6) {
     return;
   }
   uiMode = 0;

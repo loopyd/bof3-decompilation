@@ -14,7 +14,7 @@ void stateRouteEffectRearm(void) {
     D_80146874 = 2;
   }
 
-  if (D_80143F03 == 2) {
+  if (frontSideRouteState == 2) {
     D_8014832E = 0x1fu;
     func_8015C100();
   }

@@ -92,10 +92,10 @@ extern u8 frontEntryHandlerState[];
 /* Shared row colour bytes the effect arms set to 0xFF, 0xE or 8.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -357,7 +357,7 @@ void statePrimary6Steps(void) {
     }
     setSharedFlagBit(D_8014686C, 0x13);
     resolveFrontSelection(0xB, 0x1E0000, 0xB0000, 0);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80146875 = 0x0F;
     return;
   case 0x0F:
@@ -411,8 +411,8 @@ void statePrimary6Steps(void) {
     return;
   case 0x15:
     resolveFrontSelection(0x33, 0x30000, 0x70000, 0x82);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x16;
     return;
@@ -489,8 +489,8 @@ void statePrimary6Steps(void) {
   }
   case 0x1B:
     resolveFrontSelection(0x43, 0x1E0000, 0x360000, 0x86);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x1C;
     return;
@@ -505,8 +505,8 @@ void statePrimary6Steps(void) {
     return;
   case 0x21:
     resolveFrontSelection(0x55, 0x268000, 0x438000, 0x83);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x22;
     return;
@@ -521,8 +521,8 @@ void statePrimary6Steps(void) {
     return;
   case 0x27:
     resolveFrontSelection(0x2B, 0x110000, 0x190000, 0);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x28;
     return;
@@ -537,8 +537,8 @@ void statePrimary6Steps(void) {
     return;
   case 0x2D:
     resolveFrontSelection(0x67, 0x4C0000, 0x1F0000, 0);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x2E;
     return;
@@ -560,8 +560,8 @@ void statePrimary6Steps(void) {
     return;
   case 0x33:
     resolveFrontSelection(0x78, 0x1F8000, 0x748000, 0);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x34;
     return;
@@ -583,8 +583,8 @@ void statePrimary6Steps(void) {
     return;
   case 0x39:
     resolveFrontSelection(0x90, 0x230000, 0x1D8000, 0);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x3A;
     return;
@@ -606,7 +606,7 @@ void statePrimary6Steps(void) {
     return;
   case 0x3F:
     resolveFrontSelection(0xAC, 0x68000, 0x2C8000, 0);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80143F1F = 8;
     D_80146875 = 0x40;
     return;
@@ -673,7 +673,7 @@ void statePrimary6Steps(void) {
       return;
     }
     resolveFrontSelection(0x8D, 0x5F8000, 0xA8000, 0);
-    D_80143F1D = 0xE;
+    frontRequestKindState = 0xE;
     D_80143F1F = 0xFF;
     D_80146875 = 0x44;
     return;

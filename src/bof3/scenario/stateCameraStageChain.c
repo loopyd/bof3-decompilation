@@ -37,7 +37,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * frames before requesting state 10; state 10 counts down and, at zero, runs
  * setSharedFlagBit(D_8014686C, 4), seeds the front selector context
  * (0x18, 0x630000, 0x110000, 3) through resolveFrontSelection, stores 9/0xFF in
- * D_80143F1D/D_80143F1E and advances to state 11; state 11, while the gate word
+ * frontRequestKindState/pendingEntryModeState and advances to state 11; state 11, while the gate word
  * frontModeGate is clear, stores progress byte 1 and advances to state 12; state
  * 12, on progress byte 4 once func_80162D00 reports ready, queues the frontend
  * cue activateFrontendSelection(3, 0x69, 8) and advances to state 13; state 13, on progress
@@ -236,8 +236,8 @@ void stateCameraStageChain(void) {
 
         setSharedFlagBit(D_8014686C, 4);
         resolveFrontSelection(0x18u, 0x630000u, 0x110000u, 3u);
-        D_80143F1D = 9u;
-        D_80143F1E = 0xffu;
+        frontRequestKindState = 9u;
+        pendingEntryModeState = 0xffu;
         D_80146875 = 0xbu;
         break;
     }

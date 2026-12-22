@@ -3,7 +3,7 @@
 /* Front-side byte of the main executable, outside this overlay's payload. The
  * handler mirrors its value 1, 2 or 3 into the shared flag pair below, and this
  * target's map already binds the address. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank of the main executable, outside this overlay's
  * payload. Its block bit setter and bit clear helper are the two calls below. */
@@ -57,13 +57,13 @@ void stateMirrorSideInto(
   work = *(u8**)SPAD_ADDR(u8, 0x44u);
   if (FIELD_REF(s16, work, 0x3E) != 0x3C0) {
     work[0] &= 0xBF;
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       setSharedFlagBit(&exeFlagBank, 0x48);
       clearSharedFlagBit(&exeFlagBank, 0x49);
-    } else if (D_80143F03 == 2) {
+    } else if (frontSideRouteState == 2) {
       clearSharedFlagBit(&exeFlagBank, 0x48);
       setSharedFlagBit(&exeFlagBank, 0x49);
-    } else if (D_80143F03 == 3) {
+    } else if (frontSideRouteState == 3) {
       clearSharedFlagBit(&exeFlagBank, 0x48);
       clearSharedFlagBit(&exeFlagBank, 0x49);
     }

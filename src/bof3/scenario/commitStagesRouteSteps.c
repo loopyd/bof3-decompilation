@@ -8,7 +8,7 @@ extern u16 D_80143F00;
 /* Sub-step byte of the same route tuple, read with two `lbu` loads: route 0x28
  * requires 7 and route 0x30 requires 3.
  * @source 0x80143F03 @kind unknown */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* Shared scenario bank word of the main executable, handed to the stage wait
  * and stage commit helpers; the original loads it with one `lw` before every
  * one of those calls.
@@ -34,7 +34,7 @@ extern u8 scenarioWindowState;
 extern u8 D_8014832E;
 /* Route byte of the shared scenario block, stored with one `sb`.
  * @source 0x80143F1D @kind unknown */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* Shared scenario progress word: three of this body's four clears go through
  * this symbol with one `sw` each. The route-0x36 clear addresses the same cell
  * as a fixed-address lvalue instead, because the original re-reads the route
@@ -113,7 +113,7 @@ u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
  *   selects with the signed shared scenario state byte D_80146872; the entry-0
  *   sibling advances that byte to 1 and this body closes by storing 2 into it,
  *   so the chain moves from state 1 to state 2. It gates on the shared route
- *   word D_80143F00 and, for two routes, on the sub-step byte D_80143F03; every
+ *   word D_80143F00 and, for two routes, on the sub-step byte frontSideRouteState; every
  *   stage test goes through the shared stage wait testSharedFlagBit with the shared
  *   scenario bank word D_8014686C as its first argument, and every committed
  *   stage through setSharedFlagBit with the same argument.
@@ -133,7 +133,7 @@ u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
  *   into D_8014832E when the stage-3 wait is armed and the stage-4 wait reports
  *   zero.
  *   Route 0x30 with sub-step 3 clears the progress word, and when the stage-6
- *   wait reports zero commits stage 6, stores 5 into D_80143F1D and arms helper
+ *   wait reports zero commits stage 6, stores 5 into frontRequestKindState and arms helper
  *   3 through func_801BE1B0; when the stage-7 wait reports zero in the same
  *   arm it submits the two records 0x83 and 0x84 with the pair 6/0x51 through
  *   func_801A4BC0.
@@ -209,7 +209,7 @@ void commitStagesRouteSteps(
   u8 *padFlag;
 
   if (D_80143F00 == 0x28) {
-    if (D_80143F03 == 7) {
+    if (frontSideRouteState == 7) {
       if (testSharedFlagBit(D_8014686C, 3) == 0) {
         setSharedFlagBit(D_8014686C, 3);
         g_ScenarioProgress = 0;
@@ -253,11 +253,11 @@ void commitStagesRouteSteps(
     }
   }
   if (D_80143F00 == 0x30) {
-    if (D_80143F03 == 3) {
+    if (frontSideRouteState == 3) {
       g_ScenarioProgress = 0;
       if (testSharedFlagBit(D_8014686C, 6) == 0) {
         setSharedFlagBit(D_8014686C, 6);
-        D_80143F1D = 5;
+        frontRequestKindState = 5;
         func_801BE1B0(3);
       }
       if (testSharedFlagBit(D_8014686C, 7) == 0) {

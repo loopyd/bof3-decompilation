@@ -7,10 +7,10 @@
 extern u8 D_80143BB0;
 
 /* Shared front-end phase bytes the late arms seed: the cue byte D_80143F1F and
- * the two sub-state gate bytes D_80143F1D and D_80143F1E the front selector
+ * the two sub-state gate bytes frontRequestKindState and pendingEntryModeState the front selector
  * seeds. */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 D_80143F1F;
 
 /* Front-end record table of the shared EXE image, declared as the address of
@@ -113,11 +113,11 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * clears bit 0 and 0x400 of the shared halfword D_80149338 and advances to
  * 0x17. Sub-state 0x17, once the progress byte reads 8, sets bit 0x0E of
  * D_8014686C, seeds resolveFrontSelection(0x58, 0x240000, 0x200000, 0x81), stores 0xFF
- * in D_80143F1F, 1 in D_80143F1D and advances to 0x18. Sub-state 0x18, while
+ * in D_80143F1F, 1 in frontRequestKindState and advances to 0x18. Sub-state 0x18, while
  * frontModeGateState reads zero, queues action 0x0A, stores 2 in the mode byte and
  * advances to 0x19. Sub-state 0x19, once the progress byte reads 1, clears that
  * byte, seeds resolveFrontSelection(0x56, 0x100000, 0x98000, 0x81), stores 0x5C in
- * D_80143F1F, 0 in D_80143F1E and advances to 0x1A.
+ * D_80143F1F, 0 in pendingEntryModeState and advances to 0x1A.
  *
  * Sub-state 0x1A, once the progress byte reads 0x18, releases a front-end
  * record with setFrontLocalMode(0), cues func_8015D4F8(0, 1, 0x64, 0x20) and
@@ -127,8 +127,8 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * waits for the mode byte to leave 2, then arms it with 6 through
  * yieldCallbackSlotScheduler(1) and advances to 0x1D. Sub-state 0x1D, while the mode byte is
  * still nonzero, clears the progress byte, sets bit 0x0F of D_8014686C, seeds
- * resolveFrontSelection(0x56, 0x100000, 0x98000, 3), stores 0xFF in both D_80143F1D and
- * D_80143F1E and advances to 0x1E. Sub-state 0x1E, while the mode byte is still
+ * resolveFrontSelection(0x56, 0x100000, 0x98000, 3), stores 0xFF in both frontRequestKindState and
+ * pendingEntryModeState and advances to 0x1E. Sub-state 0x1E, while the mode byte is still
  * nonzero, arms the effect bank with 0x1F, releases through setFrontLocalMode(1)
  * and advances to 0x1F. Sub-state 0x1F, while frontModeGateState reads zero, releases
  * the overlay through releaseFrontendOverlay, clears both state bytes and clears bit
@@ -209,7 +209,7 @@ void statePrimary4Substeps(void) {
     setSharedFlagBit(D_8014686C, 0xE);
     resolveFrontSelection(0x58, 0x240000, 0x200000, 0x81);
     D_80143F1F = 0xFF;
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
     D_80146875 = 0x18;
     break;
   case 24:
@@ -229,7 +229,7 @@ void statePrimary4Substeps(void) {
     *progress = 0;
     resolveFrontSelection(0x56, 0x100000, 0x98000, 0x81);
     D_80143F1F = 0x5C;
-    D_80143F1E = 0;
+    pendingEntryModeState = 0;
     D_80146875 = 0x1A;
     break;
   }
@@ -269,8 +269,8 @@ void statePrimary4Substeps(void) {
     g_ScenarioProgress = 0;
     setSharedFlagBit(D_8014686C, 0xF);
     resolveFrontSelection(0x56, 0x100000, 0x98000, 3);
-    D_80143F1D = 0xFF;
-    D_80143F1E = 0xFF;
+    frontRequestKindState = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80146875 = 0x1E;
     break;
   case 30: {

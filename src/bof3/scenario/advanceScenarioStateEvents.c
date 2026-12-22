@@ -8,7 +8,7 @@ extern u16 D_80143F00;
 /* Companion front-side byte of the same event tuple.
  * @source 0x80143F03 @kind data
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Companion mode byte of the same event tuple.
  * @source 0x80143F06 @kind data
@@ -107,7 +107,7 @@ void dispatchSceneHandler(s32 arg0);
  *           indexes with the shared scenario state byte D_80146872, so no jal
  *           of the payload names it. It takes no arguments, returns nothing,
  *           and walks the shared event tuple (event halfword D_80143F00,
- *           companion front-side byte D_80143F03 and mode byte D_80143F06)
+ *           companion front-side byte frontSideRouteState and mode byte D_80143F06)
  *           through the events 0xB, 0x2B, 0x67, 0x78, 0x8D, 0x8E, 0x90, 0x93,
  *           0x96, 0xAC, 0xBD, 0xBF, 0xC1 and 0xC5 before storing 2 into
  *           D_80146872.
@@ -122,21 +122,21 @@ void dispatchSceneHandler(s32 arg0);
  * dispatchSceneHandler(6) and func_801BE1B0(8) only. Event 0x8D, when flag 0x14
  * is clear, stores 0x7F00 in D_8014932C, runs dispatchSceneHandler(9),
  * func_801BE1B0(0), claimSignedVectorRecord(0x31, D_801492D8, D_801492DA,
- * D_801492DC, 0xF0, 0) and queueFrontendCue(0x200), and when D_80143F03 reads 1
+ * D_801492DC, 0xF0, 0) and queueFrontendCue(0x200), and when frontSideRouteState reads 1
  * and flag 0x18 is clear it sets flag 0x18 through setSharedFlagBit, runs
  * func_801BE1B0(4) and func_801F4584. Event 0x8E, when flag 0x1B is clear, sets
  * flag 0x1B through setSharedFlagBit and runs dispatchSceneHandler(0xA); when
- * D_80143F03 reads 2 and flag 0x1D is clear it sets flag 0x1D and runs
- * func_801BE1B0(1); when D_80143F03 reads 3 and flag 0x1E is clear it sets flag
+ * frontSideRouteState reads 2 and flag 0x1D is clear it sets flag 0x1D and runs
+ * func_801BE1B0(1); when frontSideRouteState reads 3 and flag 0x1E is clear it sets flag
  * 0x1E, runs func_801BE1B0(2) and publishes 7 in D_80146874 and 6 in
  * D_80146875. Event 0x90, when flag 0x13 is set and flag 0x14 clear, runs
  * dispatchSceneHandler(7), func_801BE1B0(9) and func_801BFE34(0x288000,
  * 0x1D8000, 0x25). Event 0x93, when flag 0x35 is clear, sets flag 0x35.
  * Event 0x96, when flag 0xA is clear, runs dispatchSceneHandler(1) and
- * func_801BE1B0(0) at D_80143F03 reading 0, then publishes 3 in D_80143F03 and
- * 1 in overlayDrawMode; otherwise, when flag 0xB is clear and D_80143F03 reads 0,
+ * func_801BE1B0(0) at frontSideRouteState reading 0, then publishes 3 in frontSideRouteState and
+ * 1 in overlayDrawMode; otherwise, when flag 0xB is clear and frontSideRouteState reads 0,
  * it runs dispatchSceneHandler(2), func_801BE1B0(2), clears D_8014832E and
- * seeds frontStepCountdownState with 0x3C. Event 0xAC, when D_80143F03 reads 0, tests the
+ * seeds frontStepCountdownState with 0x3C. Event 0xAC, when frontSideRouteState reads 0, tests the
  * flags in order: with flag 0x12 clear it stores -0x2AA and 6 in D_801492D8
  * and D_801492DC, stores 0x900 in D_8014932C and runs
  * claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x3A2, 0xE7, 0); otherwise
@@ -149,11 +149,11 @@ void dispatchSceneHandler(s32 arg0);
  * at recordTable (+0 = 1, +5 = 0x98, +0x34 = 0x1C8000, +0x38 = 0x268000 and
  * +0x3C = (sampleMapHeight(+0x34, +0x38) << 16) + 0x800000). Event 0xBD, when
  * flag 1 is set, raises bit 0x40 of the lead byte recordTable[0]. Event 0xBF,
- * when D_80143F03 reads 0 and flag 5 is set, either handles a clear flag 6 by
+ * when frontSideRouteState reads 0 and flag 5 is set, either handles a clear flag 6 by
  * storing 0x600 in D_8014932C, running claimSignedVectorRecord(0x31,
  * D_801492D8, D_801492DA, D_801492DC, 0xE8, 0), func_801C1E3C(0) and
  * func_801BE1B0(0), or with flag 6 set and flag 7 clear sets flag 7 and runs
- * func_801BE1B0(2); when D_80143F03 reads 1 and flags 5 and 8 are both set it
+ * func_801BE1B0(2); when frontSideRouteState reads 1 and flags 5 and 8 are both set it
  * sets flag 9, hands flags 5 to clearSharedFlagBit, runs func_801BE1B0(5), stores
  * 0x468000 and 0xD8000 in renderPairXState and D_8014930C, runs func_80153DE8 and
  * publishes 2 in D_80146874 and 0x1E in D_80146875. Event 0xC1, when flag 0 is
@@ -169,7 +169,7 @@ void dispatchSceneHandler(s32 arg0);
  * state-handler run at 0x801FC418 (stateSeedState1 at word 0, this body at word
  * 1, callPrimaryStateHandler4 at word 2) that callStateHandler4 indexes with
  * the shared scenario state byte D_80146872, and it walks the shared event
- * tuple D_80143F00/D_80143F03/D_80143F06 before storing 2 into D_80146872, the
+ * tuple D_80143F00/frontSideRouteState/D_80143F06 before storing 2 into D_80146872, the
  * same role pattern as the exact sibling advanceScenarioRoutes (0x801F7DBC) and
  * advanceScenarioEvents (0x801FA6B4) of the other scenario overlays. It advances
  * the scenario state events, so it is named advanceScenarioStateEvents.
@@ -241,7 +241,7 @@ void advanceScenarioStateEvents(void) {
       claimSignedVectorRecord(0x31, D_801492D8, D_801492DA, D_801492DC, 0xF0, 0);
       queueFrontendCue(0x200);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x18) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x18) == 0) {
       setSharedFlagBit(D_8014686C, 0x18);
       func_801BE1B0(4);
       func_801F4584();
@@ -253,11 +253,11 @@ void advanceScenarioStateEvents(void) {
       setSharedFlagBit(D_8014686C, 0x1B);
       dispatchSceneHandler(0xA);
     }
-    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 0x1D) == 0) {
+    if (frontSideRouteState == 2 && testSharedFlagBit(D_8014686C, 0x1D) == 0) {
       setSharedFlagBit(D_8014686C, 0x1D);
       func_801BE1B0(1);
     }
-    if (D_80143F03 == 3 && testSharedFlagBit(D_8014686C, 0x1E) == 0) {
+    if (frontSideRouteState == 3 && testSharedFlagBit(D_8014686C, 0x1E) == 0) {
       setSharedFlagBit(D_8014686C, 0x1E);
       func_801BE1B0(2);
       D_80146874 = 7;
@@ -282,14 +282,14 @@ void advanceScenarioStateEvents(void) {
 
   if (D_80143F00 == 0x96) {
     if (testSharedFlagBit(D_8014686C, 0xA) == 0) {
-      if (D_80143F03 == 0) {
+      if (frontSideRouteState == 0) {
         dispatchSceneHandler(1);
         func_801BE1B0(0);
       }
-      D_80143F03 = 3;
+      frontSideRouteState = 3;
       overlayDrawMode = 1;
     } else if (testSharedFlagBit(D_8014686C, 0xB) == 0) {
-      if (D_80143F03 == 0) {
+      if (frontSideRouteState == 0) {
         dispatchSceneHandler(2);
         func_801BE1B0(2);
         D_8014832E = 0;
@@ -299,7 +299,7 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0xAC) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 0x12) == 0) {
         D_801492D8 = -0x2AA;
         D_801492DC = 6;
@@ -342,7 +342,7 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0xBF) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 5) != 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 5) != 0) {
       if (testSharedFlagBit(D_8014686C, 6) == 0) {
         D_8014932C = 0x600;
         claimSignedVectorRecord(0x31, D_801492D8, D_801492DA, D_801492DC,
@@ -354,7 +354,7 @@ void advanceScenarioStateEvents(void) {
         func_801BE1B0(2);
       }
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 5) != 0 &&
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 5) != 0 &&
         testSharedFlagBit(D_8014686C, 8) != 0) {
       setSharedFlagBit(D_8014686C, 9);
       clearSharedFlagBit(D_8014686C, 5);

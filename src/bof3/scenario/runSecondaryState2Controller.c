@@ -35,13 +35,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * and at zero runs setFrontLocalMode(0) and advances; state 8 draws the second window
  * while the gate word is set and otherwise seeds the front selector context
  * resolveFrontSelection(4, 0x440000, 0x80000, 5) before advancing; state 9, at
- * D_80143F03 = 2, arms D_8014832E = 0x1F and advances; state 10, at
+ * frontSideRouteState = 2, arms D_8014832E = 0x1F and advances; state 10, at
  * D_80146866 = 0x23, publishes findFreeRecord() in scratchpad 0x1F800000 and,
  * unless that byte is 0xFF, seeds the 0x74-byte row recordTable + index * 0x74
  * (+0 = 1, +5 = 0x13, the signed words D_801492D8 + 0x180, D_801492DA and
  * D_801492DC at +0x64/+0x68/+0x6C, +9 = 0x60) before advancing; state 11, at
  * D_80146867 = 0x60, seeds the front selector context
- * resolveFrontSelection(0x1F, 0x70000, 0x140000, 0), stores 0xFF in D_80143F1D, runs
+ * resolveFrontSelection(0x1F, 0x70000, 0x140000, 0), stores 0xFF in frontRequestKindState, runs
  * triggerFrontendSelectionCue(6, 0x50, 0x40), clears D_80146866 and D_80146875 and sets
  * D_80146874 to 3. States 0 through 10 advance D_80146875; states 0, 4, 5,
  * 8, 9 and 10 use its address. The row writes re-read the scratchpad index.
@@ -168,7 +168,7 @@ void runSecondaryState2Controller(void) {
       u8* next;
       u8  step;
 
-      if (D_80143F03 == 2u) {
+      if (frontSideRouteState == 2u) {
         next = &D_80146875;
         step = *next;
         D_8014832E = 0x1fu;
@@ -208,7 +208,7 @@ void runSecondaryState2Controller(void) {
     case 11:
       if (((u8 *)&g_ScenarioProgress)[3] == 0x60u) {
         resolveFrontSelection(0x1fu, 0x70000u, 0x140000u, 0u);
-        D_80143F1D = 0xffu;
+        frontRequestKindState = 0xffu;
         triggerFrontendSelectionCue(6u, 0x50, 0x40);
         ((u8 *)&g_ScenarioProgress)[2] = 0u;
         D_80146874 = 3;

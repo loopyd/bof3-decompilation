@@ -9,10 +9,10 @@ extern s8 uiMode; /* @source 0x801448EB @kind data */
 /* Staged and live copies of the front-side reading: 0x80143F06 is the copy of
  * 0x80143F03 that the front-entry staging routine at 0x8019FAA0 publishes at
  * its 0x8019FB48 store. Both are read here with `lbu`, so both stay u8; the
- * shared map row binds D_80143F03 and this target's generated undefined-syms
+ * shared map row binds frontSideRouteState and this target's generated undefined-syms
  * row binds D_80143F06. */
 extern u8 D_80143F06;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* The local banner routine at 0x801F3994
  * tests flag 0x7E of the shared flag bank 0x80144F28 through testSharedFlagBit and
@@ -33,7 +33,7 @@ void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
  *           sibling setters of this overlay request, and any other value is
  *           left alone. It then runs the overlay banner routine at 0x801F3994
  *           unconditionally. The cue is the last part: when the staged
- *           front-side byte D_80143F06 reads 2 with the live byte D_80143F03
+ *           front-side byte D_80143F06 reads 2 with the live byte frontSideRouteState
  *           reading 1, or when the staged byte reads 3 with the live byte
  *           reading 2, the handler requests frontend cue 0x20C through
  *           queueFrontendCue. The staged byte is reloaded for the second pair,
@@ -84,12 +84,12 @@ void replaceBannerCrossedSide(
   }
   stampElementsAttachTexture();
   if (D_80143F06 == 2) {
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       queueFrontendCue(0x20C);
     }
   }
   if (D_80143F06 == 3) {
-    if (D_80143F03 == 2) {
+    if (frontSideRouteState == 2) {
       queueFrontendCue(0x20C);
     }
   }

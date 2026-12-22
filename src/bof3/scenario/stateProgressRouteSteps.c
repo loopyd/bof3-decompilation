@@ -2,7 +2,7 @@
 
 extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
@@ -54,9 +54,9 @@ void func_8014B87C(u16 countdown);
  * callProgressHandler indexes with the signed byte D_80146872, following
  * stateProgressEnter at entry 0; it takes no arguments and returns nothing,
  * and every completed path finishes by storing 2 in D_80146872. On route word
- * D_80143F00 = 0 it runs, only when byte D_80143F03 is 0 and flag 0xA is
+ * D_80143F00 = 0 it runs, only when byte frontSideRouteState is 0 and flag 0xA is
  * clear, setSharedFlagBit(D_8014686C, 0xA), dispatchSceneHandler(3) and func_801BE1B0(5).
- * On route word 1 it runs, when D_80143F03 reads 2 and flag 6 is clear,
+ * On route word 1 it runs, when frontSideRouteState reads 2 and flag 6 is clear,
  * startFrontendSession(), func_801BE1B0(3), stores 0x518000/0x1E8000 into both the
  * renderPairXState/D_8014930C and D_801468FF context cells through sampleMapHeight and
  * func_80154FD8, then func_80153DE8(), writes D_801468FF = 0xD, D_80146997 =
@@ -76,18 +76,18 @@ void func_8014B87C(u16 countdown);
  * D_80146875 and progress, and runs dispatchSceneHandler(4) and func_801BE1B0(0xA).
  * On route word 0x12, when flag 0x17 is clear, it calls func_801A4BC0(0x1A + i,
  * 0x18, 0x10) for the eleven unsigned indices i = 0..10. On route word 0x15
- * with D_80143F03 = 0 it clears D_80146867, and when flag 0xF is set: on clear
+ * with frontSideRouteState = 0 it clears D_80146867, and when flag 0xF is set: on clear
  * flag 0x11 runs func_80161BBC(0x74), polls func_80162D00() while zero through
  * func_8014B87C(1), runs func_801BE1B0(0), loads 0x298000/0xD0000 through the
  * vector pair and sampleMapHeight/func_80154FD8, runs func_80153DE8() and sets
  * flag 0x11; then, with flag 0x13 set and flag 0x14 clear, runs startFrontendSession()
  * and func_801BE1B0(2), loads 0xA8000/0x140000 through the same vector pair,
  * runs func_80153DE8(), sets flag 0x14 and leaves D_80146874 and D_80146875
- * both at 0xA. On route word 0x20 it handles D_80143F03 = 5 (clear flag 0,
+ * both at 0xA. On route word 0x20 it handles frontSideRouteState = 5 (clear flag 0,
  * startFrontendSession(), D_8014832E = 0, func_801BE1B0(0), D_80146874 = 1,
- * D_80146875 = 0, frontStepCountdownState = 0x96), D_80143F03 = 1 (clear flag 0 runs
+ * D_80146875 = 0, frontStepCountdownState = 0x96), frontSideRouteState = 1 (clear flag 0 runs
  * func_801BE1B0(1) and D_8014832E = 0x1F; otherwise clear flag 1 runs
- * dispatchSceneHandler(1), func_801BE1B0(2) and D_8014832E = 0) and D_80143F03 = 0
+ * dispatchSceneHandler(1), func_801BE1B0(2) and D_8014832E = 0) and frontSideRouteState = 0
  * (clear flag 2 runs dispatchSceneHandler(2), func_801BE1B0(3),
  * setSharedFlagBit(D_8014686C, 2) and clears bit 5 of D_80146258).
  * Name evidence: follows the accepted exact sibling stateProgressEnter at
@@ -108,7 +108,7 @@ void stateProgressRouteSteps(void) {
   u8* field;
 
   if (D_80143F00 == 0) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 0xa) == 0) {
         setSharedFlagBit(D_8014686C, 0xa);
         dispatchSceneHandler(3);
@@ -118,7 +118,7 @@ void stateProgressRouteSteps(void) {
   }
 
   if (D_80143F00 == 1) {
-    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 6) == 0) {
+    if (frontSideRouteState == 2 && testSharedFlagBit(D_8014686C, 6) == 0) {
       startFrontendSession();
       func_801BE1B0(3);
       {
@@ -202,7 +202,7 @@ void stateProgressRouteSteps(void) {
   }
 
   if (D_80143F00 == 0x15) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       D_80146867 = 0;
       if (testSharedFlagBit(D_8014686C, 0xf) != 0) {
         if (testSharedFlagBit(D_8014686C, 0x11) == 0) {
@@ -248,7 +248,7 @@ void stateProgressRouteSteps(void) {
   }
 
   if (D_80143F00 == 0x20) {
-    if (D_80143F03 == 5) {
+    if (frontSideRouteState == 5) {
       if (testSharedFlagBit(D_8014686C, 0) == 0) {
         startFrontendSession();
         D_8014832E = 0;
@@ -259,7 +259,7 @@ void stateProgressRouteSteps(void) {
       }
     }
 
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit(D_8014686C, 0) == 0) {
         func_801BE1B0(1);
         D_8014832E = 0x1f;
@@ -270,7 +270,7 @@ void stateProgressRouteSteps(void) {
       }
     }
 
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 2) == 0) {
         dispatchSceneHandler(2);
         func_801BE1B0(3);

@@ -5,7 +5,7 @@
  * 2 and 1 and re-reads the byte for the second test, because the shared flag
  * tester called between the tests may change it. The same byte gates the exact
  * sibling 0x801F49F0 on zero. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank of the main executable, outside this overlay's
  * payload, used only as the base argument of the shared flag tester and the
@@ -34,7 +34,7 @@ extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F3F58
- * @behavior Handles the front-side byte D_80143F03 values 2 and 1 as two
+ * @behavior Handles the front-side byte frontSideRouteState values 2 and 1 as two
  *           separate tests that each re-read the byte. On either value, when
  *           the shared flag tester testSharedFlagBit reports bit 0x4C of the
  *           main-RAM flag bank exeFlagBank set, it clears that bit through
@@ -62,7 +62,7 @@ void stateFrontEndSeed(
     void) {
   u8* bank;
 
-  if (D_80143F03 == 2) {
+  if (frontSideRouteState == 2) {
     u8* work;
     u8 flag;
     s16 seed;
@@ -83,7 +83,7 @@ void stateFrontEndSeed(
       return;
     }
   }
-  if (D_80143F03 == 1) {
+  if (frontSideRouteState == 1) {
     u8* work;
     u8 flag;
     s16 seed;

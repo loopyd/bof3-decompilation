@@ -29,7 +29,7 @@ extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 extern u8 D_80143F1F;
 /* Shared coordinate halfword the claim arm copies into the seeded row. */
 extern s16 D_801492DA;

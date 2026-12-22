@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 D_80143F1F;
 extern u8 D_80146254;
 extern u8 g_ScenarioProgress;
@@ -40,7 +40,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * seed resolveFrontSelection(0x1A, 0x70000, 0xD0000, 0x80); when flag 0x32,
  * 0x34 set and 0x35 clear with the same pair it stores 5 in D_80146875, clears
  * D_80146866, sets D_80146874 to 8, seeds the same selection with kind 0x81 and
- * writes 0x1F to D_80143F1F. Still on event 0x1A, with D_80143F03 equal to 1,
+ * writes 0x1F to D_80143F1F. Still on event 0x1A, with frontSideRouteState equal to 1,
  * flags 0x34 set and 0x35 clear, word 0 in 0x50000..0x90000 and word 1 above
  * 0xF0000, it runs startFrontendSession, sets D_80146875 to 6 and D_80146874 to 8.
  * With flag 7 set, flag 0x34 clear, word 1 in {0x320000, 0x328000} and word 0
@@ -138,7 +138,7 @@ s32 dispatchScenarioEvent(s32 arg0, s32 arg1) {
         D_80143F1F = 0x1F;
       }
     }
-    if (D_80143F03 == 1 &&
+    if (frontSideRouteState == 1 &&
         testSharedFlagBit(D_8014686C, 0x34) != 0 &&
         testSharedFlagBit(D_8014686C, 0x35) == 0 &&
         arg0 > 0x4FFFF) {

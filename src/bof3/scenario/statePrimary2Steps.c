@@ -79,10 +79,10 @@ extern u16 D_80144F54;
 /* Shared selector bytes the context arms publish 0xFF in and one arm clears.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 
 /* Shared step counter the last two arms tick and one increments.
  * @source 0x80145E99 @kind data
@@ -189,7 +189,7 @@ void signedTableStepScaled(
  *           startFrontendAction, publishes phase 2 in D_80143BB0 and advances to
  *           0x0E, which advances to 0x0F once the phase leaves 2. Sub-state 0x0F
  *           requests the selector context resolveFrontSelection(0xBF, 0x490000,
- *           0xD0000, 0x81), publishes 0xFF in D_80143F1E and D_80143F1D and
+ *           0xD0000, 0x81), publishes 0xFF in pendingEntryModeState and frontRequestKindState and
  *           advances to 0x10, which waits on the gate halfword, publishes 0x1F
  *           in D_8014832E, sets front-end mode 1 through setFrontLocalMode and
  *           advances to 0x11. Sub-state 0x11, while the progress byte reads 0,
@@ -216,7 +216,7 @@ void signedTableStepScaled(
  *           increments workRecordScaleState, as does sub-state 0x23, which advances to
  *           0x24 once the phase leaves 2. Sub-state 0x24 requests the selector
  *           context resolveFrontSelection(0x96, 0x1C8000, 0x148000, 5), clears
- *           D_80143F1E, requests primary state 3 by storing 3 in D_80146874,
+ *           pendingEntryModeState, requests primary state 3 by storing 3 in D_80146874,
  *           clears the secondary sub-state and clears bit 0 of sharedFrontFlagState. The
  *           remaining slots of the table return untouched. The body takes no
  *           arguments and returns nothing; its 0x18-byte frame keeps $ra at
@@ -411,8 +411,8 @@ void statePrimary2Steps(void) {
     return;
   case 0x0F:
     resolveFrontSelection(0xBF, 0x490000, 0xD0000, 0x81);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80146875 = 0x10;
     return;
   case 0x10:
@@ -526,7 +526,7 @@ void statePrimary2Steps(void) {
 
     resolveFrontSelection(0x96, 0x1C8000, 0x148000, 5);
     front = &sharedFrontFlagState;
-    D_80143F1E = 0;
+    pendingEntryModeState = 0;
     D_80146874 = 3;
     D_80146875 = 0;
     *front &= 0xFE;

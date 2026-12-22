@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 D_80143F06;
 extern u32 D_8014686C;
 extern u8 D_80146872;
@@ -37,7 +37,7 @@ extern void func_801C601C(s32 arg0);
  * in-image jal names it. It runs one pass of the shared event chain and always
  * closes by advancing D_80146872 to 2, the next chain entry. Every arm is
  * gated on the shared event halfword D_80143F00 and, where stated, the shared
- * mode byte D_80143F03 and the flag-bit helper testSharedFlagBit on the shared
+ * mode byte frontSideRouteState and the flag-bit helper testSharedFlagBit on the shared
  * flag word D_8014686C: event 0x25, when bit 0x15 is clear, stores 0x1F in the
  * effect bank byte D_8014832E; event 0x26 queues func_801A4BC0(0xC, 0x1C, 0)
  * and (0xC, 0x1E, 0); event 0x27, when bit 3 is clear, clears the progress word
@@ -135,7 +135,7 @@ void advanceScenarioEventChain(void) {
   }
 
   if (D_80143F00 == 0x38) {
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0xF) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0xF) == 0) {
       setSharedFlagBit(D_8014686C, 0xF);
       g_ScenarioProgress = 0;
       func_801BE1B0(0);
@@ -143,7 +143,7 @@ void advanceScenarioEventChain(void) {
   }
 
   if (D_80143F00 == 0x45) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 0x16) == 0) {
         func_801BE1B0(3);
         setSharedFlagBit(D_8014686C, 0x16);
@@ -158,7 +158,7 @@ void advanceScenarioEventChain(void) {
         D_80146875 = 2;
       }
     }
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit(D_8014686C, 0x17) == 0) {
         func_801C1E3C(0);
         func_801BE1B0(4);
@@ -178,10 +178,10 @@ void advanceScenarioEventChain(void) {
 
   if (D_80143F00 == 0x63) {
     if (testSharedFlagBit(D_8014686C, 0x1B) == 0) {
-      if (D_80143F03 == 2) {
+      if (frontSideRouteState == 2) {
         D_8014832E = 0x1F;
       }
-      if (D_80143F03 == 3) {
+      if (frontSideRouteState == 3) {
         startFrontendSession();
         g_ScenarioProgress = 0;
         renderPairXState = 0x58000;

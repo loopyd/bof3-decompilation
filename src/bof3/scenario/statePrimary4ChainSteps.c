@@ -65,10 +65,10 @@ extern u8 D_801FE74C;
  * 0x10 and 0xC arms publish.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -303,7 +303,7 @@ void statePrimary4ChainSteps(void) {
       return;
     }
     func_8019FA28(0x2D, 0xF8000, 0x358000, 0x87);
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
     D_80143F1F = 0xA2;
     D_80146875 = 0xE;
     return;
@@ -313,7 +313,7 @@ void statePrimary4ChainSteps(void) {
     }
     func_8019FA28(0xAE, 0x320000, 0x270000, 0x89);
     D_80143F1F = 0xA2;
-    D_80143F1E = 0;
+    pendingEntryModeState = 0;
     D_80146875 = 0xF;
     return;
   case 0xF:
@@ -322,7 +322,7 @@ void statePrimary4ChainSteps(void) {
     }
     setSharedFlagBit(D_8014686C, 0xA);
     func_8019FA28(0x98, 0x180000, 0x270000, 0x80);
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
     D_80143F1F = 0xA2;
     D_80146875 = 0x10;
     return;
@@ -332,9 +332,9 @@ void statePrimary4ChainSteps(void) {
     }
     setSharedFlagBit(D_8014686C, 0xA);
     func_8019FA28(0xAE, 0x2F8000, 0x278000, 0x8A);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
-    D_80143F1E = 0;
+    pendingEntryModeState = 0;
     D_80146875 = 0x11;
     return;
   case 0x11:

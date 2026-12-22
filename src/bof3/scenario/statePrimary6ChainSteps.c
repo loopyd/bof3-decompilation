@@ -83,10 +83,10 @@ extern s16 D_801492DC;
  * publish.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -381,7 +381,7 @@ void statePrimary6ChainSteps(void) {
     }
     setSharedFlagBit(D_8014686C, 0x13);
     func_8019FA28(0xAE, 0x350000, 0x270000, 0);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x17;
     break;
@@ -493,7 +493,7 @@ void statePrimary6ChainSteps(void) {
   case 0x21:
     setSharedFlagBit(D_8014686C, 0x14);
     func_8019FA28(0xAE, 0x340000, 0x270000, 0x94);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80143F1F = 0x5F;
     D_80146875 = 0x22;
     break;
@@ -521,7 +521,7 @@ void statePrimary6ChainSteps(void) {
     break;
   case 0x25:
     func_8019FA28(0xC6, 0x170000, 0x120000, 0x82);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80143F1F = 0x5F;
     D_80146875 = 0x26;
     break;
@@ -555,7 +555,7 @@ void statePrimary6ChainSteps(void) {
     setSharedFlagBit(D_8014686C, 0x15);
     setSharedFlagBit((u32)&exeFlagBank, 0x58);
     func_8019FA28(0xAD, 0x2E0000, 0x610000, 0);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80143F1F = 0xA1;
     D_80146875 = 0x2A;
     break;
@@ -594,7 +594,7 @@ void statePrimary6ChainSteps(void) {
     break;
   case 0x2E:
     func_8019FA28(0xC6, 0x170000, 0x120000, 0x82);
-    D_80143F1E = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80143F1F = 0x5F;
     D_80146875 = 0x2F;
     break;
@@ -621,8 +621,8 @@ void statePrimary6ChainSteps(void) {
     }
     setSharedFlagBit(D_8014686C, 0x16);
     func_8019FA28(0x95, 0x80000, 0xC0000, 0x82);
-    D_80143F1E = 8;
-    D_80143F1D = 9;
+    pendingEntryModeState = 8;
+    frontRequestKindState = 9;
     D_80143F1F = 0x5F;
     D_80146875 = 0x32;
     break;

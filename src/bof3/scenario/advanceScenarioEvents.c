@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u16 D_80143F86;
 extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 extern u8 frontSelectionState;
@@ -32,7 +32,7 @@ void func_801BE1B0(s32 arg0);
  * @behavior Overlay primary-state handler entry 1 of the nine-entry run at
  * 0x801FDE1C. It processes the shared event halfword D_80143F00: event 0x35,
  * when mode 7 is clear, calls dispatchSceneHandler(1), func_801BE1B0(2), writes 0xD80
- * to D_80143F86 and calls func_80154FD8(0xD80). Event 0x4A, with D_80143F03
+ * to D_80143F86 and calls func_80154FD8(0xD80). Event 0x4A, with frontSideRouteState
  * equal to 1 and mode 4 clear, clears mode 4, stores 0x5B8000 and 0x98000 into
  * renderPairXState and D_8014930C, calls func_80153DE8, func_801BE1B0(0), queues
  * func_8015D4F8 with the two 4-byte-stride table bytes at D_80181EBA/D_80181EBB
@@ -44,7 +44,7 @@ void func_801BE1B0(s32 arg0);
  * func_801A4BC0(0x25, 0x3D, 0x51) and (0x26, 0x3D, 0x51), otherwise it calls
  * func_80161FDC(0x254), loops func_80162D00 until non-zero while calling
  * func_8014B87C(1), and queues the same two calls with 0x50. Event 0x69 clears
- * mode 0x4F on exeFlagBank through setSharedFlagBit. Event 0xAF, with D_80143F03
+ * mode 0x4F on exeFlagBank through setSharedFlagBit. Event 0xAF, with frontSideRouteState
  * equal to 1, branches on modes 0, 2 and 1: when mode 0 is clear it runs
  * startFrontendSession, clears g_ScenarioProgress, calls dispatchSceneHandler(0) and
  * func_801BE1B0(0), clears D_8014832E and arms D_80146874 to 1 with D_80146875
@@ -71,7 +71,7 @@ void advanceScenarioEvents(void) {
   }
 
   if (D_80143F00 == 0x4A) {
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 4) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 4) == 0) {
       setSharedFlagBit(D_8014686C, 4);
       renderPairXState = 0x5B8000;
       D_8014930C = 0x98000;
@@ -118,7 +118,7 @@ void advanceScenarioEvents(void) {
   }
 
   if (D_80143F00 == 0xAF) {
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit(D_8014686C, 0) == 0) {
         startFrontendSession();
         g_ScenarioProgress = 0;

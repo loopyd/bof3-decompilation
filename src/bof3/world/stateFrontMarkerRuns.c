@@ -5,7 +5,7 @@
  * the frame is created and again after every call.
  * @source 0x80143F03 @kind data
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared main-RAM flag bank of the main executable, used only as the base
  * argument of the shared flag tester. Splat binds the address through this
@@ -34,7 +34,7 @@ void queueMarkerRun(u8* record, u8 mode);
 
 /* @source 0x801F3B04
  * @behavior Overlay handler that enables or disables this overlay marker runs
- *           from the shared front-side byte D_80143F03. While that byte reads
+ *           from the shared front-side byte frontSideRouteState. While that byte reads
  *           zero it queues the first two runs, at record base 0x801F4D94 and
  *           its next record 0x05 bytes later, with mode 1. When the byte reads
  *           1 it tests flag 0x7A of the main-RAM flag bank 0x80144F28 through
@@ -70,11 +70,11 @@ void stateFrontMarkerRuns(
     void) {
   u8 i;
 
-  if (D_80143F03 == 0) {
+  if (frontSideRouteState == 0) {
     queueMarkerRun(D_801F4D94, 1);
     queueMarkerRun(D_801F4D94 + 5, 1);
   }
-  if (D_80143F03 == 1) {
+  if (frontSideRouteState == 1) {
     if (testSharedFlagBit((u32)&exeFlagBank, 0x7A) == 0) {
       for (i = 2; i < 4; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
@@ -103,7 +103,7 @@ void stateFrontMarkerRuns(
       }
     }
   }
-  if (D_80143F03 == 2) {
+  if (frontSideRouteState == 2) {
     queueMarkerRun(D_801F4DBC, 1);
   }
 }

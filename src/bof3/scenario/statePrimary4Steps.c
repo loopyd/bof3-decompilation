@@ -72,10 +72,10 @@ extern u8 exeFlagBank;
  * selector-context arms publish 0xFF and 0x27 in.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -142,7 +142,7 @@ void stepViewReferenceDistances(
  *           which advances to 0x0E once the phase leaves 2. The 0x0E arm raises
  *           bit 0x46 of exeFlagBank through setSharedFlagBit, seeds the selector
  *           context resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80), publishes 0xFF
- *           in D_80143F1E and D_80143F1D and 0x27 in D_80143F1F, and advances to
+ *           in pendingEntryModeState and frontRequestKindState and 0x27 in D_80143F1F, and advances to
  *           0x0F, which waits on the gate, stores the object byte findFreeRecord
  *           answers in D_801FC4C0 and, unless that byte is 0xFF, marks its
  *           0x74-byte row at recordTable (+0 = 1, +5 = 0x8D). Sub-state 0x0F then
@@ -164,7 +164,7 @@ void stepViewReferenceDistances(
  *           0x16 once the phase leaves 2. The 0x16 arm seeds D_80146867 with
  *           0x20, seeds the selector context resolveFrontSelection(0xA7, 0x280000,
  *           0x630000, 0x8A), publishes 0xFF in all three selector bytes
- *           D_80143F1E, D_80143F1D and D_80143F1F and advances to 0x17, which
+ *           pendingEntryModeState, frontRequestKindState and D_80143F1F and advances to 0x17, which
  *           waits on the gate, sets front-end mode 1, publishes 0x1F in
  *           D_8014832E, requests selection 0x8C through func_80161BBC and
  *           advances to 0x18. Sub-state 0x18 waits for D_80146867 to read 0x31
@@ -275,8 +275,8 @@ void statePrimary4Steps(void) {
   case 0x0E:
     setSharedFlagBit((u32)&exeFlagBank, 0x46);
     resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0x27;
     D_80146875 = 0x0F;
     return;
@@ -345,8 +345,8 @@ void statePrimary4Steps(void) {
   case 0x16:
     D_80146867 = 0x20;
     resolveFrontSelection(0xA7, 0x280000, 0x630000, 0x8A);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 0x17;
     return;

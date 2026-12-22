@@ -5,7 +5,7 @@
  * front side the player stands on: the four route bytes at 0x801FCA5C are
  * keyed by it, and the world-map steps branch on the values 0, 1, 2, 4, 5 and
  * 6. This body only loads it, with `lbu`, so it stays u8. */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared frontend cue dispatcher of the resident executable at 0x8015DF18; the
  * cue id arrives zero-extended in the whole argument word, as the reviewed
@@ -42,7 +42,7 @@ extern void queueFrontendCue(u16 cue);
  * @residual none
  */
 void queueFrontFrontSide(void) {
-  if (D_80143F03 == 5) {
+  if (frontSideRouteState == 5) {
     queueFrontendCue(0x20C);
   }
 }

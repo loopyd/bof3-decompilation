@@ -4,7 +4,7 @@
  * overlay request helpers of this family gate on it, and this body reads it
  * with `lbu` before the frame is created.
  * @source 0x80143F03 @kind data */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared main-RAM flag bank of the main executable, used only as the base
  * argument of the shared flag tester. Splat binds the address through this
@@ -30,7 +30,7 @@ extern void startFrontendSession(void);
 
 /* @source 0x801F42F4
  * @behavior Overlay request that starts one front-end step from a packed map
- *           word pair. While the front-side byte D_80143F03 reads zero it
+ *           word pair. While the front-side byte frontSideRouteState reads zero it
  *           tests flag 0x66 of the main-RAM flag bank 0x80144F28 through the
  *           shared flag tester testSharedFlagBit, and returns 0 as soon as that
  *           flag is clear. With the flag set it requires the first packed word
@@ -44,7 +44,7 @@ extern void startFrontendSession(void);
  *           constant materialises in the delay slot of the flag test's result
  *           branch.
  *
- * Name evidence: D_80143F03 is the front-side byte the sibling overlay
+ * Name evidence: frontSideRouteState is the front-side byte the sibling overlay
  * requests return on, exeFlagBank the main-RAM flag bank and testSharedFlagBit its
  * tester, startFrontendSession the shared front-end startup helper of the world
  * family, and fairyProgress the progress byte of the shared state-entry tuple, so
@@ -58,7 +58,7 @@ extern void startFrontendSession(void);
  * @residual none
  */
 s32 statePackedWindowMatch(s32 arg0, s32 arg1) {
-  if (D_80143F03 != 0) {
+  if (frontSideRouteState != 0) {
     return 0;
   }
   if (testSharedFlagBit((u32)&exeFlagBank, 0x66) == 0) {

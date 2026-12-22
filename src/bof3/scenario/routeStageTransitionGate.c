@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00; /* @source 0x80143F00 @kind data */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u8 D_80146874; /* @source 0x80146874 @kind data */
@@ -12,7 +12,7 @@ void startFrontendSession(void);
 
 /* @source 0x801FE024
  * @behavior Stage-transition gate of this overlay: it inspects the shared
- * stage word D_80143F00 and substate byte D_80143F03 and arms the overlay
+ * stage word D_80143F00 and substate byte frontSideRouteState and arms the overlay
  * state tuple on matching packed position words. While the stage word reads
  * 0xAD, substate 1 waits on testSharedFlagBit(D_8014686C, 1) and then arms
  * D_80146874 to 3 and D_80146875 to 0xF when the second argument is greater
@@ -31,14 +31,14 @@ void startFrontendSession(void);
  */
 s32 routeStageTransitionGate(s32 arg0, s32 arg1) {
   if (D_80143F00 == 0xAD) {
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit(D_8014686C, 1) == 0 && arg1 > 0x470000) {
         startFrontendSession();
         D_80146874 = 3;
         D_80146875 = 0xF;
       }
     }
-    if (D_80143F03 == 2) {
+    if (frontSideRouteState == 2) {
       if (testSharedFlagBit((u32)&exeFlagBank, 0x81) == 0 &&
           (arg0 >> 16) >= 0x2D && (u32)((arg1 >> 16) - 0x78) < 8u) {
         startFrontendSession();
@@ -48,7 +48,7 @@ s32 routeStageTransitionGate(s32 arg0, s32 arg1) {
     }
   }
   if (D_80143F00 == 0xAE) {
-    if (D_80143F03 == 0 && arg0 == 0x418000 &&
+    if (frontSideRouteState == 0 && arg0 == 0x418000 &&
         (u32)((arg1 >> 16) - 0x22) < 3u) {
       startFrontendSession();
       D_80146874 = 4;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
@@ -21,7 +21,7 @@ void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
  * 0x20-byte frame keeps exactly those two and $ra.
  *
  * The first arm requires the shared route halfword D_80143F00 to read 0x8F,
- * the shared byte D_80143F03 to read 0, scenario flag bit 0x1C of the shared
+ * the shared byte frontSideRouteState to read 0, scenario flag bit 0x1C of the shared
  * flag word D_8014686C to be set (testSharedFlagBit nonzero) while bit 0x1D is
  * clear, the first record word's high half to equal 0x2E and the second word's
  * high half to fall in the inclusive range 0x1F..0x22 (the `addiu -0x1F` /
@@ -30,7 +30,7 @@ void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
  * in the shared state byte D_80146874 and then 0 in the companion sub-state
  * byte D_80146875, and answers 1 through a `j` to the shared epilogue.
  *
- * The second arm requires the route halfword to read 0x91, D_80143F03 to read
+ * The second arm requires the route halfword to read 0x91, frontSideRouteState to read
  * 5, flag bit 0xA of D_8014686C to be clear, the first record word's high half
  * to fall in 0x40..0x41 and the second word's high half to equal 0x6A. It sets
  * that flag bit through setSharedFlagBit(D_8014686C, 0xA) and cues
@@ -73,7 +73,7 @@ void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
  */
 s32 requestPackedRangesPacked(
     s32 arg0, s32 arg1) {
-  if (D_80143F00 == 0x8F && D_80143F03 == 0 &&
+  if (D_80143F00 == 0x8F && frontSideRouteState == 0 &&
       testSharedFlagBit(D_8014686C, 0x1C) != 0 &&
       testSharedFlagBit(D_8014686C, 0x1D) == 0 && (arg0 >> 16) == 0x2E &&
       (u32)((arg1 >> 16) - 0x1F) < 4u) {
@@ -87,7 +87,7 @@ s32 requestPackedRangesPacked(
     return 0;
   }
 
-  if (D_80143F03 != 5) {
+  if (frontSideRouteState != 5) {
     return 0;
   }
 

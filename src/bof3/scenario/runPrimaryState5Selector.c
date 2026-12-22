@@ -29,8 +29,8 @@ extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
 extern u8 D_8014832E;
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 /* Shared coordinate halfword the claim arms copy into the seeded row. */
 extern s16 D_801492DA;
 
@@ -105,10 +105,10 @@ void func_801C601C(s32 arg0);
  * advances to 3. Sub-state 3 ticks that countdown and, once it reads zero,
  * raises bit 0x80 of D_80146258, requests selector context seed 0x2D with the
  * context words 0x280000 and 0x220000 and kind 0x86 through
- * resolveFrontSelection, stores 1 in D_80143F1D and 0xFF in D_80143F1E and
+ * resolveFrontSelection, stores 1 in frontRequestKindState and 0xFF in pendingEntryModeState and
  * advances to 4. Sub-state 4 waits for progress 9, clears bit 0x80 of
  * D_80146258, requests seed 0x32 with the context words 0x290000 and 0x250000
- * and kind 5, stores 0xFE in D_80143F1D and 0 in D_80143F1E and advances to 5.
+ * and kind 5, stores 0xFE in frontRequestKindState and 0 in pendingEntryModeState and advances to 5.
  * Sub-state 5, once the gate halfword frontModeGateState reads zero, runs
  * startFrontendSession, func_8015C100 and startFrontendAction(0xA), parks the mode byte at 2
  * and advances to 6. Sub-state 6, while the mode byte reads anything but 2,
@@ -122,7 +122,7 @@ void func_801C601C(s32 arg0);
  * halfword D_801492DA, word 0x6C = 0x376 and byte 9 = 0x80, then arms the
  * countdown with 0x3C and advances to 9. Sub-state 9 waits for progress 3,
  * ticks that countdown and once it reads zero requests seed 0x32 with the
- * context words 0xB0000 and 0x610000 and kind 5, stores 0xFE in D_80143F1D
+ * context words 0xB0000 and 0x610000 and kind 5, stores 0xFE in frontRequestKindState
  * and advances to 0xA. Sub-state 10, once the gate halfword clears, runs
  * func_8015C0B8 and startFrontendAction(0xB), parks the mode byte at 2 and advances
  * to 0xB. Sub-state 11, while the mode byte reads anything but 2, arms the
@@ -184,8 +184,8 @@ void runPrimaryState5Selector(void) {
     }
     D_80146258 = D_80146258 | 0x80;
     resolveFrontSelection(0x2D, 0x280000, 0x220000, 0x86);
-    D_80143F1D = 1;
-    D_80143F1E = 0xFF;
+    frontRequestKindState = 1;
+    pendingEntryModeState = 0xFF;
     D_80146875 = 4;
     break;
   case 4:
@@ -194,8 +194,8 @@ void runPrimaryState5Selector(void) {
     }
     D_80146258 = D_80146258 & 0xFF7F;
     resolveFrontSelection(0x32, 0x290000, 0x250000, 5);
-    D_80143F1D = 0xFE;
-    D_80143F1E = 0;
+    frontRequestKindState = 0xFE;
+    pendingEntryModeState = 0;
     D_80146875 = 5;
     break;
   case 5:
@@ -254,7 +254,7 @@ void runPrimaryState5Selector(void) {
       break;
     }
     resolveFrontSelection(0x32, 0xB0000, 0x610000, 5);
-    D_80143F1D = 0xFE;
+    frontRequestKindState = 0xFE;
     D_80146875 = 0xA;
     break;
   case 10:

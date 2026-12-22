@@ -2,8 +2,8 @@
 
 extern u16 frontModeGateState;
 extern u8 D_80143BB0;
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 D_80143F1F;
 extern u16 D_80146258;
 extern u32 D_8014686C;
@@ -69,7 +69,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * selector context (0x8F, 0x98000, 0x518000, 0x28) and advances to 4.
  * Sub-state 4, once g_ScenarioProgress reads 0xD, sets bits 0x11 and 0x21 of
  * D_8014686C, seeds the selector context (0x8F, 0x350000, 0x330000, 0x84),
- * arms D_80143F1D and D_80143F1F with 0xFF and advances to 5. Sub-state 5 waits
+ * arms frontRequestKindState and D_80143F1F with 0xFF and advances to 5. Sub-state 5 waits
  * for the gate halfword frontModeGateState to clear, clears bit 0x20 of D_8014686C,
  * arms the countdown frontStepCountdownState with 0x3C and advances to 6. Sub-state 6
  * decrements that countdown and, at zero, runs setFrontLocalMode(1), arms the
@@ -86,7 +86,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * at zero, runs queueFrontendCue(0x205), queues startFrontendAction(0x14), stores 2 in
  * D_80143BB0 and advances to 0x0C. Sub-state 0x0C, while D_80143BB0 leaves 2,
  * sets bits 0x22 and clears bit 0x21 of D_8014686C, seeds the selector context
- * (0x8F, 0x90000, 0x4C0000, 0x85), arms D_80143F1E and D_80143F1D with 0xFF
+ * (0x8F, 0x90000, 0x4C0000, 0x85), arms pendingEntryModeState and frontRequestKindState with 0xFF
  * and advances to 0x0D. Sub-state 0x0D waits on frontModeGateState, runs
  * setFrontLocalMode(1), arms the effect bank with 0x1F and advances to 0x0E.
  * Sub-state 0x0E, while frontModeGateState reads zero, advances the progress byte and
@@ -101,7 +101,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * D_80146148, stores the sampleMapHeight distance answer in D_8014614E, clears the
  * record's byte 0 and advances to 0x1A. Sub-state 0x1A, once g_ScenarioProgress
  * reads 2, sets bit 0x14 and clears bit 0x22 of D_8014686C, seeds the selector
- * context (0x8F, 0x78000, 0x508000, 0x88), arms D_80143F1E and D_80143F1D with
+ * context (0x8F, 0x78000, 0x508000, 0x88), arms pendingEntryModeState and frontRequestKindState with
  * 0xFF, clears the effect bank and advances to 0x1B. Sub-state 0x1B waits on
  * frontModeGateState, arms the effect bank with 0x1F, queues startFrontendAction(0x2A),
  * stores 2 in D_80143BB0 and advances to 0x1C. Sub-state 0x1C, while
@@ -189,7 +189,7 @@ void statePrimary6Substeps(void) {
     setSharedFlagBit(D_8014686C, 0x11);
     setSharedFlagBit(D_8014686C, 0x21);
     resolveFrontSelection(0x8F, 0x350000, 0x330000, 0x84);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146875 = 5;
     break;
@@ -292,8 +292,8 @@ void statePrimary6Substeps(void) {
     setSharedFlagBit(D_8014686C, 0x22);
     clearSharedFlagBit(D_8014686C, 0x21);
     resolveFrontSelection(0x8F, 0x90000, 0x4C0000, 0x85);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80146875 = 0xD;
     break;
   case 13:
@@ -363,8 +363,8 @@ void statePrimary6Substeps(void) {
     setSharedFlagBit(D_8014686C, 0x14);
     clearSharedFlagBit(D_8014686C, 0x22);
     resolveFrontSelection(0x8F, 0x78000, 0x508000, 0x88);
-    D_80143F1E = 0xFF;
-    D_80143F1D = 0xFF;
+    pendingEntryModeState = 0xFF;
+    frontRequestKindState = 0xFF;
     D_8014832E = 0;
     D_80146875 = 0x1B;
     break;

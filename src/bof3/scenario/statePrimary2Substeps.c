@@ -30,8 +30,8 @@ extern u8 D_8014832E;
 /* Shared state byte the last arm clears, which idles the handler. */
 extern u8 D_80146874;
 /* Two shared front-end byte cells the context arms arm with 0xFF. */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 D_80143F1F;
 
 void setSharedFlagBit(u32 arg0, s32 bit);
@@ -69,7 +69,7 @@ void func_801C16B8(void);
  * set bit 2, 3 and 4 of the scenario flag word D_8014686C through
  * setSharedFlagBit, request front selector contexts 0xC2 with the words 0x3C8000,
  * 0xB0000 and kind 0x81, 0xC2 with 0x130000, 0x130000 and kind 3, and 0xC2 with
- * 0x3C8000, 0xB0000 and kind 0x83, arm D_80143F1E and D_80143F1F, D_80143F1F
+ * 0x3C8000, 0xB0000 and kind 0x83, arm pendingEntryModeState and D_80143F1F, D_80143F1F
  * alone, or no cell at all, with 0xFF, and advance to 3, 5 and 7. Sub-state 7
  * waits for the progress byte to read 1, sets the front-end local mode 0 through
  * setFrontLocalMode, clears the progress byte and advances to 8. Sub-state 8 waits
@@ -79,8 +79,8 @@ void func_801C16B8(void);
  * func_801636A0(0, 1), sets bit 5 of D_8014686C through setSharedFlagBit and
  * advances to 10. Sub-state 10, once the record-state query func_80163EA0
  * answers a nonzero low byte, runs func_801C16B8, requests front selector
- * context 0x97 with the words 0x330000 and 0x370000 and kind 1, arms D_80143F1D
- * and D_80143F1E with 0xFF and advances to 11. Sub-state 11 waits for the gate
+ * context 0x97 with the words 0x330000 and 0x370000 and kind 1, arms frontRequestKindState
+ * and pendingEntryModeState with 0xFF and advances to 11. Sub-state 11 waits for the gate
  * halfword to clear, arms the effect bank with 0x1F, sets the local mode 0xB,
  * clears bit 3 of the mode-flag halfword D_80146258, releases the front end
  * through releaseFrontendOverlay and clears the progress byte and the sub-state byte,
@@ -156,7 +156,7 @@ void statePrimary2Substeps(void) {
 
     setSharedFlagBit(D_8014686C, 2);
     resolveFrontSelection(0xc2u, 0x3c8000u, 0xb0000u, 0x81u);
-    D_80143F1E = 0xffu;
+    pendingEntryModeState = 0xffu;
     D_80143F1F = 0xffu;
     D_80146875 = 3u;
     break;
@@ -259,8 +259,8 @@ void statePrimary2Substeps(void) {
 
     func_801C16B8();
     resolveFrontSelection(0x97u, 0x330000u, 0x370000u, 1u);
-    D_80143F1D = 0xffu;
-    D_80143F1E = 0xffu;
+    frontRequestKindState = 0xffu;
+    pendingEntryModeState = 0xffu;
     D_80146875 = 0xbu;
     break;
 

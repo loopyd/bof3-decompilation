@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u8 recordGameModeTable; /* @source 0x80145E98 */
 extern u8 workRecordField79Table; /* @source 0x80145F09 */
 extern u8 exeFlagBank[]; /* @source 0x80144F28 */
@@ -26,28 +26,28 @@ void func_801BE1B0(u32 arg0);
  * after storing the shared primary state/sub-state pair D_80146874/D_80146875;
  * the body returns 0 when no arm matches.
  *
- * Route 0x56: when D_80143F03 reads 1, flag bit 0x0E of D_8014686C is clear,
+ * Route 0x56: when frontSideRouteState reads 1, flag bit 0x0E of D_8014686C is clear,
  * the first word equals 0x428000 and the second word's high half falls in
  * 0x3A..0x3B, it runs startFrontendSession and stores 4/0x14 in D_80146874/D_80146875.
- * Route 0x70: when D_80143F03 reads 4, bit 0x0F is clear, the first word's high
+ * Route 0x70: when frontSideRouteState reads 4, bit 0x0F is clear, the first word's high
  * half falls in 0x36..0x38, the second word's high half falls in 0x32..0x35,
  * and recordGameModeTable is non-zero and outside 6..7, it runs startFrontendSession and stores
- * 4/0 there. Route 0x7F: when D_80143F03 reads 0, the first word equals 0x38000
+ * 4/0 there. Route 0x7F: when frontSideRouteState reads 0, the first word equals 0x38000
  * and the second word's high half falls in 6..8, it sets bit 6 of D_8014686C
- * and continues to the later routes. Route 0x8F: with D_80143F03 reading 0,
+ * and continues to the later routes. Route 0x8F: with frontSideRouteState reading 0,
  * either bit 0x14 is clear and the first word equals 0x3B8000 with the second
  * word's high half in 0x1F..0x22, running startFrontendSession and storing 6/0x14, or
  * bits 0x1D set and 0x1E clear with the same packed window, running
- * startFrontendSession and storing 8/5; with D_80143F03 reading 1, bit 0x11 clear and
+ * startFrontendSession and storing 8/5; with frontSideRouteState reading 1, bit 0x11 clear and
  * the first word equal to 0x428000 with the second word's high half in
  * 0x64..0x66, it runs startFrontendSession and stores 6/0. Route 0x90: with the
- * front-side byte D_80143F03 read once into $s2 and equal to 2, the first word
+ * front-side byte frontSideRouteState read once into $s2 and equal to 2, the first word
  * high half equal to 0x25 and the second word high half in 0x1D..0x1E, it
  * publishes the recordGameModeTable byte to scratchpad 0x1F800000, continues only while
  * that byte is zero or 6..7, and on bit 0x1B clear runs startFrontendSession and then
  * selects one of the func_801BE1B0 arms from the flag bits and the workRecordField79Table
  * byte: bit 0x18 clear calls func_801BE1B0(1) only when workRecordField79Table equals the
- * saved D_80143F03 byte; bit 0x19 clear calls 4 for workRecordField79Table == 8, 3 for 5
+ * saved frontSideRouteState byte; bit 0x19 clear calls 4 for workRecordField79Table == 8, 3 for 5
  * and 2 otherwise; bit 0x1A clear calls 5 when workRecordField79Table != 7; else it calls 8
  * when workRecordField79Table == 7; every such arm stores 1 in g_ScenarioProgress and
  * answers 1. Route 0x91: when bit 0x2D of the shared exeFlagBank flag bank is
@@ -56,7 +56,7 @@ void func_801BE1B0(u32 arg0);
  * zero or 6..7, it clears g_ScenarioProgress, runs func_801BE1B0(9) and stores
  * 3/0x14. Route 0x97: when the first word equals 0x148000 and the second word's
  * high half falls in 0x12..0x1A, it runs startFrontendSession and stores 8/4.
- * Route 0x9B: with D_80143F03 reading 0, bit 2 of D_8014686C clear, the first
+ * Route 0x9B: with frontSideRouteState reading 0, bit 2 of D_8014686C clear, the first
  * word equal to 0x28000 and the second word's high half in 0x30..0x31, it runs
  * startFrontendSession and stores 2/0.
  *
@@ -81,7 +81,7 @@ void func_801BE1B0(u32 arg0);
  */
 s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
   if (D_80143F00 == 0x56) {
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0xE) == 0 &&
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0xE) == 0 &&
         arg0 == 0x428000 && (u32)((arg1 >> 16) - 0x3A) < 2u) {
       startFrontendSession();
       D_80146874 = 4;
@@ -90,7 +90,7 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
     }
   }
   if (D_80143F00 == 0x70) {
-    if (D_80143F03 == 4 && testSharedFlagBit(D_8014686C, 0xF) == 0 &&
+    if (frontSideRouteState == 4 && testSharedFlagBit(D_8014686C, 0xF) == 0 &&
         (u32)((arg0 >> 16) - 0x36) < 3u &&
         (u32)((arg1 >> 16) - 0x32) < 4u && recordGameModeTable != 0 &&
         (u32)(recordGameModeTable - 6) >= 2u) {
@@ -101,13 +101,13 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
     }
   }
   if (D_80143F00 == 0x7F) {
-    if (D_80143F03 == 0 && arg0 == 0x38000 &&
+    if (frontSideRouteState == 0 && arg0 == 0x38000 &&
         (u32)((arg1 >> 16) - 6) < 3u) {
       setSharedFlagBit(D_8014686C, 6);
     }
   }
   if (D_80143F00 == 0x8F) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 0x14) == 0 && arg0 == 0x3B8000 &&
           (u32)((arg1 >> 16) - 0x1F) < 4u) {
         startFrontendSession();
@@ -124,7 +124,7 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
         return 1;
       }
     }
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit(D_8014686C, 0x11) == 0 && arg0 == 0x428000 &&
           (u32)((arg1 >> 16) - 0x64) < 3u) {
         startFrontendSession();
@@ -138,7 +138,7 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
     u8 mode;
     u32 state;
 
-    mode = D_80143F03;
+    mode = frontSideRouteState;
     if (mode == 2 && (arg0 >> 16) == 0x25 &&
         (u32)((arg1 >> 16) - 0x1D) < 2u) {
       state = recordGameModeTable;
@@ -195,7 +195,7 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
     }
   }
   if (D_80143F00 == 0x9B) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 2) == 0 &&
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 2) == 0 &&
         arg0 == 0x28000 && (u32)((arg1 >> 16) - 0x30) < 2u) {
       startFrontendSession();
       D_80146874 = 2;

@@ -2,7 +2,7 @@
 
 /* @source 0x801F9868
  * @behavior Runs the SCENA00 route-path-3 (0x18) step gated on the route word
- * D_80143F00 reading 0x18 and dispatched by the front-side byte D_80143F03;
+ * D_80143F00 reading 0x18 and dispatched by the front-side byte frontSideRouteState;
  * the route-stage handler stateRouteStageHandler runs it as its unconditional third
  * step. Case 0 clears the scenario progress word and waits through
  * testSharedFlagBit(D_8014686C, 6): on a zero return it requests primary state 8
@@ -45,7 +45,7 @@ void stateRouteCaseAdvance(void) {
     return;
   }
 
-  switch (D_80143F03) {
+  switch (frontSideRouteState) {
   case 1:
     if (testSharedFlagBit(D_8014686C, 3) == 0) {
       func_80161BBC(3u);

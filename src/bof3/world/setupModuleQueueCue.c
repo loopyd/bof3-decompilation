@@ -8,7 +8,7 @@ extern s8 scenarioState; /* @source 0x80146870 @kind data */
 
 /* Front-side byte published by the front-selector updates; read with `lbu`
  * here, so it stays u8. Bind by the shared map row. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Byte cleared unconditionally on every entry. This target's map, sources and
  * annotations reference it only through this clear, so the role stays unknown
@@ -63,7 +63,7 @@ void setupModuleQueueCue(void) {
     func_801EECA4();
   }
   D_801455C7 = 0;
-  if (D_80143F03 != 0) {
+  if (frontSideRouteState != 0) {
     queueFrontendCue(0x20C);
   }
 }

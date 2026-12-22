@@ -4,7 +4,7 @@
  * 2 before probing.
  * @source 0x80143F03 @kind data
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* @source 0x80144F28 @kind data */
 extern u8 exeFlagBank; /* @source 0x80144F28 */
 /* Front-end state entry and progress byte of the shared main executable.
@@ -41,7 +41,7 @@ extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
  * @residual none
  */
 s32 testNeighborTileCode(s32 x, s32 y) {
-  if (D_80143F03 != 2) {
+  if (frontSideRouteState != 2) {
     return 0;
   }
   if (testSharedFlagBit((u32)&exeFlagBank, 0x73) != 0) {

@@ -8,7 +8,7 @@ extern u16 D_80143F00;
 /* Shared world sub-index byte of the main executable, read with lbu: the world
  * arm 0x85 requires it to read 2 before it requests the front-end context.
  * @source 0x80143F03 @kind unknown */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Front-end phase byte of the main executable, read with lbu: only its low
  * seven bits are used, as the selector of the phase switch the world arm 0x85
@@ -171,7 +171,7 @@ extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_sh
  * 0x84 clears D_8014832E and sets bit 0x16 of D_80146258 on state 1 and arms
  * D_8014832E on state 2. World 0x85 first probes the flag word D_8014686C for
  * flags 0x24 and 0x26 and, only when the first reads set, the second clear and
- * D_80143F03 reads 2, runs startFrontendSession and requests sub-state 0x19 in
+ * frontSideRouteState reads 2, runs startFrontendSession and requests sub-state 0x19 in
  * D_80146875 and state 5 in D_80146874; it then switches on D_80146866 through
  * the eleven-word absolute jump table at 0x801F6C0C, where state 3 sets bits
  * 0x0E of D_80146258 and switches on the low seven bits of the front-end phase
@@ -294,7 +294,7 @@ void statePendingWorldSetup(void) {
   if (D_80143F00 == 0x85) {
     if (testSharedFlagBit(D_8014686C, 0x24) != 0) {
       if (testSharedFlagBit(D_8014686C, 0x26) == 0) {
-        if (D_80143F03 == 2) {
+        if (frontSideRouteState == 2) {
           startFrontendSession();
           D_80146875 = 0x19;
           D_80146874 = 5;

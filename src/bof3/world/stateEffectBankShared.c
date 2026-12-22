@@ -5,7 +5,7 @@ extern s32 exeFlagBank; /* @source 0x80144F28 */
 extern u8 uiMode; /* @source 0x801448EB */
 extern u8 fairyProgress; /* @source 0x801448EC */
 extern u8 D_8014832E;
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 
 s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
@@ -30,6 +30,6 @@ void stateEffectBankShared(
     D_8014832E = 0;
     fairyProgress = 0x14;
   } else {
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
   }
 }

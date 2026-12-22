@@ -12,7 +12,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 extern u16 frontModeGate; /* @source 0x80143C40 @kind data */
 
 /* Shared effect tint byte the context-request state arms with 0xFE. */
-extern u8 D_80143F1D; /* @source 0x80143F1D @kind data */
+extern u8 frontRequestKindState; /* @source 0x80143F1D @kind data */
 
 /* Shared front-end selector byte cleared together with the progress byte. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
@@ -38,7 +38,7 @@ void releaseFrontendOverlay(void); /* @source 0x8015C058 */
  *           main-executable flag bank reached 0x63C bytes past that progress
  *           byte, requests front selector context seed 0x25 with context words
  *           0x2C8000 and 0x270000 and kind 1, arms the shared effect byte
- *           D_80143F1D with 0xFE and advances the progress byte by one. State 1
+ *           frontRequestKindState with 0xFE and advances the progress byte by one. State 1
  *           returns while D_80143BB0 is nonzero; otherwise it runs helper
  *           0x80150224 with 0xB5, parks D_80143BB0 at 2 and advances. State 2
  *           returns while D_80143BB0 still reads 2; otherwise it selects local
@@ -64,7 +64,7 @@ void stateFrontendSequence(
     if (D_80143BB0 != 2) {
       setSharedFlagBit((u8*)state + 0x63C, 0x72);
       func_8019FA28(0x25, 0x2C8000, 0x270000, 1);
-      D_80143F1D = 0xFE;
+      frontRequestKindState = 0xFE;
       *state = *state + 1;
     }
     break;

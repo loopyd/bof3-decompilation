@@ -66,10 +66,10 @@ extern u8 D_8014504A;
 extern u8 D_8014504B;
 /* @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind data
  */
 extern u8 D_80143F1F;
@@ -137,8 +137,8 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  *           clearSharedFlagBit with flag 0x77 of exeFlagBank and request selector
  *           context 0x83 when the sub-state is 20, or set flags 2 and 3 of
  *           D_8014686C, request selector context 0x84 and publish 0xFF in
- *           D_80143F1E otherwise, and both finish by setting flag 0x8A of
- *           exeFlagBank, publishing 0xFF in D_80143F1D and D_80143F1F, clearing
+ *           pendingEntryModeState otherwise, and both finish by setting flag 0x8A of
+ *           exeFlagBank, publishing 0xFF in frontRequestKindState and D_80143F1F, clearing
  *           the state tuple and clearing bit 0 of the front state byte. The
  *           remaining slots of the table return untouched. It takes no
  *           arguments and returns nothing; its 0x20-byte frame holds $ra at
@@ -285,10 +285,10 @@ void statePrimary1Steps(void) {
       setSharedFlagBit(D_8014686C, 2);
       setSharedFlagBit(D_8014686C, 3);
       resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x84);
-      D_80143F1E = 0xFF;
+      pendingEntryModeState = 0xFF;
     }
     setSharedFlagBit((u32)&exeFlagBank, 0x8A);
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80143F1F = 0xFF;
     D_80146874 = 0;
     D_80146875 = 0;

@@ -10,7 +10,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * @source 0x801FAF6C
  * @behavior Drives the SCENA00 route/exit state byte D_80146875. State 0
  * remaps that byte through the four-entry route table frontSideRouteTable keyed by the
- * front-side byte D_80143F03. States 10, 20 and 30, unless the shared gate
+ * front-side byte frontSideRouteState. States 10, 20 and 30, unless the shared gate
  * byte workRecordGateTable reads 2, run startFrontendSession, func_801BE1B0 with 3/4/5 and
  * setSharedFlagBit with the scenario flag word D_8014686C and flag index 7/8/9,
  * advancing to state 0xB/0x15/0x1F. States 11, 21 and 31 wait for scenario
@@ -29,7 +29,7 @@ void stateRouteExitChain(void)
 {
   switch (D_80146875) {
   case 0:
-    D_80146875 = frontSideRouteTable[D_80143F03];
+    D_80146875 = frontSideRouteTable[frontSideRouteState];
     break;
 
   case 10:

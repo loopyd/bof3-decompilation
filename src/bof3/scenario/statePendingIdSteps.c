@@ -9,7 +9,7 @@ extern u16 D_80143F00;
  * and 0x29 require it to read zero, the 0x31 arm requires one, the 0x64 arm
  * requires the route byte, and the 0x77 arm requires two.
  * @source 0x80143F03 @kind unknown */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Front-end phase byte at 0x80145024, read with lbu: only its low seven bits
  * are used, as the selector of the phase switches the 0x25, 0x37, 0x45 and 0x31
@@ -214,7 +214,7 @@ void statePendingIdSteps(void) {
       func_801C601C(2);
     }
     if (testSharedFlagBit(D_8014686C, 0x36) != 0 &&
-        testSharedFlagBit(D_8014686C, 0x31) != 0 && D_80143F03 == 0 &&
+        testSharedFlagBit(D_8014686C, 0x31) != 0 && frontSideRouteState == 0 &&
         testSharedFlagBit(D_8014686C, 0x34) == 0) {
       startFrontendSession();
       D_80146875 = 0x46;
@@ -233,7 +233,7 @@ void statePendingIdSteps(void) {
       D_80146874 = 0xF;
     }
     if (D_80146866 == 1 && testSharedFlagBit(D_8014686C, 0x38) != 0 &&
-        D_80143F03 == 0) {
+        frontSideRouteState == 0) {
       D_80146258 |= 8;
       D_8014832E = 0;
       startFrontendSession();
@@ -339,7 +339,7 @@ void statePendingIdSteps(void) {
       D_80149333 = 2;
       D_8014932C += 0xB80;
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x1E) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x1E) == 0) {
       clearSharedFlagBit(D_8014686C, 0x11);
     }
   }
@@ -350,7 +350,7 @@ void statePendingIdSteps(void) {
     case 1:
       break;
     case 2:
-      if (testSharedFlagBit(D_8014686C, 0x38) != 0 && D_80143F03 == state) {
+      if (testSharedFlagBit(D_8014686C, 0x38) != 0 && frontSideRouteState == state) {
         D_8014832E = 0;
         startFrontendSession();
         D_80146875 = 0x78;
@@ -360,7 +360,7 @@ void statePendingIdSteps(void) {
       break;
     }
   }
-  if (D_80143F00 == 0x76 && D_80143F03 == 4) {
+  if (D_80143F00 == 0x76 && frontSideRouteState == 4) {
     if (testSharedFlagBit(D_8014686C, 0x13) == 0) {
       startFrontendSession();
       D_80146874 = 7;
@@ -401,7 +401,7 @@ void statePendingIdSteps(void) {
     }
   }
   if (D_80143F00 == 0x77) {
-    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 0x3D) != 0 &&
+    if (frontSideRouteState == 2 && testSharedFlagBit(D_8014686C, 0x3D) != 0 &&
         testSharedFlagBit(D_8014686C, 0x16) == 0) {
       D_80146258 |= 8;
       D_8014832E = 0;

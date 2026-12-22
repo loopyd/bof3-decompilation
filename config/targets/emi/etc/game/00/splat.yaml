@@ -868,7 +868,7 @@ segments:
     - c
     - refreshPendingRequestKind
     - '@source: src/bof3/ui/refreshPendingRequestKind.c'
-    - '@behavior: searches the eleven u16 context-seed entries of acceptedContextSeedTable for the current context seed selectionContextSeedState and stores the pending request kind in D_80143F1D: 11 (0xB) on a hit, otherwise 1 after the table is exhausted.'
+    - '@behavior: searches the eleven u16 context-seed entries of acceptedContextSeedTable for the current context seed selectionContextSeedState and stores the pending request kind in frontRequestKindState: 11 (0xB) on a hit, otherwise 1 after the table is exhausted.'
   - - 43848
     - c
     - queryWorldBoxKind

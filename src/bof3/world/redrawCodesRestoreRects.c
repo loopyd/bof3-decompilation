@@ -4,7 +4,7 @@
  * of the point the player stands on into this byte, so the overlay steps of
  * this family branch on it (1, 2 and 5 in the lifted neighbours of this
  * payload). This step reads it three times, each read separated by a call. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank whose bit 0x28 this step clears and then probes. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
@@ -39,7 +39,7 @@ s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void func_801A4BC0(s16 x, s16 y, u32 size);
 
 /* @source 0x801F46A8
- * @behavior While the shared front-side gate byte D_80143F03 reads clear this
+ * @behavior While the shared front-side gate byte frontSideRouteState reads clear this
  *           step clears flag 0x28 of the main-RAM bank exeFlagBank through
  *           0x8015B5A8.
  *
@@ -103,10 +103,10 @@ void redrawCodesRestoreRects(
   s16 col;
   s16 row;
 
-  if (D_80143F03 == 0) {
+  if (frontSideRouteState == 0) {
     clearSharedFlagBit(&exeFlagBank, 0x28);
   }
-  if (D_80143F03 == 1) {
+  if (frontSideRouteState == 1) {
     for (col = 0; col < 7; col++) {
       for (row = 0; row < 7; row++) {
         queueCellBlock(row, col, D_801F5BC8[col][row]);
@@ -127,7 +127,7 @@ void redrawCodesRestoreRects(
       func_801A4BC0(0x12, 0xAE, 0xC0);
     }
   }
-  if (D_80143F03 == 5) {
+  if (frontSideRouteState == 5) {
     func_801A4BC0(0x0A, 0x08, 0x50);
     func_801A4BC0(0x0B, 0x08, 0x50);
   }

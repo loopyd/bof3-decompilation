@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u16 D_80146258;
 extern u8 scenarioWindowState;
 extern u8 D_80146866;
@@ -41,7 +41,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80146866 and seeds resolveFrontSelection(0xD, 0x60000, 0x540000, 0x83).
  * Sub-state 6, on progress 0x11, sets flags 0x1C, 0x38 and 0x1B of D_8014686C,
  * advances to 7, clears scenarioWindowState, D_80146866 and D_80146867, toggles mode bit
- * 8 of D_80146258 and releases the overlay. Sub-state 7, when D_80143F03 is
+ * 8 of D_80146258 and releases the overlay. Sub-state 7, when frontSideRouteState is
  * clear, queues activateFrontendSelection(0x10, 0x64, 8), clears progress and returns
  * D_80146875 and D_80146874 to zero. It takes no arguments and returns nothing;
  * its 0x18-byte frame keeps only $ra. The span is a complete function with its
@@ -97,7 +97,7 @@ void runProgressModeRelease(void) {
     }
     break;
   case 7:
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       activateFrontendSelection(0x10, 0x64, 8);
       g_ScenarioProgress = 0;
       D_80146875 = 0;

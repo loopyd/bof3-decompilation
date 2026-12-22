@@ -7,7 +7,7 @@ WEAK_SYMBOL_AT(workScreenY, 0x1f800036);
 WEAK_SYMBOL_AT(scratchpadWorkPointer, 0x1f800044);
 WEAK_SYMBOL_AT(D_80143BB0, 0x80143bb0);
 WEAK_SYMBOL_AT(frontModeGate, 0x80143c40);
-WEAK_SYMBOL_AT(D_80143F1D, 0x80143f1d);
+WEAK_SYMBOL_AT(frontRequestKindState, 0x80143f1d);
 WEAK_SYMBOL_AT(entryTagTable, 0x80143ff1);
 WEAK_SYMBOL_AT(effectGridXCoordinates, 0x80143ffc);
 WEAK_SYMBOL_AT(viewOriginXState, 0x80143f7c);

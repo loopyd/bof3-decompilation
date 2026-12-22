@@ -16,8 +16,8 @@ extern u8 D_80143BB0;
  * into the front end and re-armed with 0x1F on the way out. */
 extern u8 D_8014832E;
 /* Two shared byte cells the window seed of sub-state 3 arms with 0xFF. */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 /* Shared mode-flag halfword of the main executable: this body clears its bit 3. */
 extern u16 D_80146258;
 /* Shared state byte the completion arm clears, which idles the handler. */
@@ -74,7 +74,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * with 6 and advances to 3. Sub-state 3 waits for that phase byte to clear,
  * clears the progress byte, sets bit 0 of the flag word D_8014686C through
  * setSharedFlagBit, seeds the front selector context (0x7E, 0x4E0000, 0x2C8000, 1)
- * through resolveFrontSelection, arms D_80143F1D and D_80143F1E with 0xFF and advances
+ * through resolveFrontSelection, arms frontRequestKindState and pendingEntryModeState with 0xFF and advances
  * to 4. Sub-state 4 waits for the phase byte to clear, arms the effect bank
  * with 0x1F, sets the local mode 1 through setFrontLocalMode and advances to 5.
  * Sub-state 5 waits for the gate word to clear, clears bit 3 of the mode-flag
@@ -171,8 +171,8 @@ void claimSelectorContextBank(void) {
     *(u8 *)&g_ScenarioProgress = 0;
     setSharedFlagBit(D_8014686C, 0);
     resolveFrontSelection(0x7eu, 0x4e0000u, 0x2c8000u, 1u);
-    D_80143F1D = 0xffu;
-    D_80143F1E = 0xffu;
+    frontRequestKindState = 0xffu;
+    pendingEntryModeState = 0xffu;
     D_80146875 = 4u;
     break;
 

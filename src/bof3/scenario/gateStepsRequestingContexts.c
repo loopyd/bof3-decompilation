@@ -20,7 +20,7 @@ void func_801C16B8(void);
  * reads 0xFF, seeds that object row of the 0x74-byte table at recordTable
  * (+0 = 1, +5 = 0x57) before advancing to 1. Sub-state 1, at progress byte 1,
  * seeds the front selector context resolveFrontSelection(0x35, 0x3D8000, 0xD8000,
- * 0x83), stores 0xFF in D_80143F1D and D_80143F1F and advances to 2, then falls
+ * 0x83), stores 0xFF in frontRequestKindState and D_80143F1F and advances to 2, then falls
  * through to sub-state 2, which at progress byte 2 seeds
  * resolveFrontSelection(0x35, 0x138000, 0x180000, 0x84) and advances to 3. Sub-state 3,
  * at progress byte 6, raises the shared byte overlayDrawMode to 1 and advances to 4.
@@ -69,7 +69,7 @@ void gateStepsRequestingContexts(void) {
     case 1:
         if (*(u8 *)&g_ScenarioProgress == 1u) {
             resolveFrontSelection(0x35u, 0x3d8000u, 0xd8000u, 0x83u);
-            D_80143F1D = 0xffu;
+            frontRequestKindState = 0xffu;
             D_80143F1F = 0xffu;
             *state = 2u;
         }

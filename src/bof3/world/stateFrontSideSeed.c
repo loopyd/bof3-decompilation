@@ -3,7 +3,7 @@
 /* Front-side byte of the shared 0x80143F00 game-mode tuple in the main
  * executable, outside this overlay's payload. This span tests the values 2 and
  * 1 as two separate blocks that each re-read the byte. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Companion front-side byte of the same tuple, read only in the value-2 arm to
  * choose the mode value 7 or 8 stored into the front-end record byte +3. */
@@ -32,7 +32,7 @@ extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015
 /* @source 0x801F4140
  * @behavior Entry 10 of the 25-entry overlay handler table at 0x801F6830 of
  *           this payload, published by the word at 0x801F6858. Handles the
- *           front-side byte D_80143F03 values 2 and 1 as two separate blocks
+ *           front-side byte frontSideRouteState values 2 and 1 as two separate blocks
  *           that each re-read the byte. On the value 2 block it tests flag bit
  *           0x4A of the shared flag bank exeFlagBank through testSharedFlagBit;
  *           when set it clears that bit through clearSharedFlagBit, stores 7 into
@@ -62,7 +62,7 @@ void stateFrontSideSeed(
     void) {
   u8* bank;
 
-  if (D_80143F03 == 2) {
+  if (frontSideRouteState == 2) {
     u8* record;
     u8 mode;
     u8* work;
@@ -97,7 +97,7 @@ void stateFrontSideSeed(
       return;
     }
   }
-  if (D_80143F03 == 1) {
+  if (frontSideRouteState == 1) {
     u8* work;
     u8 flag;
     s16 seed;

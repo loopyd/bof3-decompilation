@@ -19,8 +19,8 @@ extern u8 D_80146875;
 extern u16 frontStepCountdownState;
 /* Shared effect bank byte and the two tint channel bytes the sequence arms
  * seed. */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 D_80143F1F;
 /* Shared coordinate halfword the fifth sub-state copies into the seeded row. */
 extern s16 D_801492DA;
@@ -104,7 +104,7 @@ void checkAbilityGrant(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  * fieldRecordIndexTable[0], 0, 0), clears flag bit 0 of D_80145548 and raises flag bit 1
  * of D_8014686C through setSharedFlagBit, requests front selector context seed
  * 0x2D with the context words 0x280000 and 0x350000 and kind 0x86 through
- * resolveFrontSelection, stores 0x2F in D_80143F1F and 0xFF in D_80143F1D and
+ * resolveFrontSelection, stores 0x2F in D_80143F1F and 0xFF in frontRequestKindState and
  * advances to 5. Sub-state 5 claims and seeds the record the same way, with
  * byte 5 = 0x13, word 0x64 = -0x31A, word 0x68 = the shared coordinate
  * halfword D_801492DA, word 0x6C = 0x360 and byte 9 = 0xF0, arms the shared
@@ -113,7 +113,7 @@ void checkAbilityGrant(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  * Sub-state 7 waits for the progress byte to read 2, raises flag bit 2 of
  * D_8014686C and bit 0x80 of D_80146258, requests seed 0x27 with the context
  * words 0x290000 and 0x270000 and kind 5 through resolveFrontSelection, stores
- * 0xFF in D_80143F1D and 0 in D_80143F1E, sets the primary state byte
+ * 0xFF in frontRequestKindState and 0 in pendingEntryModeState, sets the primary state byte
  * D_80146874 to 3 and returns the sub-state byte to 0.
  * It takes no arguments and returns nothing; its 0x18-byte frame only keeps
  * $ra across the calls.
@@ -183,7 +183,7 @@ void runPrimaryState1Selector(void) {
     setSharedFlagBit(D_8014686C, 1);
     resolveFrontSelection(0x2D, 0x280000, 0x350000, 0x86);
     D_80143F1F = 0x2F;
-    D_80143F1D = 0xFF;
+    frontRequestKindState = 0xFF;
     D_80146875 = 5;
     break;
   case 5:
@@ -216,8 +216,8 @@ void runPrimaryState1Selector(void) {
     setSharedFlagBit(D_8014686C, 2);
     D_80146258 |= 0x80;
     resolveFrontSelection(0x27, 0x290000, 0x270000, 5);
-    D_80143F1D = 0xFF;
-    D_80143F1E = 0;
+    frontRequestKindState = 0xFF;
+    pendingEntryModeState = 0;
     D_80146874 = 3;
     D_80146875 = 0;
     break;

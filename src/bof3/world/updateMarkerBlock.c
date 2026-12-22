@@ -2,7 +2,7 @@
 
 extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 extern s8 uiMode; /* @source 0x801448EB @kind data */
 
 /* @source 0x8015B5D4 @kind function */
@@ -24,7 +24,7 @@ extern s32 matchGridCue(void);
 
 /* @source 0x801F3400
  * @behavior Overlay marker-block update handler. It returns zero unless
- *           D_80143F03 reads 6, work byte 0x2B of the pointer at 0x80146250
+ *           frontSideRouteState reads 6, work byte 0x2B of the pointer at 0x80146250
  *           reads zero, flag 0x27 of the main-RAM bank at 0x80144F28 reads
  *           clear through testSharedFlagBit and uiMode reads 0x10. It then
  *           queues the sixteen shared marker-block elements through
@@ -51,7 +51,7 @@ s32 updateMarkerBlock(s32 pos0, s32 pos1) {
   u8 i;
   u8 j;
 
-  if (D_80143F03 != 6) {
+  if (frontSideRouteState != 6) {
     return 0;
   }
   if (publishedWorkRecordState[0x2B] != 0) {

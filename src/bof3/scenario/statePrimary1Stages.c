@@ -3,7 +3,7 @@
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
 extern u16 frontModeGateState;
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 extern u8 D_80143F1F;
 extern u8 recordGameModeTable; /* @source 0x80145E98 */
 extern u16 D_80146258;
@@ -140,7 +140,7 @@ void statePrimary1Stages(void) {
     D_80146866 = 2u;
     D_80146875 = 4u;
     resolveFrontSelection(0x83u, 0x50000u, 0x5D0000u, 0x83u);
-    D_80143F1E = 0xFFu;
+    pendingEntryModeState = 0xFFu;
     break;
   }
   case 4: {

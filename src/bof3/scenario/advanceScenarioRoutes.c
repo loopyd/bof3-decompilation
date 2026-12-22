@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u16 D_80143F04;
 extern u8 D_80143BB0;
 extern u16 frontModeGateState;
@@ -43,22 +43,22 @@ void claimActivateBothActivation2(void);
  * twelve-word scenario state-handler run at 0x801FBF48 that callStateHandler3
  * indexes with the shared scenario state byte D_80146872, so no jal of the
  * payload names it. It takes no arguments, returns nothing, and walks the
- * shared event tuple (route halfword D_80143F00, companion byte D_80143F03 and
+ * shared event tuple (route halfword D_80143F00, companion byte frontSideRouteState and
  * route word D_80143F04) through the routes 0x56, 0x58, 0x7E, 0x8F, 0x90, 0x91
  * and 0xC2 before storing 2 into D_80146872.
  *
- * Route 0x56: when D_80143F03 reads 1, D_80143F04 reads 0x70, flag bit 0x0C of
+ * Route 0x56: when frontSideRouteState reads 1, D_80143F04 reads 0x70, flag bit 0x0C of
  * D_8014686C is set and bit 0x0D clear, it runs startFrontendSession and stores 4 in
- * D_80146874 with 0xA in D_80146875; when D_80143F03 reads 0, bit 0x0D is set
+ * D_80146874 with 0xA in D_80146875; when frontSideRouteState reads 0, bit 0x0D is set
  * and bit 0x0E clear, it runs dispatchSceneHandler(4) and func_801BE1B0(0).
  * Route 0x58: when D_80143F04 reads 0x91 and flag bit 0x0B is clear, it stores
  * -0x2D6 in D_801492D8, 0x2F2 in D_801492DC and 0x5DC in D_8014932C.
- * Route 0x70: when D_80143F03 reads 4 and bit 0x0C is clear, it runs
+ * Route 0x70: when frontSideRouteState reads 4 and bit 0x0C is clear, it runs
  * func_801BE1B0(2) and sets bit 0x0C.
  * Route 0x7E: when flag bit 0 is clear, it runs func_801BE1B0(0), stores -0x386
  * in D_801492D8, 0x150 in D_801492DC and arms D_80146874 to 1 with D_80146875
  * cleared.
- * Route 0x8F: with D_80143F03 reading 0, either flag bit 0x11 is clear and it
+ * Route 0x8F: with frontSideRouteState reading 0, either flag bit 0x11 is clear and it
  * stores -0x2C0/0x10E in D_801492D8/D_801492DC, claims a front-end record
  * through findFreeRecord, publishes the returned index in D_801FBFEC and, unless
  * the index is 0xFF, seeds that 0x74-byte row (+0 = 1, +5 = 0x13, +0x64 = -0x2AA,
@@ -66,15 +66,15 @@ void claimActivateBothActivation2(void);
  * with bit 0x11 set, bit 0x12 clear it runs func_801F3E60(1), clears D_8014832E
  * and runs queueFrontendCue(0x203), while with bit 0x12 set and bit 0x13 clear it
  * runs dispatchSceneHandler(6), func_801BE1B0(6) and sets bit 0x13. With
- * D_80143F03 reading 2 it runs dispatchSceneHandler(5) and func_801BE1B0(3)
+ * frontSideRouteState reading 2 it runs dispatchSceneHandler(5) and func_801BE1B0(3)
  * while bit 0x11 is clear, or func_801F3E60(0) while bit 0x12 is clear. With
- * D_80143F03 reading 1, when bit 0x11 is clear and the packed window matches, it
+ * frontSideRouteState reading 1, when bit 0x11 is clear and the packed window matches, it
  * runs startFrontendSession and stores 6/0 in D_80146874/D_80146875.
- * Route 0x90: it sets bit 0x1F, then with D_80143F03 reading 2 and bit 0x17
+ * Route 0x90: it sets bit 0x1F, then with frontSideRouteState reading 2 and bit 0x17
  * clear it queues func_8015D4F8(0, 0, 0x64, 0x10), runs func_801BE1B0(0) and
  * stores 7/0 in D_80146874/D_80146875.
- * Route 0x91: with D_80143F03 reading 0 and bit 7 clear it runs
- * func_801BE1B0(5) and stores 3/0 in D_80146874/D_80146875; with D_80143F03
+ * Route 0x91: with frontSideRouteState reading 0 and bit 7 clear it runs
+ * func_801BE1B0(5) and stores 3/0 in D_80146874/D_80146875; with frontSideRouteState
  * reading 4 and bit 8 clear it runs func_801BE1B0(6) and sets bit 8.
  * Route 0xC2: when bit 2 is clear it runs dispatchSceneHandler(1),
  * func_801BE1B0(0), claimActivateBothActivation(), stores -0xE00 in D_8014932C,
@@ -88,7 +88,7 @@ void claimActivateBothActivation2(void);
  * Name evidence: 0x80143F00 is the shared route/event halfword the exact
  * siblings advanceScenarioEvents (0x801FA6B4) and stateRouteStageHandler
  * (0x801F92DC) dispatch on, both of which also finish by storing 2 into
- * D_80146872; D_80143F03 is the companion front-side byte and D_80143F04 the
+ * D_80146872; frontSideRouteState is the companion front-side byte and D_80143F04 the
  * route word. The record fields and the findFreeRecord claim role follow the
  * exact sibling claimSelectorContextBank (0x801F84B8, this target).
  *
@@ -104,14 +104,14 @@ void claimActivateBothActivation2(void);
  */
 void advanceScenarioRoutes(void) {
   if (D_80143F00 == 0x56) {
-    if (D_80143F03 == 1 && D_80143F04 == 0x70 &&
+    if (frontSideRouteState == 1 && D_80143F04 == 0x70 &&
         testSharedFlagBit(D_8014686C, 0xC) != 0 &&
         testSharedFlagBit(D_8014686C, 0xD) == 0) {
       startFrontendSession();
       D_80146874 = 4;
       D_80146875 = 0xA;
     }
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0xD) != 0 &&
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0xD) != 0 &&
         testSharedFlagBit(D_8014686C, 0xE) == 0) {
       dispatchSceneHandler(4);
       func_801BE1B0(0);
@@ -125,7 +125,7 @@ void advanceScenarioRoutes(void) {
     }
   }
   if (D_80143F00 == 0x70) {
-    if (D_80143F03 == 4 && testSharedFlagBit(D_8014686C, 0xC) == 0) {
+    if (frontSideRouteState == 4 && testSharedFlagBit(D_8014686C, 0xC) == 0) {
       func_801BE1B0(2);
       setSharedFlagBit(D_8014686C, 0xC);
     }
@@ -140,7 +140,7 @@ void advanceScenarioRoutes(void) {
     }
   }
   if (D_80143F00 == 0x8F) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 0x11) == 0) {
         u8 index;
         u8 slot;
@@ -168,7 +168,7 @@ void advanceScenarioRoutes(void) {
         setSharedFlagBit(D_8014686C, 0x13);
       }
     }
-    if (D_80143F03 == 2) {
+    if (frontSideRouteState == 2) {
       if (testSharedFlagBit(D_8014686C, 0x11) == 0) {
         dispatchSceneHandler(5);
         func_801BE1B0(3);
@@ -179,7 +179,7 @@ void advanceScenarioRoutes(void) {
   }
   if (D_80143F00 == 0x90) {
     setSharedFlagBit(D_8014686C, 0x1F);
-    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 0x17) == 0) {
+    if (frontSideRouteState == 2 && testSharedFlagBit(D_8014686C, 0x17) == 0) {
       func_8015D4F8(0, 0, 0x64, 0x10);
       func_801BE1B0(0);
       D_80146874 = 7;
@@ -187,12 +187,12 @@ void advanceScenarioRoutes(void) {
     }
   }
   if (D_80143F00 == 0x91) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 7) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 7) == 0) {
       func_801BE1B0(5);
       D_80146874 = 3;
       D_80146875 = 0;
     }
-    if (D_80143F03 == 4 && testSharedFlagBit(D_8014686C, 8) == 0) {
+    if (frontSideRouteState == 4 && testSharedFlagBit(D_8014686C, 8) == 0) {
       func_801BE1B0(6);
       setSharedFlagBit(D_8014686C, 8);
     }

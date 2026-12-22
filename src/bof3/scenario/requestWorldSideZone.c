@@ -9,7 +9,7 @@ extern u16 D_80143F00;
  * 0x8E worlds and gating every other world on 0.
  * @source 0x80143F03 @kind unknown
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* Main-RAM flag bank base, whose address is handed to the flag tester for the
  * single 0x7A probe of the front-side-1 arm of world 0x8D.
  * @source 0x80144F28 @kind data
@@ -38,7 +38,7 @@ void func_80161BBC(u32 selection_id);
  * @behavior Overlay front-side gate that requests one front-end state pair per
  * world and returns 1 only for the two arms that also leave the field towards a
  * new scene. It first tests the shared world id halfword D_80143F00 against
- * 0x8D and, under that world, splits on the front-side byte D_80143F03: front
+ * 0x8D and, under that world, splits on the front-side byte frontSideRouteState: front
  * side 0 takes the first arm whose flag probe on the shared flag word D_8014686C
  * reports the tested id clear through testSharedFlagBit, trying ids 0x15, 0x16 and
  * 0x17 in order, and each of those three sub-arms needs the first argument to
@@ -75,14 +75,14 @@ void func_80161BBC(u32 selection_id);
  *
  * Representation notes. Both front-side tests inside a world gate are written as
  * independent `if` statements rather than as an `else if` chain. That is the form
- * that measured exact: with `else if (D_80143F03 == 1)` and `== 3` every
+ * that measured exact: with `else if (frontSideRouteState == 1)` and `== 3` every
  * successful arm jumps straight to the join past the next gate and the body
  * measured 252/312 instructions in 1216 bytes, while the two separate tests leave
  * each successful arm on the following gate the way the original does, which
  * measured 312/312 in 1248 bytes. The store tails then group the way the original
  * groups them, one shared secondary-state store per flag chain. Nesting the range
  * tests instead of the flat `&&`, nesting the flag chains in an `else` block,
- * spelling the front-side-0 test as `!D_80143F03`, and passing the sub-state
+ * spelling the front-side-0 test as `!frontSideRouteState`, and passing the sub-state
  * through a local both per arm and per chain all measured 252/312 or worse (1180
  * to 1228 bytes) and are not retained. The final live gate measured every
  * instruction and all 1248 bytes matching.
@@ -93,7 +93,7 @@ void func_80161BBC(u32 selection_id);
 s32 requestWorldSideZone(
     s32 arg0, s32 arg1) {
   if (D_80143F00 == 0x8D) {
-    if (D_80143F03 == 0) {
+    if (frontSideRouteState == 0) {
       if (testSharedFlagBit(D_8014686C, 0x15) == 0) {
         if (arg0 <= 0x4F7FFF && (u32)((arg1 >> 16) - 7) < 8u) {
           startFrontendSession();
@@ -114,7 +114,7 @@ s32 requestWorldSideZone(
         }
       }
     }
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit((u32)&exeFlagBank, 0x7A) != 0) {
         if (testSharedFlagBit(D_8014686C, 0x19) == 0) {
           if (arg0 <= 0x397FFF && (u32)((arg1 >> 16) - 0x31) < 4u) {
@@ -133,7 +133,7 @@ s32 requestWorldSideZone(
     }
   }
   if (D_80143F00 == 0x8E) {
-    if (D_80143F03 == 1) {
+    if (frontSideRouteState == 1) {
       if (testSharedFlagBit(D_8014686C, 0x1C) == 0 && arg1 <= 0x1D7FFF &&
           (u32)((arg0 >> 16) - 0x13) < 4u) {
         startFrontendSession();
@@ -141,7 +141,7 @@ s32 requestWorldSideZone(
         D_80146875 = 5;
       }
     }
-    if (D_80143F03 == 3) {
+    if (frontSideRouteState == 3) {
       if (testSharedFlagBit(D_8014686C, 0x1F) == 0 && arg0 <= 0x2C7FFF &&
           (u32)((arg1 >> 16) - 0x26) < 4u) {
         startFrontendSession();
@@ -152,7 +152,7 @@ s32 requestWorldSideZone(
       }
     }
   }
-  if (D_80143F00 == 0x94 && D_80143F03 == 0 &&
+  if (D_80143F00 == 0x94 && frontSideRouteState == 0 &&
       testSharedFlagBit(D_8014686C, 0x11) == 0 && (arg1 >> 16) == 0x1C &&
       (u32)((arg0 >> 16) - 0x12) < 3u) {
     startFrontendSession();
@@ -160,14 +160,14 @@ s32 requestWorldSideZone(
     D_80146875 = 0xA;
     return 1;
   }
-  if (D_80143F00 == 0xAC && D_80143F03 == 0 &&
+  if (D_80143F00 == 0xAC && frontSideRouteState == 0 &&
       testSharedFlagBit(D_8014686C, 0x13) == 0 && arg0 <= 0xB7FFF &&
       (u32)((arg1 >> 16) - 0x3F) < 2u) {
     startFrontendSession();
     D_80146874 = 6;
     D_80146875 = 0xA;
   }
-  if (D_80143F00 == 0xBF && D_80143F03 == 0 &&
+  if (D_80143F00 == 0xBF && frontSideRouteState == 0 &&
       (u32)((arg0 >> 16) - 0x1D) < 5u && (u32)((arg1 >> 16) - 0x14) < 2u &&
       testSharedFlagBit(D_8014686C, 8) != 0 && testSharedFlagBit(D_8014686C, 9) == 0) {
     startFrontendSession();

@@ -4,7 +4,7 @@
  * flag 0x28 of the shared flag bank through 0x8015B5A8 while this byte reads
  * clear and then runs the body only once it reads 1. The overlay step at
  * 0x801F46A8 opens with the same two-read gate. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank whose bit 0x28 the prologue sets and the tail
  * probes before it publishes the state bytes. */
@@ -41,7 +41,7 @@ void selectScrollCellEnter(
 /* @source 0x801F4140
  * @behavior One-shot position trigger that enters state 11 for the work
  *           record published at scratchpad pointer cell 0x44. While the shared
- *           gate byte D_80143F03 reads clear it sets flag 0x28 of the main-RAM
+ *           gate byte frontSideRouteState reads clear it sets flag 0x28 of the main-RAM
  *           bank exeFlagBank through 0x8015B5A8, and it returns 0 unless that
  *           byte then reads 1.
  *
@@ -82,7 +82,7 @@ void selectScrollCellEnter(
  *           out/binaries with no hit, so the clone lever does not apply, and
  *           the discriminating 0x162/0x17C cell immediates appear only in this
  *           payload. The near neighbour at 0x801F46A8 of this same payload is
- *           the shape evidence: it opens with the identical D_80143F03
+ *           the shape evidence: it opens with the identical frontSideRouteState
  *           two-read gate, the same 0x8015B5A8(&exeFlagBank, 0x28) call and the
  *           same `bne 1` guard, which fixes the prologue spelling, while its
  *           body is a different walk. The body is therefore seeded from the
@@ -107,10 +107,10 @@ s32 enterCodeMatchedCell(
   s32 y;
   s32 want;
 
-  if (D_80143F03 == 0) {
+  if (frontSideRouteState == 0) {
     clearSharedFlagBit(&exeFlagBank, 0x28);
   }
-  if (D_80143F03 != 1) {
+  if (frontSideRouteState != 1) {
     return 0;
   }
 

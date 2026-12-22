@@ -109,9 +109,9 @@ extern u8 overlayDrawMode;
 /* Shared flag bytes cleared by substates 16 and 21.
  * @source 0x80143F1D @kind unknown
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind unknown */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 
 /* Scratchpad byte the shared object allocator findFreeRecord answers through.
  * @source 0x1F800000 @kind data
@@ -184,10 +184,10 @@ void addSignedTableStep(void);
  *           waits for the loader poll func_80162D00 and arms the countdown to 4.
  *           Substates 16 and 21 bracket the front-selector request
  *           resolveFrontSelection with bit 7 of D_80146258: substate 16 raises it,
- *           requests context (0x41, 0x2E0000, 0x210000, 1), sets D_80143F1D to
+ *           requests context (0x41, 0x2E0000, 0x210000, 1), sets frontRequestKindState to
  *           0xFF and calls setSharedFlagBit(D_8014686C, 7); substate 21 clears it,
  *           requests context (0x36, 0xE0000, 0x100000, 0x80) and clears
- *           D_80143F1E. The body takes no arguments, returns nothing, and its
+ *           pendingEntryModeState. The body takes no arguments, returns nothing, and its
  *           0x20-byte frame holds $ra over $s1 and $s0.
  *
  * Shape notes from the original bytes: the dispatch is a 31-entry table the
@@ -531,7 +531,7 @@ void runSubstateController(void) {
 
       D_80146258 = D_80146258 | 0x80u;
       resolveFrontSelection(0x41u, 0x2e0000u, 0x210000u, 1u);
-      D_80143F1D = 0xffu;
+      frontRequestKindState = 0xffu;
       setSharedFlagBit(D_8014686C, 7);
       D_80146875 = 0x11u;
       break;
@@ -633,7 +633,7 @@ void runSubstateController(void) {
 
       D_80146258 = D_80146258 & 0xff7fu;
       resolveFrontSelection(0x36u, 0xe0000u, 0x100000u, 0x80u);
-      D_80143F1E = 0u;
+      pendingEntryModeState = 0u;
       D_80146875 = 0x16u;
       break;
     }

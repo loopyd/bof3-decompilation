@@ -5,7 +5,7 @@
  * and does all of its work only while the byte is zero, the same gate the
  * World04Area169 neighbour setStateEntry2FProgress0WhenFrontSideByteIs1And
  * Flag74ClearWorld04Area16913_801F3A28 uses on another value. */
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 
 /* Main-RAM flag bank of the main executable, outside this overlay's payload,
  * used only as the base argument of the shared flag tester. Copied into a
@@ -36,7 +36,7 @@ extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F49F0
- * @behavior Requires the shared front-side byte D_80143F03 to read zero and
+ * @behavior Requires the shared front-side byte frontSideRouteState to read zero and
  *           the main-RAM flag bank exeFlagBank to hold bit 0x8F while bit 0x90
  *           stays clear, both read through the shared flag tester
  *           testSharedFlagBit. Only on that path it stores 0x980 into the shared
@@ -59,7 +59,7 @@ void setFSet90Clear(
     void) {
   u8* bank;
 
-  if (D_80143F03 != 0) {
+  if (frontSideRouteState != 0) {
     return;
   }
   bank = exeFlagBank;

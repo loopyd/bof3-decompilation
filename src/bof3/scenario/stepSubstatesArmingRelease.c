@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
 /* Shared main-RAM byte of the main executable: sub-state 0 switches on it to
  * pick the action id its request arms pass to startFrontendAction.
  * @source 0x80143F03 @kind unknown */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared main-RAM byte of the main executable: the two sub-switches of
  * sub-state 0 read it as the second selector of the action request.
@@ -145,7 +145,7 @@ extern void clearSharedFlagBit(u32 arg0, s32 arg1);
  * 0x16 through 0x1D are holes that point at the return path, and an explicit
  * default returns untouched too. Sub-state 0 returns while the shared
  * front-end mode byte D_80143BB0 still reads 2, switches on the shared byte
- * D_80143F03 and then on workRecordField79Table through the two seven-entry absolute jump
+ * frontSideRouteState and then on workRecordField79Table through the two seven-entry absolute jump
  * tables at 0x801F7044 and 0x801F7064 to pass the shared action trigger
  * startFrontendAction (0x80150224) the action ids 0x18, 0x19 and 0x1A before it arms
  * D_80143BB0 with 2 and advances to sub-state 1 or 0xA. Sub-state 1 takes one of
@@ -194,7 +194,7 @@ void stepSubstatesArmingRelease(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    switch (D_80143F03) {
+    switch (frontSideRouteState) {
     case 2:
       switch (workRecordField79Table) {
       case 2:

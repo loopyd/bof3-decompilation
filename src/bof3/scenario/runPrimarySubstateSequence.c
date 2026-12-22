@@ -126,7 +126,7 @@ extern u16 D_80143B90;
 /* Shared record flag bytes written by substates 18, 20 and 28.
  * @source 0x80143F1E @kind unknown
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 /* @source 0x80143F1F @kind unknown */
 extern u8 D_80143F1F;
 
@@ -183,10 +183,10 @@ void func_801C16B8(void);
  *           12 request startFrontendAction(0xD) and startFrontendAction(0xE) and set the
  *           area-mode byte D_80143BB0 to 2; substate 18 clears the progress
  *           byte, requests front context (0x2A, 0x1E0000, 0x240000, 3) through
- *           resolveFrontSelection and arms D_80143F1F to 0x54 and D_80143F1E to 0xFF;
+ *           resolveFrontSelection and arms D_80143F1F to 0x54 and pendingEntryModeState to 0xFF;
  *           substate 20 clears scenarioWindowState and the progress byte, commits stage 4
  *           through setSharedFlagBit(D_8014686C, 4), requests context (0x28,
- *           0xAC0000, 0x210000, 0x82) and arms D_80143F1E to 0xFF. Substate 6
+ *           0xAC0000, 0x210000, 0x82) and arms pendingEntryModeState to 0xFF. Substate 6
  *           spends the countdown one tick per frame: while it is non-zero the
  *           body decrements it, sets the mode byte D_80149333 to 2 and advances
  *           the shared step word D_80149318 by the signed scale table entry
@@ -533,7 +533,7 @@ void runPrimarySubstateSequence(void) {
       g_ScenarioProgress = 0;
       resolveFrontSelection(0x2au, 0x1e0000u, 0x240000u, 3u);
       D_80143F1F = 0x54u;
-      D_80143F1E = 0xffu;
+      pendingEntryModeState = 0xffu;
       D_80146875 = 0x13u;
       break;
     }
@@ -561,7 +561,7 @@ void runPrimarySubstateSequence(void) {
       g_ScenarioProgress = 0;
       setSharedFlagBit(D_8014686C, 4);
       resolveFrontSelection(0x28u, 0xac0000u, 0x210000u, 0x82u);
-      D_80143F1E = 0xffu;
+      pendingEntryModeState = 0xffu;
       D_80146875 = 0x15u;
       break;
     }

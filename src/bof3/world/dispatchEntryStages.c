@@ -19,7 +19,7 @@ extern u16 frontModeGateState; /* @source 0x80143C40 */
 
 /* Shared front-side byte that gates the first arm. */
 /* @source 0x80143F03 @kind data */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared flag byte that gates the mode-0xB arm. */
 /* @source 0x80145FBB @kind data */
@@ -72,7 +72,7 @@ void func_801BE1B0(u32 arg0);
 void dispatchEntryStages(void) {
   switch (fairyProgress) {
   case 0:
-    if (D_80143F03 == 3) {
+    if (frontSideRouteState == 3) {
       setFrontLocalMode(8);
       fairyProgress = 1;
     } else {

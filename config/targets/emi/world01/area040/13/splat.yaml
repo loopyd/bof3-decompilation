@@ -75,12 +75,12 @@ segments:
     - c
     - stepFrontendProgress
     - '@source: src/bof3/world/stepFrontendProgress.c'
-    - '@behavior: switches on the signed shared state-entry progress byte 0x801448EC and drives the front-end release, flag 0x27, scenario progress and marker-block render stages for progress values 0, 1 and 2, then clears state-entry bytes 0x801448EB and 0x801448EC and masks D_80146258 with 0xEFF9 unless D_80143F00 reads 0x28, progress is not 0xA and D_80143F03 reads 6.'
+    - '@behavior: switches on the signed shared state-entry progress byte 0x801448EC and drives the front-end release, flag 0x27, scenario progress and marker-block render stages for progress values 0, 1 and 2, then clears state-entry bytes 0x801448EB and 0x801448EC and masks D_80146258 with 0xEFF9 unless D_80143F00 reads 0x28, progress is not 0xA and frontSideRouteState reads 6.'
   - - 2048
     - c
     - updateMarkerBlock
     - '@source: src/bof3/world/updateMarkerBlock.c'
-    - '@behavior: when D_80143F03 reads 6, work byte 0x2B is zero, flag 0x27 is clear and uiMode reads 0x10, queues the four-by-four marker block, resolves its packed cell pair or fills the grid through the cell node flag query and shared request helpers, and returns zero.'
+    - '@behavior: when frontSideRouteState reads 6, work byte 0x2B is zero, flag 0x27 is clear and uiMode reads 0x10, queues the four-by-four marker block, resolves its packed cell pair or fills the grid through the cell node flag query and shared request helpers, and returns zero.'
   - - 2416
     - asm
     - matchGridCue

@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u16 frontModeGateState; /* @source 0x80143C40 */
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
@@ -34,8 +34,8 @@ void releaseFrontendOverlay(void);
  * clears D_8014832E and advances to 4; state 4, when func_80163EA0 returns a
  * non-zero low byte, calls func_80161D74(frontSelectionState), clears bit 0 of
  * sharedFrontFlagState, clears scenario flag mode 2 through setSharedFlagBit(D_8014686C, 2),
- * queues resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83), sets D_80143F1D and
- * D_80143F1E to 0xFF and advances to 5; state 5, while frontModeGateState reads zero,
+ * queues resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83), sets frontRequestKindState and
+ * pendingEntryModeState to 0xFF and advances to 5; state 5, while frontModeGateState reads zero,
  * sets D_8014832E to 0x1F, calls setFrontLocalMode(1) and advances to 6; and state
  * 6, while frontModeGateState reads zero, increments g_ScenarioProgress, calls
  * releaseFrontendOverlay, clears bit 0x08 of D_80146258 and clears D_80146874 and
@@ -88,8 +88,8 @@ void runSceneStageEvents(void) {
         *flags &= 0xFE;
         setSharedFlagBit(D_8014686C, 2);
         resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83);
-        D_80143F1D = 0xFF;
-        D_80143F1E = 0xFF;
+        frontRequestKindState = 0xFF;
+        pendingEntryModeState = 0xFF;
         D_80146875 = 5;
       }
       break;

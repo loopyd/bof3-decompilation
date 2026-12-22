@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00;
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 extern u16 D_80143F04;
 extern u16 D_80146258;
 extern u8 g_ScenarioProgress;
@@ -50,7 +50,7 @@ s32 func_80162D00(void);
  * setting D_80146874 to 0x11 and flags 0x19 and 0x37 when flag 0x19 is clear. Event
  * 0xB clears D_8014832E, sets progress zero and D_80146875 to 0xA and
  * D_80146874 to 0x13 when flag 0x1D is clear. Event 0xD switches D_80146866:
- * case 0, once flags 0x1A set, 0x1B clear and D_80143F03 equals 1, runs
+ * case 0, once flags 0x1A set, 0x1B clear and frontSideRouteState equals 1, runs
  * startFrontendSession, clears progress, scenarioWindowState, D_80146866, D_80146867, sets
  * D_80146875 to 5 and D_80146874 to 0x12; case 1 arms D_8014832E with 0x1F.
  * Event 0xF, once flag 0 is clear, sets flag 0 of D_8014686C, sets bit 0 (mask 0x01) of
@@ -164,7 +164,7 @@ void runStartupEventHandlers(void) {
     case 0:
       if (testSharedFlagBit(D_8014686C, 0x1A) != 0 &&
           testSharedFlagBit(D_8014686C, 0x1B) == 0 &&
-          D_80143F03 == 1) {
+          frontSideRouteState == 1) {
         D_8014832E = 0;
         startFrontendSession();
         g_ScenarioProgress = 0;

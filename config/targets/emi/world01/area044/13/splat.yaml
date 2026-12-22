@@ -32,7 +32,7 @@ segments:
     - c
     - setupTaskFacing
     - '@source: src/bof3/world/setupTaskFacing.c'
-    - '@behavior: Prepares the overlay task-facing state from D_80143F03: clears D_80146866, D_80146867 and flags 0x16/0x17 for modes 0 and 2, and for mode 1 seeds the two 0x98-stride records at D_80147A8C and D_80147B24 from tables D_801F3FB4/D_801F3FB5 and D_801F3FBC/D_801F3FBD before calling queueTaskFacingMarkers.'
+    - '@behavior: Prepares the overlay task-facing state from frontSideRouteState: clears D_80146866, D_80146867 and flags 0x16/0x17 for modes 0 and 2, and for mode 1 seeds the two 0x98-stride records at D_80147A8C and D_80147B24 from tables D_801F3FB4/D_801F3FB5 and D_801F3FBC/D_801F3FBD before calling queueTaskFacingMarkers.'
   - - 500
     - c
     - queueTaskFacingMarkers

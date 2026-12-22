@@ -7,7 +7,7 @@ extern u8 D_80146866;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 
 /* Shared GAME.EMI mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
@@ -47,7 +47,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   and then share one tail that sets flag bits 5 and 6 of D_8014686C, toggles
  *   mode flag 0x80 of D_80146258, seeds the front selector context
  *   resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85) and stores 1 in the front
- *   selector request-kind byte D_80143F1D (0x80143F1D). It takes no arguments
+ *   selector request-kind byte frontRequestKindState (0x80143F1D). It takes no arguments
  *   and returns nothing; its 0x18-byte frame keeps only $ra, and every absolute
  *   access materialises the 0x8014 page in $at on its own because the body
  *   keeps no base register across the switch.
@@ -116,7 +116,7 @@ void runSelectorContextsRelease(void) {
     setSharedFlagBit(D_8014686C, 6);
     D_80146258 ^= 0x80;
     resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
     break;
   case 7:
     func_801BE1B0(2);
@@ -135,7 +135,7 @@ void runSelectorContextsRelease(void) {
     setSharedFlagBit(D_8014686C, 6);
     D_80146258 ^= 0x80;
     resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
     break;
   case 2:
   case 3:

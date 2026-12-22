@@ -10,7 +10,7 @@ extern u16 D_80143F00;
  * select a stage record.
  * @source 0x80143F03 @kind data
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared flag-bank word every wait test hands to testSharedFlagBit and
  * setSharedFlagBit.
@@ -92,7 +92,7 @@ void seedRaisedDistanceRecord(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
  * handler table at 0x801FE66C that callProgressHandler4 selects with the
  * shared scenario-progress byte D_80146872. It walks the shared stage
  * halfword D_80143F00 through the overlay's scripted stages, gating the
- * stage arms on the shared flag bank D_8014686C, the D_80143F03 sub-stage
+ * stage arms on the shared flag bank D_8014686C, the frontSideRouteState sub-stage
  * byte and the D_80144EF8 bit bank, selecting stage records, seeding effect
  * rows and claiming the signed vector record, and ends by publishing 2 in
  * D_80146872.
@@ -136,68 +136,68 @@ void stateStageGateChain(void) {
     }
   }
   if (D_80143F00 == 0x9E) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x20) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x20) == 0) {
       selectStageRecordState(0);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x21) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x21) == 0) {
       setSharedFlagBit(D_8014686C, 0x21);
     }
   }
   if (D_80143F00 == 0x9F) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x22) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x22) == 0) {
       selectStageRecordState(1);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x23) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x23) == 0) {
       setSharedFlagBit(D_8014686C, 0x23);
     }
   }
   if (D_80143F00 == 0xA0) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x24) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x24) == 0) {
       setSharedFlagBit(D_8014686C, 0x24);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x25) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x25) == 0) {
       selectStageRecordState(2);
     }
   }
   if (D_80143F00 == 0xA1) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x26) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x26) == 0) {
       setSharedFlagBit(D_8014686C, 0x26);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x27) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x27) == 0) {
       selectStageRecordState(3);
     }
   }
   if (D_80143F00 == 0xA2) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x28) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x28) == 0) {
       selectStageRecordState(4);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x29) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x29) == 0) {
       selectStageRecordState(5);
     }
   }
   if (D_80143F00 == 0xA3) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2A) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x2A) == 0) {
       selectStageRecordState(6);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x2B) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x2B) == 0) {
       setSharedFlagBit(D_8014686C, 0x2B);
     }
   }
   if (D_80143F00 == 0xA4) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2C) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x2C) == 0) {
       selectStageRecordState(7);
     }
   }
   if (D_80143F00 == 0xA5) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2D) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x2D) == 0) {
       setSharedFlagBit(D_8014686C, 0x2D);
     }
-    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x2E) == 0) {
+    if (frontSideRouteState == 1 && testSharedFlagBit(D_8014686C, 0x2E) == 0) {
       selectStageRecordState(8);
     }
   }
   if (D_80143F00 == 0xA6) {
-    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2F) == 0) {
+    if (frontSideRouteState == 0 && testSharedFlagBit(D_8014686C, 0x2F) == 0) {
       selectStageRecordState(9);
     }
   }
@@ -207,7 +207,7 @@ void stateStageGateChain(void) {
     }
   }
   if (D_80143F00 == 0xAD) {
-    if (D_80143F03 == 2) {
+    if (frontSideRouteState == 2) {
       if (testSharedFlagBit(D_8014686C, 0) == 0) {
         setSharedFlagBit(D_8014686C, 0);
         func_801BE1B0(3);

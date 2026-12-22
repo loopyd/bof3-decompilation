@@ -8,7 +8,7 @@ extern u16 D_80143F00;
 /* Front-side byte of the same segment, read once under the 0x94 world gate.
  * @source 0x80143F03 @kind unknown
  */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* Shared scenario flag word, handed to the main-executable flag tester
  * testSharedFlagBit with ids 0x10 and 5.
  * @source 0x8014686C @kind data
@@ -32,7 +32,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 /* @source 0x801FB648
  * @behavior Overlay front-end gate that chooses between two primary-state
  * requests. The first arm needs the shared world id halfword D_80143F00 to read
- * 0x94, the front-side byte D_80143F03 to read 4, testSharedFlagBit to report flag
+ * 0x94, the front-side byte frontSideRouteState to read 4, testSharedFlagBit to report flag
  * 0x10 clear in the shared flag word D_8014686C, the first argument to equal the
  * packed 16.16 position word 0x738000 and the arithmetic high half of the second
  * argument to lie in 0x36..0x37; it then runs the shared front-end startup helper
@@ -83,7 +83,7 @@ s32 requestWorldCodeNeighbour(
   u8 centre;
   u8 hits;
 
-  if (D_80143F00 == 0x94 && D_80143F03 == 4 &&
+  if (D_80143F00 == 0x94 && frontSideRouteState == 4 &&
       testSharedFlagBit(D_8014686C, 0x10) == 0 && arg0 == 0x738000 &&
       (u32)((arg1 >> 16) - 0x36) < 2u) {
     startFrontendSession();

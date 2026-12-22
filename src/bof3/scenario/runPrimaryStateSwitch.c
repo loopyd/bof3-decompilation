@@ -2,8 +2,8 @@
 
 extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_80143BB0;
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind data */
 extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 @kind data */
@@ -68,8 +68,8 @@ void stateSignedStepAdvance(void);
  * next state byte (17 also raises progress); state 18 at progress 0x13 raises
  * bit 0x80 of D_80146258, calls func_801BFE34 with the shared coordinate pair
  * and 0x1F, and func_801C7A54(0x1F); state 20 clears flag mode 9, plays
- * resolveFrontSelection(0x55, 0x258000, 0x410000, 0x82), sets D_80143F1D to 5 and
- * D_80143F1E to 4 and advances to 0x15; state 21 at progress 0x14 claims a row
+ * resolveFrontSelection(0x55, 0x258000, 0x410000, 0x82), sets frontRequestKindState to 5 and
+ * pendingEntryModeState to 4 and advances to 0x15; state 21 at progress 0x14 claims a row
  * at scratchpadTypeFlagsTable with occupancy 1 and selector 0x46 and advances to 0x16; state
  * 22 at progress 0x15 claims row state 9 and seeds its words, clears byte 6
  * and queues queueFrontendCue(0x203) then queueFrontendCue(0x206), arming countdown
@@ -89,7 +89,7 @@ void stateSignedStepAdvance(void);
  * byte 9 = 0x1E; state 38 at progress 0x27 calls seedActiveTableRecords and re-arms
  * state 0x27; state 39 at progress 0x29 releases the overlay, clears progress
  * and both state bytes, calls func_801A78F8, plays resolveFrontSelection(0x20,
- * 0x900000, 0x550000, 3), sets D_80143F1E to 4, queues queueFrontendCue(0x20A)
+ * 0x900000, 0x550000, 3), sets pendingEntryModeState to 4, queues queueFrontendCue(0x20A)
  * and clears bit 0x80 of D_80146258. After the switch it calls
  * stateSignedStepAdvance once when D_80146875 is at least 0x20 and once more
  * when it is at least 0x27. It takes no arguments, returns nothing, and its
@@ -250,8 +250,8 @@ void runPrimaryStateSwitch(void) {
     case 20:
       setSharedFlagBit(D_8014686C, 9);
       resolveFrontSelection(0x55, 0x258000, 0x410000, 0x82);
-      D_80143F1D = 5;
-      D_80143F1E = 4;
+      frontRequestKindState = 5;
+      pendingEntryModeState = 4;
       D_80146875 = 0x15;
       break;
 
@@ -531,7 +531,7 @@ void runPrimaryStateSwitch(void) {
         D_80146875 = 0;
         func_801A78F8();
         resolveFrontSelection(0x20, 0x900000, 0x550000, 3);
-        D_80143F1E = 4;
+        pendingEntryModeState = 4;
         queueFrontendCue(0x20A);
         D_80146258 &= 0xFF7F;
       }

@@ -15,7 +15,7 @@
  * takes the two-stage wait testSharedFlagBit(D_8014686C, 0) and, on a zero return,
  * clears the effect bank D_8014832E, reruns setSharedFlagBit(D_8014686C, 0) and
  * startFrontendSession() and requests front-selector mode 2 in D_80146874, and while
- * the front-side byte D_80143F03 reads 2 it arms D_8014832E = 0x1F and runs
+ * the front-side byte frontSideRouteState reads 2 it arms D_8014832E = 0x1F and runs
  * func_8015C100(). It then runs stateRouteCaseAdvance() unconditionally; when the
  * route word reads 25 it arms workSlotArmTable/workSlotValueTable = 2 and
  * routePairAState = 1/routePairBState = 3, queues frontend cue 0x200, requests
@@ -99,7 +99,7 @@ void stateRouteStageHandler(void) {
       D_80146874 = 2u;
     }
 
-    if (D_80143F03 == 2u) {
+    if (frontSideRouteState == 2u) {
       D_8014832E = 0x1fu;
       func_8015C100();
     }

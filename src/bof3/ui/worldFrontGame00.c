@@ -51,8 +51,8 @@ void updateStateMachine(void) {
         startSelectionFx(D_80181EBA[selection * 4], D_80181EBB[selection * 4], 100,
                       16);
       }
-      if (D_80143F1E != 0xff) {
-        setFrontLocalMode(D_80143F1E);
+      if (pendingEntryModeState != 0xff) {
+        setFrontLocalMode(pendingEntryModeState);
         waitTransition(0);
       }
       selection = frontSelection;

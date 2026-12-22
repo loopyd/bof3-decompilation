@@ -42,10 +42,10 @@ extern u16 frontModeGateState;
 /* Shared selector bytes the two seeding arms publish 0xFF and 4 in.
  * @source 0x80143F1D @kind data
  */
-extern u8 D_80143F1D;
+extern u8 frontRequestKindState;
 /* @source 0x80143F1E @kind data
  */
-extern u8 D_80143F1E;
+extern u8 pendingEntryModeState;
 
 /* Shared front-end step byte the arms that start a step publish 0 and 0x1F in.
  * @source 0x8014832E @kind data
@@ -97,7 +97,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           to 1. Sub-state 1, at progress 8, sets flag 0xA of the bank
  *           D_8014686C through setSharedFlagBit, requests
  *           resolveFrontSelection(0x96, 0x158000, 0x230000, 3), publishes 0xFF
- *           in D_80143F1D and 4 in D_80143F1E and advances to 2. Sub-state 2
+ *           in frontRequestKindState and 4 in pendingEntryModeState and advances to 2. Sub-state 2
  *           advances to 3 once the gate halfword frontModeGateState is clear. Sub-state
  *           3 ticks frontStepCountdownState down and, at zero, runs setFrontLocalMode(1),
  *           publishes 0x1F in D_8014832E and 4 in D_80146875 and increments the
@@ -118,7 +118,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           D_80143BB0 is clear, runs startFrontendSession, clears the progress byte,
  *           sets flag 0xC through setSharedFlagBit, requests
  *           resolveFrontSelection(0x96, 0x3C0000, 0x390000, 1), publishes 0xFF
- *           in D_80143F1D and D_80143F1E and advances to 0xB. Sub-state 0xB,
+ *           in frontRequestKindState and pendingEntryModeState and advances to 0xB. Sub-state 0xB,
  *           once D_80143BB0 is clear, publishes 0x1F in D_8014832E, runs
  *           setFrontLocalMode(1) and advances to 0xC. Sub-state 0xC, once the gate
  *           halfword is clear, clears bit 3 of D_80146258, runs releaseFrontendOverlay
@@ -171,8 +171,8 @@ void statePrimary3Steps(void) {
     }
     setSharedFlagBit(D_8014686C, 0xA);
     resolveFrontSelection(0x96, 0x158000, 0x230000, 3);
-    D_80143F1D = 0xFF;
-    D_80143F1E = 4;
+    frontRequestKindState = 0xFF;
+    pendingEntryModeState = 4;
     D_80146875 = 2;
     return;
   case 2:
@@ -254,8 +254,8 @@ void statePrimary3Steps(void) {
     g_ScenarioProgress = 0;
     setSharedFlagBit(D_8014686C, 0xC);
     resolveFrontSelection(0x96, 0x3C0000, 0x390000, 1);
-    D_80143F1D = 0xFF;
-    D_80143F1E = 0xFF;
+    frontRequestKindState = 0xFF;
+    pendingEntryModeState = 0xFF;
     D_80146875 = 0xB;
     return;
   case 11:

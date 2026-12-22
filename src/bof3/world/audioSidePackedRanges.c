@@ -3,7 +3,7 @@
 /* Front-side byte of the shared 0x80143F00 game-mode tuple; the sibling
  * overlay request helpers gate on it and this body reads it with `lbu`, twice.
  * @source 0x80143F03 @kind data */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 
 /* Shared state-entry selector: the world overlays publish their next state
  * entry here and the front end dispatches its handler table with it. Stored
@@ -42,7 +42,7 @@ s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 
 /* @source 0x801F53A4
  * @behavior Overlay request that starts the shared state entry 0x25 from one
- *   of two front sides. While the front-side byte D_80143F03 reads 4 it tests
+ *   of two front sides. While the front-side byte frontSideRouteState reads 4 it tests
  *   the two packed arguments against the window x 2.5..5.5 by y 112.5..115.5:
  *   a match is the y edge pair 0x708000/0x738000 with the high half of the
  *   first argument in 3..5, or the x edge 0x28000 or 0x58000 with the high
@@ -70,7 +70,7 @@ s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
  *   state-byte pointer the body then offsets to the flag bank.
  *
  * Name evidence: uiMode is the shared state selector and fairyProgress the
- * progress byte of the same tuple, D_80143F03 the front-side byte the sibling
+ * progress byte of the same tuple, frontSideRouteState the front-side byte the sibling
  * overlay requests return on, and startFrontendSession the shared front-end startup
  * helper of that family, so the body is one of the family's
  * startStateEntry<entry>Progress<step> requests. It stores five progress
@@ -83,7 +83,7 @@ s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
  * 0x801F4B58 whose jump table at 0x801F2C04 indexes 0x3D progress steps ending
  * at 0x3C, the last step this body stores.
  *
- * Shape evidence: seeded from this target's original bytes. The D_80143F03
+ * Shape evidence: seeded from this target's original bytes. The frontSideRouteState
  * gate, the `bne` edge tests and the `(u32)((arg >> 16) - base) < 3u` range
  * rejects follow the sibling overlay request
  * startStateEntry23Progress0WhenPackedCommandAndModeByteWorld04Area17213_801F4CC4
@@ -100,7 +100,7 @@ s32 audioSidePackedRanges(
     s32 arg0, s32 arg1) {
   u8* state;
 
-  if (D_80143F03 == 4) {
+  if (frontSideRouteState == 4) {
     if (((arg1 == 0x708000 || arg1 == 0x738000) &&
          (u32)((arg0 >> 16) - 3) < 3u) ||
         (arg0 == 0x28000 && (u32)((arg1 >> 16) - 0x71) < 3u) ||
@@ -111,7 +111,7 @@ s32 audioSidePackedRanges(
       return 1;
     }
   }
-  if (D_80143F03 == 5) {
+  if (frontSideRouteState == 5) {
     if (((arg1 == 0x8E8000 || arg1 == 0x918000) &&
          (u32)((arg0 >> 16) - 9) < 3u) ||
         (arg0 == 0x88000 && (u32)((arg1 >> 16) - 0x8F) < 3u) ||

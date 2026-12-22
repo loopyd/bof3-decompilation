@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
+extern u8 frontSideRouteState; /* @source 0x80143F03 @kind data */
 extern u8 D_80143F06; /* @source 0x80143F06 @kind data */
 extern u8 D_80144EA9; /* @source 0x80144EA9 @kind data */
 extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
@@ -36,7 +36,7 @@ void stateUiBlocksModes(void) {
   u8 x;
   u8* mode = &D_80144EA9;
 
-  if (D_80143F03 != 1) {
+  if (frontSideRouteState != 1) {
     *mode &= 0xF0;
     for (y = 0; y < 7; y++) {
       func_801A4BC0(0x41, y + 3, 0xA4);
@@ -45,14 +45,14 @@ void stateUiBlocksModes(void) {
       func_801A4BC0(0x44, y + 3, 0xA4);
     }
   }
-  if (D_80143F03 == 6 && testSharedFlagBit(exeFlagBank, 0x27) == 0) {
+  if (frontSideRouteState == 6 && testSharedFlagBit(exeFlagBank, 0x27) == 0) {
     func_801A4BC0(0x92, 0x1D, 0);
     func_801A4BC0(0x93, 0x1D, 0);
     func_801A4BC0(0x92, 0x1C, 0x50);
     func_801A4BC0(0x93, 0x1C, 0x50);
   }
   if (D_80143F06 == 6) {
-    if (D_80143F03 == 2) {
+    if (frontSideRouteState == 2) {
       D_80146258 &= 0xEFFF;
       clearSharedFlagBit(exeFlagBank, 0x27);
       g_ScenarioProgress = 0;

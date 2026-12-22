@@ -24,8 +24,8 @@ extern u8 entryOriginZTable[]; /* @source 0x80144034 @kind data */
 extern u32 viewOriginXState; /* @source 0x80143F7C @kind data */
 extern u32 D_80143F80;
 extern u16 D_80143F86;
-extern u8 D_80143F1D;
-extern u8 D_80143F1E;
+extern u8 frontRequestKindState;
+extern u8 pendingEntryModeState;
 
 /* Front-selection id the front-end cue helpers take as their first argument. */
 extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
@@ -141,14 +141,14 @@ void func_801C601C(s32 arg0);
  *
  * Sub-state 0x14, once the progress byte reads 1, runs the shared front-end
  * startup helper startFrontendSession, seeds resolveFrontSelection(0x58, 0x130000, 0x250000,
- * 0x80), stores 1 in D_80143F1D and advances to 0x15. Sub-state 0x15, while the
+ * 0x80), stores 1 in frontRequestKindState and advances to 0x15. Sub-state 0x15, while the
  * shared gate halfword frontModeGateState reads zero, seeds the countdown with 0x3C and
  * advances to 0x16. Sub-state 0x16 walks that countdown and, at zero, claims one
  * front-end record and keeps the returned id local. When it is not 0xFF, it sets its
  * flag byte and its byte frontEntryHandlerState to 1 and 0x80 before re-seeding the
  * countdown with 0x46 and advancing to 0x17. Sub-state 0x17 walks the countdown
  * and, at zero, seeds resolveFrontSelection(0x70, 0xC8000, 0x580000, 0x81), clears
- * D_80143F1E and advances to 0x18. Sub-state 0x18, while frontModeGateState still reads
+ * pendingEntryModeState and advances to 0x18. Sub-state 0x18, while frontModeGateState still reads
  * zero, runs releaseFrontendOverlay, sets bit 0x0B of D_8014686C and clears both state
  * bytes.
  *
@@ -320,7 +320,7 @@ void statePrimary3Substeps(void) {
     }
     startFrontendSession();
     resolveFrontSelection(0x58, 0x130000, 0x250000, 0x80);
-    D_80143F1D = 1;
+    frontRequestKindState = 1;
     D_80146875 = 0x15;
     break;
   case 21:
@@ -355,7 +355,7 @@ void statePrimary3Substeps(void) {
       break;
     }
     resolveFrontSelection(0x70, 0xC8000, 0x580000, 0x81);
-    D_80143F1E = 0;
+    pendingEntryModeState = 0;
     D_80146875 = 0x18;
     break;
   }

@@ -5,7 +5,7 @@
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
 /* @source 0x80143F03 @kind unknown */
-extern u8 D_80143F03;
+extern u8 frontSideRouteState;
 /* @source 0x80145E98 @kind unknown */
 extern u8 recordGameModeTable;
 /* @source 0x80145F09 @kind unknown */
@@ -53,7 +53,7 @@ void setSharedFlagBit(u32 arg0, s32 arg1);
  * g_ScenarioProgress (0x80146864) - arms 0x2E and 0x52's last sub-arm store a
  * non-zero value there instead - and most clear the three shared mode bytes
  * scenarioWindowState, D_80146866 and D_80146867 with it. The last arm, 0x52, takes no
- * wait: it returns 0 while the shared byte D_80143F03 is set, then matches two
+ * wait: it returns 0 while the shared byte frontSideRouteState is set, then matches two
  * adjacent tile windows of the position, stores the shared byte recordGameModeTable
  * into scratchpad byte 0 and branches on it (values 4, 5 and 6 answer 0) and on
  * the party byte workRecordField79Table (0x80145F09) to pick its sub-state. No arm matched
@@ -270,7 +270,7 @@ s32 requestPrimaryWorldZone(s32 x,
   if (D_80143F00 == 0x52) {
     u8 gate;
 
-    if (D_80143F03 != 0) {
+    if (frontSideRouteState != 0) {
       return 0;
     }
     if (testSharedFlagBit(D_8014686C, 0x20) != 0 &&
