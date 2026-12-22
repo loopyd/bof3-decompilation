@@ -230,8 +230,15 @@ segments:
     - '@source: src/bof3/ui/dispatchSubstate6.c'
     - '@behavior: dispatches the current front-end sub-state through the sixth local state-handler table.'
   - - 12608
-    - asm
-    - func_80198940
+    - c
+    - loadSystemMenuStream
+    - '@source: src/bof3/ui/loadSystemMenuStream.c'
+    - '@behavior: Sets front local mode 2, drains effectBusy through frame finalization and scheduler yields, yields twice more, starts stream slot 613, waits for the EMI loader ready state, copies palette banks 1 and 2, sets paletteStageSerial to 1 and advances D_80143B92.'
+  - - 12796
+    - c
+    - finishSystemMenuTransition
+    - '@source: src/bof3/ui/finishSystemMenuTransition.c'
+    - '@behavior: Yields twice, sets the shared EMI loader state byte to 0x20, starts family-0 stream slot D_80145024 & 0x7F, waits for loader ready, sets front local mode 3, drains effectBusy, sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
   - - 12996
     - c
     - dispatchWorldTransition
