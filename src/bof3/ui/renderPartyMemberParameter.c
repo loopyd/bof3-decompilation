@@ -50,22 +50,22 @@ extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 
 
 /* Text submitter of the main executable: the pen origin, the alignment, the
  * cell count and the glyph-code row it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * palette shade and the string it draws.
- * @source 0x80150098 */
+ * @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Main-exe text handle query: returns the handle that the byte index selects,
  * which this body hands on as the text argument of drawEncodedTextAt.
- * @source 0x801502D0 */
+ * @source 0x801502D0 @kind function */
 extern u32 resolveTextHandle(u32 arg0);
 
 /* Main-exe glyph-run attribute writer: the two constants 0 and 8 this body

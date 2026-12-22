@@ -30,7 +30,7 @@ extern u8 D_80145AD4[];
 /* Inset rectangle painter of the main executable: the two coordinates, the
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
- * @source 0x801AE3F0 */
+ * @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
@@ -58,7 +58,7 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
 
 /* Text submitter of the main executable: the row position, the alignment and
  * the glyph-code row to queue. This payload only calls it.
- * @source 0x80150098 */
+ * @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
 
 /* Gauge helper of this overlay, still an `asm` row of this target's Splat
@@ -70,7 +70,7 @@ extern void renderMemberPortraitPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u3
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the

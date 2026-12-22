@@ -96,7 +96,7 @@ extern void func_801AF800(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4,
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
@@ -107,12 +107,12 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
 
 /* Glyph-run submitter of the main executable: the two signed coordinates, the
  * alignment, the cell count and the address of the glyph-code row it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * alignment argument and the string buffer it draws.
- * @source 0x80150098 */
+ * @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
 
 /* String measure of the main executable: it answers the length of the caption

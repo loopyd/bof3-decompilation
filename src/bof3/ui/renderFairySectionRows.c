@@ -37,10 +37,10 @@ extern const char D_801D1974[]; /* @source 0x801D1974 @kind data */
 extern u16 D_8001006E; /* @source 0x8001006E @kind data */
 extern u16 D_80010076; /* @source 0x80010076 @kind data */
 
-/* @source 0x8014F800 */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
-/* @source 0x8014FF0C */
+/* @source 0x8014FF0C @kind function */
 extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* @source 0x801D0F50 */

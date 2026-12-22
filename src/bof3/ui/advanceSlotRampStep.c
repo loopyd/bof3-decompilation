@@ -3,12 +3,12 @@
 /* Shared sprite-grid index byte of the main executable, handed straight to the
  * overlay sprite emitter renderSpriteGrid. The original reads it with `lbu` into
  * the first argument register ahead of the frame setup. */
-extern u8 spriteGridIndexState; /* @source 0x80144953 @kind unknown */
+extern u8 spriteGridIndexState; /* @source 0x80144953 @kind data */
 
 /* Shared pad-state cell of the main executable, of which only the low byte is
  * read here (`lbu`): a set low byte skips the rest of the current ramp slot and
  * ends the whole ramp sequence once every slot is done. */
-extern u8 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
+extern u8 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared UI phase byte of the main executable, the index of this overlay's
  * three-entry phase handler table and the byte advanced here once every ramp
@@ -45,6 +45,8 @@ extern void renderSpriteGrid(u32 grid); /* @source 0x801D627C @kind unknown */
  * `andi 0xFFFF`, so the parameters are declared wide here and the constant
  * arguments keep their bare `addiu` form. */
 extern void renderMasterListPanel(s32 x, s32 y); /* @source 0x801D2304 @kind unknown */
+
+extern void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
 
 /* @source 0x801D2190
  * @behavior Second handler of the BATE overlay phase handler table D_801D8764,

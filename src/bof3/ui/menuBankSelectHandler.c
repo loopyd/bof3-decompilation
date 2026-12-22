@@ -22,16 +22,18 @@ extern u8 fairyRecordStateTable[]; /* @source 0x801455CA @kind data */
 extern u8 D_801455CB[]; /* @source 0x801455CB @kind data */
 extern u8 D_801F294D; /* @source 0x801F294D @kind data */
 
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
                           s32 arg4); /* @source 0x801AED54 */
-extern s32 decodePadDirection(u32 mask); /* @source 0x8014E640 */
-extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
+extern s32 decodePadDirection(u32 mask); /* @source 0x8014E640 @kind function */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 extern u16 func_801666C8(u32 bank, u32 entry); /* @source 0x801666C8 */
-extern u32 resolveTextHandle(u32 id); /* @source 0x801502D0 */
+extern u32 resolveTextHandle(u32 id); /* @source 0x801502D0 @kind function */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s32 x, s32 y, s32 arg2, s32 arg3,
-                          u32 image); /* @source 0x8014F800 */
+                          u32 image);
 
 /* @source 0x801D0D4C
  * @behavior Decrements the nonzero panel step byte, paints the sliding commu

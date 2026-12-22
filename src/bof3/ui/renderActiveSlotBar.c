@@ -2,8 +2,9 @@
 
 /* Shaded-rectangle filler of the resident executable: paints the rectangle at
  * (x, y) with the given size, shade byte and clut byte. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Window-tile emitter of this overlay: draws piece of the six-byte sprite rect
  * table at 0x801DAE88 at (x, y). */

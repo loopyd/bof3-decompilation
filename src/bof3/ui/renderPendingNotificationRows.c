@@ -11,8 +11,8 @@ typedef struct Commu0507Notification {
     u8 label;
 } Commu0507Notification;
 
-extern volatile u8 pendingQueueAppendIndex; /* @source 0x80145E5D @kind unknown */
-/* @source 0x80145E60 @kind unknown */
+extern volatile u8 pendingQueueAppendIndex; /* @source 0x80145E5D @kind data */
+/* @source 0x80145E60 @kind data */
 extern volatile Commu0507Notification pendingNotificationTable[];
 
 /* Five-byte-stride label table in main RAM. The sibling row drawer at
@@ -22,7 +22,7 @@ extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind table */
 
 /* Shared name buffer, twelve bytes wide. The sibling copy routine at 0x801D39CC
  * fills its first five bytes and clears byte 5 in the same shape. */
-extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind unknown */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind data */
 
 /* Fixed halfword of the image offset table that sits on the 0x80010000 main-RAM
  * base: added to that base it is the handle drawEncodedTextAt takes as its fifth
@@ -41,7 +41,7 @@ typedef struct Commu0507RowEntry {
 /* @source 0x801D197C @kind table */
 extern Commu0507RowEntry D_801D197C[];
 
-/* @source 0x8014F800 */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801D14C8

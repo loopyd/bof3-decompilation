@@ -21,7 +21,7 @@ extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 extern const char fractionFormat[]; /* @source 0x801D0C04 @kind data */
 extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
-/* @source 0x80150098 */
+/* @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* @source 0x801D1048 */

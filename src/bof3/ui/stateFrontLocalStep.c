@@ -7,6 +7,8 @@
  * %hi/%lo and the store re-materializes its base, the pair the original shows. */
 extern u8 D_801F294D; /* @source 0x801F294D @kind data */
 
+extern void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
+
 /* @source 0x801D50AC
  * @behavior First handler of the overlay's byte-1 step group: word three of the
  *           ten-entry handler run at 0x801DAD68, reached as entry zero of the

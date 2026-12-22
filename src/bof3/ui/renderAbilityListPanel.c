@@ -39,7 +39,7 @@ extern const u8 D_80144F5A[];
 /* @source 0x80181B10 @kind table */
 extern const u8 fieldRecordIndexTable[];
 
-/* The ability-object bank of the main executable at the shared header address
+/* The ability-object bank of the emi/etc/game/00 payload at the shared header address
  * 0x801CA70C, bound here as a byte base because this body only forms the
  * address of the 20-byte entry the row's kind byte selects.
  * @source 0x801CA70C @kind table */
@@ -103,12 +103,12 @@ extern void func_801AF930(s16 arg0, s16 arg1, s32 arg2, u8 arg3,
 
 /* Text submitter of the main executable: the pen origin, the alignment, the
  * cell count and the glyph-code run it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the

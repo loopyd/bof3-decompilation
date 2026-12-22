@@ -48,12 +48,12 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height, s32 shade);
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * alignment argument and the string buffer it draws. This payload only calls
  * it.
- * @source 0x80150098 */
+ * @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* Glyph-run submitter of the main executable: the two signed coordinates, the
  * alignment, the cell count and the address of the glyph-code row it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Sprite emitter of this overlay, defined by

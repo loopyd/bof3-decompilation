@@ -33,10 +33,10 @@ extern u16 D_80010070; /* @source 0x80010070 @kind data */
 extern u16 D_80010072; /* @source 0x80010072 @kind data */
 extern u16 D_80010074; /* @source 0x80010074 @kind data */
 
-/* @source 0x8014F800 */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
-/* @source 0x8014FF0C */
+/* @source 0x8014FF0C @kind function */
 extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* @source 0x801D0F50 */

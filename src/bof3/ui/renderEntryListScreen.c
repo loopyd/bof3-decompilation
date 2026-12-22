@@ -4,8 +4,9 @@ void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @source 0
 
 /* Shaded-rectangle filler of the resident executable: paints the rectangle at
  * (x, y) with the given size, shade byte and clut byte. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Inset-rectangle filler of the resident executable: paints the rectangle at
  * (x, y) with the given size and shade byte. */
@@ -14,8 +15,9 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
 
 /* Text emitter of the resident executable: draws the string it is handed at
  * (x, y). */
+/* @source 0x8014FF0C @kind function */
 extern void drawTextBufferAt(s16 x, s16 y, s32 arg2,
-                          const void* arg3); /* @source 0x8014FF0C */
+                          const void* arg3);
 
 /* Graphics-type query of the running executable, owned by the SDK map. */
 extern s32 GetGraphType(void);

@@ -1,16 +1,19 @@
 #include "bof3/bof3.h"
 
 /* Shaded-rectangle filler of the resident executable. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Line-text drawer of the resident executable. */
+/* @source 0x8014FF0C @kind function */
 extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2,
-                          const void *arg3); /* @source 0x8014FF0C */
+                          const void *arg3);
 
 /* Aligned text drawer of the resident executable. */
+/* @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2,
-                          const u8 *arg3); /* @source 0x80150098 */
+                          const u8 *arg3);
 
 extern int sprintf(char *buffer, const char *format, ...);
 

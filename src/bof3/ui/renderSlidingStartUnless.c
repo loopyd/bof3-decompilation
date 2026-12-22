@@ -21,8 +21,9 @@ extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 /* Shaded backdrop rectangle painter: x, y, width, height, shade and the CLUT
  * bank byte. Both leading coordinates are 16-bit, the width the same call sites
  * establish for this painter across the executable. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Inset rectangle painter used for the framed area inside a backdrop. */
 extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
@@ -32,7 +33,7 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
 extern void func_80158E50(void); /* @source 0x80158E50 */
 
 /* Shared action/entry starter taking an action id. */
-extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
 
 /* @source 0x801D11DC
  * @behavior Advances the overlay's panel step byte at 0x801D1774 while it is

@@ -36,7 +36,7 @@ extern void renderPanelBacking(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
 /* Main-exe panel icon drawer, called here with the icon anchor of the equipped
  * panel and the constant arguments 0, 16, 16 and 0x80 it is called with at the
  * shop copy of this panel too.
- * @source 0x801644D8 @kind unknown */
+ * @source 0x801644D8 @kind function */
 extern void drawIconSpriteAt(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 

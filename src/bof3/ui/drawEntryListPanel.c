@@ -12,10 +12,12 @@ extern u8 clutBank; /* @source 0x80144952 @kind data */
  * panel at 0x801D44E0 indexes the same runs from the eleventh at 0x801D4D84. */
 extern u8 commuEntryNameStrings[]; /* @source 0x801D4D34 @kind data */
 
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 x, s16 y, u8 align, u32 arg3,
-                          u32 arg4); /* @source 0x8014F800 */
+                          u32 arg4);
 extern void drawEntryListFrame(s16 x, s16 y, u8 height);
 
 /* @source 0x801D4178

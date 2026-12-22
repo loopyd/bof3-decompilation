@@ -3,13 +3,13 @@
 /* Shared front-end effect-busy gate halfword of the main executable, read here
  * with a zero-extending halfword load before the frame is created. It lies
  * outside this EMI payload and keeps the original `lhu` width.
- * @source 0x80143C40 @kind unknown */
+ * @source 0x80143C40 @kind data */
 extern u16 frontModeGateState;
 
 /* Shared sprite-grid index byte of the main executable, handed straight to the
  * overlay sprite emitter renderSpriteGrid. The original reads it with `lbu` into
  * the first argument register ahead of the frame setup.
- * @source 0x80144953 @kind unknown */
+ * @source 0x80144953 @kind data */
 extern u8 spriteGridIndexState;
 
 /* Shared UI byte of the main executable that this overlay arms with 1 on the

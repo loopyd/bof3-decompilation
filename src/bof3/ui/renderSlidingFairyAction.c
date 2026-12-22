@@ -41,8 +41,9 @@ extern u8 itemNameTerminator[]; /* @source 0x801490E4 @kind data */
 
 /* Shaded backdrop rectangle painter: x, y, width, height, shade and the CLUT
  * bank byte. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Inset rectangle painter used for the framed area inside a backdrop. */
 extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
@@ -52,11 +53,11 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
 extern void func_80158E50(void); /* @source 0x80158E50 */
 
 /* Shared action/entry starter taking an action id. */
-extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
 
 /* Local item-name helper of the shared EXE image: it answers the pointer to the
  * name selected by the record state byte and its kind byte. */
-extern u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
+extern u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 @kind function */
 
 /* @source 0x801D12C8
  * @behavior Advances the overlay panel step byte at 0x801D1774 while it is

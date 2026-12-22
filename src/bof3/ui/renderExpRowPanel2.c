@@ -41,17 +41,17 @@ extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 
 
 /* Caption drawer of the main executable: the two signed coordinates, the
  * alignment argument 0, the 0xFF mask and the caption address.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * shade and the buffer it draws.
- * @source 0x8014FF0C */
+ * @source 0x8014FF0C @kind function */
 extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 extern int sprintf(char* buffer, const char* format, ...);

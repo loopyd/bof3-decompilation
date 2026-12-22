@@ -13,11 +13,11 @@ extern int sprintf(char* buffer, const char* format, ...);
  * getEquipRecordBase is declared elsewhere in the tree (u8* getEquipRecordBase(s32, u8)),
  * so the other two keep their address-anchored prototypes here. */
 extern u32 func_80165E04(s32 arg0, u8 arg1);
-extern u8* getEquipRecordBase(s32 arg0, u8 arg1);
+extern u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 @kind function */
 extern u32 func_801AF20C(const void* arg0);
 extern void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
-extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3); /* @source 0x80150098 @kind function */
 
 /* @source 0x801F0A74
  * @behavior Battle-end counted-list entry drawer: refuses to draw unless both

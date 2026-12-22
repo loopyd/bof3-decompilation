@@ -2,13 +2,15 @@
 
 /* Shaded-box filler of the resident executable: paints the rectangle at (x, y)
  * with the given size, shade byte and clut byte. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Text emitter of the resident executable: draws the cells of the 5-byte-stride
  * image row it is handed at (x, y). */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 x, s16 y, s32 arg2, s32 arg3,
-                          u32 image); /* @source 0x8014F800 */
+                          u32 image);
 
 /* Primitive append helper: appends the primitive the shared cursor holds to the
  * given ordering-table slot with the given byte size. */

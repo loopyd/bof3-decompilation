@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 /* Direction helper of the resident executable. */
-extern s32 decodePadDirection(u32 arg0); /* @source 0x8014E640 */
+extern s32 decodePadDirection(u32 arg0); /* @source 0x8014E640 @kind function */
 
 /* Cue dispatcher of the resident executable. */
-extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 
 /* Shared pressed-pad state halfword of the main executable. */
 extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */

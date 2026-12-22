@@ -13,7 +13,7 @@ extern void drawWithRecordRamp(void);
  * work block holds at 0x80149308 and 0x8014930C and answers with their signed
  * distance, which this handler shifts left 16 before it compares. No payload of
  * this overlay defines it, so only its call is bound here.
- * @source 0x8015477C
+ * @source 0x8015477C @kind function
  */
 extern s32 sampleMapHeight(s32 x, s32 y);
 

@@ -21,7 +21,7 @@ extern s8 D_801DB0B4; /* @source 0x801DB0B4 @kind data */
  * table row this run appends as its label. */
 extern u8 *D_801F2948; /* @source 0x801F2948 @kind data */
 
-/* @source 0x8014F800 */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801D5B2C

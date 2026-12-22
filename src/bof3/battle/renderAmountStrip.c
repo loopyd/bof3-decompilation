@@ -19,8 +19,8 @@ extern void func_801D8270(s16 arg0, s16 arg1);
  * NUL-terminated character run at (arg0, arg1); drawEncodedTextAt submits a run at
  * (arg0, arg1) with arg2 and arg3 as given and the run pointer on the stack as
  * its fifth argument. Declared here for their addresses. */
-extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
-extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3); /* @source 0x8014FF0C @kind function */
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
 
 /* @source 0x801F09F4
  * @behavior Battle-end amount strip: draws the narrow message-panel strip at

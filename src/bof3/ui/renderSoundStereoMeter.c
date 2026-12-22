@@ -1,6 +1,8 @@
 #include "bof3/context.h"
 #include "gpu/prim.h"
 
+extern void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
+
 /* @source 0x8014E5A0 */
 extern void appendRenderPrim(u32 ot_index, u32 primitive_size);
 
@@ -11,14 +13,14 @@ extern void renderGlyphStringQuads(s32 x, s32 y, u32 palette,
 /* @source 0x801682E0 */
 extern s32 SpuGetKeyStatus(u32 key);
 
-/* @source 0x801AE3F0 */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(int arg0, int arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 
 /* @source 0x801AED54 */
 extern void func_801AED54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-/* @source 0x8014FC90 */
+/* @source 0x8014FC90 @kind function */
 extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8* arg4);
 
@@ -29,9 +31,9 @@ extern void func_80169174(u32 voice, s16* left, s16* right);
 extern u16 D_800104E2[];
 /* @source 0x80144951 @kind unknown */
 extern u8 D_80144951;
-/* @source 0x80144952 @kind unknown */
+/* @source 0x80144952 @kind data */
 extern s8 clutBank;
-/* @source 0x80145029 @kind unknown */
+/* @source 0x80145029 @kind data */
 extern u8 frontSelectionState;
 /* @source 0x801D18F4 @kind unknown */
 extern const u8 D_801D18F4[];

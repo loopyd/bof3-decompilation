@@ -25,15 +25,15 @@ extern u8 D_801D8EE0[]; /* @source 0x801D8EE0 @kind data */
 /* Main-exe slot setter: the helper group of the slot, the new byte value, 1 and
  * 0. Its result is discarded here, so the widths are the ones observed at the
  * reviewed call sites. */
-extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 @kind function */
 
 /* Main-exe gate called with the same helper group and the shared slot byte the
  * store has not replaced yet. Its result is discarded here. */
-extern u8 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801650B4 */
+extern u8 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801650B4 @kind function */
 
 /* Main-exe field-record rebuild helper, called with the address of the record
  * whose slot bytes this body just updated. */
-extern void rebuildFieldRecord(void *record); /* @source 0x80164A44 */
+extern void rebuildFieldRecord(void *record); /* @source 0x80164A44 @kind function */
 
 /* @source 0x801D1E8C
  * @behavior Commits the pending six-slot snapshot of the BATE overlay into the

@@ -39,7 +39,7 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
 extern u8 D_801F294E; /* @source 0x801F294E @kind data */
 
 /* Action starter of the main executable: runs the action the id names. */
-extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
 
 extern u8 queryFlaggedFieldSlot(u8 ordinal);
 

@@ -87,7 +87,7 @@ extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 
 
 /* Text submitter of the main executable: the row position, the alignment, the
  * number of cells and the cell run. This payload only calls it.
- * @source 0x8014FC90 */
+ * @source 0x8014FC90 @kind function */
 extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8 *arg4);
 
@@ -99,21 +99,21 @@ extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x801
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* The two rotation helpers of the main executable: phase in, fixed-point cosine
  * and sine out. They are not lifted, so only the calls are bound here.
- * @source 0x801783C8 */
+ * @source 0x801783C8 @kind function */
 extern s32 mathCosineFixed(s32 phase);
 
-/* @source 0x801782FC */
+/* @source 0x801782FC @kind function */
 extern s32 mathSineFixed(s32 phase);
 
 /* Primitive-stamp helper of the main executable that the main RAM map leaves
  * unnamed: it stamps the packet it is given as the Gouraud triangle the panel
  * fills. This payload only calls it.
- * @source 0x8017A97C */
+ * @source 0x8017A97C @kind function */
 extern void seedTrianglePrimitive(void *arg0);
 
 /* Panel icon emitter of this overlay, already lifted in this target. The

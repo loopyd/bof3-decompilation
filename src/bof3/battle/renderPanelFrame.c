@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-/* CLUT bank byte and palette table of the main executable, both outside this
- * EMI payload: the byte selects a 16-colour sub-palette row and the table
- * holds the 15-bit colour entries of that row. */
-extern u8 clutBank;
-extern u16 clutPaletteTable[];
+/* CLUT bank byte of the main executable and palette table of the emi/etc/bate/03
+ * payload, both outside this EMI payload: the byte selects a 16-colour
+ * sub-palette row and the table holds the 15-bit colour entries of that row. */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
+extern u16 clutPaletteTable[]; /* @source 0x80033A08 @kind table */
 
 /* Shared primitive helpers of the main executable. drawQuadTemplateColor emits one
  * flat four-point quadrangle from the template row its third argument selects,
@@ -18,6 +18,8 @@ extern void func_801DA5A8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4,
                           u8 arg5, u8 arg6);
 extern void func_801DA4B4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4,
                           u8 arg5, u8 arg6);
+
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F039C
  * @behavior Battle-end panel frame drawer: it opens the panel draw mode for

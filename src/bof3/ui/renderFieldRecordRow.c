@@ -1,16 +1,19 @@
 #include "bof3/bof3.h"
 
 /* Shaded-rectangle filler of the resident executable. */
+/* @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
-                          u32 clut); /* @source 0x801AE3F0 */
+                          u32 clut);
 
 /* Text submitter of the resident executable. */
+/* @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
-                          u32 arg4); /* @source 0x8014F800 */
+                          u32 arg4);
 
 /* Sprite-record stream drawer of the resident executable. */
+/* @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2,
-                          u8 arg3); /* @source 0x801AF390 */
+                          u8 arg3);
 
 /* Icon sprite emitter of this overlay, at 0x801D8F8C. */
 extern void emitRecordIconSprite(s32 x, s32 y, s32 kind, s32 mode);

@@ -4,7 +4,7 @@
  * initialiser that stamps the primitive the shared cursor points at, and
  * 0x8014E5A0 appends a primitive of the given size class to the ordering
  * table. */
-extern void initFlatTrianglePacket(void* prim); /* @source 0x8017A954 */
+extern void initFlatTrianglePacket(void* prim); /* @source 0x8017A954 @kind function */
 /* @source 0x8014E5A0 */
 extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind data */
 

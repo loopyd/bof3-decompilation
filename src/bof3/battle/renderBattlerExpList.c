@@ -36,16 +36,16 @@ extern void renderPanelFrame(s32 x, s32 y, s32 width,
  * character run its fifth argument points at — a NUL-terminated glyph string —
  * at (arg0, arg1), carrying arg2 and arg3 through to the primitive. Declared
  * here for its address. */
-extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
 
 /* The second shared text submitter at 0x8014FF0C: same pen position and run
  * pointer, but no mask argument. Declared here for its address. */
-extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3); /* @source 0x8014FF0C @kind function */
 
 /* The EXE texture-row handle lookup at 0x801502D0: answers the handle of one
  * row of the loaded texture bank, which the submitter above draws as its
  * fifth argument. Declared here for its address. */
-extern u32 resolveTextHandle(u32 row);
+extern u32 resolveTextHandle(u32 row); /* @source 0x801502D0 @kind function */
 
 /* The overlay remaining-experience readout at 0x801F0BB0, lifted as
  * sumRemainingLevelExp: it takes a local battler index byte

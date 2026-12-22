@@ -11,24 +11,24 @@ extern void renderPanelBacking(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
 /* Main-executable sprite-record helper: emits the 16 by 16 icon whose id is the
  * first argument at the position given by the next two, with the size pair and
  * the attribute word 128 following.
- * @source 0x801644D8 */
+ * @source 0x801644D8 @kind function */
 extern void drawIconSpriteAt(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 
 /* Main-executable handle query: returns the text handle that the byte index
  * selects, which this body hands on as the text argument of drawEncodedTextAt.
- * @source 0x801502D0 */
+ * @source 0x801502D0 @kind function */
 extern u32 resolveTextHandle(u32 arg0);
 
 /* Main-executable line-text drawer used at every caption and label site of this
  * body: the first two arguments are the row position, the third is the shade
  * the flags select and the fourth the 0xFF mask.
- * @source 0x8014FF0C */
+ * @source 0x8014FF0C @kind function */
 extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* Main-executable panel cursor helper: submits the marker position built from
  * this body's panel origin and the selected row.
- * @source 0x801647C4 */
+ * @source 0x801647C4 @kind function */
 extern void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
 
 /* The two row-value strings of the overlay's initialized blob: the single

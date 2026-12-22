@@ -111,7 +111,7 @@ extern u32 func_801AF20C(const void *arg0);
 
 /* Glyph-run submitter of the main executable: the two signed coordinates, the
  * shade, the glyph width and the address of the glyph-code row it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Category entry-count lookup of the main executable: the category byte answers
@@ -125,12 +125,12 @@ extern int sprintf(char *buffer, const char *format, ...);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * shade argument, the alignment argument and the string buffer it draws.
- * @source 0x80150098 */
+ * @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the

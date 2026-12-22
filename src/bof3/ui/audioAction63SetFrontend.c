@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
-extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
 
 /* @source 0x801D1628
  * @behavior Reads the shared frontend mode byte at 0x80143BB0 and returns while

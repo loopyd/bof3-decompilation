@@ -4,7 +4,7 @@
  * work block holds at 0x80149308 and 0x8014930C and answers with the distance
  * this body shifts left 16 into each record's 0x3C cell. No payload of this
  * overlay defines it, so only its call is bound here.
- * @source 0x8015477C
+ * @source 0x8015477C @kind function
  */
 extern s32 sampleMapHeight(s32 x, s32 y);
 

@@ -2,7 +2,7 @@
 
 extern u16 D_80145AA4;
 extern u8 D_801462E4;
-extern s32 templateAmountAccumulatorState;
+extern s32 templateAmountAccumulatorState; /* @source 0x8014632C @kind data */
 extern u16 amountDrainStep; /* @source 0x801463B0 @kind data */
 
 /* EXE-side EMI loader ready test: the same-target dispatchers at 0x801EEFCC and

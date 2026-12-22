@@ -1,4 +1,9 @@
+clutBank = 0x80144952;
+frontSelectionState = 0x80145029;
 appendRenderPrim = 0x8014E5A0;
+drawEncodedTextAt = 0x8014F800;
+drawStyledTextRun = 0x8014FC90;
+drawFramedTexturedPanel = 0x801AE3F0;
 exitLabel = 0x801D0C04;
 renderSoundStereoMeter = 0x801D1250;
 renderGlyphStringQuads = 0x801D1714;

@@ -23,7 +23,7 @@ extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 /* Shared main-exe slot setter; every reviewed call site passes 1 and 0 as the
  * last two arguments and drops the result, so the widths below are the widths
  * observed at those call sites, not a recovered callee contract. */
-u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 @kind function */
 
 /* @source 0x801D1568
  * @behavior Reads the shared frontend mode byte at 0x80143BB0 and returns while

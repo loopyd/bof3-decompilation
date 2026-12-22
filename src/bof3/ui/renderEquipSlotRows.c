@@ -24,7 +24,7 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height, s32 shade);
 
 /* Shared text submitter of the main executable: the pen origin, the alignment,
  * the cell count and, as the fifth argument, the record address it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Palette cell emitter of the main executable: one cell at the two

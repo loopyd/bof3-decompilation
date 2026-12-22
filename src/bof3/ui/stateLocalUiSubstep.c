@@ -9,6 +9,8 @@
  */
 extern u8 D_80148652;
 
+extern void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
+
 /* @source 0x801D20E8
  * @behavior First handler of the BATE overlay sub-step handler pointer table
  *           D_801D8770, reached as its entry zero. It requests frontend-local

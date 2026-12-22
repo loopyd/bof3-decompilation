@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 /* Cue dispatcher of the main executable: plays the cue its id names. */
-extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 
 /* Action starter of the main executable: runs the action the id names. */
-extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
 
 /* Frontend mode byte of the main executable; 2 marks the frontend busy. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */

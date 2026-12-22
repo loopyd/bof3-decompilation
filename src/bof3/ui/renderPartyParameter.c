@@ -44,29 +44,29 @@ extern const u8 D_801D8848[];
 /* Inset rectangle painter of the main executable: the two coordinates, the
  * width, the height, the shade and the CLUT-bank byte. Both coordinates arrive
  * zero-extended here, so those are the call-site widths.
- * @source 0x801AE3F0 */
+ * @source 0x801AE3F0 @kind function */
 extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Text submitter of the main executable: the pen origin, the alignment, the
  * mask 0xFF this body passes and the glyph-code row it queues.
- * @source 0x8014F800 */
+ * @source 0x8014F800 @kind function */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * palette shade and the string it draws.
- * @source 0x80150098 */
+ * @source 0x80150098 @kind function */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
- * @source 0x801AF390 */
+ * @source 0x801AF390 @kind function */
 extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Text handle query of the main executable: returns the handle the identifier
  * selects, which this body hands on as the text argument of drawEncodedTextAt or
  * of func_8016620C.
- * @source 0x801502D0 */
+ * @source 0x801502D0 @kind function */
 extern u32 resolveTextHandle(u32 arg0);
 
 /* Glyph-run attribute writer of the main executable: the two constants 0 and 8

@@ -42,10 +42,10 @@ extern u8 D_80143F02; /* @source 0x80143F02 @kind data */
  */
 void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                    u32 arg5);
-void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
 u32 func_801AF20C(const void *arg0);
-void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
-u32 querySharedSelector(u32 arg0);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3); /* @source 0x801AF390 @kind function */
+extern u32 querySharedSelector(u32 arg0); /* @source 0x80166140 @kind function */
 s32 func_8016628C(s32 table, s32 code, s32 mode);
 
 /* @source 0x801D5C7C

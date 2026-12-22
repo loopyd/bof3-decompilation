@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 /* Global gate halfword: the handler acts only while it is clear. */
-extern u16 frontModeGateState; /* @source 0x80143C40 @kind unknown */
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind data */
 
 /* Front-end selection index byte. */
-extern u8 frontSelectionState; /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 
 /* Shared effect-bank byte. */
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
@@ -25,6 +25,8 @@ extern void func_8015D404(u32 arg0, s32 arg1); /* @source 0x8015D404 */
 
 /* Front-end slot starter of the resident executable. */
 extern void func_80161BBC(u32 slot_id); /* @source 0x80161BBC */
+
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
 
 /* @source 0x801D50E4
  * @behavior Step handler of this overlay: it returns while the global gate
