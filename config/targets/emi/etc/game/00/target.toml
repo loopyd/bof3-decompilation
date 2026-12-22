@@ -39,6 +39,8 @@ sources = [
     "src/bof3/ui/dispatchSubstate3.c",
     "src/bof3/ui/dispatchSubstate4.c",
     "src/bof3/ui/dispatchSubstate5.c",
+    "src/bof3/ui/loadBateStream.c",
+    "src/bof3/ui/finishBateTransition.c",
     "src/bof3/ui/dispatchSubstate6.c",
     "src/bof3/ui/dispatchWorldTransition.c",
     "src/bof3/ui/beginFrontWorldTransition.c",
