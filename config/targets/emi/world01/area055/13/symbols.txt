@@ -8,4 +8,4 @@ setHandlerIndex5Gate = 0x801F2CB8;
 stateStatus24ModeGate = 0x801F2CE8;
 stateStatus24ModeClone = 0x801F2D2C;
 setupFrontendStateRow = 0x801F2D70;
-D_801F2DA8 = 0x801F2DA8;
+statusModeCommandTable = 0x801F2DA8;

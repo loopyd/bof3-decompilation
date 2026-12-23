@@ -1,6 +1,7 @@
 #include "graphics.h"
 
 extern const u32 player_font[], player_palette[], player_logo[];
+extern const u32 player_font_rows;
 static u32 glyph_packets[1024];
 static u32 glyph_head;
 static u32 draw_y;
@@ -156,7 +157,7 @@ void graphics_initialize(void)
     WORD(0x1f801814) = 0x07042018;
     WORD(0x1f801814) = 0x03000000;
     gpu(0xe6000000);
-    upload(960, 0, 64, 256, player_font);
+    upload(960, 0, 64, player_font_rows, player_font);
     upload(0, 480, 272, 1, player_palette);
     upload(512, 0, 160, 80, player_logo);
 }

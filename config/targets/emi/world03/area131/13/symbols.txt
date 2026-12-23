@@ -25,4 +25,4 @@ advanceCounterBy800 = 0x801F2EEC;
 stateSetSelector = 0x801F2F08;
 clearUiSelectionState = 0x801F2F1C;
 stateFrontendSelection = 0x801F2F54;
-D_801F3074 = 0x801F3074;
+frontendSelectionCommandTable = 0x801F3074;

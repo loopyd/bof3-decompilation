@@ -83,7 +83,7 @@ extern volatile u16 counter2;
 /* @source 0x80145AD4 @kind unknown */
 extern u8           D_80145AD4[];
 /* @source 0x801F2C04 @kind unknown */
-extern u8           D_801F2C04[];
+extern u8           scratchStatusFormatStrings[];
 /* @source 0x801F2C10 @kind unknown */
 extern u8           selectThresholdStatus[];
 /* @source 0x801F2C14 @kind unknown */

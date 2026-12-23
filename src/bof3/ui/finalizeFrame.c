@@ -7,6 +7,6 @@
  * @residual none
  */
 void finalizeFrame(void) {
-  func_801D0D9C();
+  runEntryUpdateSlice();
   func_80158C80();
 }

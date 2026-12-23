@@ -215,7 +215,7 @@ records the float peak before conversion and `clipped_samples` counts channel
 samples saturated for PCM16 delivery. The renderer fixes native settings to
 volume 3, stereo and unmuted. Reports include `native_key_on_delay`, the
 configured signed delay in output frames. Production rendering uses six frames.
-The cooperative output context starts before the first owned reset instruction.
+The music clock starts before the first owned reset instruction.
 The CPU starts with zeroed RAM and executes the owned ROM loader before kernel
 startup. CPU timing, synthesis, transfers and counters advance during image
 loading, sound initialization, bank upload and callback preparation. The WAV
@@ -320,8 +320,8 @@ the source, disc layout, cue, stop request, idle frame, final queue and clock
 state. The guest reads disc locations and both edges of the cancellation pulse
 through the read-only media port. The report omits per-instruction traces,
 command histories and guest call lists.
-XA rendering uses the cooperative audio clock through startup and playback.
-Its report retains the retirement quantum, consumer chunk and actor counts.
+XA rendering clocks the CD queue and the SPU from the same guest cycles.
+The report records the sample phase, elapsed ticks and frame count.
 Before each XA tick, the guest executes the owned original `VSync(2)` wait.
 Its live callback counter and previous-wait state determine the return boundary.
 The report records `tick_wait_vblanks` rather than a nominal CPU-cycle period.
@@ -477,14 +477,19 @@ unverified.
 
 ## PSX playback timing
 
-Music, cold-bank effects and XA use cooperative scheduling from the first
-guest instruction. The scheduler primes the producer and runs a consumer
-turn followed by a producer turn every 200,000 retired opcodes and at CPU
-audio waits. Each consumer turn delivers 441 frames at normal speed. The
-queue and retirement count carry across guest calls. The guest reads voice
-envelopes at the CPU access cycle, independently of the synthesis producer.
+For PSX music and XA, `output_clock.model` is `pcsx_redux_cycles`. The SPU produces
+one stereo frame every 768 guest cycles at 44,100 Hz. A note can start and
+release on successive sequencer ticks even when the caller reads both in
+one PCM block. For XA, each sample boundary reads the next queued CD frame
+or silence if the queue is empty. The sample phase continues from startup
+through playback and the release tail.
 
-The clock report identifies this model as `pcsx_redux_cooperative`. This
-schedule makes playback reproducible. It omits the rest of the game frame
-loop and any device state inherited from earlier gameplay. See the
+Cold-bank effects use `pcsx_redux_cooperative`. The scheduler primes
+the producer before the first guest instruction. Every 200,000 retired
+opcodes and at CPU audio waits, the consumer delivers 441 frames at normal
+speed, then the producer refills the queue.
+
+Both clocks preserve state across guest calls. The guest reads voice
+envelopes at the CPU access cycle. Playback starts from reset and omits the
+rest of the game frame loop. See the
 [playback API](docs/playback.md) for decoding and seeking.

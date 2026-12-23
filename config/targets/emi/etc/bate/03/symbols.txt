@@ -1,4 +1,4 @@
-D_80033A00 = 0x80033A00;
+battlePaletteTable = 0x80033A00;
 frontModeGate = 0x80143C40;
 frontSelection = 0x80145029;
 paletteStageSerial = 0x80145988;

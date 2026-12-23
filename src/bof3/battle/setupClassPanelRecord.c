@@ -122,32 +122,32 @@ void setupClassPanelRecord(u8 index, u8 class_id) {
   pair = PSX_REF(u16, 0x800E406Au + (u32)class_id * 0x88u);
   *(u16 *)(flags + 0xC2) = pair;
   *(u16 *)(enemyAuxResourceTable + (u32)index * 0x118u) = pair;
-  *(u16 *)(D_801EB6F4 + (u32)index * 0x118u) =
+  *(u16 *)(enemyTemplateStatTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E406Cu + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6F6 + (u32)index * 0x118u) =
+  *(u16 *)(enemyTemplateModifierTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E406Eu + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6F8 + (u32)index * 0x118u) =
+  *(u16 *)(enemyTemplateScaleTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E4070u + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6FA + (u32)index * 0x118u) =
+  *(u16 *)(enemyTemplateOffsetTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E4072u + (u32)class_id * 0x88u);
 
-  D_801EB6FF[(u32)index * 0x118u] =
+  enemyTemplateFlagTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C0u + (u32)class_id * 0x88u);
-  D_801EB700[(u32)index * 0x118u] =
+  enemyTemplateTypeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C1u + (u32)class_id * 0x88u);
-  D_801EB701[(u32)index * 0x118u] =
+  enemyTemplateModeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C2u + (u32)class_id * 0x88u);
-  D_801EB702[(u32)index * 0x118u] =
+  enemyTemplateGradeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C3u + (u32)class_id * 0x88u);
-  D_801EB703[(u32)index * 0x118u] =
+  enemyTemplateRankTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C4u + (u32)class_id * 0x88u);
-  D_801EB704[(u32)index * 0x118u] =
+  enemyTemplateTierTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C5u + (u32)class_id * 0x88u);
-  D_801EB705[(u32)index * 0x118u] =
+  enemyTemplateStageTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C6u + (u32)class_id * 0x88u);
-  D_801EB706[(u32)index * 0x118u] =
+  enemyTemplateChainTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C7u + (u32)class_id * 0x88u);
-  D_801EB707[(u32)index * 0x118u] =
+  enemyTemplateTailTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C8u + (u32)class_id * 0x88u);
 
   __builtin_memcpy(enemyDropItemTable + (u32)index * 0x118u + 8,
@@ -155,10 +155,10 @@ void setupClassPanelRecord(u8 index, u8 class_id) {
 
   panelClassCodeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40CCu + (u32)class_id * 0x88u);
-  D_801EB721[(u32)index * 0x118u] =
+  panelClassTraitTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40CDu + (u32)class_id * 0x88u);
   enemyClassIdTable[(u32)index * 0x118u] = class_id;
-  D_801EB72D[(u32)index * 0x118u] = 0;
+  enemyReserveFlagState[(u32)index * 0x118u] = 0;
   *(u32 *)(flags + 0x104) = 0;
   *(u32 *)((u8 *)enemyGuardFlagsTable + (u32)index * 0x118u) = 0;
   enemyMarkCountTable[(u32)index * 0x118u] = 0;

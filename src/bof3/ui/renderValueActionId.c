@@ -14,7 +14,7 @@
  *           the main-RAM byte D_8018E260 and the variant constant 1, and then
  *           clears the panel through runEachOccupiedStep with five zero arguments.
  *           When the selected panel action id D_8018E228 reads 0 or 2 it tests
- *           the main-exe gate func_801EF200: a nonzero result plays the main-exe
+ *           the main-exe gate testValueActionGate: a nonzero result plays the main-exe
  *           sound cue 0x107 through the cue dispatcher queueFrontendCue and
  *           re-arms the action id with 7, while a zero result re-arms it with
  *           9. Every path then arms the UI sub-step byte D_80148652 with 0xC.
@@ -28,7 +28,7 @@ void renderValueActionId(void) {
   drawShopValuePanel(0x62, 0x4C, valuePanelVariantState, D_8018E260, 1);
   runEachOccupiedStep(0, 0, 0, 0, 0);
   if (D_8018E228 == 0 || D_8018E228 == 2) {
-    if (func_801EF200() != 0) {
+    if (testValueActionGate() != 0) {
       queueFrontendCue(0x107);
       D_8018E228 = 7;
     } else {

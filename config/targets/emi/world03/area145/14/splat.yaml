@@ -217,7 +217,7 @@ segments:
     - stepHandlersAndRows
   - - 10860
     - textbin
-    - D_801F566C
+    - candidateRecordHandlerTable
   - - 10892
     - textbin
     - candidateRecordTextTable

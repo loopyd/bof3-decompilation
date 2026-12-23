@@ -79,17 +79,7 @@ impl Execution {
         clock: ConsumerClock,
         collection: Collection,
     ) -> Result<()> {
-        if self.native.is_some()
-            || self.output.is_some()
-            || self.reference.is_some()
-            || self.clock.ticks() != 0
-            || self
-                .instruction
-                .as_ref()
-                .is_none_or(|clock| clock.cycles() != 0)
-        {
-            return Err("native audio requires fresh owned instruction timing".into());
-        }
+        self.require_fresh_audio()?;
         self.bus.configure_native_audio()?;
         self.native = Some(Audio {
             queue: Queue::fresh(),

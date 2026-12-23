@@ -3,7 +3,7 @@
 extern s8 D_801490C7;
 extern u16 D_801490A8;
 extern s8 uiMode;
-extern u8 fairySlotIndexState;
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
 void setSharedFlagBit(void *bitmap, s32 bit_index);
 

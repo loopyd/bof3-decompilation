@@ -415,6 +415,6 @@ fieldIndexCountState = 0x801E6258;
 listRebuildFlagState = 0x801E6260;
 shopFieldIndexTable = 0x801E6264;
 runEachOccupiedStep = 0x801EEC30;
-func_801EF200 = 0x801EF200;
+testValueActionGate = 0x801EF200;
 emitShopHeaderRow = 0x801EF27C;
 readSaveDirectoryEntries = 0x801EFCA8;

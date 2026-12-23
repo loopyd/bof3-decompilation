@@ -4,7 +4,6 @@ use crate::{
     Result,
     machine::{
         spu::mixer::Inputs,
-        spu::readback::Settings as ReadbackSettings,
         spu::sample::Model,
         spu::voice::envelope,
         spu::voice::ports::Frame,
@@ -265,13 +264,7 @@ impl Interconnect {
             );
         }
         self.configure_native_spu_producer()?;
-        self.configure_spu_readback(ReadbackSettings {
-            key_on_delay: self
-                .spu_key_on_delay()
-                .ok_or("missing native key-on delay")?,
-            interpolation: 2,
-        })?;
-        self.configure_reference_timers()
+        self.configure_audio_counters()
     }
 
     pub(crate) fn native_callback_frame(&mut self, voice: [i16; 2]) -> Result<[f32; 2]> {

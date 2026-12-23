@@ -11,4 +11,4 @@ addGroupedEntryQuantity = 0x801650B4;
 getEquipRecordBase = 0x80165D48;
 advanceGatedRecordState = 0x801F2C04;
 stateScenarioProgressStep = 0x801F2C7C;
-D_801F2DF0 = 0x801F2DF0;
+scenarioProgressRecordTable = 0x801F2DF0;

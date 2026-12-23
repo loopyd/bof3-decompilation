@@ -5,7 +5,7 @@
 extern s32 GetGraphType(void);
 
 /* @source 0x801F2C04 @kind table */
-extern u8 D_801F2C04[];
+extern u8 meterBarPaletteTable[];
 
 /* One palette entry of the meter bar texture at 0x801F2C04: the high nibble of
  * `clut` selects the sub-palette inside the 0x7800 clut block and `u` is the
@@ -44,7 +44,7 @@ void emitMeterBarPalette(s32 width, s32 palette) {
   MeterBarPalette cells;
 
   prim = (POLY_FT4*)g_PrimCursor;
-  cells = *(const MeterBarPalette*)D_801F2C04;
+  cells = *(const MeterBarPalette*)meterBarPaletteTable;
   SetPolyFT4(prim);
   if (GetGraphType() != 1) {
     GetGraphType();

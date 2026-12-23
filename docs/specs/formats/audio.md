@@ -3409,10 +3409,9 @@ register and sound-RAM behavior separately from synthesis. The
 [CD model](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/cd/) owns command delivery,
 sectors, XA filtering and queued audio mixed through the SPU.
 
-The functional output clock advances a sample every 768 CPU ticks. Production
-playback selects the cooperative native-reference context before the first guest
-instruction. It preserves producer and consumer queue state across guest calls;
-its explicit scheduling contract is documented in the
+PSX music produces one stereo frame every 768 CPU ticks. Cold-bank effects
+and XA use the cooperative queue. The renderer selects the clock before the
+first guest instruction and preserves its phase across guest calls. See the
 [audio tool guide](../../../tools/rust/bof3-audio/README.md#psx-playback-timing).
 
 Bounded comparisons cover cold music, repeated SFX and combined vocal/XA
@@ -4980,20 +4979,25 @@ owned initialization and transfer routines, and resolve their state from linked
 symbols. Layout candidates run in isolated scratch RAM; the selected layout is
 then installed on the playback machine. Music rendering binds both loop-store
 instructions and the end-event entry, preserving pre-execution observations.
-Its `bof3.psx-render/v5` report records owned startup instead of BIOS boot.
-The cooperative audio context starts before the first owned reset instruction and runs through
-sound initialization, upload and callback preparation. Only PCM collection is
-discarded. Starting collection before play preserves DSP, transfer, queue and
-counter state. `capture_start_frame` is
-the absolute frame origin; body, progress, stop and `executed_frames` counts are
-relative to it, while `output_clock` counters remain absolute. Both music and
+Its `bof3.psx-render/v6` report records owned startup. The audio clock runs
+from reset through sound initialization, upload and callback preparation.
+The renderer discards startup PCM and starts collection before play without
+resetting the DSP, transfers or counters. Body, progress, stop and
+`executed_frames` counts are relative to `capture_start_frame`.
+`output_clock` counters remain absolute. Both music and
 effects reports retain this origin and `ram_control_model`. The explicit
 `emulator_reference` RAM policy preserves the raw register latch and permits
 512 KiB accesses regardless of its value, matching the native implementation.
 The unconfigured component still requires `0x0004`. Hardware RAM-control modes
 and complete playback-history acceptance remain unverified.
 
-Production music and cold-bank effects use the fixed cooperative context selected
+For music, `Execution::enable_music_output` selects `pcsx_redux_cycles`.
+The interpreter advances the NTSC root counters and the SPU uses the same
+elapsed cycles. It consumes pending voice keys every 768 cycles. Separate
+sequencer ticks can issue key-on and key-off within one host audio block.
+Applying both at the next block boundary would let key-on cancel the release.
+
+Cold-bank effects and XA use the fixed cooperative context selected
 by `Execution::enable_cooperative_audio`. A fresh producer fill precedes instruction
 zero. Every 200,000 retired opcodes, the consumer delivers 441 frames at speed 1,
 then the producer runs until queue admission waits. CPU audio-goal waits use the
@@ -5005,14 +5009,15 @@ guest calls. Functional host services and manual producer, consumer, enqueue and
 null-clock operations reject while the cooperative schedule owns the actors.
 
 `Execution::audio_frames` reports delivered frames for either model.
-`audio_clock` preserves the functional clock report or returns cooperative model
-`pcsx_redux_cooperative`, its quantum and chunk, completed and pending opcode
-counts, consumer frames and actor counters. The functional 768-tick model remains
-separate. This declared context does not establish ordinary threaded scheduling
-or complete music, SFX and XA history acceptance.
+For music, the report's `output_clock` records elapsed cycles, sample phase
+and frames.
+The interpreter owns blanking, so the sample clock's scanline and VBlank
+counts stay zero. The `pcsx_redux_cooperative` report includes the quantum,
+chunk size, completed and pending opcode counts, consumer frames and actor
+counters. Neither model establishes hardware fidelity.
 
 A bounded development comparison runs the same authored reset ROM and guest
-program in Rust and native PCSX-Redux Agentic under this schedule. The guest
+program in Rust and native PCSX-Redux Agentic under the cooperative schedule. The guest
 uploads the original BGM004 and COMN_SE banks in layout 0 using 2 KiB chunks,
 then overlaps music with cue playback, early key-off requests, retriggering and
 an explicit SDK voice, followed by a release tail and music stop. Checkpoint RAM,
@@ -5751,8 +5756,8 @@ reconstructs ENVX at the CPU read cycle and no longer forces that value.
 `Execution::configure_reference_spu` enables a separate
 [CPU readback owner](../../../tools/rust/bof3-audio/crates/bof3-audio/src/machine/spu/readback.rs)
 before guest SPU initialization. Supply the effective native `key_on_delay` and
-`interpolation` settings. `enable_native_audio`, including the cooperative
-context, enables this owner with the configured key-on delay and Gaussian
+`interpolation` settings. Both `enable_music_output` and `enable_native_audio`
+enable this owner with the configured key-on delay and Gaussian
 interpolation mode 2. The voice owner must already use the explicit emulator
 ADSR model. Each interpreter data transaction supplies its access cycle before
 the MMIO handler; unstamped host ENVX reads and SPU writes reject in this mode.

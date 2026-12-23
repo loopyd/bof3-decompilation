@@ -281,3 +281,4 @@ WEAK_SYMBOL_AT(finishFrameServices, 0x8014ba54);
 WEAK_SYMBOL_AT(updateWorldSceneFrame, 0x801527e4);
 WEAK_SYMBOL_AT(advanceSharedWorkRecords, 0x8015a758);
 WEAK_SYMBOL_AT(drawCursorMarker, 0x801647c4);
+WEAK_SYMBOL_AT(runEntryUpdateSlice, 0x801d0d9c);

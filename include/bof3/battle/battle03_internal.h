@@ -823,7 +823,7 @@ u8   advanceEnemyFlag40Countdown(void);
 u8   advanceLocalFlag20Countdown(void);
 u8   advanceEnemyFlag20Countdown(void);
 u8   resetFlag80Countdown(void);
-u8   func_801D5DCC(void);
+u8   computeStatusEffectDelta(void);
 void stateBattlerCountdownsRelease(void);
 void drawBattlerStatusColumns(s32 arg0, s32 arg1);
 void drawBattlerCountdownEntries(s16 arg0, s16 arg1);

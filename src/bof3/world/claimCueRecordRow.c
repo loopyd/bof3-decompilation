@@ -26,10 +26,10 @@ extern u8 recordTable[]; /* @source 0x80143FC8 @kind unknown */
  * 0x8015B5F4 sets it, 0x8015B580 clears it, 0x8015DF18 queues a cue and
  * 0x8019601C allocates the next free front-end record index (0xFF when the
  * table is full). */
-u32  testSharedFlagBit(void* flag_bank, u8 bit_index);
+u32  testSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5D4 */
 void func_8015B5F4(void* flag_bank, u8 bit_index);
 void setSharedFlagBit(void* flag_bank, u8 bit_index);
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 s32  findFreeRecord(void);
 
 /* @source 0x801F4F60

@@ -32,7 +32,7 @@ s32 drawSpinLine(u8 color) {
   LINE_F4* primitive;
   u16      index;
 
-  origin = D_801F2C04;
+  origin = spinLineOriginState;
 
   saved = scratchpadWorkPointer;
   scratchpadWorkPointer = (u8*)&selectedWorkRecordTable;

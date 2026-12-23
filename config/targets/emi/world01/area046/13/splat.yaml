@@ -43,5 +43,5 @@ segments:
     - setFlag112CheckGroup
   - - 536
     - textbin
-    - D_801F2E18
+    - entryGateCommandTable
 - - 2428

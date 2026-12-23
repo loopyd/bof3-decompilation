@@ -20,14 +20,14 @@ void resetPanelBandFlags(void) {
   u8 one;
 
   one = 1;
-  D_801485B9 = 8;
+  panelBandSpanState = 8;
   work_cell = battleMessageSlotState;
   work = work_cell;
   panelBandEnableState = one;
-  D_801485BA = 3;
+  panelBandStepState = 3;
   panelPresetStepState = 3;
-  D_801485C2 = 0;
-  D_801485C3 = 0xff;
+  panelPresetOffsetState = 0;
+  panelPresetMaskState = 0xff;
   value = work[5];
   panelBandPointerState = (u32)panelBandState;
   panelStartXState = -0xaa;

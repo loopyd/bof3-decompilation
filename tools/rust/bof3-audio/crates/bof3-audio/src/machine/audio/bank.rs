@@ -146,7 +146,11 @@ pub fn prepare(
             execution
                 .bus
                 .configure_spu_irq(IrqModel::EmulatorReference)?;
-            execution.enable_cooperative_audio()
+            if options.sequence_entry.is_some() {
+                execution.enable_cycle_audio()
+            } else {
+                execution.enable_cooperative_audio()
+            }
         },
         &mut |e| observer(Stage::Initialization, e),
         &mut |_, progress| progress.require_ready(),

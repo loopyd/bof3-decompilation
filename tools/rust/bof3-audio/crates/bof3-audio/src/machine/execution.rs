@@ -327,9 +327,9 @@ impl Execution {
                 .as_ref()
                 .is_some_and(|services| services.kernel.executes_guest(&self.cpu));
         let retired = if let Some(services) = self.kernel.as_mut().filter(|_| host_call) {
-            if self.cooperative.is_some() {
+            if self.cooperative.is_some() || self.reference.is_some() {
                 return Err(format!(
-                    "cooperative audio does not admit functional host service {:#04x}/{:#04x}",
+                    "owned audio does not admit functional host service {:#04x}/{:#04x}",
                     self.cpu.pc() & 0x1fff_ffff,
                     self.cpu.register(9),
                 )
@@ -446,6 +446,33 @@ impl Execution {
         Ok(Transition::Advanced(StepOutcome { retired, devices }))
     }
 
+    fn require_fresh_audio(&self) -> Result<()> {
+        if self.native.is_some()
+            || self.output.is_some()
+            || self.reference.is_some()
+            || self.clock.ticks() != 0
+            || self
+                .instruction
+                .as_ref()
+                .is_none_or(|clock| clock.cycles() != 0)
+        {
+            return Err("native audio requires fresh owned instruction timing".into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn enable_cycle_audio(&mut self) -> Result<()> {
+        self.require_fresh_audio()?;
+        self.bus.configure_audio_counters()?;
+        self.reference = self.instruction.take();
+        self.output = Some(output_clock::Clock::for_reference(
+            0,
+            output_clock::SAMPLE_TICKS,
+            output_clock::Collection::Discard,
+        )?);
+        Ok(())
+    }
+
     /// Activate an explicit output/scanline phase at this guest boundary.
     /// Existing SPU arithmetic models must already be configured on the bus.
     #[cfg(test)]
@@ -483,6 +510,7 @@ impl Execution {
         self.output = Some(output_clock::Clock::for_reference(
             cycle,
             first_sample_ticks,
+            output_clock::Collection::Retain,
         )?);
         Ok(())
     }

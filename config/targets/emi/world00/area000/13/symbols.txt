@@ -4,5 +4,5 @@ selectRouteResource = 0x8015BAC4;
 armFrontendRecord = 0x801ABBA8;
 copyScratchRequestResource = 0x801F2C8C;
 armWorkScratchSet = 0x801F2CD8;
-func_801F2D18 = 0x801F2D18;
+worldScratchCommandTable = 0x801F2D18;
 worldHandlerTable = 0x801F3978;

@@ -9,4 +9,4 @@ stepStateEntryProgress = 0x801F2C04;
 startStateEntryGate = 0x801F2CE4;
 callResetSelectorInitial = 0x801F2D88;
 setFlag112CheckGroup = 0x801F2DA8;
-D_801F2E18 = 0x801F2E18;
+entryGateCommandTable = 0x801F2E18;

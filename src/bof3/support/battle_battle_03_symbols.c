@@ -36,3 +36,6 @@ WEAK_SYMBOL_AT(panelClampHandlersTable, 0x801d0fa0);
 WEAK_SYMBOL_AT(panelMessageHandlersTable, 0x801d0fc4);
 WEAK_SYMBOL_AT(enemyRecordNameTable, 0x801eb6a4);
 WEAK_SYMBOL_AT(enemyStatusModeTable, 0x801eb6af);
+WEAK_SYMBOL_AT(resolveStatusFlagCountdown, 0x801d527c);
+WEAK_SYMBOL_AT(computeStatusEffectDelta, 0x801d5dcc);
+WEAK_SYMBOL_AT(deductLocalEntryCost, 0x801d62d8);

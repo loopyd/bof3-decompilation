@@ -4,4 +4,4 @@ frontendCountdownState = 0x801448EE;
 stateFrontendOffsetSequence = 0x801F2C04;
 initFrontendModeState = 0x801F2E58;
 requestFlag88Step = 0x801F2F24;
-D_801F2F80 = 0x801F2F80;
+frontendOffsetPointerTable = 0x801F2F80;

@@ -1836,7 +1836,7 @@ s32 runEachOccupiedStep(u32 arg0, void* arg1, u32 arg2, u32 arg3, u32 arg4);
  * contract. Its behavior is not recovered. The address had no prototype in
  * this target before this lift; it is bound with a target-map row.
  * @source 0x801EF200 */
-s32 func_801EF200(void);
+s32 testValueActionGate(void);
 
 /* Shared flag-bank tester: the entry predicate checkShopEntryRequirement passes the
  * main-RAM bank base exeFlagBank and the flag index 0x6C and treats a nonzero

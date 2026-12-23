@@ -40,5 +40,5 @@ segments:
     - requestFlag88Step
   - - 896
     - textbin
-    - D_801F2F80
+    - frontendOffsetPointerTable
 - - 3960

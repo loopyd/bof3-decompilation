@@ -345,7 +345,7 @@ impl Prepared {
                     .configure_spu_ram_control(transfer::RamControlModel::EmulatorReference)?;
                 e.bus
                     .configure_spu_irq(transfer::IrqModel::EmulatorReference)?;
-                e.enable_cooperative_audio()
+                e.enable_cycle_audio()
             },
         )?;
         let mut e = started.execution;
@@ -450,7 +450,7 @@ impl Prepared {
                 "Cold playback uses a supplied authenticated, closed and spinning disc context, a complete recognized US XA source and the original packed cue ID. Repeated or incoming playback histories are unsupported.",
                 "XA ticks follow the owned original VSync(2) wait and its live callback-counter history. The surrounding game frame loop and its variable work are not executed.",
                 "The cue's encoded extent and guest GetlocL stop threshold differ. Cue completion means the guest reaches idle after Pause; it does not establish the original audible endpoint. The requested tail may cut queued audio.",
-                "The SPU clock runs through game sound initialization. Capture starts before XA START without resetting its phase. Independent runtime PCM agreement and hardware fidelity remain unverified.",
+                "The SPU consumes one CD frame every 768 guest cycles from reset. Capture starts before XA START without resetting the sample phase. Independent runtime PCM agreement and hardware fidelity remain unverified.",
                 "The supplied TOC controls track and position metadata. Only the first raw DATA track is attached; CDDA playback and disc authentication are outside this path.",
             ],
         })

@@ -9,4 +9,4 @@ advanceRecordCoordinateWindow = 0x801F2F54;
 stateRewindCueDraw = 0x801F3064;
 renderRecordTexturedQuad = 0x801F30D4;
 workStateHandlers = 0x801F3418;
-D_801F3490 = 0x801F3490;
+coordinateWindowRecordTable = 0x801F3490;

@@ -7,3 +7,4 @@ WEAK_SYMBOL_AT(stateRouteNextCell, 0x801f2c48);
 WEAK_SYMBOL_AT(advanceRecordCoordinateWindow, 0x801f2f54);
 WEAK_SYMBOL_AT(stateRewindCueDraw, 0x801f3064);
 WEAK_SYMBOL_AT(renderRecordTexturedQuad, 0x801f30d4);
+WEAK_SYMBOL_AT(coordinateWindowRecordTable, 0x801f3490);

@@ -122,7 +122,7 @@ fn psx_and_pc_music_cross_timing_and_release_boundaries() {
     compare(
         psx,
         22_579,
-        (19_412, 8590),
+        (15_414, 4755),
         &[0, 440, 882, 16_360, 16_758, 22_578, 17],
     );
     let archive = corpus("BIN/BGM/BGM004.EMI");
@@ -206,7 +206,7 @@ fn xa_keeps_sector_and_filter_history_across_replay() {
     compare(
         xa(&track),
         61_431,
-        (59_968, 19_962),
+        (59_355, 19_962),
         &[0, 587, 588, 9407, 9408, 52_566, 52_920, 61_430, 5],
     );
 }
@@ -285,7 +285,7 @@ fn unknown_end_and_failed_guest_callback_do_not_replace_a_playing_decoder() {
         expected.report["progress"]["boundary"]["reason"],
         "infinite_loop_limit"
     );
-    let end = 58_653;
+    let end = 58_594;
     let mut samples = [0; 1400];
     decoder.seek(25_333).unwrap();
     assert_eq!(decoder.end(), None);
@@ -301,7 +301,7 @@ fn unknown_end_and_failed_guest_callback_do_not_replace_a_playing_decoder() {
     assert!(decoder.is_finished());
     decoder.seek(end - 1).unwrap();
     assert!(decoder.read(1, &mut samples).unwrap().end);
-    assert_eq!(samples[..2], expected.wave.pcm[117_304..]);
+    assert_eq!(samples[..2], expected.wave.pcm[2 * (end as usize - 1)..]);
 
     let broken = loop_archive(48, 0);
     let mut decoder = Decoder::open(looping_music(broken.bytes(), 2 * RATE)).unwrap();

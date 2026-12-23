@@ -42,8 +42,8 @@ segments:
     - '@behavior: Overlay step reached only from the loader table that asks the main-exe byte query querySharedSelector for selector 5 and, when that answer is nonzero, sets flag 0x23 of the shared main-RAM flag bank exeFlagBank through the EXE-side flag setter setSharedFlagBit; a zero answer skips the setter and every path returns 0.'
   - - 352
     - textbin
-    - D_801F2D60
+    - audioGateRecordTable
   - - 500
     - asm
-    - func_801F2DF4
+    - audioGateHandlerTable
 - - 616

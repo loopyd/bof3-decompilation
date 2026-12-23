@@ -119,7 +119,7 @@ segments:
     - workStateHandlers
   - - 4776
     - textbin
-    - D_801F3EA8
+    - workStateParamTable
   - - 4880
     - textbin
     - stateHandlerData

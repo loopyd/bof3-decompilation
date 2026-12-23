@@ -38,7 +38,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
  * pair and 0x801AFFD8 converts the size pair in place. */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F2D40
  * @behavior Overlay quad drawer called by this target's work-record

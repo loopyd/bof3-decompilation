@@ -41,8 +41,8 @@ segments:
     - '@behavior: Clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884, then clears byte 0 of the scratchpad work record published at the pointer cell 0x1F800044.'
   - - 384
     - textbin
-    - D_801F2D80
+    - progressSceneCommandTable
   - - 568
     - textbin
-    - D_801F2E38
+    - progressSceneRecordTable
 - - 780

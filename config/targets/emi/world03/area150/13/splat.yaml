@@ -53,5 +53,5 @@ segments:
     - '@behavior: Sign-extends the high half of the first argument with `sra` and returns 0 outside the window 0x17..0x1C (`addiu -0x17` / `sltiu 6`), repeats the test on the second argument against 0x33..0x38, and on a match runs the shared front-end startup helper startFrontendSession(), stores 0x3A into the state selector uiMode and 0x0A into the progress byte fairyProgress, returning 1; the $ra store fills the first test branch delay slot and the successful path reaches the shared epilogue through its own `j` with the 1 in the delay slot.'
   - - 960
     - textbin
-    - D_801F2FC0
+    - packedArgRecordTable
 - - 3086

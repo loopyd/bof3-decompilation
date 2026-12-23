@@ -13,4 +13,4 @@ copySharedXWork = 0x801F3348;
 selectStateMatchedArguments = 0x801F3378;
 requestContextOnceZone = 0x801F33E4;
 renderRadialTileField = 0x801F3474;
-D_801F3714 = 0x801F3714;
+radialTileRecordTable = 0x801F3714;

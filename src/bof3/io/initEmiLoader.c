@@ -6,7 +6,7 @@ extern volatile u8  emiLoaderMode; /* @source 0x8014648A @kind bss */
 extern volatile u32 emiCdSyncResult; /* @source 0x8014648C @kind bss */
 extern volatile u8  streamSlotStateTable[];
 extern volatile u8  loaderSetupState;
-extern u16          D_8014681A;
+extern u16          loaderSlotSentinelState;
 
 /* @behavior initializes the EMI/CD bootstrap state before the first active entry
  * is installed.
@@ -37,7 +37,7 @@ void initEmiLoader(void) {
   loaderSetupState = 0;
   emiLoaderMode = 0;
   emiCdSyncResult = 0;
-  D_8014681A = 0xffff;
+  loaderSlotSentinelState = 0xffff;
 
   do {
     *slot_state = empty_state;

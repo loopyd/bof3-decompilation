@@ -43,8 +43,8 @@ segments:
     - patchFlaggedEntryPair
   - - 440
     - textbin
-    - D_801F2DB8
+    - flaggedEntryRecordTable
   - - 496
     - textbin
-    - D_801F2DF0
+    - flaggedEntryCommandTable
 - - 2232

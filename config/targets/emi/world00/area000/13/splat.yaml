@@ -40,7 +40,7 @@ segments:
     - '@behavior: Loads the scratch work record published at the scratchpad pointer cell 0x1F800044, passes the work-record pointer published through the global pointer cell 0x80148210 and work byte 8 of that record to the shared armFrontendRecord helper, then reloads the 0x80148210 pointer cell and stores 2 in byte 7 of the record.'
   - - 280
     - asm
-    - func_801F2D18
+    - worldScratchCommandTable
   - - 3448
     - textbin
     - worldHandlerTable

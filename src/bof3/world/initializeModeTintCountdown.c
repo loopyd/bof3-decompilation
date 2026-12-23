@@ -18,7 +18,7 @@ extern u8* workRecordCursorState; /* @source 0x80146884 @kind data */
  * unlifted, so only its prototype is declared. It takes the work record plus
  * three zero offsets and the mode word 1 and returns the submitted effect byte
  * this function stores. */
-extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F4B58
  * @behavior Entry 0 of the work-byte-4 handler table at 0x801F63C4, dispatched

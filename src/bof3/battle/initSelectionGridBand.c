@@ -23,8 +23,8 @@ void initSelectionGridBand(void) {
 
   state = &battleSelectionState;
   state->first = 1;
-  D_80148571 = 8;
-  D_80148572 = 2;
+  selectionStreamSpanState = 8;
+  selectionStreamPhaseState = 2;
   selectionStreamState = 2;
   slot = battleMessageSlotState[5];
   active = activeSelectionSlotState;
@@ -34,9 +34,9 @@ void initSelectionGridBand(void) {
   row_offset = slot * 3;
   selectionScroll = selectionGridBandTable[row_offset];
   selectionRowSavedState = selectionGridBandTable[row_offset + 1];
-  D_8014857D = 0xFF;
-  D_80148578 = 2;
-  D_80148579 = 0;
+  selectionCursorSentinelState = 0xFF;
+  selectionBandPhaseState = 2;
+  selectionBandOffsetState = 0;
   selectionStateCursor = selectionGridBandTable[row_offset + 2];
 
   if ((flags & 0x20002u) != 2u) {

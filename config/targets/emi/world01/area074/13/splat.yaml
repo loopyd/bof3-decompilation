@@ -43,5 +43,5 @@ segments:
     - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector byte at 0x801448EB and 7 into the shared second state byte at 0x801448ED, leaving the byte at 0x801448EC untouched, and returns 0.'
   - - 716
     - textbin
-    - D_801F2ECC
+    - facingFlagsCommandTable
 - - 4236

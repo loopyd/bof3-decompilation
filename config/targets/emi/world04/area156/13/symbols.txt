@@ -2,4 +2,4 @@ workDistanceState = 0x80147A96;
 sampleMapHeight = 0x8015477C;
 mathSineFixed = 0x801782FC;
 applyFocusCellWave = 0x801F2C04;
-D_801F2E94 = 0x801F2E94;
+focusCellPointerTable = 0x801F2E94;

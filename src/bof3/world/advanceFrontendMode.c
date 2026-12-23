@@ -67,7 +67,7 @@ extern u8 D_80146875; /* @source 0x80146875 @kind data */
 void setSharedFlagBit(void* flag_bank, u8 bit_index);
 /* @source 0x8015C058 */
 void releaseFrontendOverlay(void);
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 /* @source 0x8015477C */
 s32  sampleMapHeight(s32 arg0, s32 arg1);
 void func_80154FD8(u32 arg0);

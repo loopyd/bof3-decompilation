@@ -18,4 +18,4 @@ stateClearBitStartup = 0x801F2E38;
 dispatchEntryMode = 0x801F2EA0;
 stateStartArgsMatch = 0x801F315C;
 stateEffectBankShared = 0x801F31C0;
-D_801F3220 = 0x801F3220;
+effectBankRecordTable = 0x801F3220;

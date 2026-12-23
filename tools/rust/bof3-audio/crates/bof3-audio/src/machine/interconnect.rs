@@ -212,6 +212,16 @@ impl Interconnect {
             .and_then(|voices| voices.key_on_delay())
     }
 
+    pub(crate) fn configure_audio_counters(&mut self) -> crate::Result<()> {
+        self.configure_spu_readback(ReadbackSettings {
+            key_on_delay: self
+                .spu_key_on_delay()
+                .ok_or("missing native key-on delay")?,
+            interpolation: 2,
+        })?;
+        self.configure_reference_timers()
+    }
+
     pub(crate) fn configure_spu_readback(
         &mut self,
         settings: ReadbackSettings,

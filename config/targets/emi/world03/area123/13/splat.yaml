@@ -30,11 +30,11 @@ segments:
     - stateEntryTupleMode14
   - - 68
     - textbin
-    - D_801F2C44
+    - entryTupleRecordTable
   - - 172
     - textbin
-    - D_801F2CAC
+    - entryTuplePointerTable
   - - 728
     - asm
-    - func_801F2ED8
+    - entryTupleQuadTable
 - - 3936

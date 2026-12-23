@@ -121,11 +121,11 @@ Literal format bytes are excluded from that count. Unsupported formats, invalid
 buffers and capture overflow fail execution. This ABI captures diagnostics through
 the emulator port and has its own guest instruction timing.
 
-The production bank loader selects the cooperative audio context before service
-startup. It primes synthesis before the first instruction and retains producer,
-consumer and CPU retirement state across initialization, upload and playback.
-See [PSX playback timing](../README.md#psx-playback-timing) for the scheduling
-interval and number of frames in each consumer turn.
+The bank loader selects the audio clock before startup. Banks with a SEP
+sequence use the interpreter clock for both interrupts and SPU output.
+Cold-bank effects use the cooperative queue. Both preserve state through
+initialization, upload and playback. See
+[PSX playback timing](../README.md#psx-playback-timing).
 
 B0/0A `WaitEvent` validates the handle against the live event allocation before
 entering its guest body. READY becomes BUSY and returns 1. Initial BUSY waits on
@@ -169,10 +169,10 @@ An active drive, failed guest call or unsuccessful initializer returns an error.
 The supplied drive declares an authenticated, closed, spinning disc context;
 startup does not establish authentication. XA decoder history and media LBAs
 require separate explicit bindings. The image supplies the US selector tables
-and their pointers. Production XA rendering primes the cooperative producer
-before startup and discards callbacks until capture begins. Its clock continues
-through service, CD and sound initialization. The API requires explicit audio
-configuration and retains the selected context across later guest calls.
+and their pointers. Production XA rendering advances the SPU and CD queue
+on the interpreter clock through service, CD and sound initialization.
+Capture begins just before `audio_xa_start` and preserves the sample phase.
+The API retains the selected audio configuration across guest calls.
 
 The `audio_xa_select_cue` leaf takes a packed cue ID in A0. The signed upper
 value `A0 >> 12` must be 0, 1 or 2; the low 12 bits select the cue. The three live
@@ -267,11 +267,10 @@ uses 64-bit absolute CPU cycles. This profile uses the default disabled
 `RCntFix` setting and retains the mode-triggered timer-2 jitter rule.
 
 Owned execution counts instruction fetch, data access and multiply/divide costs
-with the selected native interpreter model. Production starts its CPU, synthesis
-producer and output consumer before the first reset instruction. Guest loading,
-service initialization, bank transfers and CD startup advance these actors.
-The cooperative context rejects functional host-service execution. Its explicit
-CPU quantum, producer batches and consumer turns determine output phase.
+with the selected native interpreter model. Music and XA render one stereo
+frame every 768 guest cycles. The cooperative schedule for effects uses
+CPU quanta, producer batches and consumer turns. Both schedules reject
+functional host services.
 
 Production PSX music, cold-bank SFX and cold XA cue renderers use this driver.
 The XA host calls the owned original `audio_vsync` with argument 2 before each

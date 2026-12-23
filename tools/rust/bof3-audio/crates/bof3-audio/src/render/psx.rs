@@ -143,9 +143,9 @@ pub(super) fn open(
         options,
         "owned_us_driver",
         vec![
-            "The cooperative reference context uses 200000 retired opcodes per CPU quantum and 441 frames per consumer turn. It primes a fresh producer before startup, preserves audio-goal waits and admits no functional host services.",
+            "Music advances one SPU frame per 768 guest cycles from reset. The interpreter schedules sequence interrupts and envelope reads on the same clock.",
             "Host stages one VAB/SEP archive into the owned layout; original CD transport and multi-bank selection are not implemented.",
-            "Producer and consumer state persists through owned service startup, sound initialization and bank upload. PCM collection begins before play without resetting phase. Complete native timing and independent PCM agreement remain unverified.",
+            "PCM collection begins before play and preserves the sample phase from startup and bank upload. Host audio callback timing and hardware PCM agreement remain unverified.",
             "Duration or the observed loop/end boundary selects the body cutoff. Stop runs at the next safe guest-call boundary; tail includes that delay and the guest key-off/voice flush.",
             "CD/XA input and SFX playback contexts are outside this music rendering path.",
         ],

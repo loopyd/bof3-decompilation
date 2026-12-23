@@ -6,16 +6,17 @@ use crate::Result;
 use crate::machine::{cpu::clock, interconnect::Interconnect};
 use serde::Serialize;
 
-const SAMPLE_TICKS: u32 = 768;
+pub(super) const SAMPLE_TICKS: u32 = 768;
 // Pinned PCSX-Redux Counters::init/calculateHsync, without VSyncWA.
 const LINE_TICKS: u32 = 33_868_800 / (60 * 263);
 const QUEUE_LIMIT: usize = 4096;
 
-#[cfg(test)]
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Model {
+    #[cfg(test)]
     PcsxReduxNtsc,
+    PcsxReduxCycles,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -27,7 +28,6 @@ pub enum Collection {
 
 #[derive(Debug, Serialize)]
 pub struct Clock {
-    #[cfg(test)]
     model: Model,
     collection: Collection,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -49,7 +49,6 @@ struct ReferencePhase {
 }
 
 impl Clock {
-    #[cfg(test)]
     pub fn new(model: Model, collection: Collection) -> Self {
         Self {
             model,
@@ -64,12 +63,15 @@ impl Clock {
             pending: Vec::new(),
         }
     }
-    #[cfg(test)]
-    pub(super) fn for_reference(activation_cycle: u64, first_sample_ticks: u32) -> Result<Self> {
+    pub(super) fn for_reference(
+        activation_cycle: u64,
+        first_sample_ticks: u32,
+        collection: Collection,
+    ) -> Result<Self> {
         if !(1..=SAMPLE_TICKS).contains(&first_sample_ticks) {
             return Err("reference output first sample must be within 1..=768 ticks".into());
         }
-        let mut clock = Self::new(Model::PcsxReduxNtsc, Collection::Retain);
+        let mut clock = Self::new(Model::PcsxReduxCycles, collection);
         clock.reference_phase = Some(ReferencePhase {
             activation_cycle,
             first_sample_ticks,

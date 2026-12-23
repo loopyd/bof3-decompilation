@@ -110,7 +110,7 @@ extern u8*                              workCursor;
  * @kind rodata — this overlay's zeroed 16-byte vector at the head of the
  * T_801F2C00 rodata segment; copied into the local transform scratch by the
  * spin-line drawer. */
-extern VECTOR                           D_801F2C04;
+extern VECTOR                           spinLineOriginState;
 /* @source 0x801F4214
  * @kind rodata — four-entry per-mode handler table dispatched by the work
  * dispatcher on each active entry's byte +0x01. */

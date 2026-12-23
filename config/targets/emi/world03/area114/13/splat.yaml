@@ -48,7 +48,7 @@ segments:
     - '@behavior: Reads the shared selector byte statusSelectorState and switches on it. Selector 0 and any unhandled value start action 1 and report the next step as 1. Selectors 0xA, 0xB and 0xC read flag bits 0x96 and 0x97 of the main-RAM flag bank exeFlagBank through the shared flag tester testSharedFlagBit: a bit that is already set starts action 5 and reports step 1, while a clear bit runs the addGroupedEntryQuantity gate (message 0x2D with three options, or 0x33 with one), sets that bit through setSharedFlagBit and selects a per-selector action - 2 for 0xA at step 5, 6 for 0xB at step 5 or 3 once its second bit is clear too, and 8, 7 or 4 for 0xC after the querySharedSelector/func_80166180 pair on id 0xF opens that arm, at step 10. Every path then starts its action through startFrontendAction, latches the phase byte D_80143BB0 to 2 and returns the next step.'
   - - 1056
     - textbin
-    - D_801F3020
+    - modeSequenceCommandTable
   - - 1240
     - textbin
     - sparseEntryPointers

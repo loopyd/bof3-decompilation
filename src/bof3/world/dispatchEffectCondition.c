@@ -64,9 +64,9 @@ void queueBlockElementsSize(u8 arg0);
 
 /* Shared main-executable services: the flag tester, the live-record mask
  * service, and the overlay release helper. */
-s32  testSharedFlagBit(void* flag_bank, u8 bit_index);
+s32  testSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5D4 */
 void func_801BE1B0(u32 arg0);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4414
  * @behavior Overlay condition handler, entry 7 of the code-pointer run based
