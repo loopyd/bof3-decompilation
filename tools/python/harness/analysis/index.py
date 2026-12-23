@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import TYPE_CHECKING, Mapping, Sequence
 
 from ..domain.manifests import load_target_manifests
 from ..domain.manifests import TargetManifest
 from ..repository.paths import reverse_index_path
-from ..repository.reverse_index import (
-    ReverseIndexRepository,
-    open_index_repository,
-)
 from ..repository.validation import validate_index
+
+if TYPE_CHECKING:
+    from ..repository.reverse_index import ReverseIndexRepository
 
 SCHEMA_VERSION = "bof3.reverse-index/v20"
 
@@ -39,6 +38,8 @@ def connect(
     # every-target snapshot revalidation keeps candidate ranking usable
     # while sibling lanes' writes have invalidated snapshots; callers must
     # still verify candidates live before acceptance.
+    from ..repository.reverse_index import open_index_repository
+
     return open_index_repository(
         index_path(root),
         root,
@@ -54,6 +55,8 @@ def connect_status(
     root: Path, *, targets: Sequence[str] | None = None
 ) -> ReverseIndexRepository:
     """Open an index with lightweight validation equivalent for status facts."""
+    from ..repository.reverse_index import open_index_repository
+
     return open_index_repository(
         index_path(root),
         root,

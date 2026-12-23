@@ -108,7 +108,36 @@ def _measurement(selector: str) -> NativeMeasurement:
     )
 
 
+def _run_comparison(args: argparse.Namespace) -> int:
+    from harness.match.comparison import compare_units
+
+    if args.function and args.selectors:
+        raise ValueError("supply function or selectors, not both")
+    if getattr(args, "image_evidence", False) or getattr(args, "detail", None):
+        raise ValueError("grouped comparison does not support image_evidence or detail")
+    payload = compare_units(
+        repo_layout().root,
+        args.selectors or [args.function],
+        context=3 if args.context is None else args.context,
+        offset=args.offset,
+        limit=args.limit,
+        passes=args.passes,
+    )
+    emit_json(payload)
+    if any("error" in row for row in payload["members"]):
+        return 2
+    return int(not all(row["exact_match"] for row in payload["members"]))
+
+
 def run_asm_diff(args: argparse.Namespace) -> int:
+    if (
+        args.selectors
+        or args.passes
+        or args.context is not None
+        or args.offset
+        or args.limit != 64
+    ):
+        return _run_comparison(args)
     return _print_match(
         _measurement(args.function).run(
             diagnostics=True,
@@ -121,6 +150,8 @@ def run_asm_diff(args: argparse.Namespace) -> int:
 
 
 def run_asm_compare(args: argparse.Namespace) -> int:
+    if args.json or args.selectors or args.passes or args.offset or args.limit != 64:
+        return _run_comparison(args)
     payload = _measurement(args.function).run(diagnostics=True)
     emit_text(
         format_asm_side_by_side(payload, root=repo_layout().root, context=args.context)
@@ -175,6 +206,11 @@ def run_promote(args: argparse.Namespace) -> int:
 
 def build_parser(command: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=f"bin/harness lift {command}")
+    if command in {"asm-compare", "asm-diff"}:
+        parser.add_argument("--selectors", action="append")
+        parser.add_argument("--passes", action="store_true")
+        parser.add_argument("--limit", type=int, default=64)
+        parser.add_argument("--offset", type=int, default=0)
     if command == "m2ctx":
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument("-o", "--out")
@@ -195,11 +231,13 @@ def build_parser(command: str) -> argparse.ArgumentParser:
             help="include original and freshly linked function-image hashes in full JSON",
         )
         if command == "asm-diff":
+            parser.add_argument("--context", type=int)
             add_detail_argument(parser)
         parser.set_defaults(
             handler=run_asm_diff if command == "asm-diff" else run_byte_match
         )
     elif command == "asm-compare":
+        parser.add_argument("--json", action="store_true")
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument(
             "--context",
@@ -232,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         return parser
 
     def validate(parser, fields):
-        if not fields.function:
+        if not fields.function and not getattr(fields, "selectors", None):
             parser.error(f"{FUNCTION_ID_HELP} is required")
         if command == "promote" and not fields.candidate:
             parser.error("candidate.c is required")

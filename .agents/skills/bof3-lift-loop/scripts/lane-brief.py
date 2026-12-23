@@ -6,17 +6,19 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import subprocess
+import runpy
 import sys
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[4]
-FUNCTION_BRIEF = ROOT / ".agents" / "skills" / "bof3-re" / "scripts" / "function-brief.py"
-
-sys.path.insert(0, str(ROOT / "tools" / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "python"))
 
 from harness.domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP, parse_function_id
+
+ROOT = Path(__file__).resolve().parents[4]
+FUNCTION_BRIEF = (
+    ROOT / ".agents" / "skills" / "bof3-re" / "scripts" / "function-brief.py"
+)
 
 
 def selector(value: str) -> tuple[str, int]:
@@ -82,7 +84,9 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
         outputs = asm_payload.get("outputs")
         if isinstance(outputs, dict):
             asm_summary["outputs"] = {
-                key: value for key, value in outputs.items() if key in ("diff", "original", "current")
+                key: value
+                for key, value in outputs.items()
+                if key in ("diff", "original", "current")
             }
     if isinstance(asm, dict) and asm.get("stderr"):
         asm_summary["stderr"] = asm["stderr"][-1000:]
@@ -119,29 +123,27 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
     return report
 
 
-def brief(root: Path, target: str, address: int, prepare: bool) -> dict[str, Any]:
-    function = f"{target}@0x{address:08X}"
-    arguments = [sys.executable, str(FUNCTION_BRIEF), function, "--root", str(root)]
-    if prepare:
-        arguments.append("--prepare")
-    completed = subprocess.run(
-        arguments, cwd=root, text=True, capture_output=True
-    )
-    if completed.returncode != 0:
-        return {
-            "function": function,
-            "exit_code": completed.returncode,
-            "error": (completed.stderr or completed.stdout).strip()[-2000:],
-        }
-    try:
-        raw = json.loads(completed.stdout)
-    except json.JSONDecodeError as error:
-        return {
-            "function": function,
-            "exit_code": completed.returncode,
-            "error": f"invalid function brief JSON: {error}",
-        }
-    return compact_brief(raw, prepare)
+def lane_records(
+    root: Path, target: str, addresses: list[int], prepare: bool
+) -> list[dict]:
+    briefs = runpy.run_path(str(FUNCTION_BRIEF))["briefs"]
+    records = []
+    for start in range(0, len(addresses), 64):
+        group = addresses[start : start + 64]
+        try:
+            reports = briefs(root, target, group, prepare)
+        except (OSError, RuntimeError, ValueError) as error:
+            records.extend(
+                {
+                    "function": f"{target}@0x{address:08X}",
+                    "exit_code": 2,
+                    "error": str(error)[-2000:],
+                }
+                for address in group
+            )
+        else:
+            records.extend(compact_brief(raw, prepare) for raw in reports)
+    return records
 
 
 def main() -> int:
@@ -165,7 +167,9 @@ def main() -> int:
     if len(targets) != 1:
         parser.error("all lane selectors must share one target")
     target = next(iter(targets))
-    records = [brief(root, target, address, args.prepare) for _, address in args.selectors]
+    records = lane_records(
+        root, target, [address for _, address in args.selectors], args.prepare
+    )
     errors = [record for record in records if "error" in record]
     statuses: dict[str, int] = {}
     for record in records:

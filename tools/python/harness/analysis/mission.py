@@ -17,32 +17,57 @@ from .index import connect
 
 def mission_brief(root: Path, function_selector: str) -> dict[str, Any]:
     """Compose a single-function lifting brief from indexed evidence."""
-    function = parse_function_id(function_selector)
-    target = function.target.value
-    address = function.address
-    function_id = str(function)
+    result = mission_briefs(root, [function_selector])[0]
+    if "error" in result:
+        raise ValueError(result["error"])
+    return result
 
+
+def mission_briefs(root: Path, selectors: list[str]) -> list[dict[str, Any]]:
+    if not 1 <= len(selectors) <= 64:
+        raise ValueError("require 1-64 mission selectors")
+    functions = [parse_function_id(value) for value in selectors]
+    target = functions[0].target.value
+    if any(item.target.value != target for item in functions):
+        raise ValueError("mission selectors must share one target")
     manifests = load_target_manifests(root)
     if target not in manifests:
         raise ValueError(f"unknown target: {target}")
-    manifest = manifests[target]
-    space = manifest.psyq_space
-
-    connection = connect(root, targets=(target,))
+    connection = connect(root, targets=(target,), manifests=manifests)
     try:
         metrics = function_metrics(connection, target)
         enrich_graph(connection, metrics)
-        row = next((item for item in metrics if item["id"] == function_id), None)
-        if row is None:
-            raise ValueError(f"function not in reverse index: {function_id}")
-        callers = connection.callers_of(function_id)
-        callees = connection.callees_of(function_id)
-        unresolved = connection.unresolved_calls_of(function_id)
-        duplicate_group: list[str] = []
-        if row["duplicate_members"] > 1:
-            duplicate_group = connection.duplicate_member_function_ids(function_id)
+        indexed = {row["id"]: row for row in metrics}
+        results = {}
+        for function in functions:
+            key = str(function)
+            if key not in results:
+                if key not in indexed:
+                    results[key] = {
+                        "function": key,
+                        "error": f"function not in reverse index: {key}",
+                    }
+                else:
+                    results[key] = _compose(
+                        root, function, indexed[key], manifests, connection
+                    )
+        return [results[str(function)] for function in functions]
     finally:
         connection.close()
+
+
+def _compose(root, function, row, manifests, connection):
+    target = function.target.value
+    address = function.address
+    function_id = str(function)
+    manifest = manifests[target]
+    space = manifest.psyq_space
+    callers = connection.callers_of(function_id)
+    callees = connection.callees_of(function_id)
+    unresolved = connection.unresolved_calls_of(function_id)
+    duplicate_group: list[str] = []
+    if row["duplicate_members"] > 1:
+        duplicate_group = connection.duplicate_member_function_ids(function_id)
     sdk_by_address = {
         symbol.address: symbol.canonical_name
         for symbol in project_symbols(
@@ -78,7 +103,7 @@ def mission_brief(root: Path, function_selector: str) -> dict[str, Any]:
         if candidate.is_file():
             splat_asm = candidate.relative_to(root)
     if splat_asm is None:
-        for symbol in load_target_symbols(root, target):
+        for symbol in load_target_symbols(root, target, manifests=manifests):
             if symbol.address == address:
                 named = asm_dir / f"{symbol.name}.s"
                 if named.is_file():

@@ -6,7 +6,7 @@ import hashlib
 from bisect import bisect_left
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
@@ -20,7 +20,9 @@ from harness.domain.psx import (
 from harness.domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
 from harness.macros.facts import _GENERATED
 from harness.macros.repeats import repeated_intervals
-from harness.repository.reverse_index import ReverseIndexRepository
+
+if TYPE_CHECKING:
+    from harness.repository.reverse_index import ReverseIndexRepository
 
 MINIMUM_USES = 4
 

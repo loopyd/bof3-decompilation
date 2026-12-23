@@ -5,12 +5,28 @@ from __future__ import annotations
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
+from time import perf_counter_ns
 from typing import Any, Iterable, Mapping
 
 from sqlalchemy import create_engine, event, insert, select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
+
+from harness.common import profiling
+
+
+def _start_statement(conn, cursor, statement, parameters, context, many):
+    context.profile_start = perf_counter_ns()
+    if work := profiling.active:
+        work.add("sql_statements")
+        if context.isinsert or context.isupdate or context.isdelete:
+            work.add("sql_writes")
+
+
+def _finish_statement(conn, cursor, statement, parameters, context, many):
+    if work := profiling.active:
+        work.elapsed("sql_ns", context.profile_start)
 
 
 def _native_error(error: BaseException) -> BaseException:
@@ -59,6 +75,9 @@ class SqliteRepository:
             if read_only:
                 dbapi_connection.execute("PRAGMA query_only = ON")
 
+        if profiling.active:
+            event.listen(self._engine, "before_cursor_execute", _start_statement)
+            event.listen(self._engine, "after_cursor_execute", _finish_statement)
         self._session = Session(self._engine, close_resets_only=False)
 
     @classmethod

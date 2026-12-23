@@ -13,11 +13,11 @@ from pathlib import Path
 from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_text
 
-from ..decomp.status import build_metadata_report, write_report
-
 
 def run(args: argparse.Namespace) -> int:
     root = args.root.resolve()
+    from ..decomp.status import build_metadata_report, write_report
+
     report = build_metadata_report(root)
     if args.out is not None:
         output = args.out if args.out.is_absolute() else root / args.out

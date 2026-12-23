@@ -22,10 +22,15 @@ def validate_repo_path(value: object) -> str:
 
 
 def open_parent_chain(
-    root: Path, name: str, *, create: bool = False
+    root: Path, name: str, *, create: bool = False, held_root: int | None = None
 ) -> tuple[list[int], str]:
     parts = _repo_parts(name)
-    descriptors = [root_fd(root)]
+    if held_root is not None:
+        if create or not os.path.samestat(
+            os.fstat(held_root), os.stat(root, follow_symlinks=False)
+        ):
+            raise ValueError("invalid retained repository root")
+    descriptors = [root_fd(root) if held_root is None else os.dup(held_root)]
     try:
         for part in parts[:-1]:
             try:

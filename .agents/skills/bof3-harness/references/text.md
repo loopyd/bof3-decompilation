@@ -2,6 +2,8 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
+Index the original EMI. Extract one entry, edit bank JSON, validate, then pack against the same original and entry. Preserve control tokens and shared rows. Read the exported file for dialogue, stdout for status.
+
 ## build
 
 build the text workspace.
@@ -103,7 +105,7 @@ Fields:
 Request:
 
 ```json
-[{"text index":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI"]}}]
+[{"text index":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--json"],"decode_json":true}}]
 ```
 
 ## extract
@@ -133,7 +135,7 @@ Fields:
 Request:
 
 ```json
-[{"text validate":{"arguments":["out/text/AREA000.json"]}}]
+[{"text validate":{"arguments":["out/text/AREA000.json","--json"],"decode_json":true}}]
 ```
 
 ## scan
@@ -148,7 +150,7 @@ Fields:
 Request:
 
 ```json
-[{"text scan":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--json"]}}]
+[{"text scan":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--json"],"decode_json":true}}]
 ```
 
 ## probe

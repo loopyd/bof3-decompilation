@@ -3,16 +3,30 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
-from harness.common.cli import add_root_argument, run_main
+from harness.common.cli import run_main
 from harness.common.logging import emit_json, emit_text
 
-from ..decomp.status import build_report, project_report, render_text, write_report
-from ..common.output import add_detail_argument, resolve_detail
+from ..common.output import resolve_detail
+from ..decomp.status import (
+    build_report,
+    project_report,
+    render_text,
+    status_page,
+    write_report,
+)
+from ..decomp.status_args import status_parser
 
 
 def run(args: argparse.Namespace) -> int:
+    paged = any(value is not None for value in (args.state, args.limit, args.cursor))
+    if paged and (not args.json or args.coverage_only or args.detail is not None):
+        raise ValueError(
+            "status pages require --json without --coverage-only or --detail"
+        )
+    limit = 100 if args.limit is None else args.limit
+    if not 1 <= limit <= 1000:
+        raise ValueError("status limit must be between 1 and 1000")
     if args.coverage_only:
         if args.out is not None:
             raise ValueError("--coverage-only rejects --out; coverage is stdout-only")
@@ -25,42 +39,23 @@ def run(args: argparse.Namespace) -> int:
         else:
             emit_text(render_coverage(report, detail))
         return 2
+
     root = args.root.resolve()
     report = build_report(root, args.targets, use_cache=not args.no_cache)
+    page = status_page(report, args.state, limit, args.cursor) if paged else None
     if args.out is not None:
         output = args.out if args.out.is_absolute() else root / args.out
         write_report(output, report)
     detail = resolve_detail(requested=args.detail, json_output=args.json)
     if args.json:
-        emit_json(project_report(report, detail), indent=2)
+        emit_json(page if paged else project_report(report, detail), indent=2)
     else:
         emit_text(render_text(report, detail))
     return 2 if report["lifts"]["invalid"] else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="bin/harness lift status")
-    add_root_argument(parser)
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="print JSON; complete unless --detail projects it",
-    )
-    add_detail_argument(parser)
-    parser.add_argument(
-        "--no-cache",
-        action="store_true",
-        help="recompute every lift instead of reusing disposable audit summaries",
-    )
-    parser.add_argument(
-        "--coverage-only",
-        action="store_true",
-        help="report original coverage without builds or writes",
-    )
-    parser.add_argument("-o", "--out", type=Path, help="write the complete JSON report")
-    parser.add_argument(
-        "targets", metavar="TARGET", nargs="*", help="target IDs to check"
-    )
+    parser = status_parser()
     parser.set_defaults(handler=run)
     return parser
 

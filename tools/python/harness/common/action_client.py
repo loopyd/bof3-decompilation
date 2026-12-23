@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import subprocess
 from typing import Any
@@ -43,11 +42,10 @@ def run_actions(
     results = []
     for request, output in zip(requests, outputs, strict=True):
         result = {"command": request, "exit_code": output.exit_code}
+        if output.result is not None:
+            result["json"] = output.result
         if output.stdout:
-            try:
-                result["json"] = json.loads(output.stdout)
-            except json.JSONDecodeError:
-                result["stdout"] = output.stdout.strip()[-2000:]
+            result["stdout"] = output.stdout.strip()[-2000:]
         if output.stderr or output.detail:
             result["stderr"] = str(output.stderr or output.detail).strip()[-2000:]
         results.append(result)

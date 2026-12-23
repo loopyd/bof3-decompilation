@@ -66,7 +66,8 @@ def _workspace(root: Path, *, fresh: bool) -> dict[str, str]:
         "requests = json.load(sys.stdin)\n"
         f"rows = [{{'fresh': {fresh}}} if 'analysis rz-project' in request "
         "else {'items': []} for request in requests]\n"
-        "print(json.dumps([{'status':'ok','exit_code':0,'stdout':json.dumps(row)} for row in rows]))\n",
+        "assert all(next(iter(request.values()))['decode_json'] for request in requests)\n"
+        "print(json.dumps([{'status':'ok','exit_code':0,'stdout':'','result':row} for row in rows]))\n",
         encoding="utf-8",
     )
     harness.chmod(0o755)

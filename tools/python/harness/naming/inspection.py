@@ -8,7 +8,6 @@ import re
 
 from harness.common.lease import wait_for_writer
 from harness.common.paths import format_relative_path
-from harness.decomp import metadata
 from harness.familiars.consumers import SourceScan
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.ids import normalize_target_id
@@ -242,6 +241,8 @@ def check_report(
         coverage_findings.append(
             {"status": "unavailable", "code": "consumer_inputs", "message": str(error)}
         )
+    from harness.decomp import metadata
+
     result = metadata.report(
         root,
         target,

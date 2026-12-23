@@ -72,6 +72,11 @@ DOMAINS: Mapping[str, Domain] = {
     ),
     "runtime": Domain(
         "bounded PCSX-Redux command and capture missions",
+        workflow=(
+            "Read [mission bounds](../../psx-emulator/references/runtime.md). Use `command=run` "
+            "with BIOS, fresh output, one mission or script and an entry point. Pass mission "
+            "strings in `argument`. Set `decode_json: true` to inspect the receipt in `result`."
+        ),
         task_delegation="emulator mission control and capture",
         actions={},
         passthrough=Action(
@@ -154,6 +159,11 @@ DOMAINS: Mapping[str, Domain] = {
     ),
     "audio": Domain(
         "build, run and package the Rust BOF3 audio tools",
+        workflow=(
+            "Extract banks or music, edit the package, pack into a fresh directory and verify "
+            "against the original. Keep archive and cue identities. For native JSON reports pass "
+            "`--json` in `arguments` and `decode_json: true` alongside it."
+        ),
         task_delegation="audio toolchain build and operation dispatch",
         actions={
             "build": Action(
@@ -401,6 +411,7 @@ DOMAINS: Mapping[str, Domain] = {
     ),
     "objects": Domain(
         "inspect, edit and verify qualified BOF3 object records",
+        workflow="Index original EMI archives. Export records, change edits.json and import into a fresh directory. Verify the candidate against the originals.",
         task_delegation="object catalog, reconstruction and verification",
         actions={
             "build": Action(
@@ -442,6 +453,11 @@ DOMAINS: Mapping[str, Domain] = {
     ),
     "textures": Domain(
         "index, query, verify, unpack, and pack BOF3 graphics",
+        workflow=(
+            "Unpack a classified source. Edit its PNG or APNG, preserve palette and layout, pack "
+            "to fresh output, then reopen and verify. For JSON reports pass `--json` in "
+            "`arguments` and `decode_json: true` alongside it."
+        ),
         task_delegation="texture build, packaging, extraction and verification",
         actions={
             "build": Action(
@@ -503,6 +519,11 @@ DOMAINS: Mapping[str, Domain] = {
     ),
     "text": Domain(
         "text extraction, analysis, safe edits, corpus search and source coverage",
+        workflow=(
+            "Index the original EMI. Extract one entry, edit bank JSON, validate, then pack "
+            "against the same original and entry. Preserve control tokens and shared rows. Read "
+            "the exported file for dialogue, stdout for status."
+        ),
         task_delegation="text builds, packaging, corpus extraction, indexing, query and validation",
         actions={
             "build": Action(

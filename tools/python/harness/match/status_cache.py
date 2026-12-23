@@ -18,7 +18,10 @@ import json
 from contextlib import ExitStack, closing
 from dataclasses import asdict
 from pathlib import Path
+from time import perf_counter_ns
 from typing import Iterable
+
+from harness.common import profiling
 
 from harness.build.compiler import (
     CONFIGURATION_PATH,
@@ -84,9 +87,13 @@ def _paths(root: Path, manifest: TargetManifest) -> Iterable[Path]:
 def target_fingerprint(root: Path, manifest: TargetManifest) -> str:
     """Bind the supplied target model, configuration and enumerated audit inputs."""
 
+    started = perf_counter_ns()
     with closing(PathWatch({root / name for name in _CONFIGURATION})) as watch:
         fingerprint = _capture_target_fingerprint(root, manifest)
         watch.validate()
+    if work := profiling.active:
+        work.elapsed("target_fingerprint_ns", started)
+        work.add("target_fingerprints")
     return fingerprint
 
 

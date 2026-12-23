@@ -147,6 +147,7 @@ EXAMPLE_ARGUMENTS: dict[str, list[str]] = {
         "out/extracted/BIN/BPLCHAR/BPLD012.EMI",
         "--output",
         "out/textures/sprite-bank",
+        "--json",
     ],
     "textures pack": [
         "out/textures/sprite-bank",
@@ -179,7 +180,7 @@ EXAMPLE_ARGUMENTS: dict[str, list[str]] = {
         "out/text/AREA000.json",
     ],
     "text extract-corpus": ["--root", "out/extracted", "-o", "out/text-export"],
-    "text index": ["out/extracted/BIN/WORLD00/AREA000.EMI"],
+    "text index": ["out/extracted/BIN/WORLD00/AREA000.EMI", "--json"],
     "text map": [],
     "text package": ["out/text/bof3-text-source.zip"],
     "text pack": [
@@ -199,7 +200,7 @@ EXAMPLE_ARGUMENTS: dict[str, list[str]] = {
     "text readability": ["--text", "Worker CTTTT"],
     "text scan": ["out/extracted/BIN/WORLD00/AREA000.EMI", "--json"],
     "text search": ["--grep", "spring"],
-    "text validate": ["out/text/AREA000.json"],
+    "text validate": ["out/text/AREA000.json", "--json"],
     "text verify": [],
     "text vocabulary": [],
     "text windows": ["--root", "out/extracted/BIN"],

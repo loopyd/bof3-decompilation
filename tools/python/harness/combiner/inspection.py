@@ -13,7 +13,6 @@ from harness.build.compiler import (
     parse_compiler_configuration,
 )
 from harness.common.files import read_file
-from harness.decomp import metadata
 from harness.familiars.consumers import SourceScan
 from harness.domain.ids import normalize_target_id
 from harness.domain.inspection import InspectionScope
@@ -67,6 +66,8 @@ def list_report(root: Path, target: str, *, limit: int | None = None) -> dict:
     target = _target(root, target)
     if limit is not None and limit < 1:
         raise ValueError("listing requires a positive limit")
+    from harness.decomp import metadata
+
     result = metadata.report(root, target, check=False, measurement_limit=limit)
     result["operation"] = "combiner"
     profiles, findings = _profiles(root, result["records"])
@@ -117,6 +118,8 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
     root = root.resolve()
     target = _target(root, target)
     selected = InspectionScope(target=target).select(selectors)
+    from harness.decomp import metadata
+
     scope = metadata.report(
         root, target, check=False, selectors=selectors, measurement_limit=0
     )

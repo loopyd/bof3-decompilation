@@ -110,6 +110,7 @@ def summarize(
                     "target": target,
                     "kind": "debt",
                     "json": True,
+                    "decode_json": True,
                 }
             }
         )
@@ -121,6 +122,7 @@ def summarize(
                     "target": target,
                     "selectors": selectors,
                     "json": True,
+                    "decode_json": True,
                 }
             }
         )

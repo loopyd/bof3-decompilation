@@ -14,7 +14,7 @@ from harness.common.process import ProcessCleanupError
 from harness.domain.functions import collect_lift_metadata
 from harness.domain.ids import parse_function_id
 from harness.domain.layout import SplatBoundary, parse_splat_layout
-from harness.domain.manifests import TargetManifest
+from harness.domain.manifests import TargetManifest, load_target_manifests
 from harness.domain.symbols import load_target_bindings
 from harness.domain.tags import SOURCE_TAG_RE, parse_behavior_tag, parse_progress_tags
 from harness.common.io import repo_layout
@@ -24,7 +24,6 @@ from harness.match.status_cache import MatchStatusCache, target_fingerprint
 from harness.repository.paths import status_cache_path
 
 from .preflight import _build_preflight, _request_for_source
-from .status import select_manifests
 
 
 def _canonical(target: str, manifests) -> str:
@@ -350,7 +349,9 @@ def report(
     if limit is not None and (check or limit < 1):
         raise ValueError("a positive --limit is supported only by list")
     if manifests is None:
-        target, manifest = select_manifests(root, (target,))[0]
+        manifests = load_target_manifests(root)
+        target = _canonical(target, manifests)
+        manifest = manifests[target]
     else:
         target = (
             parse_function_id(target).target.value

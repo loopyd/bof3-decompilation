@@ -18,15 +18,6 @@ from harness.common.resources import cpu_capacity
 from harness.common.stages import measure_stages, stage, stage_timings
 from harness.common.logging import emit_json, emit_text, get_log
 from .inspection import KINDS, check_batch, check_report, list_report
-from .evidence import capture_pre, preview_identity, verify_pre
-from .rename import (
-    apply_group,
-    apply_report,
-    apply_rows,
-    plan_batch,
-    plan_group,
-    plan_report,
-)
 
 
 def read_plan(argument: str) -> list[dict]:
@@ -70,6 +61,8 @@ def require_preview(args: argparse.Namespace, current: dict) -> tuple[dict, dict
         raise SystemExit("naming preview must be a successful, unapplied dry run")
     if not current.get("passed") or saved.get("refusals") or current.get("refusals"):
         raise SystemExit("naming preview or current plan is refused; nothing applied")
+    from .evidence import preview_identity, verify_pre
+
     if preview_identity(saved) != preview_identity(current):
         raise SystemExit(
             "naming preview does not match the current rename plan; nothing applied"
@@ -90,6 +83,8 @@ def attach_pre_capture(args: argparse.Namespace, result: dict) -> None:
     if directory is None:
         return
     try:
+        from .evidence import capture_pre
+
         result["pre_capture"] = capture_pre(args.root, directory, result)
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise SystemExit(
@@ -201,6 +196,23 @@ def _run_with_output(args: argparse.Namespace) -> int:
 
 
 def run_operation(args: ActionInput) -> int:
+    if args.action == "list" and getattr(args, "selectors", None):
+        from harness.domain.ids import normalize_target_id
+        from harness.familiars.symbols import symbol_batch
+
+        if args.kind not in {"debt", "symbols"}:
+            raise ValueError("selector evidence requires symbol listing")
+        result = symbol_batch(
+            args.root,
+            args.selectors,
+            target=normalize_target_id(args.target).value,
+            limit=20 if args.limit is None else args.limit,
+            offset=args.offset,
+        )
+        emit_receipt(args, result)
+        return 2 if any("error" in row for row in result["members"]) else 0
+    if args.action == "list" and getattr(args, "offset", 0):
+        raise ValueError("offset requires selectors")
     if args.action == "profiles":
         from harness.repository.paths import rename_receipts_path
         from harness.repository.rename_store import open_rename_repository
@@ -214,6 +226,8 @@ def run_operation(args: ActionInput) -> int:
         emit_json([row.model_dump(mode="json") for row in rows])
         return 0
     if args.action == "batch":
+        from .rename import apply_rows, plan_batch
+
         if getattr(args, "capture_pre", None) and args.apply:
             raise SystemExit("--capture-pre is only valid for a dry run")
         if getattr(args, "preview", None) and not args.apply:
@@ -262,6 +276,9 @@ def run_operation(args: ActionInput) -> int:
             emit_text("refusals by code: " + json.dumps(tally, sort_keys=True))
         return 0 if result["passed"] else 1
     if args.action == "rename":
+        from .evidence import capture_pre
+        from .rename import apply_group, apply_report, plan_group, plan_report
+
         selections = [(args.target, args.old)]
         for pair in args.with_target:
             target, _, old = pair.partition("=")
@@ -494,6 +511,8 @@ def build_parser() -> argparse.ArgumentParser:
             help="save JSON receipt exclusively; implies --json",
         )
         if name == "list":
+            action.add_argument("--selectors", action="append")
+            action.add_argument("--offset", type=int, default=0)
             action.add_argument("--kind", choices=KINDS, default="debt")
             action.add_argument("--limit", type=int)
         elif name == "check":

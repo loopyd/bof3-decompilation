@@ -2,6 +2,8 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
+Read [mission bounds](../../psx-emulator/references/runtime.md). Use `command=run` with BIOS, fresh output, one mission or script and an entry point. Pass mission strings in `argument`. Set `decode_json: true` to inspect the receipt in `result`.
+
 inspect or execute an emulator mission.
 
 Owner: `harness.runtime.cli` entry `main` kind `passthrough`.

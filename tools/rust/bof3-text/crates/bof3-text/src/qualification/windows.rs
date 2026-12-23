@@ -170,10 +170,23 @@ impl WindowIndex {
 
     /// Read a registry written by `bin/harness text windows`.
     pub fn parse(bytes: &[u8]) -> Result<Self> {
-        let mut digest = crate::textindex::Digest::new();
-        digest.update(bytes);
-        let source_hash = digest.hex();
-        let registry: Registry = serde_json::from_slice(bytes)?;
+        let hash = || {
+            let mut digest = crate::textindex::Digest::new();
+            digest.update(bytes);
+            digest.hex()
+        };
+        let (registry, source_hash): (Registry, _) = if bytes.len() < 1 << 20 {
+            (serde_json::from_slice(bytes)?, hash())
+        } else {
+            std::thread::scope(|scope| -> Result<_> {
+                let worker = std::thread::Builder::new().spawn_scoped(scope, hash)?;
+                let registry = serde_json::from_slice(bytes);
+                let source_hash = worker
+                    .join()
+                    .map_err(|_| Error::invalid("window digest worker failed".into()))?;
+                Ok((registry?, source_hash))
+            })?
+        };
         if registry.schema != WINDOW_SCHEMA {
             return Err(Error::invalid(format!(
                 "{}: unsupported window schema {}; expected {WINDOW_SCHEMA}",

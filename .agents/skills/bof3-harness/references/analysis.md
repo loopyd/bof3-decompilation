@@ -26,10 +26,21 @@ Fields:
 - `json` (flag)
 - `allow_stale` (flag)
 - `limit` (nonnegative, default=20)
-- `command` (str, required, choices=describe,symbols,xrefs,owners,calls,call-graph,symbol-tree,variables,types,type-uses,macros,macro-uses,metrics,quick-wins,hotspots,leafs,pareto,duplicates,analyzer-candidates,status,mission)
+- `command` (str, required, choices=describe,byte-windows,symbol-batch,symbols,xrefs,owners,calls,call-graph,symbol-tree,variables,types,type-uses,macros,macro-uses,metrics,quick-wins,hotspots,leafs,pareto,duplicates,analyzer-candidates,status,mission-batch,mission)
 Subcommands:
 - `describe`:
   - `function` (str, required)
+- `byte-windows`:
+  - `selectors` (list[str], required)
+  - `width` (int, choices=1,2,4, default=1)
+  - `signed` (flag)
+  - `byte_order` (str, choices=little,big, default='little')
+  - `stride` (int)
+  - `count` (int, default=1)
+  - `cursor` (str)
+- `symbol-batch`:
+  - `selectors` (list[str], required)
+  - `offset` (nonnegative, default=0)
 - `symbols`:
   - `pattern` (str)
 - `xrefs`:
@@ -120,6 +131,8 @@ Subcommands:
   - `function` (str)
 - `status`:
   - no fields
+- `mission-batch`:
+  - `selectors` (list[str], required)
 - `mission`:
   - `function` (str, required)
   - `json` (flag)

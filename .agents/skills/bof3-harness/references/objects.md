@@ -2,6 +2,8 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
+Index original EMI archives. Export records, change edits.json and import into a fresh directory. Verify the candidate against the originals.
+
 ## build
 
 build the objects component.
@@ -28,7 +30,7 @@ Fields:
 Request:
 
 ```json
-[{"objects index":{"arguments":["out/extracted","--json"]}}]
+[{"objects index":{"arguments":["out/extracted","--json"],"decode_json":true}}]
 ```
 
 ## query
@@ -43,7 +45,7 @@ Fields:
 Request:
 
 ```json
-[{"objects query":{"arguments":["out/extracted/BIN/WORLD00/AREA001.EMI","--object","0","--json"]}}]
+[{"objects query":{"arguments":["out/extracted/BIN/WORLD00/AREA001.EMI","--object","0","--json"],"decode_json":true}}]
 ```
 
 ## export
@@ -88,7 +90,7 @@ Fields:
 Request:
 
 ```json
-[{"objects verify":{"arguments":["out/extracted/BIN/WORLD00/AREA001.EMI","--package","out/objects/package","--candidate","out/objects/rebuilt","--json"]}}]
+[{"objects verify":{"arguments":["out/extracted/BIN/WORLD00/AREA001.EMI","--package","out/objects/package","--candidate","out/objects/rebuilt","--json"],"decode_json":true}}]
 ```
 
 ## package

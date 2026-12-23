@@ -6,7 +6,6 @@ from dataclasses import replace
 from pathlib import Path
 
 from harness.analysis.index import connect
-from harness.repository.type_store import read_metadata_schema
 from harness.domain.c_context import (
     DeclarationScope,
     declaration_statements,
@@ -44,6 +43,8 @@ def _connect_or_bootstrap(root: Path):
 
         path = _reverse_index_path(root)
         if path.is_file():
+            from harness.repository.type_store import read_metadata_schema
+
             schema = read_metadata_schema(path)
             if schema is None:
                 return None

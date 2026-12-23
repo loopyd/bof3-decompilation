@@ -163,6 +163,29 @@ def _window_rows(rows: list[_AlignedRow], context: int) -> list[_AlignedRow]:
     return windowed
 
 
+def comparison_window(payload: dict, context: int, offset: int, limit: int) -> dict:
+    outputs = payload["outputs"]
+    aligned = _align_rows(
+        _instruction_lines(Path(outputs["original"])),
+        _instruction_lines(Path(outputs["current"])),
+    )
+    rows = [row for row in _window_rows(aligned, context) if row.index < len(aligned)]
+    end = offset + limit
+    return {
+        "total": len(rows),
+        "next_offset": end if end < len(rows) else None,
+        "rows": [
+            {
+                "index": row.index,
+                "original": row.original,
+                "current": row.current,
+                "differs": row.differs,
+            }
+            for row in rows[offset:end]
+        ],
+    }
+
+
 def format_asm_side_by_side(
     payload: dict[str, Any],
     *,

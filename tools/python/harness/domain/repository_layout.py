@@ -21,6 +21,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping
 
+import os
+from harness.common.directory import root_fd
 from harness.common.links import read_linked_state
 from harness.common.paths import format_relative_path
 from harness.macros.index import MacroInput
@@ -98,8 +100,21 @@ class RepositoryLayout(HarnessRecord):
     source_input_rows: Mapping[str, tuple[tuple[str, str], ...]]
 
 
-def load_repository_layout(root: Path) -> RepositoryLayout:
+def load_repository_layout(
+    root: Path, *, targets: frozenset[str] | None = None
+) -> RepositoryLayout:
     """Parse each canonical manifest/Splat and discover owned paths once."""
+    root = root.resolve()
+    descriptor = root_fd(root)
+    try:
+        return _capture_layout(root, descriptor, targets)
+    finally:
+        os.close(descriptor)
+
+
+def _capture_layout(
+    root: Path, descriptor: int, targets: frozenset[str] | None
+) -> RepositoryLayout:
     from ..analysis.snapshot import (
         read_snapshot,
         snapshot_path,
@@ -107,7 +122,6 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
     )
     from ..analysis.typeimports import type_headers
 
-    root = root.resolve()
     canonical_paths: dict[Path, Path] = {}
     stats: dict[Path, tuple[int, int]] = {}
     contents: dict[Path, bytes] = {}
@@ -128,7 +142,11 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
                 raise ValueError(f"transaction path is unsafe: {name}")
             return contents[canonical_paths[path]]
         captured = read_linked_state(
-            root, name, missing_ok=missing_ok, allow_links=allow_links
+            root,
+            name,
+            missing_ok=missing_ok,
+            allow_links=allow_links,
+            held_root=descriptor,
         )
         if captured is None:
             absent.add(path)
@@ -169,6 +187,11 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         root, read_manifest=capture, read_claim=capture_claim
     )
     manifests = generation.manifests
+    if targets is not None:
+        unknown = targets.difference(manifests)
+        if unknown:
+            raise ValueError(f"unknown target: {', '.join(sorted(unknown))}")
+        manifests = {name: manifests[name] for name in sorted(targets)}
     splats = {
         target: parse_splat_text(
             io.StringIO(capture(manifest.splat).decode("utf-8"), newline=None).read(),
@@ -194,6 +217,12 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
 
     from .includes import IncludeResolution
 
+    def read_macro_source(path: Path) -> str:
+        canonical = canonical_paths.get(path)
+        if canonical is not None:
+            return contents[canonical].decode("utf-8")
+        return capture(format_relative_path(root, path)).decode("utf-8")
+
     resolution = IncludeResolution()
     macro_sources = {
         target: tuple(
@@ -203,9 +232,7 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
                 manifest,
                 source_paths=sources[target],
                 header_paths=headers[target],
-                read_source=lambda path: capture(
-                    format_relative_path(root, path)
-                ).decode("utf-8"),
+                read_source=read_macro_source,
                 validate_paths=False,
                 resolution=resolution,
             )
@@ -301,6 +328,8 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
                 )
     ordered_paths = tuple(sorted(paths))
     for path in ordered_paths:
+        if path in canonical_paths:
+            continue
         try:
             capture(format_relative_path(root, path))
         except FileNotFoundError as error:
@@ -359,7 +388,7 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         for target in manifests
     }
     return RepositoryLayout(
-        MappingProxyType(dict(manifests)),
+        MappingProxyType(dict(generation.manifests)),
         MappingProxyType(splats),
         MappingProxyType(sources),
         MappingProxyType(headers),

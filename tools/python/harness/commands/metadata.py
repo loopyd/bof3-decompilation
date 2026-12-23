@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
-from harness.decomp.metadata import report
 from harness.common.logging import emit_json, emit_text
 
 
 def run(args: argparse.Namespace) -> int:
+    from harness.decomp.metadata import report
+
     result = report(
         args.root,
         args.target,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import hashlib
 import os
 import shutil
 import sys
@@ -162,6 +163,48 @@ def inspect_assembler_input(
         execution.check_publication(generated, "compiler.s")
         dispatch.validate()
         return generated, translated, description
+
+
+def inspect_compiler_passes(root: Path, source: Path) -> tuple[dict, dict[str, str]]:
+    output = (
+        root / "out/assembly-inspection" / source.relative_to(root).with_suffix(".o")
+    )
+    dispatch = prepare_configured_dispatch(root, source, output)
+    with _inspection(dispatch) as (temporary, execution):
+        stage = dispatch.invocation.stages[0]
+        if stage.name != "compiler" or dispatch.invocation.mode != "c":
+            raise ValueError("compiler pass inspection requires a configured C source")
+        qualify_assembler_inspection(dispatch.state["programs"])
+        entry, arguments, environment, text = capture_stage(stage, temporary)
+        execution.check_stage(stage, entry)
+        if str(source) not in arguments or any(
+            arg.startswith("-I") and not Path(arg[2:]).is_absolute()
+            for arg in arguments
+        ):
+            raise ValueError(
+                "pass inspection requires absolute source and include paths"
+            )
+        _execute(
+            [arguments[0], "-da", *arguments[1:]],
+            environment,
+            cwd=temporary,
+            input_text=text,
+            supervisor=stage.supervisor,
+        )
+        dumps = {
+            name: read_file(
+                temporary, f"{source.name}.{name}", max_bytes=64 << 20
+            ).decode("utf-8")
+            for name in ("rtl", "cse")
+        }
+        dispatch.validate()
+        return {
+            "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            "compiler_sha256": hashlib.sha256(
+                Path(arguments[0]).read_bytes()
+            ).hexdigest(),
+            "invocation": dispatch.fingerprint,
+        }, dumps
 
 
 def inspect_preprocessor_input(root: Path, arguments: list[str]) -> tuple[bytes, dict]:

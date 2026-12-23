@@ -23,6 +23,24 @@ from harness.repository.models import (
 )
 
 
+_DECLARATION_EVIDENCE = {
+    "fields": "SELECT r.member, ordinal, name, type_name, byte_offset, byte_width, array_extent, "
+    "qualifiers, semantic_status, provenance FROM requested r JOIN type_fields f "
+    "ON f.declaration_id=r.owner ORDER BY r.member, ordinal",
+    "constraints": "SELECT r.member, field_name, constraint_kind, value, expression, provenance, "
+    "evidence_class, source_path, namespace, resolution FROM requested r JOIN type_constraints c "
+    "ON c.target_id=r.scope AND (c.declaration_id=r.member OR c.representation_id=r.rep) "
+    "ORDER BY r.member, source_path, constraint_kind, field_name",
+    "conflicts": "SELECT r.member, left_value, right_value, source_path, conflict_kind "
+    "FROM requested r JOIN type_conflicts c ON c.target_id=r.scope "
+    "AND (c.declaration_id=r.member OR c.representation_id=r.rep) ORDER BY r.member, source_path",
+    "occurrences": "SELECT r.member, occurrence.*, link.role FROM requested r "
+    "JOIN type_declaration_occurrences link ON link.declaration_id=r.member "
+    "JOIN type_occurrences occurrence ON link.occurrence_id=occurrence.id "
+    "ORDER BY r.member, occurrence.source_path, occurrence.ordinal",
+}
+
+
 class TypeRepositoryMixin:
     """SQLAlchemy operations for type declarations, usages and candidates."""
 
@@ -134,60 +152,46 @@ class TypeRepositoryMixin:
             params,
         )
 
-    def declaration_byte_size(self, declaration_id: str) -> Any:
-        rows = self.query(
-            select(TypeDeclaration.byte_size).where(
-                TypeDeclaration.id == declaration_id
+    def declaration_evidence(self, rows, field_owners, *, full: bool) -> None:
+        for start in range(0, len(rows), 128):
+            group = rows[start : start + 128]
+            values = ",".join("(?,?,?,?)" for _ in group)
+            params = [
+                value
+                for row in group
+                for value in (
+                    row["id"],
+                    row["target_id"],
+                    row["representation_id"],
+                    field_owners[row["id"]],
+                )
+            ]
+            prefix = f"WITH requested(member,scope,rep,owner) AS (VALUES {values}) "
+            by_id = {row["id"]: row for row in group}
+            sizes = self.rows(
+                prefix
+                + "SELECT r.member, d.byte_size FROM requested r JOIN type_declarations d ON d.id=r.rep",
+                params,
             )
-        )
-        if not rows:
-            raise IndexError("missing type declaration")
-        return next(iter(rows[0].values()))
-
-    def field_count(self, declaration_id: str) -> int:
-        rows = self.query(
-            select(TypeField.declaration_id).where(
-                TypeField.declaration_id == declaration_id
-            )
-        )
-        return len(rows)
-
-    def declaration_fields(self, declaration_id: str) -> list[dict[str, Any]]:
-        return self.rows(
-            "SELECT ordinal, name, type_name, byte_offset, byte_width, array_extent, "
-            "qualifiers, semantic_status, provenance FROM type_fields "
-            "WHERE declaration_id = ? ORDER BY ordinal",
-            (declaration_id,),
-        )
-
-    def declaration_constraints(
-        self, target: str, declaration_id: str, representation_id: str
-    ) -> list[dict[str, Any]]:
-        return self.rows(
-            "SELECT field_name, constraint_kind, value, expression, provenance, "
-            "evidence_class, source_path, namespace, resolution FROM type_constraints "
-            "WHERE target_id = ? AND (declaration_id = ? OR representation_id = ?) "
-            "ORDER BY source_path, constraint_kind, field_name",
-            (target, declaration_id, representation_id),
-        )
-
-    def declaration_conflicts(
-        self, target: str, declaration_id: str, representation_id: str
-    ) -> list[dict[str, Any]]:
-        return self.rows(
-            "SELECT left_value, right_value, source_path, conflict_kind FROM type_conflicts "
-            "WHERE target_id = ? AND (declaration_id = ? OR representation_id = ?) "
-            "ORDER BY source_path",
-            (target, declaration_id, representation_id),
-        )
-
-    def declaration_occurrences(self, declaration_id: str) -> list[dict[str, Any]]:
-        return self.rows(
-            "SELECT occurrence.*, link.role FROM type_occurrences occurrence "
-            "JOIN type_declaration_occurrences link ON link.occurrence_id = occurrence.id "
-            "WHERE link.declaration_id = ? ORDER BY occurrence.source_path, occurrence.ordinal",
-            (declaration_id,),
-        )
+            if len(sizes) != len(group):
+                raise IndexError("missing type declaration")
+            for size in sizes:
+                by_id[size["member"]]["byte_size"] = size["byte_size"]
+            if not full:
+                for result in self.rows(
+                    prefix
+                    + "SELECT r.member, count(f.declaration_id) AS n FROM requested r LEFT JOIN type_fields f ON f.declaration_id=r.owner GROUP BY r.member",
+                    params,
+                ):
+                    by_id[result["member"]]["field_count"] = result["n"]
+                continue
+            for key, query in _DECLARATION_EVIDENCE.items():
+                for row in group:
+                    row[key] = []
+                for result in self.rows(prefix + query, params):
+                    by_id[result.pop("member")][key].append(result)
+            for row in group:
+                row["field_count"] = len(row["fields"])
 
     def query_type_usages(
         self,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
+from dataclasses import asdict
 from pathlib import Path
 
 from harness.build.dependencies import IncludeSnapshot
@@ -19,7 +20,19 @@ from .model import Endpoint, Relationship
 from .resolution import Facts, read_facts
 
 
-def _symbol_facts(facts: Facts, identity: FunctionId) -> tuple[Relationship, ...]:
+def _consumer_scan(facts: Facts) -> SourceScan:
+    return SourceScan(
+        facts.root,
+        manifests=facts.manifests,
+        read_source=lambda path: facts.file(
+            format_relative_path(facts.root, path), "lexical-consumer-input"
+        )[0].decode(),
+    )
+
+
+def _symbol_facts(
+    facts: Facts, identity: FunctionId, scan: SourceScan | None = None
+) -> tuple[Relationship, ...]:
     target = identity.target.value
     manifest, claim = facts.manifest(target)
     rows, mapping = facts.map(target)
@@ -115,13 +128,8 @@ def _symbol_facts(facts: Facts, identity: FunctionId) -> tuple[Relationship, ...
                     )
                 )
     if node:
-        scan = SourceScan(
-            facts.root,
-            manifests=facts.manifests,
-            read_source=lambda path: facts.file(
-                format_relative_path(facts.root, path), "lexical-consumer-input"
-            )[0].decode(),
-        )
+        if scan is None:
+            scan = _consumer_scan(facts)
         consumers, findings = scan.consumers(target, set(node))
         members = {
             address: format_relative_path(facts.root, path) for path, address in paths
@@ -177,6 +185,63 @@ def _symbol_facts(facts: Facts, identity: FunctionId) -> tuple[Relationship, ...
             )
         )
     return tuple(result)
+
+
+def symbol_batch(
+    root: Path,
+    selectors: list[str],
+    *,
+    limit: int,
+    offset: int,
+    target: str | None = None,
+) -> dict:
+    if not 1 <= len(selectors) <= 64 or not 1 <= limit <= 256 or offset < 0:
+        raise ValueError("require 1-64 selectors, 1-256 rows and nonnegative offset")
+    identities = [parse_function_id(value) for value in selectors]
+    if target is not None and any(item.target.value != target for item in identities):
+        raise ValueError("selector does not belong to naming target")
+    results = {}
+    with read_facts(root) as facts:
+        scan = None
+        for identity in identities:
+            if identity.value in results:
+                continue
+            owner = identity.target.value
+            if owner not in facts.manifests:
+                results[identity.value] = {
+                    "selector": identity.value,
+                    "error": "unknown target",
+                }
+                continue
+            symbols, mapping = facts.map(owner)
+            matches = [row for row in symbols if row.address == identity.address]
+            if matches and scan is None:
+                scan = _consumer_scan(facts)
+            edges = _symbol_facts(facts, identity, scan)
+            total = max(len(edges), len(matches))
+            end = offset + limit
+            results[identity.value] = {
+                "selector": identity.value,
+                "scope": owner,
+                "map": asdict(mapping),
+                "binding": "missing"
+                if not matches
+                else "unique"
+                if len(matches) == 1
+                else "multiple",
+                "symbols": [asdict(row) for row in matches[offset:end]],
+                "symbol_count": len(matches),
+                "relationship_count": len(edges),
+                "relationships": [
+                    {**asdict(edge), "group": edge.group} for edge in edges[offset:end]
+                ],
+                "truncated": end < total,
+                "next_offset": end if end < total else None,
+            }
+    return {
+        "schema": "harness.symbol-batch/v1",
+        "members": [results[item.value] for item in identities],
+    }
 
 
 def symbol_tree(root: Path, selector: str) -> tuple[Relationship, ...]:

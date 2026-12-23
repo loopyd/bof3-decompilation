@@ -27,6 +27,7 @@ from harness.common.digests import digest
 from harness.common.inputs import InputBatch
 from harness.common.observation import PathWatch
 from harness.common.process import run_bounded
+from harness.common.resources import compile_jobs
 from harness.common.io import file_sha256, repo_layout, unique_object
 
 _SUPPORTED_CC_SHA256 = (
@@ -266,8 +267,10 @@ class StatusPrograms:
     def observe_sources(self, sources: dict[Path, bool], jobs: int) -> None:
         """Overlap fresh driver queries, retaining program watches in source order."""
         self.watch.validate()
-        ordinary = (path for path, grouped in sources.items() if not grouped)
-        with ThreadPoolExecutor(max_workers=jobs) as pool:
+        if jobs < 1:
+            raise ValueError("jobs must be positive")
+        ordinary = [path for path, grouped in sources.items() if not grouped]
+        with ThreadPoolExecutor(max_workers=compile_jobs(len(ordinary), jobs)) as pool:
             inspections = pool.map(partial(_inspection, self.root), ordinary)
             for source, grouped in sources.items():
                 if grouped:

@@ -301,18 +301,15 @@ def _parse_path_claims(raw: dict[str, Any], key: str) -> tuple[str, ...]:
     for value in values:
         if not value:
             raise ValueError(f"invalid {key} path: {value!r}")
-        path = Path(value)
-        if (
-            path.is_absolute()
-            or not value.isascii()
-            or any(part in {"", ".", ".."} for part in path.parts)
-            or any(char in value for char in "|;\n\r\\")
-            or not re.fullmatch(r"[A-Za-z0-9_./-]+", value)
-        ):
+        if value.startswith("/") or not re.fullmatch(r"[A-Za-z0-9_./-]+", value):
             raise ValueError(f"invalid {key} path: {value!r}")
-        canonical = str(path)
-        if canonical != value:
-            raise ValueError(f"non-canonical {key} path: {value!r} (use {canonical!r})")
+        if any(part in {"", ".", ".."} for part in value.split("/")):
+            canonical = str(Path(value))
+            if canonical != value:
+                raise ValueError(
+                    f"non-canonical {key} path: {value!r} (use {canonical!r})"
+                )
+            raise ValueError(f"invalid {key} path: {value!r}")
         if value in seen:
             raise ValueError(f"duplicate {key} path: {value}")
         seen.add(value)

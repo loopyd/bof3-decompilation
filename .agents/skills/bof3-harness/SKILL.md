@@ -30,8 +30,24 @@ printf '%s\n' '[{"skill generate":{"check":true}},{"build prelude":{"json":true}
   - `stdout: str | None = None`
   - `stderr: str | None = None`
   - `result: Any = None`
-- Invalid envelopes, duplicate keys, unknown nodes or field-shape errors: one error object, exit 2, no execution. Otherwise inspect each ordered envelope, including stderr. Decode stdout only when the owner emits JSON; result stays null.
+- Invalid request, duplicate keys, unknown nodes or field-shape errors return one error object, exit 2, no execution. Inspect each ordered envelope and stderr.
+- Set `decode_json: true` on any node emitting one JSON value. Harness moves valid stdout into `result` even on failure. Check exit status separately. Invalid output keeps stdout and existing failure or returns error 2 after execution. Native flags stay separate.
 - First failure sets exit. Interruption or uncertain cleanup stops later items. Never blindly replay. Use `command` for subcommands, `arguments` arrays for opaque tools and booleans for flags.
+
+## Batched evidence
+
+Set `BOF3_HARNESS_PROFILE=1` for a `harness.profile/v1` JSON line on stderr. Compare caller wall time separately. Nested work and concurrent child times overlap; missing counters are not proof of zero work.
+
+Use `decode_json: true` with these requests. Keep `lift gate` for live acceptance; diagnostics and lexical references do not prove a match or binding.
+
+- `analysis query`: `mission-batch` accepts 1–64 same-target selectors. `symbol-batch` accepts 1–64 qualified selectors; follow `next_offset` per member. `naming list` with `selectors` restricts this lookup to one target.
+- `byte-windows`: 1–32 selectors, `width` 1/2/4 bytes, optional `signed`, `byte_order`, `stride` ≥ width, `count` per selector. For windows and symbols use `limit` 1–256. Repeat the selection with `cursor` from `next_cursor` for windows.
+- `lift status`: `json: true`, optional `state` and `limit` 1–1000. Repeat the same request with `cursor` from `next_cursor`. Totals and exit status cover the entire selection; `out` writes the full report.
+- `lift asm-compare` and `lift asm-diff`: `selectors` 1–64, `context` 0–32, `limit` 1–256, `offset` per window. `passes: true` adds RTL/CSE excerpts from a separate diagnostic compile. Check member errors and `next_offset`.
+
+```json
+[{"analysis query":{"command":"byte-windows","selectors":["exe/logo@0x801CE758"],"width":4,"count":2,"decode_json":true}},{"analysis query":{"command":"symbol-batch","selectors":["exe/logo@0x801CE758"],"decode_json":true}}]
+```
 
 ## Active registry nodes
 

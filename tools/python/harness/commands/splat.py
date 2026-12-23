@@ -200,27 +200,22 @@ def _project_regenerated_stubs(root: Path, manifest) -> None:
         stub.unlink()
 
 
-def _sdk_text(object_path: Path, root: Path) -> bytes | None:
-    """Return an SDK object's .text bytes, or None when it holds no .text."""
-    import subprocess
+def _sdk_text(object_path: Path) -> bytes:
+    from harness.match.extraction import _read_sections
 
-    executable = repo_layout(root).root / "bin" / "objcopy"
-    if not executable.is_file():
-        return None
-    result = subprocess.run(
-        [
-            str(executable),
-            "-O",
-            "binary",
-            "--only-section=.text",
-            str(object_path),
-            "/dev/stdout",
-        ],
-        capture_output=True,
-    )
-    if result.returncode != 0 or not result.stdout:
-        return None
-    return result.stdout
+    data = object_path.read_bytes()
+    sections, names = _read_sections(data, elf_type=1)
+    text = [
+        section
+        for section, name in zip(sections, names, strict=True)
+        if name == ".text"
+    ]
+    if not text:
+        return b""
+    if len(text) != 1 or text[0].kind != 1 or text[0].flags != 6:
+        raise ValueError(f"unsupported SDK text section: {object_path}")
+    section = text[0]
+    return data[section.offset : section.offset + section.size]
 
 
 def _sdk_slot_report(root: Path, manifest) -> list[dict]:
@@ -277,7 +272,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
             if not obj.is_file():
                 continue
             if obj not in texts:
-                texts[obj] = _sdk_text(obj, root) or b""
+                texts[obj] = _sdk_text(obj)
             index = texts[obj].find(body)
             if index >= 0:
                 owner = (member, index)

@@ -18,7 +18,7 @@ from harness.domain.selectors import resolve_function_selectors
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.common.io import repo_layout
-from harness.common.logging import emit_text, emit_warning
+from harness.common.logging import emit_json, emit_text, emit_warning
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
 EXAMPLE = "bin/harness lift gate exe/logo@0xADDRESS exe/logo"
@@ -253,6 +253,14 @@ def naming_check_selectors(path: Path, target: str | None) -> tuple[str, list[st
 
 
 def _run(args: argparse.Namespace) -> int:
+    structured = getattr(args, "json", False)
+    stages = []
+    outcomes = []
+
+    def report(line: str) -> None:
+        if not structured:
+            emit_text(line)
+
     root = repo_layout().root
     selectors: list[str] = list(args.selectors)
     target = args.target_id
@@ -263,7 +271,7 @@ def _run(args: argparse.Namespace) -> int:
                 "--naming-check supplies all selectors; do not add positional selectors"
             )
         target, selectors = naming_check_selectors(check, target)
-        emit_text(
+        report(
             f"== naming-check coverage: {len(selectors)} function records from {check} =="
         )
     # Legacy form is `gate SELECTOR TARGET`; argparse assigns both positionals to
@@ -292,27 +300,31 @@ def _run(args: argparse.Namespace) -> int:
     # ---- target-scoped metadata stages, once per target ---------------------
     map_path = root / TARGETS_ROOT / target / TARGET_SYMBOLS_NAME
     if _map_is_sorted(map_path):
-        emit_text(f"== symbols normalize {target} == skipped (map already sorted)")
+        stages.append({"stage": "normalize", "skipped": True})
+        report(f"== symbols normalize {target} == skipped (map already sorted)")
     else:
-        emit_text(f"== symbols normalize {target} ==")
+        report(f"== symbols normalize {target} ==")
         stage_rc, output = _run_module(
             "harness.commands.symbols",
             ["normalize", target, "--write"],
             "symbols-normalize",
         )
+        stages.append({"stage": "normalize", "exit_code": stage_rc, "output": output})
         if stage_rc:
-            emit_text(output.rstrip())
+            report(output.rstrip())
             rc = 1
-    emit_text(f"== symbols check {target} ==")
+    report(f"== symbols check {target} ==")
     stage_rc, output = _run_module(
         "harness.commands.symbols", ["check", target], "symbols"
     )
-    emit_text(output.rstrip())
+    stages.append({"stage": "symbols", "exit_code": stage_rc, "output": output})
+    report(output.rstrip())
     if stage_rc:
         rc = 1
-    emit_text(f"== splat {target} ==")
+    report(f"== splat {target} ==")
     stage_rc, output = _run_module("harness.commands.splat", [target], "splat")
-    emit_text(output.rstrip())
+    stages.append({"stage": "splat", "exit_code": stage_rc, "output": output})
+    report(output.rstrip())
     if stage_rc:
         rc = 1
 
@@ -325,16 +337,24 @@ def _run(args: argparse.Namespace) -> int:
         units.setdefault(member[2], []).append(member)
     reports = {}
     for selector, (function, _, source) in zip(selectors, current, strict=True):
-        emit_text(f"== asm-diff {selector} ==")
+        report(f"== asm-diff {selector} ==")
         if source not in reports:
             reports[source] = _measure_unit(units[source])
         native_rc, output, byte_status = reports[source][function.address]
-        emit_text(output.rstrip())
-        emit_text(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
+        outcomes.append(
+            {
+                "selector": function.value,
+                "exit_code": native_rc,
+                "bytes": byte_status,
+                "evidence": output,
+            }
+        )
+        report(output.rstrip())
+        report(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
         if native_rc:
             rc = 1
 
-    emit_text("== git diff --check (informational) ==")
+    report("== git diff --check (informational) ==")
     diff = subprocess.run(
         [
             "git",
@@ -350,6 +370,18 @@ def _run(args: argparse.Namespace) -> int:
         capture_output=True,
         text=True,
     )
+    if structured:
+        emit_json(
+            {
+                "schema": "harness.lift-gate/v1",
+                "target": target,
+                "stages": stages,
+                "members": outcomes,
+                "diff_check": diff.returncode,
+                "passed": rc == 0,
+            }
+        )
+        return rc
     if diff.returncode == 0:
         emit_text("diff-check: clean")
     else:
@@ -381,6 +413,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="use every affected function record from this saved naming check, including discovered callers",
     )
+    parser.add_argument("--json", action="store_true")
     parser.set_defaults(handler=_run)
     return parser
 

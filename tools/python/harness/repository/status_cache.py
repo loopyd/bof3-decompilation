@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -92,11 +93,13 @@ class StatusCacheRepository(SqliteRepository):
     def _initialize_schema(self) -> None:
         StatusCacheBase.metadata.create_all(self._engine)
         value = self._schema_value()
-        if value != STATUS_CACHE_SCHEMA:
-            self.execute("DROP TABLE IF EXISTS results")
-            self.execute("DROP TABLE IF EXISTS inspections")
-            self.write(delete(CacheMetadata))
-            StatusCacheBase.metadata.create_all(self._engine)
+        if value == STATUS_CACHE_SCHEMA:
+            self.commit()
+            return
+        self.execute("DROP TABLE IF EXISTS results")
+        self.execute("DROP TABLE IF EXISTS inspections")
+        self.write(delete(CacheMetadata))
+        StatusCacheBase.metadata.create_all(self._engine)
         validated_metadata = self.validated(
             CacheMetadata, {"key": "schema", "value": STATUS_CACHE_SCHEMA}
         )
@@ -223,24 +226,37 @@ class StatusCacheRepository(SqliteRepository):
         fingerprint: str,
         record: dict[str, Any],
     ) -> None:
+        self.put_many(target, [(source, address, fingerprint, record)])
+
+    def put_many(
+        self,
+        target: str,
+        entries: Iterable[tuple[str, int, str, dict[str, Any]]],
+    ) -> None:
         if self.read_only:
             raise ValueError("cannot write a read-only status cache")
-        expected = _validate_identity(target, source, address)
-        if not isinstance(record, dict) or any(
-            record.get(name) != value for name, value in expected.items()
-        ):
-            raise ValueError("status cache record differs from function identity")
-        validated = self.validated(
-            CacheResult,
-            {
-                "target": target,
-                "source": source,
-                "address": address,
-                "fingerprint": fingerprint,
-                "record": json.dumps(record, sort_keys=True),
-            },
-        )
-        statement = sqlite_insert(CacheResult).values(**validated)
+        rows = []
+        for source, address, fingerprint, record in entries:
+            expected = _validate_identity(target, source, address)
+            if not isinstance(record, dict) or any(
+                record.get(name) != value for name, value in expected.items()
+            ):
+                raise ValueError("status cache record differs from function identity")
+            rows.append(
+                self.validated(
+                    CacheResult,
+                    {
+                        "target": target,
+                        "source": source,
+                        "address": address,
+                        "fingerprint": fingerprint,
+                        "record": json.dumps(record, sort_keys=True),
+                    },
+                )
+            )
+        if not rows:
+            return
+        statement = sqlite_insert(CacheResult)
         with self.transaction():
             self.write(
                 statement.on_conflict_do_update(
@@ -249,7 +265,10 @@ class StatusCacheRepository(SqliteRepository):
                         "fingerprint": statement.excluded.fingerprint,
                         "record": statement.excluded.record,
                     },
-                )
+                    where=(CacheResult.fingerprint != statement.excluded.fingerprint)
+                    | (CacheResult.record != statement.excluded.record),
+                ),
+                rows,
             )
 
     def close(self) -> None:

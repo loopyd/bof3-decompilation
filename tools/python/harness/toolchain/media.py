@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import stat
 import subprocess
 import tomllib
 
@@ -28,7 +29,12 @@ def _read_dependencies(product: Path) -> set[Path]:
     target, _, sources = depfile.read_text(encoding="utf-8").partition(": ")
     if target.replace("\\ ", " ") != str(product) or not sources.strip():
         raise ValueError(f"inconsistent dependency file {depfile.name}")
-    return {Path(os.path.normpath(name)) for name in shlex.split(sources)}
+    names = (
+        shlex.split(sources)
+        if any(char in sources for char in "\\\"'")
+        else sources.split()
+    )
+    return {Path(os.path.normpath(name)) for name in names}
 
 
 def _require_current(
@@ -43,13 +49,15 @@ def _require_current(
         if not path.is_file() or path.stat().st_mtime_ns > checked:
             raise ValueError(f"changed or missing {path}")
     for path in compiled:
-        if (
-            not path.is_absolute()
-            or not path.exists()
-            or path.stat().st_mtime_ns > built
-        ):
+        if not path.is_absolute():
             raise ValueError(f"changed or missing {path}")
-        if path.is_dir():
+        try:
+            observed = path.stat()
+        except (FileNotFoundError, NotADirectoryError) as error:
+            raise ValueError(f"changed or missing {path}") from error
+        if observed.st_mtime_ns > built:
+            raise ValueError(f"changed or missing {path}")
+        if stat.S_ISDIR(observed.st_mode):
             if path.name not in {"audio", "kernel"} or path.parent.name != "driver":
                 raise ValueError(f"unexpected dependency directory {path}")
             for source in path.iterdir():

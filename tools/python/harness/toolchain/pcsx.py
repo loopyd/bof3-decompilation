@@ -284,7 +284,7 @@ class PcsxReduxToolchain(ExecutableToolchain):
                     )
         raise ValueError("Recursive source initialization exceeds depth/count bound")
 
-    def verify(self) -> str:
+    def verified_identity(self) -> dict:
         SdlToolchain(self.layout).verify()
         identity = self.runtime_identity()
         receipt = json.loads(
@@ -295,7 +295,19 @@ class PcsxReduxToolchain(ExecutableToolchain):
             or receipt.get("identity") != identity
         ):
             raise ValueError("PCSX-Redux build receipt is missing or stale; run setup")
-        if receipt.get("dependencies") != self.prerequisites():
+        recorded = receipt.get("dependencies")
+        current = self.prerequisites()
+        if (
+            not isinstance(recorded, dict)
+            or recorded.get("packages") != current["packages"]
+            or not isinstance(recorded.get("tools"), dict)
+            or recorded["tools"].keys() != current["tools"].keys()
+            or any(
+                not isinstance(path, str) or not path
+                for path in recorded["tools"].values()
+            )
+            or recorded["tools"]["ldd"] != current["tools"]["ldd"]
+        ):
             raise ValueError("PCSX-Redux build dependencies changed; run setup")
         linked = subprocess.run(
             ["ldd", str(self.executable)],
@@ -312,6 +324,10 @@ class PcsxReduxToolchain(ExecutableToolchain):
             raise ValueError(
                 "PCSX-Redux linkage is missing the approved SDL3 or another library"
             )
+        return identity
+
+    def verify(self) -> str:
+        identity = self.verified_identity()
         return f"{identity['revision']}; built executable, dependencies, SDL3 and linkage verified"
 
 
@@ -499,12 +515,16 @@ def _inspect_sources(
             raise ValueError(
                 f"Fork source index differs from committed tree: {relative}"
             )
+        parents = {}
         for name, (file_type, oid) in sorted(committed.items()):
-            path = directory / name
-            if not name or Path(name).is_absolute() or ".." in Path(name).parts:
+            if not name or name.startswith("/") or ".." in name.split("/"):
                 raise ValueError("Invalid committed source path")
-            if path.parent.resolve() != path.parent.absolute():
-                raise ValueError("Committed source parent traverses a symlink")
+            path = directory / name
+            parent = path.parent
+            if parent not in parents:
+                if parent.resolve() != parent.absolute():
+                    raise ValueError("Committed source parent traverses a symlink")
+                parents[parent] = parent.lstat()
             if file_type == "160000":
                 pending.append((f"{relative}/{name}", oid, relative, name))
                 rows.append({"path": name, "file_type": file_type, "oid": oid})
@@ -520,7 +540,8 @@ def _inspect_sources(
                 data = path.read_bytes()
             else:
                 raise ValueError("Unsupported committed source type")
-            if _blob(data) != oid and file_type == "120000":
+            matches = _blob(data) == oid
+            if not matches and file_type == "120000":
                 raise ValueError(f"Fork tracked source differs: {relative}/{name}")
             rows.append(
                 {
@@ -531,8 +552,13 @@ def _inspect_sources(
                     "sha256": hashlib.sha256(data).hexdigest(),
                 }
             )
-            if _blob(data) != oid:
+            if not matches:
                 mismatches.append((name, oid, data, rows[-1]))
+        for parent, observed_parent in parents.items():
+            if parent.resolve() != parent.absolute() or not os.path.samestat(
+                observed_parent, parent.lstat()
+            ):
+                raise ValueError("Committed source parent changed during inspection")
         _checkout_representations(directory, mismatches)
         forest = hashlib.sha256(
             json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()

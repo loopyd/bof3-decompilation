@@ -39,3 +39,4 @@ class Domain(HarnessRecord):
     actions: Mapping[str, Action]
     passthrough: Action | None = None
     task_delegation: str = ""
+    workflow: str = ""

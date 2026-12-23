@@ -7,7 +7,7 @@ from dataclasses import asdict
 from typing import Any
 
 from harness.analysis.index import connect, connect_status
-from harness.analysis.mission import mission_brief
+from harness.analysis.mission import mission_brief, mission_briefs
 from harness.analysis.priority import RANK_FIELDS, priority_rows
 from harness.analysis.rev_queries import (
     analyzer_candidates_payload,
@@ -34,7 +34,7 @@ from harness.domain.ids import (
 )
 from harness.domain.manifests import load_target_manifests
 from harness.familiars.calls import call_graph
-from harness.familiars.symbols import symbol_tree
+from harness.familiars.symbols import symbol_batch, symbol_tree
 from harness.common.logging import emit_json, emit_text
 from harness.macros.cli import add_query_commands as add_macro_queries
 from harness.common.output import add_detail_argument, resolve_detail
@@ -64,6 +64,33 @@ def _print(
 
 
 def run_query(args: argparse.Namespace) -> int:
+    if args.command == "byte-windows":
+        from harness.analysis.windows import byte_windows
+
+        if args.allow_stale:
+            raise ValueError("byte-windows requires live evidence")
+        emit_json(
+            byte_windows(
+                resolved_root(args),
+                args.selectors,
+                width=args.width,
+                signed=args.signed,
+                byte_order=args.byte_order,
+                stride=args.stride,
+                count=args.count,
+                limit=args.limit,
+                cursor=args.cursor,
+            )
+        )
+        return 0
+    if args.command == "symbol-batch":
+        if args.allow_stale:
+            raise ValueError("symbol-batch requires live evidence")
+        result = symbol_batch(
+            resolved_root(args), args.selectors, limit=args.limit, offset=args.offset
+        )
+        emit_json(result)
+        return 2 if any("error" in row for row in result["members"]) else 0
     if args.command == "status":
         connection = connect_status(resolved_root(args))
         try:
@@ -253,6 +280,10 @@ def _print_mission(brief: dict[str, Any]) -> None:
 
 def run_mission(args: argparse.Namespace) -> int:
     """Compose and print one function's mission brief."""
+    if args.command == "mission-batch":
+        members = mission_briefs(resolved_root(args), args.selectors)
+        emit_json({"schema": "bof3.mission-batch/v1", "members": members})
+        return 2 if any("error" in row for row in members) else 0
     brief = mission_brief(resolved_root(args), args.function)
     if args.json:
         emit_json(brief, indent=2)
@@ -286,6 +317,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="describe target-qualified payload, Splat, symbol, and references",
     )
     describe.add_argument("function", metavar=FUNCTION_ID_FORMAT, help=FUNCTION_ID_HELP)
+    windows = sub.add_parser("byte-windows", help="read typed original target bytes")
+    windows.add_argument("selectors", nargs="+")
+    windows.add_argument("--width", type=int, choices=(1, 2, 4), default=1)
+    windows.add_argument("--signed", action="store_true")
+    windows.add_argument("--byte-order", choices=("little", "big"), default="little")
+    windows.add_argument("--stride", type=int)
+    windows.add_argument("--count", type=int, default=1)
+    windows.add_argument("--cursor")
+    batch = sub.add_parser(
+        "symbol-batch", help="group live map, ownership and consumer evidence"
+    )
+    batch.add_argument("selectors", nargs="+")
+    batch.add_argument("--offset", type=nonnegative, default=0)
     symbols = sub.add_parser("symbols", help="find canonical target-local symbols")
     symbols.add_argument("pattern", nargs="?")
     xrefs = sub.add_parser(
@@ -348,6 +392,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("status", help="show index coverage")
     for command in sub.choices.values():
         command.set_defaults(handler=run_query)
+    missions = sub.add_parser(
+        "mission-batch", help="compose up to 64 same-target mission briefs"
+    )
+    missions.add_argument("selectors", nargs="+")
+    missions.set_defaults(handler=run_mission)
     mission = sub.add_parser("mission", help="compose a single-function lifting brief")
     mission.add_argument("function", metavar=FUNCTION_ID_FORMAT, help=FUNCTION_ID_HELP)
     mission.add_argument("--json", action="store_true", default=argparse.SUPPRESS)

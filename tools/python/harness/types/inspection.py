@@ -9,7 +9,6 @@ from pathlib import Path
 
 from harness.analysis.index import connect
 from harness.common.lexicon import c_identifiers
-from harness.decomp import metadata
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.inspection import InspectionScope, ListingScope
 from harness.domain.manifests import load_target_manifests
@@ -114,13 +113,15 @@ def list_report(
     root: Path, target: str, *, kind: str = "declarations", limit: int | None = None
 ) -> dict:
     root = root.resolve()
-    target = _target(root, target)
+    target = normalize_target_id(target).value
     if kind not in KINDS or limit is not None and limit < 1:
         raise ValueError("listing requires a supported kind and a positive limit")
     scope = ListingScope(operation="types", target=target, kind=kind, limit=limit)
     rows, findings = [], []
     try:
         with closing(connect(root)) as connection:
+            if not connection.known_target(target):
+                raise ValueError(f"unknown target: {target}")
             inspection = TypeInspection(connection, target)
             declarations = (
                 inspection.declarations() if kind in {"declarations", "all"} else []
@@ -212,6 +213,8 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
         findings.append(
             {"status": "unavailable", "code": "type_inputs", "message": str(error)}
         )
+    from harness.decomp import metadata
+
     result = metadata.report(
         root, target, check=True, selectors=tuple(sorted(consumers)) if selected else ()
     )

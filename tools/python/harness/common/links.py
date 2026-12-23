@@ -33,8 +33,8 @@ class SymlinkSnapshot(HarnessRecord):
     ctime_ns: int
 
 
-def _snapshot(content: bytes, metadata: os.stat_result) -> SymlinkSnapshot:
-    return SymlinkSnapshot(
+def _identity(content: bytes, metadata: os.stat_result) -> tuple:
+    return (
         content,
         stat.S_IFMT(metadata.st_mode),
         metadata.st_dev,
@@ -48,10 +48,12 @@ def _snapshot(content: bytes, metadata: os.stat_result) -> SymlinkSnapshot:
 
 
 @contextmanager
-def _observe_symlink(root: Path, name: str, *, missing_ok: bool = False):
+def _observe_symlink(
+    root: Path, name: str, *, missing_ok: bool = False, held_root: int | None = None
+):
     """Retain the verified parent chain until the observed leaf is rechecked."""
     try:
-        descriptors, leaf = open_parent_chain(root, name)
+        descriptors, leaf = open_parent_chain(root, name, held_root=held_root)
     except FileNotFoundError:
         if not missing_ok:
             raise
@@ -70,14 +72,14 @@ def _observe_symlink(root: Path, name: str, *, missing_ok: bool = False):
         linked = stat.S_ISLNK(before.st_mode)
         content = os.readlink(os.fsencode(leaf), dir_fd=parent) if linked else b""
         after = os.stat(leaf, dir_fd=parent, follow_symlinks=False)
-        snapshot = _snapshot(content, before)
-        if snapshot != _snapshot(content, after) or before.st_size != after.st_size:
+        identity = _identity(content, before)
+        if identity != _identity(content, after) or before.st_size != after.st_size:
             raise ValueError(f"workspace symlink changed while reading: {name}")
         verify_parent_chain(root, name, descriptors)
-        yield snapshot if linked else None, parent, leaf, before
+        yield SymlinkSnapshot(*identity) if linked else None, parent, leaf, before
         after = os.stat(leaf, dir_fd=parent, follow_symlinks=False)
         current = os.readlink(os.fsencode(leaf), dir_fd=parent) if linked else b""
-        if snapshot != _snapshot(current, after) or before.st_size != after.st_size:
+        if identity != _identity(current, after) or before.st_size != after.st_size:
             raise ValueError(f"workspace symlink changed while reading: {name}")
         verify_parent_chain(root, name, descriptors)
     finally:
@@ -130,7 +132,12 @@ def _resolve_target(root: Path, name: str, content: bytes, stack: ExitStack) -> 
 
 
 def read_linked_state(
-    root: Path, name: str, *, missing_ok: bool = False, allow_links: bool = True
+    root: Path,
+    name: str,
+    *,
+    missing_ok: bool = False,
+    allow_links: bool = True,
+    held_root: int | None = None,
 ) -> tuple[bytes, os.stat_result, Path] | None:
     """Capture bytes, metadata and canonical identity through held descriptors."""
 
@@ -141,7 +148,9 @@ def read_linked_state(
             if current in aliases:
                 raise ValueError(f"input link cycle: {name}")
             snapshot, parent, leaf, metadata = stack.enter_context(
-                _observe_symlink(root, current, missing_ok=missing_ok)
+                _observe_symlink(
+                    root, current, missing_ok=missing_ok, held_root=held_root
+                )
             )
             if parent is None:
                 return None

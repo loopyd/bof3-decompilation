@@ -125,13 +125,22 @@ class IncludeResolution:
 
     def __init__(self) -> None:
         self._paths: dict[Path, Path] = {}
+        self._regular: dict[Path, bool] = {}
 
     def resolve(self, path: Path) -> Path:
         if path not in self._paths:
             self._paths[path] = path.resolve()
         return self._paths[path]
 
+    def is_file(self, path: Path) -> bool:
+        if path not in self._regular:
+            self._regular[path] = path.is_file()
+        return self._regular[path]
+
     def verify(self) -> None:
+        for path, present in self._regular.items():
+            if path.is_file() != present:
+                raise ValueError(f"include candidate changed during capture: {path}")
         for path, resolved in self._paths.items():
             if path.resolve() != resolved:
                 raise ValueError(f"include search path changed during capture: {path}")
@@ -164,6 +173,7 @@ def local_include_files(
     # whole-tree validation.
     base = root.as_posix().rstrip("/") + "/"
     resolve = (resolution or IncludeResolution()).resolve
+    is_file = resolution.is_file if resolution is not None else Path.is_file
 
     found: list[Path] = []
     pending = list(seeds)
@@ -199,7 +209,7 @@ def local_include_files(
                 (
                     candidate
                     for candidate in (resolve(path) for path in candidates)
-                    if candidate in replacements or candidate.is_file()
+                    if candidate in replacements or is_file(candidate)
                 ),
                 None,
             )

@@ -12,6 +12,7 @@ from harness.common.inputs import file_state
 from harness.common.digests import digest
 from harness.common.git import git_index_backup
 from harness.common.io import repo_layout
+from harness.common.process import run_bounded
 from harness.repository.paths import REVERSE_INDEX_RELATIVE
 from harness.toolchain.splat import SplatToolchain
 from harness.decomp.scope import verify_policy
@@ -104,6 +105,28 @@ ENVIRONMENT_METADATA = frozenset(
 )
 
 
+def _cmake_executable(root: Path, launcher: Path) -> Path:
+    result = run_bounded(
+        root,
+        [str(launcher), "-P", "/dev/stdin"],
+        input_data=b'message("${CMAKE_COMMAND}")\n',
+        output_limit=8192,
+    )
+    lines = result["stderr"].splitlines()
+    if result["failure"] or result["exit_code"] or len(lines) != 1:
+        raise ValueError(
+            "cannot identify the CMake executable selected by the launcher"
+        )
+    selected = Path(lines[0])
+    if (
+        not selected.is_absolute()
+        or not selected.is_file()
+        or not os.access(selected, os.X_OK)
+    ):
+        raise ValueError("CMake launcher did not select an executable")
+    return selected.resolve(strict=True)
+
+
 def _capture_inputs(root: Path, target: str, paths: list[str]) -> dict:
     if any(name in os.environ for name in OVERRIDES):
         raise ValueError("execution context does not support toolchain overrides")
@@ -112,7 +135,11 @@ def _capture_inputs(root: Path, target: str, paths: list[str]) -> dict:
         resolved = shutil.which(name)
         if resolved is None:
             raise ValueError(f"execution context requires installed {name}")
-        path = Path(resolved).resolve(strict=True)
+        launcher = Path(resolved).absolute()
+        path = launcher.resolve(strict=True)
+        if name == "cmake" and path.name != name:
+            tools["cmake_launcher"] = {"path": str(launcher), "state": file_state(path)}
+            path = _cmake_executable(root, launcher)
         tools[name] = {"path": str(path), "state": file_state(path)}
     splat = SplatToolchain(repo_layout(root))
     launcher = splat.executable

@@ -19,10 +19,14 @@ from harness.common.process import ProcessCleanupError
 from harness.domain.functions import FunctionRecord, parse_function_records
 from harness.domain.tags import count_function_metadata
 from harness.domain.policy import validate_matching_source
-from harness.domain.symbols import load_map, map_path
+from harness.domain.symbols import load_map, load_target_bindings, map_path
 
 from ..build.compilation import compile_sources
-from ..domain.manifests import TargetManifest, load_target_manifests
+from ..domain.manifests import (
+    TargetManifest,
+    load_manifest_generation,
+    load_target_manifests,
+)
 from ..domain.claims import manifest_source_paths
 from ..domain.layout import ReviewedSplatLayout, parse_splat_layout
 from ..domain.sources import (
@@ -229,6 +233,7 @@ def _build_preflight(
             layout = None
             expected = {}
         claimed: dict[int, Path] = {}
+        ordinary: list[_WorkItem] = []
         for source in sorted(
             path
             for path in manifest_source_paths(root, manifest)
@@ -369,17 +374,17 @@ def _build_preflight(
             if cache is not None and target_key is None:
                 target_key = target_fingerprint(root, manifest)
             key = cache.fingerprint(source, target_key) if cache is not None else ""
-            record = (
-                cache.get(target, source_name, address, key)
-                if cache is not None and key
-                else None
-            )
-            if record is not None:
+            ordinary.append((target, source, address, source_name, key, manifest))
+
+        members = {(item[3], item[2]) for item in ordinary if item[4]}
+        receipts = cache.observations(target, members) if cache and members else {}
+        for item in ordinary:
+            _, _, address, source_name, key, _ = item
+            stored, record = receipts.get((source_name, address), (None, None))
+            if key and key == stored and record is not None:
                 ready.append(record)
-                continue
-            worklist.setdefault(target, []).append(
-                (target, source, address, source_name, key, manifest)
-            )
+            else:
+                worklist.setdefault(target, []).append(item)
 
     return ready, worklist
 
@@ -413,7 +418,8 @@ def _run_grouped_misses(
     for source, unit in units.items():
         target, _, _, source_name, key, queued_manifest = unit[0]
         try:
-            manifests = load_target_manifests(root)
+            generation = load_manifest_generation(root)
+            manifests = generation.manifests
             current = manifests.get(target)
             if (
                 current != queued_manifest
@@ -439,7 +445,9 @@ def _run_grouped_misses(
                 for address in addresses
             ]
             if diff_runner is run_asm_diff_one:
-                results = compare_selected_members(requests, layout=repo_layout(root))
+                results = compare_selected_members(
+                    requests, layout=repo_layout(root), generation=generation
+                )
             else:
                 results = {
                     request.address: diff_runner(request) for request in requests
@@ -572,7 +580,12 @@ def _run_batch_misses(
         for item in items:
             _, source, address, _, _, _manifest = item
             try:
-                request = _request_for_source(root, source, address, current_manifest)
+                bindings = load_target_bindings(
+                    root, current_manifest, manifests=manifests
+                )
+                request = _request_for_source(
+                    root, source, address, current_manifest, bindings=bindings
+                )
                 resolved = _asm_diff_resolve(repo, request, manifests=manifests)
                 obj = resolved["object_path"]
                 if source not in produced or not obj.is_file():
@@ -631,9 +644,10 @@ def _run_batch_misses(
                 if cache.fingerprint(item[1], current_key) == item[4]
             ]
             cache.validate()
-            for item, record in updates:
-                _, _, address, source_name, key, _ = item
-                cache.put(target, source_name, address, key, record)
+            cache.put_many(
+                target,
+                ((item[3], item[2], item[4], record) for item, record in updates),
+            )
             cache.validate()
 
     return records

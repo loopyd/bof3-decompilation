@@ -2,6 +2,8 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
+Unpack a classified source. Edit its PNG or APNG, preserve palette and layout, pack to fresh output, then reopen and verify. For JSON reports pass `--json` in `arguments` and `decode_json: true` alongside it.
+
 ## build
 
 build the texture component.
@@ -28,7 +30,7 @@ Fields:
 Request:
 
 ```json
-[{"textures categories":{"arguments":["--json"]}}]
+[{"textures categories":{"arguments":["--json"],"decode_json":true}}]
 ```
 
 ## ranges
@@ -43,7 +45,7 @@ Fields:
 Request:
 
 ```json
-[{"textures ranges":{"arguments":["--identity","--json"]}}]
+[{"textures ranges":{"arguments":["--identity","--json"],"decode_json":true}}]
 ```
 
 ## index
@@ -73,7 +75,7 @@ Fields:
 Request:
 
 ```json
-[{"textures query":{"arguments":["out/textures/index.json","--category","unclassified-graphics","--json"]}}]
+[{"textures query":{"arguments":["out/textures/index.json","--category","unclassified-graphics","--json"],"decode_json":true}}]
 ```
 
 ## unpack
@@ -88,7 +90,7 @@ Fields:
 Request:
 
 ```json
-[{"textures unpack":{"arguments":["out/extracted/BIN/BPLCHAR/BPLD012.EMI","--output","out/textures/sprite-bank"]}}]
+[{"textures unpack":{"arguments":["out/extracted/BIN/BPLCHAR/BPLD012.EMI","--output","out/textures/sprite-bank","--json"],"decode_json":true}}]
 ```
 
 ## pack
@@ -103,7 +105,7 @@ Fields:
 Request:
 
 ```json
-[{"textures pack":{"arguments":["out/textures/sprite-bank","--output","out/textures/packed","--json"]}}]
+[{"textures pack":{"arguments":["out/textures/sprite-bank","--output","out/textures/packed","--json"],"decode_json":true}}]
 ```
 
 ## frame
@@ -133,7 +135,7 @@ Fields:
 Request:
 
 ```json
-[{"textures verify":{"arguments":["out/extracted","--json"]}}]
+[{"textures verify":{"arguments":["out/extracted","--json"],"decode_json":true}}]
 ```
 
 ## coverage
@@ -148,7 +150,7 @@ Fields:
 Request:
 
 ```json
-[{"textures coverage":{"arguments":["out/extracted","--strict","--json"]}}]
+[{"textures coverage":{"arguments":["out/extracted","--strict","--json"],"decode_json":true}}]
 ```
 
 ## package

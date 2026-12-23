@@ -12,11 +12,6 @@ from harness.common.logging import emit_text
 
 from ..domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP
 from ..domain.manifests import load_target_manifests
-from harness.naming.debt import (
-    collect_naming_debt,
-    load_naming_baseline,
-    merge_naming_baseline,
-)
 from ..domain.symbols import (
     format_map,
     load_map,
@@ -88,6 +83,12 @@ def run_bindings(args: argparse.Namespace) -> int:
 
 
 def run_baseline(args: argparse.Namespace) -> int:
+    from harness.naming.debt import (
+        collect_naming_debt,
+        load_naming_baseline,
+        merge_naming_baseline,
+    )
+
     root = _root(args)
     manifests = load_target_manifests(root)
     debt = collect_naming_debt(root, manifests)

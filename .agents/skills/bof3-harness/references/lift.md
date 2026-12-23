@@ -9,15 +9,20 @@ compare one authored lift's assembly.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
+- `selectors` (list[str])
+- `passes` (flag)
+- `limit` (int, default=64)
+- `offset` (int, default=0)
 - `function` (str)
 - `json` (flag)
 - `image_evidence` (flag)
+- `context` (int)
 - `detail` (str, choices=minimal,normal,full)
 
 Request:
 
 ```json
-[{"lift asm-diff":{"function":"exe/logo@0x801CE758"}}]
+[{"lift asm-diff":{"selectors":["exe/logo@0x801CE758"]}}]
 ```
 
 ## asm-compare
@@ -27,13 +32,18 @@ print aligned original and current assembly.
 Owner: `harness.commands.lift` entry `main` kind `passthrough`.
 
 Fields:
+- `selectors` (list[str])
+- `passes` (flag)
+- `limit` (int, default=64)
+- `offset` (int, default=0)
+- `json` (flag)
 - `function` (str)
 - `context` (int)
 
 Request:
 
 ```json
-[{"lift asm-compare":{"function":"exe/logo@0x801CE758"}}]
+[{"lift asm-compare":{"selectors":["exe/logo@0x801CE758"]}}]
 ```
 
 ## byte-match
@@ -173,6 +183,9 @@ Owner: `harness.commands.decomp_status` entry `main` kind `label`.
 Fields:
 - `json` (flag)
 - `detail` (str, choices=minimal,normal,full)
+- `state` (str, choices=exact,partial,invalid)
+- `limit` (int)
+- `cursor` (str)
 - `no_cache` (flag)
 - `coverage_only` (flag)
 - `out` (Path)
@@ -209,6 +222,7 @@ Fields:
 - `selectors` (list[str])
 - `target_id` (str)
 - `naming_check` (Path)
+- `json` (flag)
 
 Request:
 

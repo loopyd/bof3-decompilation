@@ -15,6 +15,8 @@ if __name__ != "__main__":
     from pathlib import Path
     from typing import IO, Any
 
+    from harness.common import profiling
+
 from harness.common.children import adopt_children, open_child_exit, reap_children
 
 
@@ -94,6 +96,10 @@ class OwnedProcess:
         self._owner_fd = owner_fd
         self._completion_fd = completion_fd
         self._cleanup_confirmed = False
+        self._work = profiling.active
+        if self._work:
+            self._work.add("child_launches")
+            self._started_ns = time.perf_counter_ns()
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._process, name)
@@ -119,6 +125,8 @@ class OwnedProcess:
                 self._cleanup_confirmed = False
             finally:
                 os.close(descriptor)
+                if self._work:
+                    self._work.elapsed("child_ns", self._started_ns)
         if not self._cleanup_confirmed:
             raise ProcessCleanupError(
                 "process supervisor exited without confirmed descendant cleanup"
@@ -155,7 +163,11 @@ class OwnedProcess:
                 self._complete_exit()
 
     def wait(self, *args: Any, **kwargs: Any) -> int:
+        if self._work:
+            started = time.perf_counter_ns()
         result = self._process.wait(*args, **kwargs)
+        if self._work:
+            self._work.elapsed("child_wait_ns", started)
         self._complete_exit()
         return result
 
@@ -653,10 +665,16 @@ def exec_tool(
     Python process so their ActionOutput envelope remains valid, while
     interactive CLI output keeps the child's bytes and exit status.
     """
+    work = profiling.active
+    if work:
+        started = time.perf_counter_ns()
     try:
         result = subprocess.run(
             [executable, *argv], capture_output=True, check=False, env=env
         )
+        if work:
+            work.add("child_launches")
+            work.elapsed("child_ns", started)
     except OSError as error:
         from harness.common.logging import emit_error
 

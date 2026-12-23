@@ -35,12 +35,11 @@ def types_payload(
             repository, row["id"], identities=representations
         )
         row["representation_id"] = representation
-        row["byte_size"] = repository.declaration_byte_size(representation)
         field_owner = resolve_field_declaration(
             repository, row["id"], identities=representations
         )
         field_owners[row["id"]] = field_owner
-        row["field_count"] = repository.field_count(field_owner)
+    repository.declaration_evidence(rows, field_owners, full=detail == "full")
     if detail != "full":
         keys = (
             "id",
@@ -66,15 +65,6 @@ def types_payload(
             }
             for row in rows
         ]
-    for row in rows:
-        row["fields"] = repository.declaration_fields(field_owners[row["id"]])
-        row["constraints"] = repository.declaration_constraints(
-            row["target_id"], row["id"], representations[row["id"]]
-        )
-        row["conflicts"] = repository.declaration_conflicts(
-            row["target_id"], row["id"], representations[row["id"]]
-        )
-        row["occurrences"] = repository.declaration_occurrences(row["id"])
     return rows
 
 

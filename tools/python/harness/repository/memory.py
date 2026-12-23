@@ -9,12 +9,14 @@ from collections import OrderedDict
 from collections.abc import Callable, Hashable, Iterable
 from typing import Any, Generic, TypeVar
 
+from harness.common import profiling
 from harness.common.models import HarnessRecord, dataclass
 
 K = TypeVar("K", bound=Hashable)
 V = TypeVar("V")
 
 _MISSING = object()
+_LOAD_WAIT_SECONDS = 30.0
 
 
 @dataclass(frozen=True)
@@ -106,13 +108,19 @@ class InMemoryCache(Generic[K, V]):
                 if entry is not None:
                     self._drop(key)
                 self._misses += 1
+                if profiling.active:
+                    profiling.active.add("cache_misses")
                 return False, None
             if fingerprint is not _MISSING and entry.fingerprint != fingerprint:
                 self._drop(key)
                 self._misses += 1
+                if profiling.active:
+                    profiling.active.add("cache_misses")
                 return False, None
             self._entries.move_to_end(key)
             self._hits += 1
+            if profiling.active:
+                profiling.active.add("cache_hits")
             return True, entry.value
 
     def get(self, key: K, default: Any = None, *, fingerprint: Any = _MISSING) -> Any:
@@ -136,6 +144,8 @@ class InMemoryCache(Generic[K, V]):
         while len(self._entries) > self.maxsize:
             self._entries.popitem(last=False)
             self._evictions += 1
+            if profiling.active:
+                profiling.active.add("cache_evictions")
 
     def get_or_load(
         self,
@@ -146,10 +156,21 @@ class InMemoryCache(Generic[K, V]):
     ) -> V:
         """Return a validated cached value or load and store it exactly once."""
         with self._condition:
+            deadline = None
             while key in self._inflight:
                 if self._inflight[key] == threading.get_ident():
                     raise RuntimeError(f"recursive load in {self.name}")
-                self._condition.wait()
+                work = profiling.active
+                if work:
+                    started = time.perf_counter_ns()
+                if deadline is None:
+                    deadline = time.monotonic() + _LOAD_WAIT_SECONDS
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError(f"timed out waiting for load in {self.name}")
+                self._condition.wait(remaining)
+                if work:
+                    work.elapsed("cache_wait_ns", started)
             hit, value = self.lookup(key, fingerprint=fingerprint)
             if hit:
                 return value

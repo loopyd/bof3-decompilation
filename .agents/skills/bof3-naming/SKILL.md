@@ -24,6 +24,6 @@ Investigate and apply evidence-backed BOF3 symbol, file, argument, and local nam
 | Target contract and edit boundaries | [Target contract](../bof3-re/references/target-contract.md) |
 | Failed edits and rollback | [Editing recovery](../bof3-re/references/editing-recovery.md) |
 
-For a lane, run [naming-lane.py](scripts/naming-lane.py) once with every selector to batch the debt roster and selected check summary (`--no-check` when reusing a supplied packet PRE). Use one `naming check TARGET SELECTOR...` call for combined verification and reserve `naming batch` for authorized batch plans. Do not parse naming receipts with ad hoc Python loops.
+For a lane, run [naming-lane.py](scripts/naming-lane.py) once with every selector to batch the debt roster and selected check summary (`--no-check` when reusing a supplied packet PRE). Use one `naming check TARGET SELECTOR...` call for combined verification and reserve `naming batch` for authorized batch plans. For map owners, aliases and consumers, use `naming list` with same-target `selectors` and `decode_json: true`. Follow each `next_offset`; lexical references remain leads. Do not parse receipts in Python loops.
 
 Inspect current naming facts and existing evidence before editing. Apply only authorized evidence-backed names; preserve ABI, storage, and address identity, and recheck affected source, headers, maps, Splat, and manifests.

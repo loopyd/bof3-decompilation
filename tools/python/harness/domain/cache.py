@@ -12,9 +12,9 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
-from harness.common.directory import open_parent_fd
+from harness.common.directory import close_descriptors, open_parent_chain, root_fd
 from harness.common.inputs import InputBoundaryError, read_resolved_input, relative
-from harness.common.links import read_linked_input
+from harness.common.links import read_linked_state
 from harness.common.paths import TARGETS_ROOT, is_path_within
 
 TargetManifest = Any
@@ -58,6 +58,14 @@ def collect_manifest_paths(root: Path) -> list[str]:
 
 def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
     """Return the manifests and all directories visited, including empty branches."""
+    held_root = root_fd(root)
+    try:
+        return _manifest_inventory(root, held_root)
+    finally:
+        os.close(held_root)
+
+
+def _manifest_inventory(root: Path, held_root: int) -> tuple[list[str], list[str]]:
     paths, directories = [], []
     pending = [TARGETS_ROOT]
     seen = set()
@@ -65,15 +73,15 @@ def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
     while pending:
         name = pending.pop()
         try:
-            parent, leaf = open_parent_fd(root, name)
+            chain, leaf = open_parent_chain(root, name, held_root=held_root)
             try:
                 descriptor = os.open(
                     leaf,
                     os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                    dir_fd=parent,
+                    dir_fd=chain[-1],
                 )
             finally:
-                os.close(parent)
+                close_descriptors(chain)
         except FileNotFoundError:
             if name == TARGETS_ROOT:
                 return [], []
@@ -91,8 +99,8 @@ def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
                     if entries_seen > 65536:
                         raise ValueError("manifest tree entry count exceeds its bound")
                     relative = f"{name}/{entry.name}"
-                    status = entry.stat(follow_symlinks=False)
                     if entry.name.endswith(".toml"):
+                        status = entry.stat(follow_symlinks=False)
                         if not (
                             stat.S_ISREG(status.st_mode) or stat.S_ISLNK(status.st_mode)
                         ):
@@ -100,7 +108,7 @@ def collect_manifest_inventory(root: Path) -> tuple[list[str], list[str]]:
                                 f"manifest is not a regular file: {relative}"
                             )
                         paths.append(relative)
-                    elif stat.S_ISDIR(status.st_mode):
+                    elif entry.is_dir(follow_symlinks=False):
                         pending.append(relative)
         finally:
             os.close(descriptor)
@@ -125,6 +133,14 @@ def read_manifest_inputs(
     root: Path, *, read_manifest: Callable[[str], bytes] | None = None
 ) -> tuple[ManifestFingerprint, dict[Path, bytes]]:
     """Read each manifest once and return its content-keyed generation."""
+    held_root = root_fd(root)
+    try:
+        return _manifest_inputs(root, read_manifest, held_root)
+    finally:
+        os.close(held_root)
+
+
+def _manifest_inputs(root, read_manifest, held_root):
     contents = {}
     digests = {}
     for name in collect_manifest_paths(root):
@@ -153,7 +169,7 @@ def read_manifest_inputs(
                 digests[path], contents[path] = entry
                 continue
         content = (
-            read_linked_input(root, name)
+            read_linked_state(root, name, held_root=held_root)[0]
             if read_manifest is None
             else read_manifest(name)
         )
@@ -230,13 +246,18 @@ def collect_claim_files(
             observation = parents.get(directory)
             if observation is None:
                 parent = directory.resolve(strict=False)
+                if not is_path_within(parent, root):
+                    raise InputBoundaryError(relative_path)
                 parents[directory] = (parent, _observe_claim_parent(parent))
             else:
                 parent = observation[0]
-            if not is_path_within(parent, root):
-                raise InputBoundaryError(relative_path)
             resolved = path if parent == directory else parent / path.name
-            if resolved.is_symlink():
+            try:
+                leaf = os.lstat(resolved)
+            except (FileNotFoundError, NotADirectoryError):
+                leaf = None
+            if leaf is not None and stat.S_ISLNK(leaf.st_mode):
+                leaf = None
                 resolved = resolved.resolve(strict=False)
                 aliases[path] = resolved
                 if not is_path_within(resolved, root):
@@ -247,7 +268,7 @@ def collect_claim_files(
                         destination,
                         _observe_claim_parent(destination),
                     )
-            state, content = read_resolved_input(resolved)
+            state, content = read_resolved_input(resolved, before=leaf)
         if content is not None and not isinstance(content, bytes):
             raise ValueError(
                 f"claim reader must return immutable bytes or None: {relative_path}"

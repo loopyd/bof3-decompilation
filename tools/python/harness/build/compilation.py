@@ -23,6 +23,7 @@ from harness.build.compiler import (
     select_configured_compiler,
 )
 from harness.common.process import ProcessCleanupError, run_bounded
+from harness.common.resources import compile_jobs
 from harness.domain.tags import require_single_function
 
 
@@ -138,7 +139,8 @@ def compile_object(
 def compile_sources(root: Path, sources: list[Path]) -> dict[Path, ProducedObject]:
     """Return only fresh successes; missing sources require individual diagnosis."""
     produced = {}
-    compile_objects_parallel(root, sources, jobs=1, produced=produced)
+    jobs = min(9, compile_jobs(len(sources)))
+    compile_objects_parallel(root, sources, jobs=jobs, produced=produced)
     return produced
 
 
@@ -189,7 +191,7 @@ def compile_objects_parallel(
         return source, failure, compiler_log(result) if logs is not None else ""
 
     failures = {}
-    with ThreadPoolExecutor(max_workers=min(jobs, len(unique))) as pool:
+    with ThreadPoolExecutor(max_workers=compile_jobs(len(unique), jobs)) as pool:
         for source, error, log in pool.map(build, unique):
             if logs is not None:
                 logs[source] = log

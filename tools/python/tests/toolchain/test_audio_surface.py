@@ -19,7 +19,7 @@ from harness.common.io import repo_layout
 from harness.toolchain import media
 
 ROOT = Path(__file__).resolve().parents[4]
-COMPONENTS = ("audio", "text", "textures")
+COMPONENTS = ("audio", "text", "textures", "objects")
 
 
 def write_input(path: Path, content: str = "input") -> Path:
@@ -55,16 +55,17 @@ def prepare(tmp_path, monkeypatch, component="audio"):
         write_input(source / f"crates/{tool}-cli/src/main.rs"),
         write_input(source.parent / "media_package.rs"),
     ]
-    if component == "text":
+    if component in {"text", "textures", "objects"}:
+        geometry = layout.media("textures").source / "crates/bof3-geometry"
+        write_input(geometry / "Cargo.toml")
+        shared.append(write_input(geometry / "src/lib.rs"))
+    if component in {"text", "objects"}:
         textures = layout.media("textures").source
         write_input(textures / "Cargo.toml")
         write_input(textures / "crates/bof3-textures/Cargo.toml")
-        shared.extend(
-            [
-                write_input(textures / "crates/bof3-textures/src/lib.rs"),
-                write_input(source / "data/payload-inventory.json"),
-            ]
-        )
+        shared.append(write_input(textures / "crates/bof3-textures/src/lib.rs"))
+        if component == "text":
+            shared.append(write_input(source / "data/payload-inventory.json"))
         cli_inputs.append(
             write_input(textures / "crates/bof3-textures-cli/src/source_package.rs")
         )
@@ -324,6 +325,12 @@ def test_focused_setup_and_read_only_doctor(tmp_path, monkeypatch, capsys, compo
         ("audio", "config/original-us-disc.json", "libbof3_audio.rlib"),
         ("audio", "media_package.rs", "bof3-audio"),
         ("text", "media_package.rs", "bof3-text"),
+        (
+            "objects",
+            "bof3-textures/crates/bof3-textures/src/lib.rs",
+            "libbof3_objects.rlib",
+        ),
+        ("objects", "bof3-textures/crates/bof3-geometry/Cargo.toml", "bof3-objects"),
         ("textures", "media_package.rs", "bof3-textures"),
         ("text", "bof3-text/data/payload-inventory.json", "libbof3_text.rlib"),
         (
@@ -339,6 +346,8 @@ def test_focused_setup_and_read_only_doctor(tmp_path, monkeypatch, capsys, compo
             "libbof3textures.a",
         ),
         ("textures", "emi-ex/src/lib.rs", "libbof3_textures.rlib"),
+        ("textures", "bof3-textures/crates/bof3-geometry/Cargo.toml", "bof3-textures"),
+        ("text", "bof3-textures/crates/bof3-geometry/src/lib.rs", "libbof3_text.rlib"),
     ],
 )
 def test_changed_dependency_requires_repair_before_reuse(

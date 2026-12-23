@@ -10,6 +10,7 @@ import tempfile
 from typing import Any, Iterable
 
 
+from ..common.digests import json_sha256
 from ..domain.manifests import TargetManifest, load_target_manifests
 from ..domain.ids import normalize_target_id
 from ..match.asm_diff import (
@@ -51,6 +52,7 @@ def collect_lifts(
     *,
     diff_runner: DiffRunner = run_asm_diff_one,
     cache: MatchStatusCache | None = None,
+    inventory: dict[str, TargetManifest] | None = None,
 ) -> list[dict[str, Any]]:
     """Compile and compare every lift in the supplied target manifests.
 
@@ -61,7 +63,7 @@ def collect_lifts(
     3. On batch failure, falls back to per-source build-and-compare.
     """
 
-    ready, worklist = _build_preflight(root, manifests, cache)
+    ready, worklist = _build_preflight(root, manifests, cache, all_manifests=inventory)
     batch_records = _run_batch_misses(root, worklist, diff_runner, cache)
     if cache is not None:
         cache.validate()
@@ -152,13 +154,16 @@ def build_report(
 ) -> dict[str, Any]:
     """Build a complete live status report; index coverage is supplementary."""
 
-    manifests = select_manifests(root, target_ids)
+    inventory = load_target_manifests(root)
+    manifests = _select_targets(inventory, target_ids)
     try:
         cache = MatchStatusCache(root) if use_cache else None
     except sqlite3.DatabaseError:
         cache = None
     try:
-        records = collect_lifts(root, manifests, diff_runner=diff_runner, cache=cache)
+        records = collect_lifts(
+            root, manifests, diff_runner=diff_runner, cache=cache, inventory=inventory
+        )
     finally:
         if cache is not None:
             cache.close()
@@ -250,6 +255,62 @@ def render_text(report: dict[str, Any], detail: str = "full") -> str:
                 f"bytes={function['original_size']}->{function['current_size']}({function['size_delta'] if function['size_delta'] is not None else 0:+d})"
             )
     return "\n".join(lines)
+
+
+def status_page(
+    report: dict[str, Any], state: str | None, limit: int, cursor: str | None
+) -> dict[str, Any]:
+    generation = json_sha256([state, report])
+    start = 0
+    if cursor is not None:
+        token, separator, position = cursor.partition(":")
+        if (
+            not separator
+            or token != generation
+            or not position.isascii()
+            or not position.isdecimal()
+        ):
+            raise ValueError("invalid or stale status cursor")
+        start = int(position)
+    rows = []
+    count = 0
+    for target in report["targets"]:
+        for row in target["functions"]:
+            if state is not None and row["status"] != state:
+                continue
+            if start <= count < start + limit:
+                rows.append(
+                    {
+                        key: row.get(key)
+                        for key in (
+                            "target",
+                            "address",
+                            "source",
+                            "function",
+                            "status",
+                            "match_percent",
+                            "reason",
+                        )
+                    }
+                )
+            count += 1
+    if cursor is not None and not 0 < start < count:
+        raise ValueError("status cursor outside result set")
+    end = start + len(rows)
+    totals = report["lifts"]
+    return {
+        "schema": "bof3.decomp-status-page/v1",
+        "lifts": totals,
+        "measured": totals["exact"] + totals["partial"],
+        "unmeasured": totals["total"] - totals["exact"] - totals["partial"],
+        "coverage_error": report["coverage_error"],
+        "target_count": len(report["targets"]),
+        "state": state,
+        "matching": count,
+        "rows": rows,
+        "truncated": end < count,
+        "next_cursor": f"{generation}:{end}" if end < count else None,
+    }
 
 
 def project_report(report: dict[str, Any], detail: str) -> dict[str, Any]:

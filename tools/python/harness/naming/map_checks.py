@@ -40,7 +40,6 @@ from harness.domain.tags import (
     RAW_SYMBOL_NAME_RE,
     parse_declaration_source_tag,
 )
-from .debt import collect_naming_debt, load_naming_baseline, naming_debt_regressions
 from harness.familiars.shape import same_shape
 from harness.familiars.siblings import source_parents
 
@@ -106,7 +105,6 @@ def ordinal_findings(root: Path, targets, manifests, *, proposed=None) -> list[s
         binary = root / manifest.binary
         if layout is None or not binary.is_file():
             continue
-        family = family_for(parents(target))
         own = {
             spelling(target, symbol): symbol.address
             for symbol in symbols_for(target)
@@ -130,7 +128,7 @@ def ordinal_findings(root: Path, targets, manifests, *, proposed=None) -> list[s
             except (OSError, ValueError):
                 continue
             licensed = False
-            for owner, other in family:
+            for owner, other in family_for(parents(target)):
                 if owner == target and other.address == address:
                     continue
                 if not spelling(owner, other).startswith(stem):
@@ -197,8 +195,6 @@ def symbol_findings(
     manifests: dict[str, TargetManifest] | None = None,
 ) -> list[str]:
     manifests = load_target_manifests(root) if manifests is None else manifests
-    from harness.match.members import resident_scalar
-    from harness.match.storage import capture_data_binding
 
     def read_input(path):
         return (root / path).read_bytes()
@@ -206,6 +202,7 @@ def symbol_findings(
     @cache
     def resident_digest(address, name):
         from harness.match.members import resident_image
+        from harness.match.storage import capture_data_binding
 
         supplier, _, _ = resident_image(root, address, read_input, manifests=manifests)
         if supplier.id.value not in manifests:
@@ -347,6 +344,7 @@ def symbol_findings(
             span = layout.find_boundary_at(symbol.address) if layout else None
             if span and span.kind == "textbin" and span.name == name:
                 from harness.match.members import retained_string_sites
+                from harness.match.storage import capture_data_binding
 
                 try:
                     storage = capture_data_binding(
@@ -386,6 +384,9 @@ def symbol_findings(
                 for text in declaration_texts
             ):
                 continue
+            from harness.match.members import resident_scalar
+            from harness.match.storage import capture_data_binding
+
             if manifest.kind == "emi" and resident_scalar(
                 manifest, symbol.address, read_input
             ):
@@ -412,6 +413,12 @@ def symbol_findings(
                 f"0x{symbol.address:08X} with no @source-tagged definition"
             )
     if selected_target is None or reviewed:
+        from .debt import (
+            collect_naming_debt,
+            load_naming_baseline,
+            naming_debt_regressions,
+        )
+
         selected_manifests = (
             manifests
             if selected_target is None

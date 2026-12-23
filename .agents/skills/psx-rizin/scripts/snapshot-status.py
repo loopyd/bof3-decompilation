@@ -59,10 +59,19 @@ def main() -> int:
         parser.error(f"unknown target: {args.target}")
     selected = [args.target] if args.target else sorted(known)
     requests = [
-        {"analysis rz-project": {"command": "status", "target": target, "json": True}}
+        {
+            "analysis rz-project": {
+                "command": "status",
+                "target": target,
+                "json": True,
+                "decode_json": True,
+            }
+        }
         for target in selected
     ]
-    requests.append({"analysis query": {"command": "status", "json": True}})
+    requests.append(
+        {"analysis query": {"command": "status", "json": True, "decode_json": True}}
+    )
     *snapshots, index = run_actions(root, requests)
     records = [
         target_record(root, target, known[target], snapshot)

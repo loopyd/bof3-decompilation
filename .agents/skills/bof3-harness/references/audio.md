@@ -2,6 +2,8 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
+Extract banks or music, edit the package, pack into a fresh directory and verify against the original. Keep archive and cue identities. For native JSON reports pass `--json` in `arguments` and `decode_json: true` alongside it.
+
 ## build
 
 build the audio workspace and optionally run an audio operation.
@@ -58,7 +60,7 @@ Fields:
 Request:
 
 ```json
-[{"audio doctor":{"arguments":["--json"]}}]
+[{"audio doctor":{"arguments":["--json"],"decode_json":true}}]
 ```
 
 ## index
@@ -73,7 +75,7 @@ Fields:
 Request:
 
 ```json
-[{"audio index":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"]}}]
+[{"audio index":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"],"decode_json":true}}]
 ```
 
 ## query
@@ -88,7 +90,7 @@ Fields:
 Request:
 
 ```json
-[{"audio query":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--cue","0","--json"]}}]
+[{"audio query":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--cue","0","--json"],"decode_json":true}}]
 ```
 
 ## map
@@ -103,7 +105,7 @@ Fields:
 Request:
 
 ```json
-[{"audio map":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"]}}]
+[{"audio map":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"],"decode_json":true}}]
 ```
 
 ## extract
@@ -118,7 +120,7 @@ Fields:
 Request:
 
 ```json
-[{"audio extract":{"arguments":["--mode","audio","--kind","bank","--archive","out/extracted/BIN/BGM/BGM000.EMI","--output","out/audio-banks","--json"]}}]
+[{"audio extract":{"arguments":["--mode","audio","--kind","bank","--archive","out/extracted/BIN/BGM/BGM000.EMI","--output","out/audio-banks","--json"],"decode_json":true}}]
 ```
 
 ## render
@@ -133,7 +135,7 @@ Fields:
 Request:
 
 ```json
-[{"audio render":{"arguments":["--mode","music","--engine","psx","--archive","out/extracted/BIN/BGM/BGM000.EMI","--sequence","0","--duration","1","--tail","1","--output","out/music-render","--json"]}}]
+[{"audio render":{"arguments":["--mode","music","--engine","psx","--archive","out/extracted/BIN/BGM/BGM000.EMI","--sequence","0","--duration","1","--tail","1","--output","out/music-render","--json"],"decode_json":true}}]
 ```
 
 ## pack
@@ -148,7 +150,7 @@ Fields:
 Request:
 
 ```json
-[{"audio pack":{"arguments":["--mode","audio","--input","out/audio-banks","--output","out/audio-packed","--json"]}}]
+[{"audio pack":{"arguments":["--mode","audio","--input","out/audio-banks","--output","out/audio-packed","--json"],"decode_json":true}}]
 ```
 
 ## compile
@@ -163,7 +165,7 @@ Fields:
 Request:
 
 ```json
-[{"audio compile":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--sequence","0","--executable","out/extracted/SLUS_004.22","--output","out/music-player","--json"]}}]
+[{"audio compile":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--sequence","0","--executable","out/extracted/SLUS_004.22","--output","out/music-player","--json"],"decode_json":true}}]
 ```
 
 ## verify
@@ -178,5 +180,5 @@ Fields:
 Request:
 
 ```json
-[{"audio verify":{"arguments":["--mode","audio","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"]}}]
+[{"audio verify":{"arguments":["--mode","audio","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"],"decode_json":true}}]
 ```

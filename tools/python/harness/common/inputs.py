@@ -35,16 +35,23 @@ class InputBoundaryError(ValueError):
 
 
 def _capture_metadata(status: os.stat_result) -> tuple[int, ...]:
-    return tuple(
-        stat.S_IFMT(status.st_mode) if field == "st_mode" else getattr(status, field)
-        for field in _INPUT_FIELDS
+    return (
+        status.st_dev,
+        status.st_ino,
+        stat.S_IFMT(status.st_mode),
+        status.st_nlink,
+        status.st_uid,
+        status.st_gid,
+        status.st_size,
+        status.st_mtime_ns,
+        status.st_ctime_ns,
     )
 
 
 @lru_cache(maxsize=8192)
-def _input_ancestors(path: Path) -> tuple[Path, ...]:
+def _ancestor_names(path: Path) -> tuple[str, ...]:
     """Cache lexical ancestry only; callers still observe every path component."""
-    return (path, *path.parents)
+    return tuple(map(os.fspath, (path, *path.parents)))
 
 
 _OBSERVED: InMemoryCache[Path, tuple[str, bytes]] = InMemoryCache(
@@ -53,7 +60,7 @@ _OBSERVED: InMemoryCache[Path, tuple[str, bytes]] = InMemoryCache(
 
 
 def _check_ancestors(path: Path) -> None:
-    for part in reversed(_input_ancestors(path.parent)):
+    for part in reversed(_ancestor_names(path.parent)):
         try:
             status = os.lstat(part)
         except (FileNotFoundError, NotADirectoryError):
@@ -92,12 +99,15 @@ def read_input(path: Path) -> tuple[dict | None, bytes | None]:
     return read_resolved_input(path)
 
 
-def read_resolved_input(path: Path) -> tuple[dict | None, bytes | None]:
-    """Read a leaf whose canonical parent is verified by the caller before and after a batch."""
-    try:
-        before = path.stat(follow_symlinks=False)
-    except (FileNotFoundError, NotADirectoryError):
-        before = None
+def read_resolved_input(
+    path: Path, *, before: os.stat_result | None = None
+) -> tuple[dict | None, bytes | None]:
+    """Read a leaf using the caller's immediate lstat and verified canonical parent."""
+    if before is None:
+        try:
+            before = path.stat(follow_symlinks=False)
+        except (FileNotFoundError, NotADirectoryError):
+            before = None
     if before is not None and stat.S_ISLNK(before.st_mode):
         raise ValueError(f"symlink input: {path}")
     if before is None:
@@ -119,12 +129,19 @@ def read_resolved_input(path: Path) -> tuple[dict | None, bytes | None]:
 
 def _read_stable_input(path: Path, metadata: tuple[int, ...]) -> tuple[str, bytes]:
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
-    with os.fdopen(os.open(path, flags), "rb") as stream:
-        if metadata != _capture_metadata(os.fstat(stream.fileno())):
+    descriptor = os.open(path, flags)
+    try:
+        opened = os.fstat(descriptor)
+        if metadata != _capture_metadata(opened):
             raise ValueError(f"moving input: {path}")
-        content = stream.read()
-        if metadata != _capture_metadata(os.fstat(stream.fileno())):
+        content = os.read(descriptor, min(opened.st_size + 1, 1 << 20))
+        if len(content) != opened.st_size:
+            with os.fdopen(descriptor, "rb", closefd=False) as stream:
+                content += stream.read()
+        if metadata != _capture_metadata(os.fstat(descriptor)):
             raise ValueError(f"moving input: {path}")
+    finally:
+        os.close(descriptor)
     _check_ancestors(path)
     if metadata != _capture_metadata(path.stat(follow_symlinks=False)):
         raise ValueError(f"moving input: {path}")
@@ -256,7 +273,7 @@ class InputBatch:
         if chain is None:
             chain = tuple(
                 (ancestor, ancestor.parent)
-                for ancestor in reversed(_input_ancestors(path))
+                for ancestor in reversed((path, *path.parents))
             )
             self._chains[path] = chain
         for ancestor, parent in chain:

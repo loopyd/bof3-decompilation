@@ -93,11 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
 def run_runtime(args: argparse.Namespace) -> int:
     toolchain = PcsxReduxToolchain(repo_layout(resolved_root(args)))
     if args.command == "status":
-        toolchain.verify()
-        report = {"schema": "psx.runtime-status/v1", **toolchain.runtime_identity()}
+        report = {"schema": "psx.runtime-status/v1", **toolchain.verified_identity()}
     elif args.command in {"missions", "catalog"}:
-        toolchain.verify()
-        report = toolchain.runtime_identity()["resources"]
+        report = toolchain.verified_identity()["resources"]
     else:
         report = run_session(
             toolchain,

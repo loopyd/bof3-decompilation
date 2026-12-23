@@ -24,6 +24,8 @@ Subcommands:
   - `target` (str, required)
   - `json` (flag)
   - `output` (Path)
+  - `selectors` (list[str])
+  - `offset` (int, default=0)
   - `kind` (str, choices=debt,symbols,identifiers,references,files,all, default='debt')
   - `limit` (int)
 - `check`:

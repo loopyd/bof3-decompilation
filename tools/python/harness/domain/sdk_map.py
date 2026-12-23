@@ -155,6 +155,11 @@ def project_addresses(
     )
 
 
+@lru_cache(maxsize=4096)
+def _projected_symbol(address: int, name: str) -> MapSymbol:
+    return MapSymbol(address, name)
+
+
 def project_symbols(
     symbols: list[SdkSymbol],
     *,
@@ -176,4 +181,4 @@ def project_symbols(
             chosen[symbol.name] = symbol.address
         elif symbol.target == resident and symbol.name not in chosen:
             chosen[symbol.name] = symbol.address
-    return [MapSymbol(address, name) for name, address in sorted(chosen.items())]
+    return [_projected_symbol(address, name) for name, address in sorted(chosen.items())]

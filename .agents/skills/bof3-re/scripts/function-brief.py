@@ -94,17 +94,88 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
     target, address = args.function
+    if not (root / "config" / "targets" / target / "target.toml").is_file():
+        parser.error(f"unknown target: {target}")
+    print(
+        json.dumps(
+            briefs(root, target, [address], args.prepare)[0], indent=2, sort_keys=True
+        )
+    )
+    return 0
+
+
+def briefs(root: Path, target: str, addresses: list[int], prepare: bool) -> list[dict]:
+    from harness.domain.manifests import load_target_manifests
+
+    manifest = load_target_manifests(root).get(target)
+    if manifest is None:
+        raise ValueError(f"unknown target: {target}")
+    reports = [_local(root, target, address, manifest) for address in addresses]
+    functions = [row["function"] for row in reports]
+    requests = [
+        {
+            "analysis rz-project": {
+                "command": "status",
+                "target": target,
+                "json": True,
+                "decode_json": True,
+            }
+        },
+        {
+            "analysis query": {
+                "command": "mission-batch",
+                "selectors": functions,
+                "decode_json": True,
+            }
+        },
+    ]
+    requests.extend(
+        {
+            "lift asm-diff": {
+                "function": row["function"],
+                "json": True,
+                "decode_json": True,
+            }
+        }
+        for row in reports
+        if row["source"]["exists"]
+    )
+    rizin, missions, *comparisons = run_actions(root, requests)
+    members = missions.get("json", {}).get("members")
+    pending = iter(comparisons)
+    for index, report in enumerate(reports):
+        report["rizin"] = rizin
+        request = missions["command"]
+        if members is None:
+            report["mission"] = missions
+        elif "error" in members[index]:
+            report["mission"] = {
+                "command": request,
+                "exit_code": 2,
+                "stderr": members[index]["error"],
+            }
+        else:
+            report["mission"] = {
+                "command": request,
+                "exit_code": 0,
+                "json": members[index],
+            }
+        _complete(
+            root, report, next(pending) if report["source"]["exists"] else None, prepare
+        )
+    return reports
+
+
+def _local(root: Path, target: str, address: int, manifest_obj) -> dict:
     manifest_path = root / "config" / "targets" / target / "target.toml"
     if not manifest_path.is_file():
-        parser.error(f"unknown target: {target}")
+        raise ValueError(f"unknown target: {target}")
     manifest = tomllib.loads(manifest_path.read_text())
     from harness.domain.claims import (
         manifest_header_paths,
         resolve_manifest_source_for_address,
     )
-    from harness.domain.manifests import load_target_manifests
 
-    manifest_obj = load_target_manifests(root).get(target)
     source = (
         resolve_manifest_source_for_address(root, manifest_obj, address)
         if manifest_obj is not None
@@ -164,16 +235,11 @@ def main() -> int:
             binary, int(manifest["load_address"]), address
         ),
     }
-    function = f"{target}@0x{address:08X}"
-    requests = [
-        {"analysis rz-project": {"command": "status", "target": target, "json": True}},
-        {"analysis query": {"command": "mission", "function": function, "json": True}},
-    ]
-    if source is not None and source.is_file():
-        requests.append({"lift asm-diff": {"function": function, "json": True}})
-    report["rizin"], report["mission"], *comparisons = run_actions(root, requests)
-    if comparisons:
-        comparison = comparisons[0]
+    return report
+
+
+def _complete(root: Path, report: dict, comparison: dict | None, prepare: bool) -> None:
+    if comparison is not None:
         report["asm_diff"] = comparison
         payload = comparison.get("json")
         if isinstance(payload, dict):
@@ -206,7 +272,9 @@ def main() -> int:
                     if key in payload
                 },
             }
-    if args.prepare:
+    if prepare:
+        function = report["function"]
+        target, address = selector(function)
         evidence = root / "out" / "skill-evidence" / target / f"func_{address:08X}"
         evidence.mkdir(parents=True, exist_ok=True)
         report["prepare"] = run_actions(
@@ -228,8 +296,6 @@ def main() -> int:
             ],
         )
         report["prepare_output"] = evidence.relative_to(root).as_posix()
-    print(json.dumps(report, indent=2, sort_keys=True))
-    return 0
 
 
 if __name__ == "__main__":

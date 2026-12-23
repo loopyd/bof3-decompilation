@@ -176,29 +176,9 @@ _LAYOUT_CACHE = InMemoryCache("harness.domain.layout", maxsize=512)
 
 def parse_splat_layout(splat_path: Path, load_address: int) -> ReviewedSplatLayout:
     """Read a layout file with the existing UTF-8 text and newline conventions."""
-    # One stat proves an unchanged layout file still parses to the remembered
-    # frozen model, so repeated reads within a process reuse it.
-    try:
-        status = splat_path.stat()
-    except OSError:
-        status = None
-    stamp = (
-        None
-        if status is None
-        else (status.st_size, status.st_mtime_ns, status.st_ctime_ns)
+    return parse_splat_text(
+        splat_path.read_text(encoding="utf-8"), load_address, origin=splat_path
     )
-    key = (str(splat_path), load_address)
-
-    def load() -> ReviewedSplatLayout:
-        return parse_splat_text(
-            splat_path.read_text(encoding="utf-8"),
-            load_address,
-            origin=splat_path,
-        )
-
-    if stamp is not None:
-        return _LAYOUT_CACHE.get_or_load(key, load, fingerprint=stamp)
-    return load()
 
 
 def parse_splat_text(
@@ -207,6 +187,17 @@ def parse_splat_text(
     """Parse supplied text without I/O; hash its exact UTF-8 representation."""
     if not isinstance(text, str):
         raise TypeError("Splat layout text must be a string")
+    fingerprint = hashlib.sha256(text.encode()).hexdigest()
+    return _LAYOUT_CACHE.get_or_load(
+        (str(origin), load_address),
+        lambda: _parse_layout(text, load_address, origin, fingerprint),
+        fingerprint=fingerprint,
+    )
+
+
+def _parse_layout(
+    text: str, load_address: int, origin: str | Path, fingerprint: str
+) -> ReviewedSplatLayout:
     document = yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
     if not isinstance(document, dict) or not isinstance(document.get("segments"), list):
         raise ValueError(f"invalid Splat segments in {origin}")
@@ -295,7 +286,7 @@ def parse_splat_text(
     return ReviewedSplatLayout(
         tuple(boundaries),
         load_address,
-        hashlib.sha256(text.encode()).hexdigest(),
+        fingerprint,
         tuple(symbol_maps),
     )
 

@@ -12,16 +12,24 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import math
 import os
 import sys
 import tempfile
 from threading import RLock
+from time import perf_counter_ns
+from typing import TYPE_CHECKING
 
-from .common.command import CommandNode, CommandRegistry
+from . import _STARTED
+from .common import profiling
+
 from .common.dispatch import Action, Argv, Domain
 from .common.logging import emit_error, emit_text, LOG
 from .common.process import ProcessCleanupError
 from .registry import COMMANDS, DOMAINS, CommandCatalog
+
+if TYPE_CHECKING:
+    from .common.command import CommandRegistry
 
 
 def root_help(domains=DOMAINS) -> str:
@@ -98,6 +106,8 @@ def _root_handler(args: argparse.Namespace, extra_args: list[str]) -> int:
 
 def build_registry(domains=DOMAINS) -> CommandRegistry:
     """Build the Pydantic command tree over the harness domain registry."""
+    from .common.command import CommandNode, CommandRegistry
+
     catalog = COMMANDS if domains is DOMAINS else CommandCatalog(domains)
     registry = CommandRegistry(
         prog="bin/harness",
@@ -186,6 +196,13 @@ def _batch_error(detail: str) -> int:
     return 2
 
 
+def _finite_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("Out of range float values are not JSON compliant")
+    return value
+
+
 class ActionCapture:
     """Capture one action's Python and native output, including subprocesses."""
 
@@ -202,8 +219,9 @@ class ActionCapture:
         finally:
             os.close(saved)
 
-    def run(self, action: Action, argv: list[str]):
+    def run(self, action: Action, argv: list[str], *, decode_json: bool = False):
         from harness.common.config import ActionOutput
+        from harness.common.io import unique_object
 
         detail = None
 
@@ -244,11 +262,31 @@ class ActionCapture:
                     stderr.write(f"error: {error}\n")
             stdout.seek(0)
             stderr.seek(0)
+            raw = stdout.read()
+            if profiling.active:
+                profiling.active.add("stdout_bytes", len(raw.encode("utf-8")))
+            result = None
+            if decode_json and (raw or not code):
+                try:
+                    result = json.loads(
+                        raw,
+                        object_pairs_hook=unique_object,
+                        parse_float=_finite_float,
+                        parse_constant=_finite_float,
+                    )
+                except (ValueError, RecursionError) as error:
+                    if not code:
+                        code = 2
+                        detail = f"invalid JSON stdout: {error}"
+                    result = None
+                else:
+                    raw = ""
             return ActionOutput(
                 detail=detail,
                 exit_code=128 - code if code < 0 else code,
                 status="ok" if code == 0 else "error",
-                stdout=stdout.read(),
+                stdout=raw,
+                result=result,
                 stderr=stderr.read(),
             )
 
@@ -256,7 +294,8 @@ class ActionCapture:
 _DISPATCH_LOCK = RLock()
 
 
-def _run_json_pipe(payload: str) -> int:
+def _run_json_pipe(payload: str, profile: profiling.BatchProfile | None = None) -> int:
+    validating = perf_counter_ns()
     from harness.common import fields as common_fields
     from harness.common.config import ActionBatch, ActionOutput
     from harness.common.io import unique_object
@@ -274,18 +313,28 @@ def _run_json_pipe(payload: str) -> int:
     for item in request.root:
         node, values = next(iter(item.root.items()))
         try:
-            domain, name, action = COMMANDS.resolve(node.split())
             if node not in parsers:
-                parsers[node] = common_fields.parser_for(domain, name, action)
-            argv = common_fields.argv_from_fields(parsers[node], node, values)
+                domain, name, action = COMMANDS.resolve(node.split())
+                parsers[node] = (
+                    name,
+                    action,
+                    common_fields.parser_for(domain, name, action),
+                )
+            name, action, parser = parsers[node]
+            decode_json = values.pop("decode_json", False)
+            if not isinstance(decode_json, bool):
+                raise ValueError("decode_json requires a boolean")
+            argv = common_fields.argv_from_fields(parser, node, values)
         except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
             return _batch_error(f"{node}: {error}")
-        entries.append((action, [name, *argv] if name else argv))
+        entries.append((node, action, [name, *argv] if name else argv, decode_json))
+    if profile:
+        profile.work.elapsed("validation_ns", validating)
     outputs = []
     overall = 0
     capture = ActionCapture()
     stopped = None
-    for action, argv in entries:
+    for node, action, argv, decode_json in entries:
         if stopped is not None:
             output = ActionOutput(
                 exit_code=stopped.exit_code,
@@ -297,18 +346,25 @@ def _run_json_pipe(payload: str) -> int:
                 stderr="",
             )
         else:
-            output = capture.run(action, argv)
+            with profile.action(node) if profile else contextlib.nullcontext() as work:
+                output = capture.run(action, argv, decode_json=decode_json)
+                if work:
+                    work.add("exit_code", output.exit_code)
             if (
                 output.exit_code == 130
                 or output.detail == "process cleanup unconfirmed"
             ):
                 stopped = output
-        outputs.append(output)
+        outputs.append(dict(output))
         if output.exit_code and overall == 0:
             overall = output.exit_code
-    sys.stdout.write(
-        json.dumps([output.model_dump() for output in outputs], sort_keys=True) + "\n"
-    )
+    serializing = perf_counter_ns()
+    response = json.dumps(outputs, sort_keys=True) + "\n"
+    if profile:
+        profile.work.elapsed("serialization_ns", serializing)
+        profile.work.add("output_bytes", len(response))
+        profile.work.add("skipped", len(entries) - len(profile.actions))
+    sys.stdout.write(response)
     return overall
 
 
@@ -318,6 +374,7 @@ def main(argv: Argv | None = None) -> int:
 
 
 def _invoke(argv: Argv | None) -> int:
+    started = perf_counter_ns()
     raw = sys.argv[1:] if argv is None else list(argv)
     explicit_pipe = raw[:1] == ["--json-stdin"]
     if explicit_pipe and len(raw) != 1:
@@ -325,7 +382,13 @@ def _invoke(argv: Argv | None) -> int:
     if explicit_pipe or (not raw and not sys.stdin.isatty()):
         payload = sys.stdin.read()
         if explicit_pipe or payload.strip():
-            return _run_json_pipe(payload)
+            with profiling.batch(
+                _STARTED if __name__ == "__main__" else started
+            ) as profile:
+                result = _run_json_pipe(payload, profile)
+                if profile:
+                    profile.exit_code = result
+                return result
     return _dispatch(raw)
 
 

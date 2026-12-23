@@ -28,6 +28,8 @@ def _narrow(parser, action_name: str | None, action):
 
 
 def parser_for(domain: str, action_name: str | None, action):
+    if action.module == "harness.commands.decomp_status":
+        return importlib.import_module("harness.decomp.status_args").status_parser()
     module = importlib.import_module(action.module)
     if action.module == "harness.commands.agent":
         return importlib.import_module("harness.context.cli").build_parser()
@@ -223,6 +225,8 @@ def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
             EXAMPLE_FIELDS[node] if node in EXAMPLE_FIELDS else _example_fields(parser)
         )
     argv_from_fields(parser, node, fields)
+    if "--json" in fields.get("arguments", []):
+        fields = {**fields, "decode_json": True}
     return json.dumps([{node: fields}], separators=(",", ":"))
 
 

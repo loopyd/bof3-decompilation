@@ -13,6 +13,8 @@ from harness.common.models import HarnessRecord, dataclass
 from harness.repository.memory import InMemoryCache
 from collections.abc import Callable, Mapping
 from pathlib import Path
+from functools import cached_property
+import hashlib
 import re
 import stat
 from typing import TYPE_CHECKING
@@ -62,7 +64,7 @@ class MapSymbol(HarnessRecord):
     def is_alias(self) -> bool:
         return bool(self.alias_of)
 
-    @property
+    @cached_property
     def canonical_name(self) -> str:
         if self.name.startswith("DAT_"):
             return "D_" + self.name[4:].upper()
@@ -175,10 +177,14 @@ def load_map(
 ) -> list[MapSymbol]:
     if read_file is not None:
         content = read_file(path)
-        return (
-            []
-            if content is None
-            else parse_map(content.decode("utf-8"), source=str(path))
+        if content is None:
+            return []
+        return list(
+            _MAP_CACHE.get_or_load(
+                path,
+                lambda: tuple(parse_map(content.decode("utf-8"), source=str(path))),
+                fingerprint=hashlib.sha256(content).digest(),
+            )
         )
     try:
         status = path.stat()

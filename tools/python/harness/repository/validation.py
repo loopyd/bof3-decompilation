@@ -89,35 +89,86 @@ def validate_structure(connection: sqlite3.Connection) -> None:
         )
 
 
-def _validate_selected_maps(
-    connection: sqlite3.Connection, target: str, expected: Sequence[Sequence[str]]
-) -> None:
-    actual = [
-        tuple(row)
-        for row in connection.execute(
-            "SELECT source_path, sha256 FROM selected_map_fingerprints "
-            "WHERE target_id = ? ORDER BY source_path",
-            (target,),
+def _validate_fingerprints(connection, repository, targets: Sequence[str]) -> None:
+    from harness.macros.index import macro_input_digest
+    from harness.types.inputs import type_input_digest
+
+    projections = (
+        (
+            "selected_map_fingerprints",
+            "source_path, sha256",
+            repository.selected_map_rows,
+            "selected symbol maps",
+        ),
+        (
+            "source_fingerprints",
+            "source_path, sha256",
+            repository.source_input_rows,
+            "source fingerprints",
+        ),
+        (
+            "type_input_fingerprints",
+            "source_path, sha256, input_kind",
+            repository.type_input_rows,
+            "type inputs",
+        ),
+        (
+            "macro_input_fingerprints",
+            "source_path, sha256, input_kind, owner_target",
+            repository.macro_input_rows,
+            "macro inputs",
+        ),
+    )
+    for start in range(0, len(targets), 128):
+        group = targets[start : start + 128]
+        params = ",".join("?" for _ in group)
+        keys = [
+            f"{kind}_inputs:{target}" for target in group for kind in ("type", "macro")
+        ]
+        metadata = dict(
+            connection.execute(
+                f"SELECT key, value FROM metadata WHERE key IN ({params},{params})",
+                keys,
+            )
         )
-    ]
-    if actual != sorted(tuple(row) for row in expected):
-        raise ValueError(
-            f"stale reverse index selected symbol maps for {target}; run just index"
-        )
+        for table, columns, expected, label in projections:
+            rows = {target: [] for target in group}
+            order = columns if table == "macro_input_fingerprints" else "source_path"
+            for row in connection.execute(
+                f"SELECT target_id, {columns} FROM {table} WHERE target_id IN ({params}) ORDER BY target_id, {order}",
+                group,
+            ):
+                rows[row[0]].append(tuple(row[1:]))
+            for target in group:
+                values = list(expected[target])
+                if table == "type_input_fingerprints":
+                    valid = metadata.get(f"type_inputs:{target}") == type_input_digest(
+                        values
+                    )
+                elif table == "macro_input_fingerprints":
+                    valid = metadata.get(
+                        f"macro_inputs:{target}"
+                    ) == macro_input_digest(values)
+                else:
+                    values = sorted(tuple(row) for row in values)
+                    valid = True
+                if not valid or rows[target] != values:
+                    raise ValueError(
+                        f"stale reverse index {label} for {target}; run just index"
+                    )
 
 
-def _validate_source_inputs(connection, target, expected) -> None:
-    actual = [
-        tuple(row)
-        for row in connection.execute(
-            "SELECT source_path, sha256 FROM source_fingerprints WHERE target_id = ? ORDER BY source_path",
-            (target,),
-        )
-    ]
-    if actual != sorted(tuple(row) for row in expected):
-        raise ValueError(
-            f"stale reverse index source fingerprints for {target}; run just index"
-        )
+def _validated_layout(
+    connection: sqlite3.Connection, root: Path, targets: Sequence[str] | None
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from harness.domain.repository_layout import load_repository_layout
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        scope = None if targets is None else frozenset(targets)
+        capture = worker.submit(load_repository_layout, root, targets=scope)
+        validate_structure(connection)
+        return capture.result()
 
 
 def validate_status_index(
@@ -129,21 +180,16 @@ def validate_status_index(
 ) -> None:
     """Validate status against the same repository-derived facts as connect()."""
     _require_connection(connection)
-    from harness.macros.index import macro_input_digest
-    from harness.types.inputs import type_input_digest
-
-    from harness.domain.repository_layout import (
-        SnapshotBinaryError,
-        load_repository_layout,
-    )
+    from harness.domain.repository_layout import SnapshotBinaryError
     from harness.analysis.index_snapshot import snapshot_for
 
     try:
-        validate_structure(connection)
         if repository is None:
-            repository = load_repository_layout(root)
-        elif repository.files.root != root.resolve():
-            raise ValueError("captured repository root mismatch")
+            repository = _validated_layout(connection, root, targets)
+        else:
+            validate_structure(connection)
+            if repository.files.root != root.resolve():
+                raise ValueError("captured repository root mismatch")
         manifests = repository.manifests
         scope = _scoped_targets(targets, manifests)
         indexed = connection.execute(
@@ -178,69 +224,10 @@ def validate_status_index(
                 layout=repository.splats[target],
                 files=repository.files,
             )
-            types = list(repository.type_input_rows[target])
-            macros = list(repository.macro_input_rows[target])
-            return (
-                target,
-                types,
-                type_input_digest(types),
-                macros,
-                macro_input_digest(macros),
-            )
+            return target
 
         derived = [derive(row) for row in indexed if scope is None or row[0] in scope]
-        for (
-            target,
-            expected_types,
-            type_digest,
-            expected_macros,
-            macro_digest,
-        ) in derived:
-            _validate_selected_maps(
-                connection, target, repository.selected_map_rows[target]
-            )
-            _validate_source_inputs(
-                connection, target, repository.source_input_rows[target]
-            )
-            actual_types = [
-                tuple(row)
-                for row in connection.execute(
-                    "SELECT source_path, sha256, input_kind FROM type_input_fingerprints "
-                    "WHERE target_id = ? ORDER BY source_path",
-                    (target,),
-                )
-            ]
-            stored_type = connection.execute(
-                "SELECT value FROM metadata WHERE key = ?", (f"type_inputs:{target}",)
-            ).fetchone()
-            if (
-                actual_types != expected_types
-                or stored_type is None
-                or stored_type[0] != type_digest
-            ):
-                raise ValueError(
-                    f"stale reverse index type inputs for {target}; run just index"
-                )
-            actual_macros = [
-                tuple(row)
-                for row in connection.execute(
-                    "SELECT source_path, sha256, input_kind, owner_target "
-                    "FROM macro_input_fingerprints WHERE target_id = ? "
-                    "ORDER BY source_path, sha256, input_kind, owner_target",
-                    (target,),
-                )
-            ]
-            stored_macro = connection.execute(
-                "SELECT value FROM metadata WHERE key = ?", (f"macro_inputs:{target}",)
-            ).fetchone()
-            if (
-                actual_macros != expected_macros
-                or stored_macro is None
-                or stored_macro[0] != macro_digest
-            ):
-                raise ValueError(
-                    f"stale reverse index macro inputs for {target}; run just index"
-                )
+        _validate_fingerprints(connection, repository, derived)
     except (sqlite3.DatabaseError, ValueError, OSError, KeyError) as exc:
         if isinstance(exc, SnapshotBinaryError):
             raise ValueError(
@@ -279,21 +266,12 @@ def validate_index(
     ``targets`` limits the per-target work to the named targets, which is what a
     target-scoped command reads. Omitted, every indexed target is validated.
     """
-    from harness.macros.index import macro_input_digest
-    from harness.types.inputs import type_input_digest
-
     from harness.domain.manifests import load_target_manifests
-    from harness.domain.repository_layout import (
-        SnapshotBinaryError,
-        load_repository_layout,
-    )
+    from harness.domain.repository_layout import SnapshotBinaryError
     from harness.analysis.index_snapshot import snapshot_for
 
     try:
-        validate_structure(connection)
-        # Canonical registered-input traversal owns containment for both open
-        # modes; full validation must never maintain a weaker parallel list.
-        repository = load_repository_layout(root)
+        repository = _validated_layout(connection, root, targets)
         loaded = manifests
         if loaded is None:
             loaded = (
@@ -358,46 +336,9 @@ def validate_index(
                 layout=repository.splats[target],
                 files=repository.files,
             )
-            _validate_selected_maps(
-                connection, target, repository.selected_map_rows[target]
-            )
-            _validate_source_inputs(
-                connection, target, repository.source_input_rows[target]
-            )
-            inputs = connection.execute(
-                "SELECT source_path, sha256, input_kind FROM type_input_fingerprints WHERE target_id = ? ORDER BY source_path",
-                (target,),
-            ).fetchall()
-            expected_inputs = list(repository.type_input_rows[target])
-            digest = connection.execute(
-                "SELECT value FROM metadata WHERE key = ?", (f"type_inputs:{target}",)
-            ).fetchone()
-            if (
-                [tuple(row) for row in inputs] != expected_inputs
-                or digest is None
-                or digest[0] != type_input_digest(expected_inputs)
-            ):
-                raise ValueError(
-                    f"stale reverse index type inputs for {target}; run just index"
-                )
-            macros = connection.execute(
-                "SELECT source_path, sha256, input_kind, owner_target "
-                "FROM macro_input_fingerprints WHERE target_id = ? "
-                "ORDER BY source_path, sha256, input_kind, owner_target",
-                (target,),
-            ).fetchall()
-            expected_macros = list(repository.macro_input_rows[target])
-            macro_digest = connection.execute(
-                "SELECT value FROM metadata WHERE key = ?", (f"macro_inputs:{target}",)
-            ).fetchone()
-            if (
-                [tuple(row) for row in macros] != expected_macros
-                or macro_digest is None
-                or macro_digest[0] != macro_input_digest(expected_macros)
-            ):
-                raise ValueError(
-                    f"stale reverse index macro inputs for {target}; run just index"
-                )
+        _validate_fingerprints(
+            connection, repository, sorted(seen if scope is None else seen & scope)
+        )
         if scope is None:
             if seen != set(loaded):
                 raise ValueError("stale reverse index target coverage; run just index")

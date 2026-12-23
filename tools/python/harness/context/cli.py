@@ -9,7 +9,6 @@ from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_text
 
 from ..context.base import PROFILES, render_context
-from ..context.bof3_cleanup import parse_cleanup_request
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 
 
@@ -91,6 +90,8 @@ def _validate_arguments(
         if args.mode != "stable":
             parser.error("cleanup requires canonical stable context")
         if args.role == "cleanup" or args.scope:
+            from ..context.bof3_cleanup import parse_cleanup_request
+
             try:
                 args.cleanup = parse_cleanup_request(
                     args.scope,
