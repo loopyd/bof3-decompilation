@@ -266,7 +266,7 @@ def _generation(root, selections):
                 result[source] = {
                     "source": file_sha256(source),
                     "target_inputs": target,
-                    "compiler": programs.fingerprint(source),
+                    "compiler": programs.fingerprint(source, for_handoff=True),
                 }
         programs.validate()
         return result

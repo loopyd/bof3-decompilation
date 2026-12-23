@@ -70,40 +70,22 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * 5 for the far layer and slot 4 for the near one. Takes no arguments and
  * returns nothing. Its 0x58-byte frame holds the set-up RotTransPers4 arguments
  * and the two long projection results at +0x10 through +0x2F and keeps
- * $ra,$fp,$s0-$s7 across the six calls.
- * @status partial
- * @match 84.21
- * @residual Live comparison: 192/228 instructions, 912 bytes against the
- * 900-byte original. The first difference at +0x0078 is a branch target shifted
- * by the extra twelve bytes. The scroll/clamp block uses the original's $a0,
- * but loads the scroll word before the layer byte rather than after it.
- * Three first-quad x-lane stores use absolute addresses rather than the saved
- * vector base. The x and vector-base saved registers are exchanged, and the
- * first quad's y stores are grouped rather than interleaved with x/z stores.
- * The frame, saved-register set and projection argument blocks agree.
- *
- * Shape evidence: the entry-gate, scroll, clamp and focus-test sequence is the
- * same statement order as the near-identical sibling func_801F4768 of the
- * area01613 overlay, whose entry block is recorded exact, and the quad
- * projection and texture-window calls follow the exact siblings
- * emitMeterBarPalette (0x801F595C) and
- * renderWhiteTopSized
- * (0x801F6390) of this target. This function's own bytes fix the two command
- * words 0xBB28A100 and 0xBB509100, the ordering table slots 5 and 4, the two
- * depth literals 0 and -0x300, the -8 clamp, the 0x1A focus radius and the
- * 0x0F/-0x1F pulse. The y and z lanes are addressed through the vector symbol
- * and the x lanes through the saved vector base, which is the split the
- * original shows as its own `lui`/`at` pairs against one base register. The
- * span has no byte-identical twin anywhere under out/binaries, measured with
- * each `jal` immediate word masked, so no clone applies.
+ * $ra,$fp,$s0-$s7 across the calls.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderLayerNearFocus(void) {
   u8*       work;
   POLY_FT4* prim;
   SVECTOR*  vertices;
+  SVECTOR*  topRight;
+  SVECTOR*  bottomLeft;
+  SVECTOR*  bottomRight;
   s32       layer;
   u32       scroll;
   s32       half;
+  s32       pulsedHalf;
   s32       x;
   s32       y;
   long      depth;
@@ -125,13 +107,13 @@ void renderLayerNearFocus(void) {
 
   {
     u8* scrollWork;
+    u32 biasedScroll;
 
     scrollWork = scratchpadWorkRecord;
     layer = (s32)FIELD_REF(u8, scrollWork, 0x0bu) - 2;
     scroll = FIELD_REF(u32, scrollWork, 0x38u);
-    scroll = scroll + 0x800;
-    scroll = scroll + (layer << 10);
-    FIELD_REF(u32, scrollWork, 0x38u) = scroll;
+    biasedScroll = scroll + 0x800;
+    FIELD_REF(u32, scrollWork, 0x38u) = biasedScroll + ((u32)layer << 10);
     if (mapHeightState + 8 < FIELD_REF(s16, scrollWork, 0x3au)) {
       FIELD_REF(s16, scrollWork, 0x3au) = -8;
     }
@@ -144,12 +126,15 @@ void renderLayerNearFocus(void) {
   }
 
   prim = (POLY_FT4*)g_PrimCursor;
-  y = (FIELD_REF(s32, work, 0x38u) >> 9) - 0x3fc0;
   x = (FIELD_REF(s32, work, 0x34u) >> 9) - 0x3fc0;
+  y = (FIELD_REF(s32, work, 0x38u) >> 9) - 0x3fc0;
   SetPolyFT4(prim);
   SetShadeTex(prim, 0);
 
   vertices = scratchpadVectors;
+  topRight = vertices + 1;
+  bottomLeft = vertices + 2;
+  bottomRight = vertices + 3;
   half = (2 - layer) << 8;
   vertices[0].vx = x - half;
   scratchpadVectors[0].vy = y - half;
@@ -164,7 +149,7 @@ void renderLayerNearFocus(void) {
   scratchpadVectors[3].vy = y + half;
   scratchpadVectors[3].vz = 0;
 
-  RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
+  RotTransPers4(vertices, topRight, bottomLeft, bottomRight,
                 (long*)((u8*)prim + 8), (long*)((u8*)prim + 0x10),
                 (long*)((u8*)prim + 0x18), (long*)((u8*)prim + 0x20), &depth,
                 &flag);
@@ -179,17 +164,17 @@ void renderLayerNearFocus(void) {
   scratchpadVectors[1].vz = -0x300;
   scratchpadVectors[2].vz = -0x300;
   scratchpadVectors[3].vz = -0x300;
-  half += abs(0xf - (D_80143E6C & 0x1fu));
-  vertices[0].vx = x - half;
-  scratchpadVectors[0].vy = y - half;
-  vertices[1].vx = x + half;
-  scratchpadVectors[1].vy = y - half;
-  vertices[2].vx = x - half;
-  scratchpadVectors[2].vy = y + half;
-  vertices[3].vx = x + half;
-  scratchpadVectors[3].vy = y + half;
+  pulsedHalf = half + abs(0xf - (D_80143E6C & 0x1fu));
+  vertices[0].vx = x - pulsedHalf;
+  scratchpadVectors[0].vy = y - pulsedHalf;
+  vertices[1].vx = x + pulsedHalf;
+  scratchpadVectors[1].vy = y - pulsedHalf;
+  vertices[2].vx = x - pulsedHalf;
+  scratchpadVectors[2].vy = y + pulsedHalf;
+  vertices[3].vx = x + pulsedHalf;
+  scratchpadVectors[3].vy = y + pulsedHalf;
 
-  RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
+  RotTransPers4(vertices, topRight, bottomLeft, bottomRight,
                 (long*)((u8*)prim + 8), (long*)((u8*)prim + 0x10),
                 (long*)((u8*)prim + 0x18), (long*)((u8*)prim + 0x20), &depth,
                 &flag);

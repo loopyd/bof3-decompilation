@@ -114,7 +114,7 @@ lists and malformed entries fail before launch. Dispatch uses Pi Subagents'
 
 A fresh lane starts on the first rung. A lane marked `kind: "partial"` starts on the
 strongest rung because the cheap rung already produced its residual. Each later rung
-receives the previous rung's report and attacks the named residual. A 100% gate PASS ends the lift rung. Follow the parent’s stage order. Pass every prior attempt report directly to the next lifter. Before retry, save the retained source and report under the supplied attempt-specific paths. Return `match_percent`, `source_path`, `source_sha256`, `snapshot_path`, `residual` and `next_fix` per partial. Verify the best snapshot and live source against the hash before editing. Stop on drift or missing evidence; never overwrite intervening work. Count at most five attempts per item, using `repair` after the configured rungs. Review once at exhaustion: five nonmatches, no supported probe (`next_fix: null`), or the same proposal on unchanged source without `changed_evidence`. Send unresolved repairs to the parent. Invalid or blocked reports go directly to the parent. Independent review requirements still apply to exact work. Each rung returns a compact `ledger` of the
+receives the previous rung's report and attacks the named residual. A 100% gate PASS ends the lift rung. Follow the parent’s stage order. Pass every prior attempt report directly to the next lifter. Before retry, save the retained source and report under the supplied attempt-specific paths. Return `match_percent`, `source_path`, `source_sha256`, `snapshot_path`, `residual` and `next_fix` per partial. Verify the best snapshot and live source against the hash before editing. Stop on drift or missing evidence; never overwrite intervening work. Count at most five attempts per item, using `repair` after the configured rungs. Review once after five nonmatches. `next_fix: null` or a repeated proposal on unchanged source without `changed_evidence` closes that probe only. Hand the retained source and ledger to the next lifter for an independent diagnosis. Send unresolved repairs to the parent. Invalid or blocked reports go directly to the parent. Independent review requirements still apply to exact work. Each rung returns a compact `ledger` of the
 shapes it measured, and the next rung, review and repair all inherit it. The ledger is
 knowledge, not a spent budget: every shape on it is closed, and the receiving rung has
 no fixed probe quota. Continue from each improved candidate. On a plateau, identify
@@ -220,7 +220,7 @@ for review; revert regressions. Parent owns final restoration.
 
 Queue one function per lift item. Supply the parent session JSONL as `parentSession`.
 Across missions carry `finishedFunctions` as `priorFinished` and the last cleared
-`assessedThrough` plus the returned `priorConfirmations` object unchanged. Every 50 finished lift items, including unresolved outcomes,
+`assessedThrough` plus `priorConfirmations` from `inspectConfirmations:true` on the same mission. The routine board lists `confirmationCheckpoints`. Every 50 finished lift items, including unresolved outcomes,
 stop admission and run `bof3-performance` over the parent and child histories.
 Retries and naming-only items do not advance the count. On `performanceBlocked`,
 inspect the report, fix every issue and verify each test before resuming the same

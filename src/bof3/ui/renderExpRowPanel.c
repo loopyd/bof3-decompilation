@@ -95,36 +95,30 @@ typedef struct PartyRecord {
  *           format-string low halves at +0x138 and +0x158 each 0xC4 below them,
  *           while their lui halves stay equal - so this is one body with this
  *           overlay's own bindings, and the shop copy is shape evidence only.
- * @status partial
- * @match 65.81
- * @residual the record pointer keeps a second callee-saved register: the
- *           measured source saves $s0 through $s6 where the original saves $s0
- *           through $s5 and reuses the base register for the record, so this
- *           body spends one extra save and one extra restore and carries one
- *           instruction fewer than the original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Matching note: the frame is 0x50 bytes and 0x18 of them are read and written
  * by no emitted instruction, so they are the size-only reservation
  * `frame_reserve` below; only its size is constrained and its name and type are
- * a reconstruction choice. Shapes measured and reverted: the record formed as
- * `base + 0x16 + index * 164` (448 of 468 bytes), as `index * 164 + (base +
- * 0x16)` (448), as a walk of the record table symbol characterRecordTable (448), in
- * place on one pointer (448), and stepped from the base pointer without the
- * byte symbol (448). The retained shape measures 456 of 468 bytes with the
- * prologue register order, the caption select and the tail equal to the
- * original.
+ * a reconstruction choice.
  */
 void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   u8* base;
   PartyRecord* record;
+  s32 captionX;
+  s32 nextX;
   s32 value;
   u8 frame_reserve[0x18]; /* size-only frame reservation, see the note above */
 
   base = &clutBank;
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
   record = (PartyRecord*)(&clutBank + 0x16) + index;
-  drawEncodedTextAt((s16)(x + (mode == 0 ? 0x2C : 0x26)), (s16)(y + 7), 0, 0xFF,
-                (u32)(mode == 0 ? D_801D8B48 : D_801D8B4C));
+  captionX = x;
+  nextX = captionX + 0x26;
+  drawEncodedTextAt((s16)(mode == 0 ? captionX + 0x2C : nextX), (s16)(y + 7), 0,
+                    0xFF, mode == 0 ? (u32)D_801D8B48 : (u32)D_801D8B4C);
   if (mode == 0) {
     value = record->exp;
   } else {

@@ -103,35 +103,33 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind,
  *           work word 0x20 and work byte 0x0A beyond the radius, phase and tint
  *           uses above are not established, so they stay offset-anchored.
  * @status partial
- * @match 83.40
- * @residual Measured live at 216 of 256 instructions in a 1036-byte body. The
- *           first difference is the preheader work-record field load, which
- *           lands in $a1 here against $a0 in the original. The rest is that same
- *           class: the pulsing-radius base takes $s2 instead of $s1 while the
- *           quad base takes $s1 instead of $s0, the preheader reaches the fixed
- *           radius halfword through its literal address instead of +2 of the
- *           live base, four loop call arguments load after the vertex copies
- *           rather than before the multiply's mflo, the pass counter increments
- *           one slot earlier, and the two preheader tint stores swap order with
- *           the scaled angle store. Sweeps from this seed (a typed tint view,
- *           a copied radius base, an in-place radius accumulation, a preheader
- *           accumulation) moved the measured match from 195 to 216 of the
- *           original instructions; the family sibling settled on the same
- *           residual class at 88.56 percent.
+ * @match 97.29
+ * @residual 251 of 256 instructions match in a 1032-byte body. The preheader
+ *           stores and reloads the fixed radius through the symbol instead
+ *           of 2($s1). The two extra loads of the upper address move the
+ *           loop branch target by eight bytes.
  */
 void renderPulsingQuadBand(
     void) {
   POLY_G4 *prim;
   SVECTOR *shape;
+  SVECTOR *driving;
+  struct {
+    s16 pulse;
+    s16 fixed;
+  } *radii;
   s16 *radius;
   s16 *phase;
   u8 *work;
   s32 sample;
   s32 angle;
   s32 start;
+  s32 quotient;
+  u8 farTint;
   s32 step;
   s32 tpage;
   s32 field;
+  s32 initialRadius;
   long depth;
   long flag;
 
@@ -146,26 +144,29 @@ void renderPulsingQuadBand(
 
   sample = mathSineFixed(0);
   work = g_battle_work;
-  radius = &scratchpadTypeFlagsTable;
-  field = *(s32 *)(work + 0x1C);
-  field += (sample * (field / 2)) >> 12;
-  *radius = field;
-  radius[1] = *(s32 *)(work + 0x1C);
-  start = (*(s32 *)(work + 0x20) / 64) & 0x3F;
+  radii = (void *)&scratchpadTypeFlagsTable;
+  initialRadius = *(s32 *)(work + 0x1C);
+  initialRadius += (sample * (initialRadius / 2)) >> 12;
+  radii->pulse = initialRadius;
+  radii->fixed = *(s32 *)(work + 0x1C);
+  quotient = *(s32 *)(work + 0x20) / 64;
+  start = quotient & 0x3F;
   scratchpadWidthState = start;
   scratchpadAngleState = work[0xA] * 12;
+  farTint = work[0xA];
   angle = start << 6;
-  scratchpadCentreXState = angle;
-  scratchpadExtentState = work[0xA];
-  shape = (SVECTOR *)&D_1F80001C;
-  shape->vx = (mathSineFixed(angle) * *radius) >> 12;
-  scratchpadMidYState = (mathCosineFixed(scratchpadCentreXState) * *radius) >> 12;
-  scratchpadFarXState = (mathSineFixed(scratchpadCentreXState) * radius[1]) >> 12;
-  scratchpadFarYState = (mathCosineFixed(scratchpadCentreXState) * radius[1]) >> 12;
-
+  scratchpadCentreXState = scratchpadWidthState * 64;
+  scratchpadExtentState = farTint;
   step = 1;
-  phase = radius + 5;
-  shape--;
+  driving = (SVECTOR *)&D_1F80001C;
+  driving->vx = (mathSineFixed(angle) * radii->pulse) >> 12;
+  scratchpadMidYState = (mathCosineFixed(scratchpadCentreXState) * radii->pulse) >> 12;
+  phase = &radii->pulse + 5;
+  scratchpadFarXState = (mathSineFixed(scratchpadCentreXState) * radii->fixed) >> 12;
+  scratchpadFarYState = (mathCosineFixed(scratchpadCentreXState) * radii->fixed) >> 12;
+
+  radius = &radii->pulse;
+  shape = driving - 1;
 
   do {
     sample = step + phase[-1];
@@ -173,18 +174,25 @@ void renderPulsingQuadBand(
     sample = mathSineFixed(step << 6);
     field = *(s32 *)(g_battle_work + 0x1C);
     field += (sample * (field / 2)) >> 12;
+    angle = *phase;
     shape[0].vx = shape[1].vx;
     shape[0].vz = 0;
     shape[0].vy = shape[1].vy;
     phase[-5] = field;
-    shape[1].vx = (mathSineFixed(*phase) * phase[-5]) >> 12;
-    shape[1].vy = (mathCosineFixed(*phase) * phase[-5]) >> 12;
+    sample = mathSineFixed(angle);
+    angle = *phase;
+    shape[1].vx = (sample * phase[-5]) >> 12;
+    sample = mathCosineFixed(angle);
+    angle = *phase;
+    shape[1].vy = (sample * phase[-5]) >> 12;
     shape[1].vz = 0;
     shape[2].vz = 0;
     shape[2].vx = shape[3].vx;
     shape[2].vy = shape[3].vy;
-    shape[3].vx = (mathSineFixed(*phase) * radius[1]) >> 12;
-    shape[3].vy = (mathCosineFixed(*phase) * radius[1]) >> 12;
+    sample = mathSineFixed(angle);
+    angle = *phase;
+    shape[3].vx = (sample * radius[1]) >> 12;
+    shape[3].vy = (mathCosineFixed(angle) * radius[1]) >> 12;
     shape[3].vz = 0;
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);

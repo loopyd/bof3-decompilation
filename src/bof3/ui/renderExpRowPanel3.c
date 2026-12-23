@@ -78,40 +78,25 @@ typedef struct ShopExpRowRecord {
  *           stream), while the lui halves stay equal - so this is one body with
  *           this overlay's own bindings and no byte-identical copy exists.
  * @status partial
- * @match 71.79
- * @residual the callee-saved pair of the mode byte and the y coordinate: this
- *           body keeps y in $s2 and mode in $s3 where the original keeps mode in
- *           $s2 and y in $s3, so the save pair at 0x38/0x3C, the two copies and
- *           every later use of those registers differ. The global-alloc dump of
- *           this body orders y (4 references, 2-byte quantity, 6 call crossings)
- *           ahead of mode (3 references, 1-byte quantity, 2 crossings) in the
- *           priority list, which fixes y to the lower register; the original must
- *           have ordered them the other way. Measured attempts to move mode ahead
- *           all kept that order or lost instructions: caption select as a
- *           statement if/else, as a u32 variable, hoisted before the record add,
- *           an index/coordinate/label s16 or u32 local, the two coordinates read
- *           through locals after the record add, s32 and u32 index with explicit
- *           byte masks, and the coordinate spelled with a cast per arm. The
- *           remaining differences follow from the same allocation: the original
- *           narrows x before the mode test and truncates each arm's sum before one
- *           shared sign extension, forms the record base in place with `addiu
- *           s0,s0,0x16`, and re-masks mode for its second test, while this body
- *           narrows x inside the test, reassociates the record add as
- *           `164*index + 0x16`, and reuses the first mask.
+ * @match 95.73
+ * @residual The original copies x to $s5 before scaling the index, sign-extends
+ *           x in $s1 and adds 38 in the mode branch delay slot. This build uses
+ *           $v0 for the extension and copies x in the delay slot instead. It
+ *           adds 0x16 to the scaled index rather than the base in $s0.
  */
 void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   u8* base;
   ShopExpRowRecord* record;
   s32 value;
-  const char* caption;
+  s32 nextX;
   u8 frame_reserve[0x18]; /* size-only frame reservation, see the note above */
 
   base = &clutBank;
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
   record = (ShopExpRowRecord*)(base + 0x16) + index;
-  caption = mode == 0 ? D_801E5844 : D_801E5848;
-  drawEncodedTextAt((s16)(x + (mode == 0 ? 0x2C : 0x26)), (s16)(y + 7), 0, 0xFF,
-                (u32)caption);
+  nextX = x + 0x26;
+  drawEncodedTextAt((s16)(mode == 0 ? x + 0x2C : nextX), (s16)(y + 7), 0, 0xFF,
+                    mode == 0 ? (u32)D_801E5844 : (u32)D_801E5848);
   if (mode == 0) {
     value = record->exp;
   } else {

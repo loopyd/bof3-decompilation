@@ -68,14 +68,14 @@ s32 GetGraphType(void);
  *           arguments and returns nothing; the 0x48-byte frame keeps ra and
  *           s0 through s7, with the projection scalars at 0x18 and 0x1C.
  * @status partial
- * @match 86.38
- * @residual 222 of 257 instructions and 1028 of 1028 bytes match; first
- *           divergence at +0x0188 is the loop phase shift scheduled before the
- *           primitive helper call, followed by loop primitive-pointer register
- *           assignment and call-argument scheduling.
+ * @match 94.94
+ * @residual 244 of 257 instructions match; both spans are 1028 bytes. At
+ *           +0x0188 the ring phase shift precedes the primitive helpers.
+ *           The mark loop exchanges s0 and s1 for the cursor and phase.
  */
 void renderFadingRadialRings(void) {
   u8 *prim;
+  u8 *work;
   s32 pass;
   s32 i;
   s32 scale;
@@ -85,6 +85,7 @@ void renderFadingRadialRings(void) {
   s32 phase;
   s32 phase1;
   s32 sample;
+  s32 frame;
   long projected;
   long flags;
 
@@ -137,15 +138,17 @@ void renderFadingRadialRings(void) {
       *(s16 *)(prim + 0xC) =
           projectedScreenPairState[0] + ((sample * scale) >> 14);
       sample = mathCosineFixed(phase1);
+      work = scratchpadWorkPointer;
       *(s16 *)(prim + 0xE) =
           projectedScreenPairState[1] + ((sample * scale) >> 15);
-      linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
-                    *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0x10);
+      linkGridPrimitive(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38), 2, 0x10);
     } while (i < 0x40);
 
     i = 0;
     half = scale / 2;
     do {
+      u8 *markWork;
+
       prim = g_PrimCursor;
       prepareCursorPrimitive(prim);
       SetSemiTrans(prim, 1);
@@ -155,15 +158,17 @@ void renderFadingRadialRings(void) {
       phase = i << 8;
       sample = mathSineFixed(
           phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
+      frame = D_80143E6C;
       *(s16 *)(prim + 8) =
           projectedScreenPairState[0] + ((sample * scale) >> 13);
       sample = mathCosineFixed(
-          phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
+          phase + (((frame << 4) & 0xFF) * D_801F3BA4[pass]));
       i++;
+      markWork = scratchpadWorkPointer;
       *(s16 *)(prim + 0xA) =
           (projectedScreenPairState[1] + ((sample * scale) >> 14)) - half;
-      linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
-                    *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
+      linkGridPrimitive(*(s32 *)(markWork + 0x34),
+                        *(s32 *)(markWork + 0x38), 2, 0xC);
     } while (i < 0x10);
   }
 

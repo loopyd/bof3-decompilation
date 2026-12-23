@@ -100,17 +100,12 @@ typedef struct ShisuExpRowRecord {
  *           each 0x4B00 below this one, so this is one body with this overlay's
  *           own bindings.
  * @status partial
- * @match 71.79
- * @residual the two remaining callee-saved registers of the byte pair: this
- *           body keeps the mode byte in $s3 where the original keeps it in $s2
- *           and the y coordinate in $s2 where the original keeps it in $s3, so
- *           the prologue save order, the caption select and every later use of
- *           those two registers differ, and the original also splits the
- *           coordinate shift across the two arms of the mode test where this
- *           body shifts once after them, and fills four delay slots this body
- *           fills with real work. The 0x50-byte frame, the record pointer in
- *           $s0, the index byte in $s4, the x argument copy before the first
- *           call in $s1 and its copy after that call in $s5 agree.
+ * @match 88.03
+ * @residual The original copies x to $s5 immediately after the panel call,
+ *           adds 0x16 to the record base rather than the scaled index, and
+ *           sign-extends x before testing mode. This body delays the copy to
+ *           the branch slot and shifts the selected coordinate once at the
+ *           join rather than in each arm, leaving it three words shorter.
  *
  * Frame note: the 0x50-byte frame carries 0x18 bytes that no emitted
  * instruction reads or writes, so they are the size-only reservation
@@ -121,15 +116,13 @@ void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   u8* base;
   ShisuExpRowRecord* record;
   s32 value;
-  const char* caption;
   u8 frame_reserve[0x18]; /* size-only frame reservation */
 
   base = &clutBank;
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
   record = (ShisuExpRowRecord*)(base + 0x16) + index;
-  caption = mode == 0 ? D_801D9B6C : D_801D9B70;
-  drawEncodedTextAt((s16)(x + (mode == 0 ? 0x2C : 0x26)), (s16)(y + 7), 0, 0xFF,
-                (u32)caption);
+  drawEncodedTextAt((s16)(mode == 0 ? x + 0x2C : x + 0x26), (s16)(y + 7), 0, 0xFF,
+                    mode == 0 ? (u32)D_801D9B6C : (u32)D_801D9B70);
   if (mode == 0) {
     value = record->exp;
   } else {

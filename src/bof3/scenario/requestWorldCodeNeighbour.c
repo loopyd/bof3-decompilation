@@ -48,35 +48,14 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  * runs startFrontendSession and requests primary state 2 with secondary sub-state 0x14
  * before returning 1. Every other path returns 0.
  *
- * Representation notes. The whole 0x204-byte span is one function: a 0x30-byte
- * frame that saves $s0 through $s6 plus $ra, one prologue and one `jr $ra`, and
- * no `jal` immediate or pointer word of this payload names the address, so the
- * clone lever is ineligible for want of any byte-identical copy: a scan of the
- * 6344 payloads under out/extracted found the span only in this target's own
- * SCENA14 slot 0 payload. The measured residual is allocation. The retained body
- * leaves the four probes taking the $s32 position locals at every site and keeps
- * the map code in a $u8 temporary, which measures 90/129 instructions and 508
- * bytes against the original 516. Spelling the probes with the position halves
- * written out at the last two sites instead rematerialises the two `sra`s the way
- * the original does but measures 86/129 (508 bytes), because the original also
- * loads the 0xA6 comparison constant into $s6 ahead of the second probe's call
- * and keeps that eighth saved register; no spelling tried here makes this
- * compiler materialise that constant across that call, so the remaining
- * difference is one register class plus the numbering shift it drags through the
- * body. Yoda spellings of the probe comparisons, a single-counter body without
- * the $u8 centre value, $s32 counters and locally named comparison constants all
- * measured the same 90/129 or 86/129 and are not retained.
- * @status partial
- * @match 69.77
- * @residual The original loads the 0xA6 comparison constant into $s6 before the
- * second probe's readMapCellCode call and compares against it after the call; this
- * body materialises the same constant per site instead, so it saves seven
- * registers where the original saves eight and the saved-register numbering
- * shifts by one. Control flow, statement order, literals and every call site
- * already agree.
+ * Representation notes. Assigning the comparison directly to centre and
+ * reusing col and row throughout matches 90/129 instructions. Incrementing
+ * centre conditionally grows the frame to 0x38 bytes (83/129). Recomputing
+ * the high halves at the last two calls restores the 0x30-byte frame and
+ * shift instructions, with 0xA6 held in $s6 across the second call.
  */
 s32 requestWorldCodeNeighbour(
-    s32 arg0, s32 arg1) {
+    s32 colPosition, s32 rowPosition) {
   s32 col;
   s32 row;
   u8 code;
@@ -84,8 +63,8 @@ s32 requestWorldCodeNeighbour(
   u8 hits;
 
   if (D_80143F00 == 0x94 && frontSideRouteState == 4 &&
-      testSharedFlagBit(D_8014686C, 0x10) == 0 && arg0 == 0x738000 &&
-      (u32)((arg1 >> 16) - 0x36) < 2u) {
+      testSharedFlagBit(D_8014686C, 0x10) == 0 && colPosition == 0x738000 &&
+      (u32)((rowPosition >> 16) - 0x36) < 2u) {
     startFrontendSession();
     D_80146874 = 4;
     D_80146875 = 0;
@@ -97,25 +76,28 @@ s32 requestWorldCodeNeighbour(
   if (testSharedFlagBit(D_8014686C, 5) == 0) {
     return 0;
   }
-  col = arg0 >> 16;
-  row = arg1 >> 16;
+  col = colPosition >> 16;
+  row = rowPosition >> 16;
   code = readMapCellCode(col, row);
-  centre = (code == 0xA6);
+  centre = 0;
+  if (code == 0xA6) {
+    centre++;
+  }
   hits = centre;
-  if ((arg0 & 0xFFFF) != 0) {
+  if ((colPosition & 0xFFFF) != 0) {
     code = readMapCellCode(col + 1, row);
     if (code == 0xA6) {
       hits = centre + 1;
     }
   }
-  if ((arg1 & 0xFFFF) != 0) {
-    code = readMapCellCode(col, row + 1);
+  if ((rowPosition & 0xFFFF) != 0) {
+    code = readMapCellCode(colPosition >> 16, (rowPosition >> 16) + 1);
     if (code == 0xA6) {
       hits += 1;
     }
   }
-  if ((arg0 & 0xFFFF) != 0 && (arg1 & 0xFFFF) != 0) {
-    code = readMapCellCode(col + 1, row + 1);
+  if ((colPosition & 0xFFFF) != 0 && (rowPosition & 0xFFFF) != 0) {
+    code = readMapCellCode((colPosition >> 16) + 1, (rowPosition >> 16) + 1);
     if (code == 0xA6) {
       hits += 1;
     }

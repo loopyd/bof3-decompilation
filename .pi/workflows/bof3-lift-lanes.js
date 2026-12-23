@@ -175,6 +175,7 @@ const lanes = rawLanes.map((lane, index) => ({
     : "fresh",
 
   ledger: Array.isArray(lane.ledger) ? dedupeLedger(lane.ledger) : [],
+  retainedFirst: lane.retainedFirst,
 
   models: laneModels[index],
   stageModels: laneStages[index],
@@ -187,7 +188,11 @@ if (new Set(lanes.map((lane) => lane.key)).size !== lanes.length) {
 }
 
 const bad = lanes.filter(
-  (lane) => !lane.target || lane.refs.length === 0 || new Set(lane.refs).size !== lane.refs.length,
+  (lane) => !lane.target || lane.refs.length === 0 || new Set(lane.refs).size !== lane.refs.length ||
+    (lane.retainedFirst !== undefined && (lane.kind !== "partial" || lane.refs.length !== 1 ||
+      !/^[a-f0-9]{64}$/.test(lane.retainedFirst?.source_sha256) ||
+      !/^src\/bof3\/[\w/.-]+\.c$/.test(lane.retainedFirst?.source_path) || lane.retainedFirst.source_path.includes("..") ||
+      !Number.isFinite(lane.retainedFirst.match_percent) || lane.retainedFirst.match_percent < 0 || lane.retainedFirst.match_percent >= 100)),
 );
 
 const harvestEvery = args.harvestEvery ?? 10;
@@ -373,7 +378,7 @@ const liftRetryBrief = (lane, index, model, history) =>
     ``,
     `Ledger rule. The previous rung's ledger is below: it is knowledge, not a spent budget.`,
     `Each listed shape is closed. Start with the retained candidate, not the original source.`,
-    `Test the last next_fix first or explain why evidence rules it out. No per-run probe quota.`,
+    `Test only an open proposal from the handoff. For a closed family, independently inspect the retained mismatch and pinned compiler passes for a different cause. Never rerun a closed probe. If evidence is unavailable, identify the concrete blocker.`,
     `After an improvement, re-diff the new best and continue from its first mismatch.`,
     `Do not stop at an arbitrary count or repeat a closed emitted class without new evidence.`,
     ...carriedLedger(lane),
@@ -435,14 +440,14 @@ const partialBrief = (lane, model) =>
     `Check ActionOutput and reuse stdout. Never repeat startup.`,
     `Then read the current source and its @status/@match/@residual block, and take the live`,
     `diff with ${gatePipe(lane)}`,
-    `Keep the owning compiler and flags fixed. The ladder is exhausted after this rung, so`,
+    `Keep the owning compiler and flags fixed. This is the first dispatch for this partial.`,
     ``,
     `Rung authority. You may run clean-C probes that the ledger does not close without`,
     `asking the supervisor, and /tmp is yours for sweep variants and diagnostic dumps.`,
     `Return a blocked decision when a probe would need an owning flag or compiler change, a foreign binding`,
     `or source-ownership claim, or a layout/boundary edit. Do not stop to confirm a probe`,
     `that the evidence supports and the ledger leaves open.`,
-    `an exact PASS ends the lane; anything else goes to review with the full ledger.`,
+    `An exact PASS ends lifting. Hand measured partials to the next lifter with the full ledger. Only the fifth nonmatch triggers exhaustion review.`,
     `Levers, sweep use and the result contract are exactly as a fresh lane:`,
     resultContract(lane),
     lane.note ? "Parent note for this lane:" : "",
@@ -869,20 +874,13 @@ const repairIdentity = (candidate, review) => {
 };
 
 const proposalKey = (value) => String(value ?? "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!]+$/, "");
-const retryStop = (report, history) => {
-  const partials = report.results.filter((row) => row.outcome === "partial");
-  for (const row of partials) {
-    const next = proposalKey(row.next_fix);
-    if (report.ladder_exhausted === true || row.next_fix === null ||
-        /^(?:none|n\/a|no (?:new |further )?(?:supported|eligible|viable|untried|remaining|fix|probe)|blocked|exhausted)\b/.test(next)) {
-      return "no-supported-probe";
-    }
-    const repeated = history.some(({ candidates }) => candidates.some((prior) =>
-      prior.selector === row.selector && prior.source_sha256 === row.source_sha256 &&
-      proposalKey(prior.next_fix) === next));
-    if (next && repeated && !hasText(row.changed_evidence)) return "repeated-proposal";
-  }
-  return null;
+const openProposal = (row, history) => {
+  const next = proposalKey(row.next_fix);
+  if (!next || /^(?:none|n\/a|no (?:new |further )?(?:supported|eligible|viable|untried|remaining|fix|probe)|blocked|exhausted)\b/.test(next)) return null;
+  const repeated = history.some(({ candidates }) => candidates.some((prior) =>
+    prior.selector === row.selector && prior.source_sha256 === row.source_sha256 &&
+    proposalKey(prior.proposed) === next));
+  return repeated && !hasText(row.changed_evidence) ? null : row.next_fix;
 };
 
 const worthRetrying = (text) => {
@@ -1161,7 +1159,7 @@ const liftRung = (lane, index, history = []) => {
         const plateau = candidates.length > 1 && last.match_percent <= candidates[candidates.length - 2].match_percent;
         return [
           `Best retained for ${ref}: ${JSON.stringify(best)}. Verify live and snapshot hashes against source_sha256 before probing. If different, missing or stale, report the discrepancy to the parent; never overwrite intervening work.`,
-          `Measured progression: ${candidates.map((item) => item.match_percent).join(" -> ")}. Next proposed fix: ${last.next_fix}`,
+          `Measured progression: ${candidates.map((item) => item.match_percent).join(" -> ")}. ${last.next_fix ? `Open proposal: ${last.next_fix}` : "Family closed. Find a distinct evidence-backed hypothesis; predict its instruction effect before probing."}`,
           plateau
             ? `Plateau: do not continue spelling variations. Identify the first divergent compiler pass from pinned RTL/CSE, scheduling or allocation evidence. Change the causal hypothesis and predict the instruction effect before another sweep. If no distinct supported probe remains, report the blocker and missing evidence instead of inventing a next fix.`
             : `Build on the measured improvement. Preserve already matched bytes and test a new residual-specific lever.`,
@@ -1189,22 +1187,19 @@ const liftRung = (lane, index, history = []) => {
         return finishAttempt(lane, attempt).then((row) => ({ ...row, attempts: number }));
       }
       const report = parseReport(text);
-      const stopped = retryStop(report, history);
-      if (stopped) {
-        return reviewOnce(lane, text).then((row) => ({ ...row, attempts: number, exhaustion: stopped }));
-      }
       const rows = report.results;
       const candidates = rows.map((row) => ({
+        proposed: row.next_fix,
         selector: row.selector, source_path: row.source_path, source_sha256: row.source_sha256,
         snapshot_path: row.snapshot_path, match_percent: row.match_percent ?? row.gate?.match_percent,
-        residual: row.residual, next_fix: row.next_fix,
+        residual: row.residual, next_fix: openProposal(row, history),
       }));
       const missing = candidates.filter((row, i) => rows[i].outcome === "partial" && (
         !Number.isFinite(row.match_percent) || row.match_percent < 0 || row.match_percent > 100 ||
         !/^src\/bof3\/[\w/.-]+\.c$/.test(row.source_path || "") || row.source_path.includes("..") ||
         !/^[a-f0-9]{64}$/.test(row.source_sha256 || "") ||
         row.snapshot_path !== `${attemptPath(lane, number)}/${row.source_path}` ||
-        !hasText(row.residual) || !hasText(row.next_fix)
+        !hasText(row.residual) || (rows[i].next_fix !== null && !hasText(rows[i].next_fix))
       ));
       if (missing.length) return {
         lane: lane.key, target: lane.target, state: "blocked", verdict: "missing-handoff",
@@ -1474,10 +1469,17 @@ const finishAttempt = (lane, attempt) => {
   }));
 };
 
-const laneChain = (lane) =>
-  lane.kind === "naming"
-    ? namingDebtStage(lane)
-    : liftRung(lane, laneLadder(lane).start);
+const laneChain = (lane) => {
+  if (lane.kind === "naming") return namingDebtStage(lane);
+  const { start } = laneLadder(lane);
+  if (!lane.retainedFirst) return liftRung(lane, start);
+  const path = attemptPath(lane, 1);
+  const { source_path, source_sha256, match_percent } = lane.retainedFirst;
+  const candidate = { selector: lane.refs[0], source_path, source_sha256, match_percent,
+    snapshot_path: `${path}/${source_path}`, next_fix: null };
+  return liftRung(lane, start + 1, [{ number: 1, percent: match_percent, candidates: [candidate],
+    output: `Read ${path}/report.json before probing. Verify selector, live source, snapshot, score and hash against the handoff. Carry the complete ledger and residual. Stop on drift or missing evidence. Never overwrite attempt 1.` }]);
+};
 
 const parentDecision = (lane, row) => {
   for (const entry of reports.filter((item) => item.lane === lane.key)) {
@@ -1551,7 +1553,8 @@ for (const row of checkpoint.finished) {
 }
 scheduleHarvest(false);
 const performance = [];
-const finishedCount = () => priorFinished + checkpoint.finished.filter((row) => row.kind !== "naming").length;
+const resumed = new Set(lanes.filter((lane) => lane.retainedFirst).map((lane) => lane.key));
+const finishedCount = () => priorFinished + checkpoint.finished.filter((row) => row.kind !== "naming" && !resumed.has(row.lane)).length;
 const assess = (count) => {
   const key = `performance-${count}`;
   const request = {
@@ -1594,11 +1597,11 @@ const assess = (count) => {
 let boundary = (checkpoint.assessed || 0) + ASSESS_EVERY;
 let available = 0;
 const runNextLane = () => {
-  const index = queue.findIndex((lane) => !busy.has(targetKey(lane)) && (lane.kind === "naming" || available > 0));
+  const index = queue.findIndex((lane) => !busy.has(targetKey(lane)) && (lane.kind === "naming" || lane.retainedFirst || available > 0));
   if (index < 0 || !canLaunch() || failedStages().length) return Promise.resolve();
   const [lane] = queue.splice(index, 1);
   busy.add(targetKey(lane));
-  if (lane.kind !== "naming") available--;
+  if (lane.kind !== "naming" && !lane.retainedFirst) available--;
   return Promise.resolve()
     .then(() => laneChain(lane))
     .then((row) => {
@@ -1661,8 +1664,8 @@ return {
   lanes: lanes.length,
   complete: board.filter((row) => row.state === "complete").length,
   laneErrors: board.filter((row) => row.state === "lane-error").length,
-  board: board.map(({ lane, state, verdict, decisionStage, decision, candidate }) => ({
-    lane, state, verdict, decisionStage,
+  board: board.map(({ lane, state, verdict, attempts, decisionStage, decision, candidate }) => ({
+    lane, state, verdict, attempts, decisionStage,
     question: decision ? String(decision.question ?? decision).slice(0, 160) : undefined,
     candidateStage: candidate ? `${lane}-macro` : undefined,
   })),

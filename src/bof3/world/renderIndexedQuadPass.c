@@ -68,15 +68,11 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           linkGridPrimitive with the same selector. Takes the pass selector as
  *           its only argument and returns nothing.
  * @status partial
- * @match 88.31
- * @residual All sixteen corner blocks and the RotTransPers4 calls match the
- *           original sequence; the residual is callee-saved register
- *           allocation swapping the vector base and table-index induction
- *           values (original s3 vector / s4 offset, candidate s4 vector /
- *           s3 offset), which also leaves the texture-selector block reading
- *           the table byte through a different address grouping and two
- *           instructions of the selector branch sequence different. The
- *           instruction count and size match the original exactly.
+ * @match 90.26
+ * @residual The vector base is loaded earlier and uses s4 instead of s3;
+ *           the table offset uses s3 instead of s4. The texture byte loads
+ *           into v0 instead of a0 and the selector uses a3 instead of v0.
+ *           Both bodies have 308 instructions.
  */
 void renderIndexedQuadPass(
     u32 pass) {
@@ -86,9 +82,9 @@ void renderIndexedQuadPass(
   long depth;
   long flag;
   u32 tpage;
-  u32 selector;
   u32 texture;
   u8 flip;
+  u8* row;
 
   if ((D_8014832E & 4) == 0) {
     return;
@@ -137,12 +133,13 @@ void renderIndexedQuadPass(
                     (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     }
     flip = D_801F5998[i << 3];
-    texture = D_801F5994[(i << 3) + pass + 5];
-    selector = flip | 0x2580;
+    row = D_801F5994 + (i << 3);
+    texture = (row + pass)[5];
+    tpage = flip | 0x2580;
     if (pass == 0) {
-      selector = flip | 0x2180;
+      tpage = flip | 0x2180;
     }
-    func_80155560((selector << 16) | texture, prim, 1);
+    func_80155560(texture | (tpage << 16), prim, 1);
     linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34),
                   *(s32*)(scratchpadWorkPointer + 0x38),
                   (s8)((i >> 2) + (i & 3) - 1), 0x28);

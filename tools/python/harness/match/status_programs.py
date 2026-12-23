@@ -18,7 +18,7 @@ from harness.build.compilation import (
     configured_inputs,
 )
 from harness.build.compiler import COMPILER_INPUTS
-from harness.build.dispatch import inspect_compiler
+from harness.build.dispatch import compiler_environment, inspect_compiler
 from harness.build.invocation import Invocation, Stage
 
 from harness.build.programs import ProgramSnapshot, describe_inputs
@@ -331,18 +331,45 @@ class StatusPrograms:
         finally:
             dispatch.close()
 
-    def fingerprint(self, source: Path) -> str:
+    def fingerprint(self, source: Path, *, for_handoff: bool = False) -> str:
         self.watch.validate()
         inspection = self._inspection(source)
         programs = self._capture(inspection["program_inputs"])
         self.watch.validate()
+        environment = dict(os.environ)
+        if for_handoff:
+            output = (
+                self.root / BUILD_ROOT / source.relative_to(self.root).with_suffix(".o")
+            )
+            _, configured = configured_command(
+                self.root, source, output, allow_grouped=True
+            )
+            environment = {
+                **compiler_environment(configured),
+                **{
+                    key: value
+                    for key, value in configured.items()
+                    if key.startswith(("LD_", "LC_", "PYTHON"))
+                    or key in {"LANG", "SOURCE_DATE_EPOCH", "LIBRARY_PATH", "TZ"}
+                },
+            }
+            recipe = inspection["recipe"]
+            stages = [
+                {
+                    key: value
+                    for key, value in stage.items()
+                    if key != "environment_fingerprint"
+                }
+                for stage in recipe["stages"]
+            ]
+            inspection = {**inspection, "recipe": {**recipe, "stages": stages}}
         return digest(
             {
                 "helpers": self.helpers,
                 "inspection": inspection,
                 "programs": programs,
                 "comparison": self.common,
-                "environment": digest(dict(os.environ)),
+                "environment": digest(environment),
             }
         )
 

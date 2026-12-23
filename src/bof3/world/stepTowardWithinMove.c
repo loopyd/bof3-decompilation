@@ -21,64 +21,45 @@ void stateTurnAccumulateStep(
  * facing and 0x40 otherwise, stores the stepped facing at offset 0x08, masks
  * that byte to three bits, republishes it at 0x80145E98, rearms the countdown
  * byte at offset 0x09 with 8, runs the turn-step update at 0x801F5FF8, sets the
- * state byte at offset 0x01 to 2 and returns one. The pointer cell is read
- * again before each of those writes, matching the original's per-use reloads.
- * @status partial
- * @match 45.33
- * @residual The first difference is the saved return-address store in place of
- * the original entry copy to a2. The mode copy survives in the first bgez delay
- * slot, but the facing copy is absent. Mask and work-pointer registers differ,
- * branch and jump targets shift, and the body is eight bytes short.
- * Reusing facing for the second magnitude and mode for the final masked value
- * keeps real calculation phases separate without extra memory accesses.
+ * state byte at offset 0x01 to 2 and returns one.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 stepTowardWithinMove(
     s32 facing, s32 mode) {
-  s32 turn;
-  s32 target;
+  u8 turn;
+  u8 target;
   u32 face;
   u32 mode8;
   s32 distance;
-  u8* work;
-  u8 next;
 
   turn = facing;
   target = mode;
   face = turn & 0xFF;
   mode8 = target & 0xFF;
   distance = face - mode8;
-  if (distance < 0) {
-    distance = -distance;
-  }
-  if (distance >= 3) {
+  if ((distance < 0 ? -distance : distance) >= 3) {
+    s32 wrappedDistance;
+
     if (face < mode8) {
       turn = facing + 8;
     } else {
       target = mode + 8;
     }
-    facing = (turn & 0xFF) - (target & 0xFF);
-    if (facing < 0) {
-      facing = -facing;
-    }
-    if (facing >= 3) {
+    wrappedDistance = (turn & 0xFF) - (target & 0xFF);
+    if ((wrappedDistance < 0 ? -wrappedDistance : wrappedDistance) >= 3) {
       return 0;
     }
   }
-  face = turn & 0xFF;
-  mode = target & 0xFF;
-  if (face != (u32)mode) {
-    if ((u32)mode < face) {
-      work = scratchpadWorkRecord;
-      next = work[8];
-      FIELD_REF(s32, work, 0x14) = -0x40;
-      next--;
+  if (turn != target) {
+    if (target < turn) {
+      FIELD_REF(s32, scratchpadWorkRecord, 0x14) = -0x40;
+      scratchpadWorkRecord[8]--;
     } else {
-      work = scratchpadWorkRecord;
-      next = work[8];
-      FIELD_REF(s32, work, 0x14) = 0x40;
-      next++;
+      FIELD_REF(s32, scratchpadWorkRecord, 0x14) = 0x40;
+      scratchpadWorkRecord[8]++;
     }
-    work[8] = next;
     scratchpadWorkRecord[8] &= 7;
     recordGameModeTable = scratchpadWorkRecord[8];
     scratchpadWorkRecord[9] = 8;

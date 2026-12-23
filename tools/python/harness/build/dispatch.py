@@ -57,6 +57,10 @@ _ENVIRONMENT = (
 )
 
 
+def compiler_environment(environment: dict[str, str]) -> dict[str, str | None]:
+    return {name: environment.get(name) for name in _ENVIRONMENT}
+
+
 def _resolve_executable(name: str) -> Path:
     resolved = shutil.which(name) if "/" not in name else name
     if resolved is None:
@@ -416,7 +420,7 @@ def _capture_dispatch(
         "forced_inputs": operands.describe_forced(),
         "observations": observations,
         "contents": contents,
-        "environment": {name: environment.get(name) for name in _ENVIRONMENT},
+        "environment": compiler_environment(environment),
         "environment_fingerprint": json_sha256(environment),
         "programs": programs.describe(),
     }

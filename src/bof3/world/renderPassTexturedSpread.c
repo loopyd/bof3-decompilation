@@ -86,14 +86,10 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           its 0x90-byte frame keeps $ra at 0x8C, $fp at 0x88 and $s0 through
  *           $s7 below them, and the record cell is reloaded for each use.
  * @status partial
- * @match 84.78
- * @residual 195/229 original instructions match at 916->920 bytes. The entry block
- *           matches. The first mismatch is the wrap join at +0x64: the
- *           non-wrapping arm stores the byte directly in its jump delay slot
- *           instead of moving the value to the shared store. Further differences
- *           include base-register allocation and scheduling before the draw
- *           loop, the second graph-type probe's folded constant arm, deck-row
- *           branch topology and temporary allocation around the depth calls.
+ * @match 99.56
+ * @residual 228/229 instructions match at 916 bytes. At +0x21C the original
+ *           repeats the pass-index branch to 0x801F418C after loading yOuter.
+ *           The compiler emits a load-delay nop instead.
  */
 void renderPassTexturedSpread(
     u32 arg0, s32 arg1, u32 arg2, s32 arg3) {
@@ -122,10 +118,14 @@ void renderPassTexturedSpread(
   entryWork[0x0A] += arg2;
   work = scratchpadWorkPointer;
   phase = work[0x0A];
-  if (phase < 0xC) {
-    work[0x0A] = phase;
-  } else {
-    work[0x0A] = phase - 0xC;
+  {
+    u32 wrappedPhase;
+    if (phase < 0xC) {
+      wrappedPhase = phase;
+    } else {
+      wrappedPhase = phase - 0xC;
+    }
+    work[0x0A] = wrappedPhase;
   }
   phaseWork = scratchpadWorkPointer;
   phase = phaseWork[0x0A] >> 1;
@@ -133,22 +133,23 @@ void renderPassTexturedSpread(
   phase = phase + 2 < 6 ? phase + 2 : phase - 4;
   tex[1] = phase;
   for (i = 0; i < 2; i++) {
-    tex[i] += (arg0 << 16) | 0xBF009111;
+    tex[i] = ((arg0 << 16) | 0xBF009111) + tex[i];
   }
+  i = 0;
   v = scratchpadVectors;
   vy2 = (s16*)v + 9;
   vy3 = (s16*)v + 0xD;
-  work = scratchpadWorkPointer;
-  y = (((s16)FIELD_REF(u16, work, 0x3A) - 0x80) << 7) + 0x10;
-  yOuter = y + arg1;
-  yOuterDeep = yOuter - arg3;
-  yInner = y - arg1;
-  x = (((s16)FIELD_REF(u16, work, 0x36) - 0x80) << 7) + 0x10;
+  {
+    u8* coordinates = scratchpadWorkPointer;
+    y = (((s16)FIELD_REF(u16, coordinates, 0x3A) - 0x80) << 7) + 0x10;
+    yOuter = y + arg1;
+    yOuterDeep = yOuter - arg3;
+    yInner = y - arg1;
+    x = (((s16)FIELD_REF(u16, coordinates, 0x36) - 0x80) << 7) + 0x10;
+  }
   yInnerDeep = yInner - arg3;
-  for (i = 0; i < 2; i++) {
-    if (GetGraphType() == 1) {
-      tpage = 0x225;
-    } else if (GetGraphType() == 2) {
+  for (; i < 2; i++) {
+    if (GetGraphType() == 1 || GetGraphType() == 2) {
       tpage = 0x225;
     } else {
       tpage = 0x95;
@@ -166,10 +167,9 @@ void renderPassTexturedSpread(
     } else {
       v[0].vy = y - arg3;
     }
+    vy2[0] = y;
     if (i == 0) {
       vy2[0] = yOuter;
-    } else {
-      vy2[0] = y;
     }
     if (i == 0) {
       vy2[-4] = yInnerDeep;
@@ -180,9 +180,12 @@ void renderPassTexturedSpread(
     if (i == 0) {
       vy3[0] = yInner;
     }
-    z = -sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
-                       FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
-    vy3[-11] = vy3[-7] = (u16)(z - (arg1 * 2 + 0xC0));
+    {
+      s32 leadingZ = -sampleMapHeight(
+          FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+          FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
+      vy3[-11] = vy3[-7] = (u16)(leadingZ - (arg1 * 2 + 0xC0));
+    }
     z = -sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                        FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
     vy3[-3] = vy3[1] = (u16)(z - 0xC0);
