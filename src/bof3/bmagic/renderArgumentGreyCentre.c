@@ -26,26 +26,29 @@ extern s32 GetGraphType(void);
  *           through helper 0x80155A08 using work words 0x34 and 0x38, kind 2.
  *           The four original callers at 0x801EFEF4, 0x801EFFE8, 0x801F00DC
  *           and 0x801F0260 pass the radius in a0; no return value is consumed.
- * @status partial
- * @match 93.28
- * @residual 125/134 instructions; 532/536 bytes. The radius base is formed
- *           directly in its saved register rather than copied from v0.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderArgumentGreyCentre(
-    s32 radius_arg) {
+    s32 radiusArg) {
   POLY_G3 *primitive;
   s16 *radius;
+  s16 *sampleRadius;
   s32 phase;
-  s32 next_i;
-  s32 next_phase;
+  s32 nextIndex;
+  s32 nextPhase;
   s32 tpage;
   s32 i;
+  s32 firstGraphType;
 
   radius = &scratchpadTypeFlagsTable;
-  *radius = radius_arg;
+  *radius = radiusArg;
   i = 0;
   do {
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    firstGraphType = 1;
+    sampleRadius = radius;
+    if (GetGraphType() == firstGraphType || GetGraphType() == 2) {
       tpage = 0xA5;
     } else {
       tpage = 0x35;
@@ -62,19 +65,19 @@ void renderArgumentGreyCentre(
     phase = i << 9;
     primitive->x1 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((mathSineFixed(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *sampleRadius) >> 12);
     primitive->y1 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((mathCosineFixed(phase) * *radius) >> 12);
-    next_i = i + 1;
-    next_phase = next_i << 9;
+        ((mathCosineFixed(phase) * *sampleRadius) >> 12);
+    nextIndex = i + 1;
+    nextPhase = nextIndex << 9;
     primitive->x2 =
         FIELD_REF(u16, g_battle_work, 0x2Eu) +
-        ((mathSineFixed(next_phase) * *radius) >> 12);
-    i = next_i;
+        ((mathSineFixed(nextPhase) * *sampleRadius) >> 12);
+    i = nextIndex;
     primitive->y2 =
         FIELD_REF(u16, g_battle_work, 0x30u) +
-        ((mathCosineFixed(next_phase) * *radius) >> 12);
+        ((mathCosineFixed(nextPhase) * *sampleRadius) >> 12);
 
     primitive->r0 = 0x80;
     primitive->g0 = 0x80;

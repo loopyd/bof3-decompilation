@@ -43,22 +43,14 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 *
  * pair entry i at vertex 1, the centre plus entry (i + 1) & 0x1F at vertex 2,
  * marks the primitive semi-transparent with 1 and queues the 0x1C-byte
  * triangle on output list 3. Returns nothing.
- * @status partial
- * @match 82.32
- * @residual 149 of 181 instructions and all 724 bytes agree. The six colour
- * lane loads reload the enemy record pointer as in the original, but the
- * compiler allocates the loaded byte to $v0 and the scaled index to $v1 where
- * the original holds the byte in $v1 and the index in $v0; the first mismatch
- * is the r1 load at original offset 0xEC. Four follow-up source shapes were
- * prepared but could not be measured because native comparison was blocked by
- * the missing support source of emi/world04/area193/13.
  */
 void renderScaledRing(u8 scale) {
   s32 vertices[64][2];
   POLY_G3 *primitive;
   u8 *work;
   s32 phase;
-  s32 index;
+  s32 colorIndex;
+  s32 colorOffset;
   u16 tpage;
   u8 i;
 
@@ -81,18 +73,30 @@ void renderScaledRing(u8 scale) {
     primitive->r0 = 0xFF;
     primitive->g0 = 0xFF;
     primitive->b0 = 0xFF;
-    index = (battleCurrentEnemyWork[0xF0] - 8) * 3;
-    primitive->r1 = stateStepDataTable[index];
-    index = (battleCurrentEnemyWork[0xF0] - 8) * 3;
-    primitive->g1 = D_800C2641[index];
-    index = (battleCurrentEnemyWork[0xF0] - 8) * 3;
-    primitive->b1 = D_800C2642[index];
-    index = (battleCurrentEnemyWork[0xF0] - 8) * 3;
-    primitive->r2 = stateStepDataTable[index];
-    index = (battleCurrentEnemyWork[0xF0] - 8) * 3;
-    primitive->g2 = D_800C2641[index];
-    index = (battleCurrentEnemyWork[0xF0] - 8) * 3;
-    primitive->b2 = D_800C2642[index];
+    colorIndex = battleCurrentEnemyWork[0xF0];
+    colorIndex -= 8;
+    colorOffset = colorIndex * 3;
+    primitive->r1 = stateStepDataTable[colorOffset];
+    colorIndex = battleCurrentEnemyWork[0xF0];
+    colorIndex -= 8;
+    colorOffset = colorIndex * 3;
+    primitive->g1 = D_800C2641[colorOffset];
+    colorIndex = battleCurrentEnemyWork[0xF0];
+    colorIndex -= 8;
+    colorOffset = colorIndex * 3;
+    primitive->b1 = D_800C2642[colorOffset];
+    colorIndex = battleCurrentEnemyWork[0xF0];
+    colorIndex -= 8;
+    colorOffset = colorIndex * 3;
+    primitive->r2 = stateStepDataTable[colorOffset];
+    colorIndex = battleCurrentEnemyWork[0xF0];
+    colorIndex -= 8;
+    colorOffset = colorIndex * 3;
+    primitive->g2 = D_800C2641[colorOffset];
+    colorIndex = battleCurrentEnemyWork[0xF0];
+    colorIndex -= 8;
+    colorOffset = colorIndex * 3;
+    primitive->b2 = D_800C2642[colorOffset];
     work = D_1F800044;
     primitive->x0 = *(u16 *)(work + 0x2E);
     primitive->y0 = *(u16 *)(work + 0x30);

@@ -151,12 +151,23 @@ def block_opportunities_payload(
     *,
     min_instructions: int,
     target: str | None = None,
+    member: str | None = None,
 ) -> list[dict[str, Any]]:
     """Find repeated sub-function intervals; all output remains evidence-blocked."""
     minimum = validate_minimum(min_instructions)
     functions, words, positions = _corpus(connection, root, minimum)
     groups = []
+    eligible_functions = {
+        index
+        for index, function in enumerate(functions)
+        if (target is None or function["target"] == target)
+        and (member is None or function["function"] == member)
+    }
+    if not eligible_functions:
+        return []
     for size, parent_size, starts in repeated_intervals(words, minimum):
+        if not any(positions[start][0] in eligible_functions for start in starts):
+            continue
         selected = _nonoverlapping(functions, positions, starts, size)
         if len(selected) < MINIMUM_USES:
             low, high = max(minimum, parent_size + 1), size - 1
@@ -172,9 +183,7 @@ def block_opportunities_payload(
             if best is None:
                 continue
             size, selected = best
-        if target is not None and not any(
-            functions[i]["target"] == target for i, _ in selected
-        ):
+        if not any(i in eligible_functions for i, _ in selected):
             continue
         function_index, offset = selected[0]
         shape = functions[function_index]["stream"].words[offset : offset + size]

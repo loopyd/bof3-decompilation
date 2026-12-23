@@ -1,30 +1,26 @@
 #include "bof3/battle/battle15_internal.h"
 
-/* @behavior Tests a size word against both scratchpad work ranges' 0x34/0x38
- * origins plus the 0x3E height word, returning 0 unless the size fits both
- * ranges, then reporting whether the size-based distance still fits inside the
- * 0x3E word's low half.
+/* @behavior Returns 1 when both unsigned axis differences fit within size
+ * and the low half of the height difference fits within size >> 8.
  * @source 0x800AF6B8
- * @status partial
- * @match 25.93
- * @residual Axis predicate register allocation, return placement and a byte mask differ; current body is 108 bytes versus 104 original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u32 checkSizeWithinRange(u32 x, u32 y, s32 z, u32 size) {
     BattleWork *work;
-    u32 result;
     u32 plane;
-    u32 half_size;
-    u32 first;
-    u32 second;
+    u32 halfSize;
+    u32 axis34Bound;
+    u32 axis38Bound;
 
-    result = 0;
     work = (BattleWork *)g_battle_work;
-    half_size = size >> 1;
     plane = work->unk_3E + (size >> 9) - (z >> 16);
-    first = work->range_axis_34 + half_size - x;
-    second = work->range_axis_38 + half_size - y;
-    if (size >= first && size >= second) {
-        return (plane & 0xFFFF) <= (size >> 8);
+    halfSize = size >> 1;
+    axis34Bound = work->range_axis_34 + halfSize - x;
+    axis38Bound = work->range_axis_38 + halfSize - y;
+    if (size >= axis34Bound && size >= axis38Bound && (size >> 8) >= (plane & 0xFFFF)) {
+        return 1;
     }
-    return result;
+    return 0;
 }

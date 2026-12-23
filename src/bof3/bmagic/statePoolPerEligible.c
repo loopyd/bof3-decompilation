@@ -91,31 +91,13 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           roles of the allocator's selector 0x68, of slot bytes 0x01 and 0x04
  *           and of helper code 0x100 remain unestablished, so those constants
  *           stay literal.
- * @status partial
- * @match 95.12
- * @residual 117/123 instructions at the original 492-byte image, so the
- *           candidate keeps the original length and differs in six register
- *           fields only. The first difference is +0x00D0: the work-object
- *           pointer published into slot word 0x74 is loaded into $a1 where the
- *           original keeps it in $v0, so that publication's `lui`, `lw` and
- *           `sw` name $a1 - three instructions in each of the two roster scans.
- *           The frame, the {ra,s0,s1} save set, the pool reset, both induction
- *           variables, both guards, the allocator's 0x78 scale chain and every
- *           other store match. gcc 2.7.2's global-alloc dump (-dg) settles that
- *           value's allocno (73) on $a1 while listing $v0 and $v1 as conflicts,
- *           and the exact sibling
- *           decrementWorkByte9ThenQueueSlotSetByte1To3PublishWorkPointerAndAdvan
- *           ceWorkByte2WhenZeroBmagicMagic15103_801EFBAC reaches the same $a1
- *           for the same publication with a cell read of its own; the source
- *           spelling that frees $v0 for it is not established.
- *           One local per cell read (published, record) is required: a single
- *           local or an inline cell read at the store site lets the reload pass
- *           fold the two reads into one and drops the body to 476 bytes.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void statePoolPerEligible(
     void) {
   u8 index;
-  u8 *published;
   u8 *record;
   u32 offset;
   u32 slotOffset;
@@ -134,6 +116,8 @@ void statePoolPerEligible(
   for (index = 0; index < 8; index++) {
     if (((u8)checkBattlerInactiveFlag4000((u8)(index + 3)) == 0u) &&
         (actingBattlerIndexState[0] != (index + 3))) {
+      u8 *published;
+
       slotOffset = ((u8)claimFreeActionSlot(1u, 0x68u)) * 0x78u;
       published = g_battle_work;
       D_801EC331[slotOffset] = 0;
@@ -146,6 +130,8 @@ void statePoolPerEligible(
 
   for (index = 0; index < 3; index++) {
     if (((u8)checkBattlerInactiveFlag4000(index) == 0u) && (actingBattlerIndexState[0] != index)) {
+      u8 *published;
+
       slotOffset = ((u8)claimFreeActionSlot(1u, 0x68u)) * 0x78u;
       published = g_battle_work;
       D_801EC331[slotOffset] = 0;

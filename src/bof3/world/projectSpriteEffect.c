@@ -12,8 +12,11 @@
  * byte and handed to linkGridPrimitive at 0x28 bytes.
  * @source 0x801F2DF8
  * @status partial
- * @match 92.44
- * @residual live audit: 110/119 instructions, 476 -> 472 bytes. The size pair reloads `+0x24` through a local per write, restoring the original load/store/load/store order. Remaining residual class is scheduler order at the tail: this build hoists the three colour byte loads above the GetTPage result store and leaves one fewer unfilled load-delay nop, where the original stores tpage straight after the call. Measured shapes: plain work view 107/119 (the two size reads then merge, 456 bytes), explicit size local with the volatile view 110/119 (retained). Profile and permuter rungs are opt-in and untried.
+ * @match 93.28
+ * @residual 111/119 instructions, 476 -> 472 bytes. The original stores tpage
+ * immediately after GetTPage and reuses v0 for all three colour loads. This build
+ * delays the tpage store until after both position loads, uses v1 for colour and
+ * fills one extra load delay. The final call's delay slot matches.
  */
 void projectSpriteEffect(const void* arg0) {
   World00Area024ScreenPoint       screen[4];
@@ -21,6 +24,7 @@ void projectSpriteEffect(const void* arg0) {
   const void*                     object;
   POLY_FT4*                       prim;
   u16                             size;
+  volatile POLY_FT4*              packet;
   u8                              color;
 
   work = (const World00Area024SpriteWork*)arg0;
@@ -48,12 +52,13 @@ void projectSpriteEffect(const void* arg0) {
   setUVWH(prim, 0xe0, 0x30, 0x1f, 0x1f);
   prim->clut = GetClut(0xa0, 0x1e3);
   prim->tpage = GetTPage(0, 1, 0x2c0, 0x100);
+  packet = prim;
   color = work->field_03;
-  prim->r0 = color;
+  packet->r0 = color;
   color = work->field_03;
-  prim->g0 = color;
+  packet->g0 = color;
   color = work->field_03;
-  prim->b0 = color;
+  packet->b0 = color;
 
   linkGridPrimitive(work->field_04, work->field_08, 2, 0x28);
 }

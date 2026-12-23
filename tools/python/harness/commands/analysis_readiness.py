@@ -8,6 +8,7 @@ from pathlib import Path
 from harness.common.cli import add_root_argument, resolved_root, run_main
 from harness.common.logging import emit_json
 
+from ..analysis.coordination import analysis_reader
 from ..analysis.index import connect
 from ..analysis.project import status as project_status
 from ..domain.ids import normalize_target_id
@@ -131,7 +132,9 @@ def readiness(
 
 
 def run(args: argparse.Namespace) -> int:
-    payload = readiness(resolved_root(args), args.target, args.detail == "full")
+    root = resolved_root(args)
+    with analysis_reader(root):
+        payload = readiness(root, args.target, args.detail == "full")
     emit_json(payload, indent=2)
     return 0 if payload["ready"] else 1
 

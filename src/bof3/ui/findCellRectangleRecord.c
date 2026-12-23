@@ -2,22 +2,12 @@
 
 /* @source 0x801B5C54
  * @behavior Scans the stride-8 cell-rectangle records reached from the world
- *           entry selectedRecordPointerTable[D_80143F00] (+0x2C record pointer, +0x31 signed
- *           record count) from record `count` down to record 0. Per record and
- *           per length index (byte +3, counted down) the candidate cell is the
- *           work-area coordinate word built from the route step table
- *           walkStepXTable / walkStepYTable, loaded unsigned when the work speed byte
- *           0x70 is clear and signed when it is set; a non-zero fraction in the
- *           coordinate halfwords 0x34 / 0x38 adds one extra candidate step.
- *           A record whose leading byte (+0) and shifted second byte (+1, or
- *           the leading byte when style bit 0x80 of +2 is set) equal the
- *           candidate is returned; a completed scan returns 0.
- * @status partial
- * @match 88.37
- * @residual Native comparison: 114/129 instructions, 516 original bytes versus
- * 500 current. Shared branches and body size still differ. Halfword candidate
- * arithmetic preserves every scan result; comparisons observe only the low
- * byte. */
+ *           entry selectedRecordPointerTable[D_80143F00] from the unsigned
+ *           index at +0x31 down to zero. Tests the route-adjusted cell and,
+ *           when the relevant coordinate fraction is nonzero, an adjacent
+ *           cell. Record byte 3 gives the length along Y when byte 2 has
+ *           bit 0x80 set, otherwise along X. Returns the first matching
+ *           record or null. */
 u8 *findCellRectangleRecord(void) {
   u8  *world;
   u8  *rec;
@@ -85,10 +75,11 @@ u8 *findCellRectangleRecord(void) {
           for (k = 0; k <= limit; k++) {
             if (rec[2] & 0x80) {
               if ((u8)x == rec[0] && (u8)y == rec[1] + j) {
-                return rec;
+                goto found;
               }
             } else {
               if ((u8)x == rec[0] + j && (u8)y == rec[1]) {
+found:
                 return rec;
               }
             }

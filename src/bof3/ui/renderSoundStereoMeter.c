@@ -7,8 +7,8 @@ extern void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @s
 extern void appendRenderPrim(u32 ot_index, u32 primitive_size);
 
 /* @source 0x801D1714 */
-extern void renderGlyphStringQuads(s32 x, s32 y, u32 palette,
-                                           const u8* text);
+extern void renderGlyphStringQuads(s16 x, s16 y, u32 palette,
+                                   const u8* text);
 
 /* @source 0x801682E0 */
 extern s32 SpuGetKeyStatus(u32 key);
@@ -72,15 +72,13 @@ extern s16 D_801D1940;
  *           channel total as their length, texture window 0x98..0x9C by
  *           0xD8..0xE0, CLUT 0x780B and texture page 0xF.
  * @status partial
- * @match 89.84
- * @residual allocation, clamp control flow and bar-store scheduling:
+ * @match 96.07
+ * @residual coordinate allocation and table address arithmetic:
  *           size and instruction count agree at 1220 bytes and 305 instructions,
  *           but the two drawEncodedTextAt arms read saved px/py (s4/s5) where the
- *           original reads the formals (s2/s3). The accumulator clamps use
- *           in-place results, inverted second tests and empty delay slots.
- *           The left-edge local shares px's register rather than taking its
- *           own register, and the bar primitive's stores are scheduled
- *           differently. The table address also reverses the addu operands.
+ *           original reads the formals (s2/s3). The left edge reuses s4
+ *           instead of s3, exchanging registers with the shade constant.
+ *           The table address also reverses the addu operands.
  *           The saved x/y copies are the original's own: 0x801D12FC copies x
  *           into a second register and 0x801D1324 copies y in the bne delay
  *           slot, and the tail reads that pair while the two drawEncodedTextAt
@@ -145,20 +143,20 @@ void renderSoundStereoMeter(s32 x, s32 y) {
     }
   }
 
-  limit = totals[0];
-  if (limit >= 0) {
-    if (limit > 0x7A) {
-      limit = 0x7A;
+  if (totals[0] >= 0) {
+    limit = 0x7A;
+    if (totals[0] <= 0x7A) {
+      limit = totals[0];
     }
   } else {
     limit = 0;
   }
   totals[0] = limit;
 
-  limit2 = totals[1];
-  if (limit2 >= 0) {
-    if (limit2 > 0x7A) {
-      limit2 = 0x7A;
+  if (totals[1] >= 0) {
+    limit2 = 0x7A;
+    if (totals[1] <= 0x7A) {
+      limit2 = totals[1];
     }
   } else {
     limit2 = 0;
@@ -170,6 +168,7 @@ void renderSoundStereoMeter(s32 x, s32 y) {
     SetPolyFT4(primitive);
     left = px + 0x49;
     primitive->x0 = left;
+    primitive->x1 = left + totals[i];
     primitive->y0 = py + 0x3F + i * 4;
     primitive->y1 = py + 0x3F + i * 4;
     primitive->u0 = 0x98;
@@ -178,14 +177,13 @@ void renderSoundStereoMeter(s32 x, s32 y) {
     primitive->v1 = 0xD8;
     primitive->clut = 0x780B;
     primitive->x2 = primitive->x0;
-    primitive->x1 = left + totals[i];
     primitive->y2 = primitive->y0 + 4;
     primitive->y3 = primitive->y2;
     primitive->r0 = 0x80;
     primitive->g0 = 0x80;
     primitive->b0 = 0x80;
-    primitive->u3 = primitive->u1;
     primitive->u2 = primitive->u0;
+    primitive->u3 = primitive->u1;
     primitive->v2 = primitive->v0 + 8;
     primitive->v3 = primitive->v2;
     primitive->x3 = primitive->x1;

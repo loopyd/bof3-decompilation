@@ -24,8 +24,9 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
  *           then restore page 0x25 or 0x15. Takes no arguments and returns
  *           nothing. Work-field and angular-helper roles stay structural.
  * @status partial
- * @match 88.26
- * @residual Extra saved literal register, scratchpad base reuse and scheduling differ.
+ * @match 99.59
+ * @residual The second-edge li v0,1 precedes the four projection argument
+ *           loads instead of following them.
  */
 void renderThirtySampledRadii(void)
 {
@@ -40,6 +41,8 @@ void renderThirtySampledRadii(void)
     s32 step;
     s32 sample;
     u8 *work;
+    u8 level;
+    u16 brightness;
 
     sample = mathCosineFixed(0x800) * 34;
     work = g_battle_work;
@@ -57,11 +60,11 @@ void renderThirtySampledRadii(void)
     } else {
         graph = 0x35;
     }
-    step = 1;
-    shape = (SVECTOR *)&scratchpadVectors;
-    cells = radius;
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
     GpuAppendPrim(5, 0xC);
+    step = 1;
+    shape = (SVECTOR *)&scratchpadVectors;
+    cells = &scratchpadTypeFlagsTable;
     do {
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
@@ -79,15 +82,16 @@ void renderThirtySampledRadii(void)
         shape[3].vx = (mathSineFixed(phase) * *(s16 *)(cells + 1)) >> 12;
         shape[3].vy = (mathCosineFixed(phase) * *(s16 *)(cells + 1)) >> 12;
         shape[3].vz = 0;
-        work = g_battle_work;
-        if (work[9] > 8) {
-            cells[3] = 33 - ((work[9] - 8) << 1);
+        level = g_battle_work[9];
+        if (level > 8) {
+            cells[3] = 33 - ((level - 8) << 1);
             prim->r0 = cells[3];
             prim->g0 = cells[3];
             prim->b0 = cells[3];
             prim->r1 = cells[3];
             prim->g1 = cells[3];
-            prim->b1 = cells[3];
+            brightness = cells[3];
+            prim->b1 = brightness;
         } else {
             prim->r0 = 32;
             prim->g0 = 32;
@@ -96,12 +100,13 @@ void renderThirtySampledRadii(void)
             prim->g1 = 32;
             prim->b1 = 32;
         }
-        prim->r2 = 1;
-        prim->g2 = 1;
-        prim->b2 = 1;
-        prim->r3 = 1;
-        prim->g3 = 1;
-        prim->b3 = 1;
+        brightness = 1;
+        prim->r2 = brightness;
+        prim->g2 = brightness;
+        prim->b2 = brightness;
+        prim->r3 = brightness;
+        prim->g3 = brightness;
+        prim->b3 = brightness;
         RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                      (long *)&prim->x0, (long *)&prim->x1,
                      (long *)&prim->x2, (long *)&prim->x3, &depth, &flag);

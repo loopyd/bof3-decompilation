@@ -73,16 +73,9 @@ s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
  * row from offset 0x8A0 to the next declared entry stateChannelPairWorld at
  * 0xCF4. The only in-payload caller is statePositionClearDraw at 0x801F3448,
  * which seeds the three record words and calls this drawer with no arguments.
- * The live measurement is 249 of 277 instructions with 1104 of the original
- * 1108 bytes; the residual classes are the prelude scheduling order, the
- * colour phase mask immediates, the colour0 result register and its store
- * sequence, the x-lane scheduling and the second sine call index order.
- * @status partial
- * @match 89.89
- * @residual 249/277 instructions and 1108->1104 bytes; first difference is the
- *           prelude scheduling order, with the phase mask immediates, colour0
- *           result register and store order, x-lane schedule and second sine
- *           index order still open.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderWorkVectorQuads(void) {
   u8* work;
@@ -105,10 +98,13 @@ void renderWorkVectorQuads(void) {
   s32 y0v;
   s32 phase0;
   s32 phase1;
+  s32 sinePhase;
   s32 base;
   s32 uvBase;
   s32 uvFront;
   s32 nexti;
+  u32 nextPhaseIndex;
+  s16 x;
 
   PushMatrix();
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -116,13 +112,8 @@ void renderWorkVectorQuads(void) {
   } else {
     tpage = 0x95;
   }
-  uvBase = 0x28;
-  uvFront = 0x70;
-  v = scratchpadVectors;
-  y0 = (s16*)&v[0].vy;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(4, 0xC);
-  y1 = (s16*)&v[1].vy;
   work = scratchWorkCursor;
   rotation.vx = rotation.vy = rotation.vz = 0;
   src.vx = FIELD_REF(s32, work, 0x34);
@@ -133,7 +124,13 @@ void renderWorkVectorQuads(void) {
   MulMatrix2(&workRotationMatrix, &matrix);
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
-  for (i = 0; i < 16; i++) {
+  i = 0;
+  uvBase = 0x28;
+  uvFront = 0x70;
+  v = scratchpadVectors;
+  y0 = (s16*)&v[0].vy;
+  y1 = (s16*)&v[1].vy;
+  for (; i < 16; i++) {
     prim = (POLY_GT4*)g_PrimCursor;
     func_8017A9E0(prim);
     SetShadeTex(prim, 0);
@@ -158,19 +155,21 @@ void renderWorkVectorQuads(void) {
     prim->clut = 0x78CF;
     phase0 = D_80143E6C << 9;
     if (i == 0) {
-      raw0 = mathCosineFixed(phase0 & 0xFFF);
+      phase1 = phase0 & 0xFFF;
     } else {
-      phase1 = phase0 + ((i - 1) << 9);
-      raw0 = mathCosineFixed(phase1 & 0xFFF);
+      phase1 = (phase0 + ((i - 1) << 9)) & 0xFFF;
     }
+    raw0 = mathCosineFixed(phase1);
     if (i == 0) {
-      p0 = 0x80;
+      prim->b0 = 0x80;
     } else {
       p0 = ((raw0 * (i - 1)) >> 11) + 0x80;
+      prim->b0 = p0;
     }
+    p0 = prim->b0;
     prim->b0 = p0;
-    prim->g0 = prim->b0;
-    prim->r0 = prim->b0;
+    prim->g0 = p0;
+    prim->r0 = p0;
     p2 = ((mathCosineFixed(((i + D_80143E6C) << 9) & 0xE00) * i) >> 11) - 0x80;
     prim->b2 = p2;
     prim->g2 = p2;
@@ -181,30 +180,32 @@ void renderWorkVectorQuads(void) {
     nexti = i + 1;
     c3 = ((mathCosineFixed(((nexti + D_80143E6C) << 9) & 0xE00) * nexti) >> 11) -
         0x80;
+    x = 16 * i;
     prim->b3 = c3;
     prim->g3 = c3;
     prim->r3 = c3;
-    v[2].vx = 16 * i;
-    v[0].vx = 16 * i;
+    v[2].vx = x;
+    v[0].vx = x;
     v[3].vx = 16 * nexti;
     v[1].vx = 16 * nexti;
-    phase0 = D_80143E6C << 9;
+    sinePhase = D_80143E6C << 9;
     if (i == 0) {
-      y0v = mathSineFixed(phase0 & 0xFFF);
+      sinePhase &= 0xFFF;
     } else {
-      phase1 = phase0 - ((i - 1) << 9);
-      y0v = mathSineFixed(phase1 & 0xFFF);
+      sinePhase = (sinePhase - ((i - 1) << 9)) & 0xFFF;
     }
+    y0v = mathSineFixed(sinePhase);
     if (i == 0) {
       *y0 = 0;
     } else {
       *y0 = (y0v * (i - 1)) >> 12;
     }
     c = (mathSineFixed(((D_80143E6C - i) << 9) & 0xE00) * i);
+    nextPhaseIndex = i + 1;
     y1[4] = (u32)c >> 12;
     y1[0] = (u32)c >> 12;
     y1[8] =
-        (mathSineFixed(((D_80143E6C - (i + 1)) << 9) & 0xE00) * (i + 1)) >> 12;
+        (mathSineFixed(((D_80143E6C - nextPhaseIndex) << 9) & 0xE00) * (i + 1)) >> 12;
     y1[1] = -0xC0;
     y1[-3] = -0xC0;
     y1[9] = 0;

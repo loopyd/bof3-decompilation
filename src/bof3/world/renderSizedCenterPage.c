@@ -35,28 +35,14 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 *
  *           handler 0x801F405C, which passes the same work byte twice as the
  *           extent and the page field. Takes the extent and the page field,
  *           returns nothing.
- * @status partial
- * @match 96.20
- * @residual live gate 76/79 instructions, 316 bytes against 312 original. The
- *           scratchpad square, the primitive seeding, the RotTransPers4
- *           argument staging, the page-field command and the output-slot
- *           append match instruction for instruction; the frame is 0x40 with
- *           $ra at +0x3C, $s2 at +0x38, $s1 at +0x34 and $s0 at +0x30. First
- *           differs at +0x0070: the v[1].vx halfword store at deck +0x08 is
- *           expanded as `lui $at,0x1F80` plus `sh $a3,0x1C($at)` and scheduled
- *           after the RotTransPers4 staging, where the original keeps the deck
- *           base in $a0 and stores `sh $a3,0x8($a0)` beside its pair. The other
- *           three corner stores do use $a0, so this is the reload address-form
- *           choice for one store rather than a shape difference: eight clean-C
- *           variants (s32 and s16 edge locals, chained and separate stores in
- *           both pair orders, byte-offset FIELD_REF stores, an
- *           integer-constant scratchpad base, a second deck pointer and an
- *           inline edge expression) all measured 312->316 (+4) or worse, and
- *           the chained pairing is what keeps three of the four stores
- *           base-relative.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderSizedCenterPage(s32 size, s32 page) {
   SVECTOR*  v;
+  SVECTOR*  corner1;
+  SVECTOR*  corner2;
   POLY_FT4* prim;
   s32       extent;
   s16       lo;
@@ -77,19 +63,22 @@ void renderSizedCenterPage(s32 size, s32 page) {
   yhi = extent - 0x1F00;
 
   v = scratchpadVectors;
+  corner1 = v + 1;
+  corner2 = v + 2;
   v[0].vx = v[2].vx = lo;
   v[1].vx = v[3].vx = hi;
-  SPAD_REF(s16, 0x30u) = -0x80;
-  SPAD_REF(s16, 0x28u) = -0x80;
-  SPAD_REF(s16, 0x20u) = -0x80;
-  SPAD_REF(s16, 0x18u) = -0x80;
+  SPAD_REF(SVECTOR, 0x2cu).vz = -0x80;
+  SPAD_REF(SVECTOR, 0x24u).vz = -0x80;
+  SPAD_REF(SVECTOR, 0x1cu).vz = -0x80;
+  SPAD_REF(SVECTOR, 0x14u).vz = -0x80;
   SPAD_REF(s16, 0x1eu) = ylo;
   SPAD_REF(s16, 0x16u) = ylo;
   SPAD_REF(s16, 0x2eu) = yhi;
   SPAD_REF(s16, 0x26u) = yhi;
 
-  RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
-                (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
+  RotTransPers4(v, corner1, corner2, v + 3, (long*)&prim->x0,
+                (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
+                &depth, &flag);
 
   func_80155560(((page & 0xF8) << 16) + 0x25100100, (void*)prim, 1);
   appendRenderPrim(5, 0x28);

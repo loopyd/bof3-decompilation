@@ -162,29 +162,9 @@ extern void textDiagonalOffsetCoordinates(s32 diagonal, s32 offset, u8 *out);
  * arguments and returns nothing; the 0x30-byte frame keeps the return address at
  * 0x28 and six saved registers.
  *
- * Representation notes: the record-clearing walk keeps an explicit byte offset
- * and a byte offset inside the record instead of one multiplied index. The
- * multiplied spelling measured 118/161 instructions and left both record bases
- * materialised in a2 and a3, while the offset pair reproduces the original's
- * own lui/addend/store triple per halfword; taking the inner copy from the outer
- * offset in the inner loop start measured 135/159 and moving the inner step into
- * the loop tail measured 137/159 against 136/159 in the increment clause. The
- * cell walk indexes the 0x38 by 0x1C render-cell array rather than a byte base
- * plus two products, which measured 140/159 against 137/159, and it reproduces
- * the original's separate row-offset and column-offset addends. Seeding the
- * pending scroll through a local and an if statement measured 140/159; the
- * conditional expression measured 156/159. A volatile pending-scroll halfword
- * measured 129/159, a volatile store cast 149/159 and an array-element base for
- * that halfword 143/159 and 123/159, so all three were reverted.
- * @status partial
- * @match 98.11
- * @residual The first drain test of the pending scroll halfword. The original
- * stores the amount and then reloads it with lh before comparing it against
- * 0x200, while this body keeps the stored value in a register and sign-extends
- * it in place, so that one hunk measures three instructions against two and the
- * hunk is the only difference in the body. Everything else, including the whole
- * record walk, the view-origin split, the two drain loops, the cell grid and the
- * reverse index, matches instruction for instruction.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initializeViewBuildReverse(void) {
   s32 i;
@@ -211,7 +191,11 @@ void initializeViewBuildReverse(void) {
   renderScrollYState = 0x8000 - (y >> 8);
   cellRefXState = (x >> 16) - 0x18;
   cellRefYState = (y >> 16) + 3;
-  D_80149338 = D_8010401E != 0 ? D_8010401E : -viewStepState * 2;
+  if (D_8010401E != 0) {
+    D_80149338 = D_8010401E;
+  } else {
+    D_80149338 = -viewStepState * 2;
+  }
   D_80149336 = 0;
   while (D_80149338 >= 0x200) {
     func_80152FB0();

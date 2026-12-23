@@ -119,6 +119,7 @@ _MODULES = (
     ("agent_profiles", "bof3-lifter"),
     ("agent_profiles", "bof3-macro"),
     ("agent_profiles", "bof3-namer"),
+    ("agent_profiles", "bof3-performance"),
     ("agent_profiles", "bof3-reviewer"),
     ("agent_profiles", "psx-emulator"),
 )

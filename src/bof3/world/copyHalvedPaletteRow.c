@@ -60,12 +60,11 @@ typedef struct {
  *           and the neighbouring Splat rows (0x1EC bytes, matching the
  *           generated `nonmatching` size).
  * @status partial
- * @match 77.24
- * @residual Register assignment only. Bytes, frame, instruction count and
- *           memory events agree; the temporary holding the record byte +0x27
- *           index and the row temporary derived from it hold each other's
- *           adjacent registers from the first divergent instruction (v0/v1,
- *           and a0/v1 in the two destination stores).
+ * @match 78.86
+ * @residual Both source paths mask the block index before shifting the row
+ *           index instead of after the row address calculation. The first
+ *           difference is andi instead of srl at +0x48. The destination
+ *           stores also differ in temporary register allocation.
  */
 void copyHalvedPaletteRow(void) {
   u16 top;
@@ -74,22 +73,26 @@ void copyHalvedPaletteRow(void) {
   scratchpadWorkPointer[0xA] = scratchpadWorkPointer[0xA] - 1;
 
   if (scratchpadWorkPointer[0xA] != 0) {
+    s32 block = scratchpadWorkPointer[0x27] & 7;
+
     top = (u16)((PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
-                     .block[scratchpadWorkPointer[0x27] & 7]
+                     .block[block]
                      .entry[scratchpadWorkPointer[0xB]] &
                  0x7BDE) >>
                 1);
     bottom = (u16)((PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
-                        .block[scratchpadWorkPointer[0x27] & 7]
+                        .block[block]
                         .entry[0x1F - scratchpadWorkPointer[0xB]] &
                     0x7BDE) >>
                    1);
   } else {
+    s32 block = scratchpadWorkPointer[0x27] & 7;
+
     top = PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
-              .block[scratchpadWorkPointer[0x27] & 7]
+              .block[block]
               .entry[scratchpadWorkPointer[0xB]];
     bottom = PSX_PTR(ClutRow, 0x80033800u)[scratchpadWorkPointer[0x27] >> 3]
-                 .block[scratchpadWorkPointer[0x27] & 7]
+                 .block[block]
                  .entry[0x1F - scratchpadWorkPointer[0xB]];
   }
 

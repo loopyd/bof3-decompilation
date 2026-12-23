@@ -2,9 +2,9 @@
 
 /* @behavior Walks the records, advances step bytes and reports whether every record step equals one.
  * @source 0x801BF78C
- * @status partial
- * @match 97.65
- * @residual Second loop address materialization differs from the original symbol-indexed form.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u8 checkWorkRecordReadiness(void) {
   u8* record;
@@ -30,12 +30,19 @@ u8 checkWorkRecordReadiness(void) {
       }
     }
   }
-  offset = 0;
-  for (index = 0; index < D_80146254; index++) {
-    if (D_80145E9B[offset] != 1) {
-      return 0;
-    }
-    offset += 0x140;
+  index = 0;
+  if (index < D_80146254) {
+    s32 readyStep = 1;
+    s32 recordCount = D_80146254;
+
+    offset = 0;
+    do {
+      if (D_80145E9B[offset] != readyStep) {
+        return 0;
+      }
+      offset += 0x140;
+      index++;
+    } while (index < recordCount);
   }
   return 1;
 }

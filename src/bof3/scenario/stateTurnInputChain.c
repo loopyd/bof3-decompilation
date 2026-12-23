@@ -36,26 +36,11 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80146258 with 0xFFB7 and partyRecordFlagState with 0xDF, seeds the front selector
  * context (9, 0x570000, 0x40000, 7) and runs func_801A78F8.
  * @status partial
- * @match 95.07
- * @residual Intra-block scheduler/allocator order in the D_8014930C/D_80147A90 rebasing group and in case 6: identical instruction multiset, identical registers, 17 of 345 instructions placed differently.
- *
- * Shape evidence (live bin/asm-diff, first=+0x0064, 2 hunks). Both residuals are
- * ordering-only: in the rebasing group the two pointer loads and their address
- * materialisations are permuted, and in case 6 the &turnAccumulatorXState address is
- * materialised one slot earlier, the 1F800010 delta cell is re-read one slot
- * later, and the selected +-0x40 turn step lives in $v0 instead of $v1, so
- * `sw $v1,0x4($s0)` runs before the D_80143E6C test rather than in its bnez
- * delay slot. Every other instruction in the function, including the reviewed
- * 10-entry jump-table placement at 0x801F6D98, matches the original bytes.
- *
- * Measured clean-C attempts that did not move either hunk: if/else vs ternary
- * turn arms, inverted arms, preinitialised arms, a dedicated s32 step local,
- * s16 dx/dy locals, inline `((s32 *)&sym)[0]` expressions, pointer-declaration
- * permutations, late pointer assignments, mirrored comparisons and unsigned
- * constants; the ternary and step-local forms additionally regress the function
- * to 347/350 instructions. Next untried rung: the opt-in compiler-profile probe
- * (bin/flag-search) or the permuter, neither authorised for this mission.
-  */
+ * @match 97.68
+ * @residual Case 6 at +0x3FC: the delta pointer reload uses $v1 instead of $a0,
+ * the X halfword load precedes the turn base setup, and the X step uses $v0
+ * instead of $v1. Eight of 345 instructions differ.
+ */
 void stateTurnInputChain(void)
 {
     if ((D_80143E6C & 0x1F) == 0) {
@@ -63,16 +48,18 @@ void stateTurnInputChain(void)
     }
 
     if (D_80146866 < 0x14 && renderScrollYState == 0x5000) {
+        struct RebaseWord { s32 value; };
         s32 *word_a = &D_8014930C;
+        s32 shift = 0x200000;
         s32 *word_b = &D_80147A90;
         s32 *word_c = &D_80143F80;
 
         renderScrollYState = 0x3000;
         cellRefYState += 0x20;
-        *word_a += 0x200000;
-        *word_b += 0x200000;
-        basePointYState += 0x200000;
-        *word_c += 0x200000;
+        *word_a += shift;
+        *word_b = ((struct RebaseWord *)word_b)->value + shift;
+        basePointYState += shift;
+        *word_c += shift;
         func_80154698();
     }
 
@@ -180,7 +167,7 @@ void stateTurnInputChain(void)
 
         turnDeltaPointerState = (u16 *)(*(u8 **)((u8 *)selectedRecordPointerTable[D_80143F00] + 0xC) + 0x12);
         turnDeltaPointerState[0] = (rand() & 7) - 3;
-        turnDeltaPointerState[1] = (rand() & 7) - 3;
+        *(u16 *)((u8 *)turnDeltaPointerState + 2) = (rand() & 7) - 3;
 
         delta = (s16 *)turnDeltaPointerState;
         if (delta[0] >= 0) {
@@ -188,11 +175,7 @@ void stateTurnInputChain(void)
         } else {
             turn[0] = -0x40;
         }
-        if (delta[1] >= 0) {
-            turn[1] = 0x40;
-        } else {
-            turn[1] = -0x40;
-        }
+        turn[1] = delta[1] < 0 ? -0x40 : 0x40;
 
         if ((D_80143E6C & 0x3) == 0) {
             scratchpadWorkPointer = &workRecordTable;

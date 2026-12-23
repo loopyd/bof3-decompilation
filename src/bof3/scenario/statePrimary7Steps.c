@@ -236,15 +236,12 @@ void func_801A78F8(void);
  *           pointer stays in $a0 across the two walk loops. The jump table is
  *           placed by the matching section-placement row for the .rodata
  *           section at 0x801F6F54.
- * @status partial
- * @match 99.03
- * @residual Six instructions differ in the 0x17 scratchpad walks. This body
- *           materialises the shared base in $a1 rather than $v0, writes both
- *           initializers through $a1 rather than $a0, and copies $a1 rather
- *           than $a0 into $t1. All branch destinations and the 0x1F constant
- *           placement match, and the span is 2476 bytes.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void statePrimary7Steps(void) {
+  u8* stateByte;
   u8* index;
   u8* walk;
   u32 offset;
@@ -439,8 +436,6 @@ void statePrimary7Steps(void) {
   case 0x17: {
     u8* rec;
     u8 row;
-    struct ScratchIndex { u8 index; };
-    struct ScratchIndex* scratch;
 
     if (D_80143BB0 != 0) {
       return;
@@ -450,9 +445,9 @@ void statePrimary7Steps(void) {
     D_80149333 = 2;
     func_801BE1B0(0x0A);
     func_801BFE34(0x258000, 0x278000, 0x22);
-    scratch = (struct ScratchIndex*)scratchpadTypeFlagsTable;
-    index = &scratch->index;
-    scratch->index = 1;
+    stateByte = scratchpadTypeFlagsTable;
+    index = stateByte;
+    *index = 1;
     do {
       offset = (u32)*index * 0xA4u;
       if ((fieldRecordFlagTable[offset] & 1) != 0) {
@@ -466,8 +461,8 @@ void statePrimary7Steps(void) {
       }
       *index = *index + 1;
     } while (*index < 8);
-    scratch->index = 1;
-    walk = &scratch->index;
+    *index = 1;
+    walk = index;
     while (*walk < D_80146254) {
       EffectRecord* row =
           (EffectRecord*)(characterRecordTable +
@@ -476,7 +471,8 @@ void statePrimary7Steps(void) {
       *(EffectRecord*)(D_80145F04 + (u32)*walk * 0x140u) = *row;
       *walk = *walk + 1;
     }
-    D_8014832E = 0x1F;
+    stateByte = &D_8014832E;
+    *stateByte = 0x1F;
     setFrontLocalMode(1);
     frontStepCountdownState = 0x40;
     D_80146875 = 0x18;

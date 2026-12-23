@@ -86,44 +86,18 @@ extern u32 func_800AF720(u32 x, u32 y, u32 size); /* @source 0x800AF720 */
  *           direct call and internal jump word masked found the same single
  *           self-match, so the body was transcribed from the original bytes
  *           rather than cloned.
- * @status partial
- * @match 84.27
- * @residual 75 of 89 instructions, 356 bytes at the original size, first
- *   difference at +0x44. The root cause of every remaining difference is the
- *   third point component: the original loads the record word 0x14 whole and
- *   shifts it (lw $v1,20($a2) / sra $v1,$v1,16 / addiu $v1,$v1,0xC0 /
- *   sra $v1,$v1,1), while the direct clean-C spelling here compiles to the
- *   narrow lh 22($a2) plus the same addiu and sra pair. That is one
- *   instruction short for the component and puts the word in $v0 instead of
- *   $v1, which cascades into two allocation-only differences: the post-call
- *   cell load and its store use $a2 where the original uses $v1, and the
- *   heading-magnitude group's pointer lands in $a2 where the original uses
- *   $a0. Everything else matches, including the countdown arm with its store
- *   in the call delay slot, the point[0]/point[1] projection, the heading
- *   call with its word 0x1C/0x18 save, the emitter call with the unassigned
- *   fourth component, the 0x8000 range test, the sign-fixed magnitude with its
- *   ~x + 1 negation, the shared 0x601..0xA00 bound gate and the single
- *   cross-jumped increment of work byte 0x02. Fourteen clean-C spellings of
- *   the third component were measured and all narrowed to lh or changed the
- *   instruction count: a direct pointer cast, an s32 local, an s32 pointer
- *   index, a u32 local with a signed cast, an explicit cast, an (s16) cast of
- *   the shifted word, a signed 16-bit bitfield at bit 16, a struct-typed
- *   member view, a union word view, a two-statement form, a (s64) shift, a
- *   signed division by 0x10000 (four instructions longer) and two forms that
- *   carried the word through the point slot between statements - so the RTL
- *   forwarding that removes that intermediate store runs before the narrowing
- *   decision. Blocking the narrow extraction needs
- *   compiler-source evidence for combine's narrow-memory path, and this
- *   toolchain ships binaries only (toolchains/gcc-2.7.2-psx has no combine.c),
- *   so that rung is unresolved rather than exhausted.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void checkShiftHitBand(
-    void) {
+void checkShiftHitBand(void) {
   s32 point[4];
   u8 *work;
   s32 x;
   s32 y;
+  s32 z;
   s32 heading;
+  u8 *deltaWork;
   u8 *next;
 
   if (g_battle_work[9] != 0) {
@@ -134,23 +108,23 @@ void checkShiftHitBand(
   work = g_battle_work;
   x = *(s32 *)(work + 0xC);
   y = *(s32 *)(work + 0x10);
+  z = *(volatile s32 *)(work + 0x14);
   point[0] = (x >> 9) - 0x4000;
   point[1] = (y >> 9) - 0x4000;
-  point[2] = ((*(s32 *)(work + 0x14) >> 16) + 0xC0) >> 1;
+  point[2] = ((z >> 16) + 0xC0) >> 1;
   *(s32 *)(work + 0x1C) = *(s32 *)(work + 0x18);
   heading = func_8017A138(x - *(s32 *)(work + 0x34), y - *(s32 *)(work + 0x38));
-  work = g_battle_work;
-  *(s32 *)(work + 0x18) = heading;
+  *(s32 *)(g_battle_work + 0x18) = heading;
   func_800AF3A0(point[0], point[1], point[2], point[3], 0x40);
 
   if (func_800AF720(x, y, 0x8000)) {
     g_battle_work[2]++;
   } else {
-    work = g_battle_work;
-    *(s32 *)(work + 0x1C) =
-        (*(s32 *)(work + 0x1C) & 0xFFF) - (*(s32 *)(work + 0x18) & 0xFFF);
-    if (*(s32 *)(work + 0x1C) < 0) {
-      *(s32 *)(work + 0x1C) = ~*(s32 *)(work + 0x1C) + 1;
+    deltaWork = g_battle_work;
+    *(s32 *)(deltaWork + 0x1C) =
+        (*(s32 *)(deltaWork + 0x1C) & 0xFFF) - (*(s32 *)(deltaWork + 0x18) & 0xFFF);
+    if (*(s32 *)(deltaWork + 0x1C) < 0) {
+      *(s32 *)(deltaWork + 0x1C) = ~*(s32 *)(deltaWork + 0x1C) + 1;
     }
     next = g_battle_work;
     if ((u32)(*(s32 *)(next + 0x1C) - 0x601) < 0x3FF) {

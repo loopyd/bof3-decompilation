@@ -140,9 +140,9 @@ void releaseFrontendOverlay(void); /* @source 0x8015C058 */
  * bank byte to 0x1F, advances to 11 and adds one to the progress byte.
  * Sub-state 11 waits for progress 0x2F and advances to 12. Sub-state 12
  * advances to 13 without touching any other cell. Sub-state 13 waits for
- * progress 0x34, runs the shared overlay release helper releaseFrontendOverlay, sets
- * scenario flag bit 0x1D of the shared flag word D_8014686C through
- * setSharedFlagBit, clears the progress byte, the sub-state byte and the primary
+ * progress 0x34, runs the shared overlay release helper releaseFrontendOverlay,
+ * clears the progress byte, sets scenario flag bit 0x1D of the shared flag word
+ * D_8014686C through setSharedFlagBit, clears the sub-state byte and the primary
  * state byte D_80146874, and clears bit 0x80 of the shared mode halfword
  * D_80146258.
  * It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and
@@ -161,14 +161,10 @@ void releaseFrontendOverlay(void); /* @source 0x8015C058 */
  * claim arm of the scena00 lift func_801FB204 (0x801FB204) supplied the
  * substate-value and allocator-answer temporaries.
  * @status partial
- * @match 99.25
- * @residual Three of the 399 instructions differ by scheduler order alone,
- * with no instruction added, dropped or replaced: sub-state 9 loads its
- * countdown constant 0x10 after the progress pointer materialisation where the
- * original loads it first (first difference at original offset 0x528), and the
- * closing arm reads the shared mode halfword above the progress byte clear, so
- * that clear sits one slot later than the original instead of in the second
- * call's delay slot. Every literal, cell and callee binding measured equal, and
+ * @match 99.75
+ * @residual Sub-state 9 loads the countdown constant 10 after forming the
+ * progress pointer instead of before it (original offset 0x528). The other
+ * 398 instructions align. Every literal, cell and callee binding measured equal, and
  * the fourteen-word jump table emitted into .rodata measures byte-identical to
  * jtbl_801F6DE4_main.
  */
@@ -316,8 +312,8 @@ void runPrimaryState7Countdown(void) {
       break;
     }
     releaseFrontendOverlay();
-    setSharedFlagBit(D_8014686C, 0x1D);
     *closingProgress = 0;
+    setSharedFlagBit(D_8014686C, 0x1D);
     D_80146874 = 0;
     D_80146875 = 0;
     D_80146258 = D_80146258 & 0xFF7F;

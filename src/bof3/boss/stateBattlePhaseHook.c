@@ -118,58 +118,61 @@ void func_801E2314(u32 arg0); /* @source 0x801E2314 */
  *           `.rodata` jump table the original links at 0x800C1804 inside this
  *           payload's leading modeSwitchJumpTable table data, so target.toml carries that
  *           address as a reviewed section placement for this function.
- * @status partial
- * @match 96.63
- * @residual one scheduling hunk in the mode-3 setup block: the 0x801EB730 load lands after the four 0x80145FA8/0x8014630D/0x8014630F/0x80146311 stores and holds v0 where the original issues it before those stores and holds v1 for them; the block, frame, jump table, and every other arm agree.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 stateBattlePhaseHook(u8 mode) {
-  u8 *phase_flags;
-  u8 *gate_flags;
+  u8 *phaseFlags;
+  u8 *gateFlags;
+  u8 phase;
 
   switch (mode) {
   case 3:
-    phase_flags = &battlePhaseFlagState;
-    if ((*phase_flags & 0x20) == 0 && D_801462E0 == 1) {
+    phaseFlags = &battlePhaseFlagState;
+    if ((*phaseFlags & 0x20) == 0 && D_801462E0 == 1) {
       claimFreeActionSlot(0, 8);
-      *phase_flags |= 0x20;
+      *phaseFlags |= 0x20;
     }
-    gate_flags = &battlePhaseFlagState;
-    if ((*gate_flags & 0x10) == 0 &&
+    gateFlags = &battlePhaseFlagState;
+    if ((*gateFlags & 0x10) == 0 &&
         *(u16 *)(void *)&D_801462E0 == 3) {
       battleSetupModeState = 1;
       D_80145F3C = 0x64;
       D_801EB725 = 2;
       rankingCount = 7;
       enemyGuardFlagsTable |= 2;
-      battleSetupPhaseState = 3;
-      D_8014630D = 3;
-      D_8014630F = 3;
-      D_80146311 = 3;
+      phase = 3;
+      battleSetupPhaseState = phase;
+      D_8014630D = phase;
+      D_8014630F = phase;
+      D_80146311 = phase;
       D_80145F3A = 0;
       D_801EB724 = 0;
       rankedOwnerListTable = 0;
       D_8014630E = 0;
       D_80146310 = 0;
       D_80146312 = 0;
-      *gate_flags |= 0x10;
+      *gateFlags |= 0x10;
     }
-    phase_flags = &battlePhaseFlagState;
-    if ((*phase_flags & 0x1) == 0) {
+    phaseFlags = &battlePhaseFlagState;
+    phase = *phaseFlags;
+    if ((phase & 0x1) == 0) {
       D_8014864C = 2;
       startFrontendAction(0x19);
-      *phase_flags |= 0x1;
+      *phaseFlags |= 0x1;
       break;
     }
-    if ((*phase_flags & 0x2) == 0) {
+    if ((*phaseFlags & 0x2) == 0) {
       g_battle_work = &enemyReserveRecordsTable;
       func_801E2314(8);
-      *phase_flags |= 0x2;
+      *phaseFlags |= 0x2;
       break;
     }
     if ((D_801462EC & 0x600) == 0x200) {
       D_8014864C = 2;
       startFrontendAction(0x1A);
-      *phase_flags |= 0x4;
+      *phaseFlags |= 0x4;
       break;
     }
     if (rankingCursor == 4) {

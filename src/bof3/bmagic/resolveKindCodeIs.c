@@ -25,17 +25,9 @@ extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
  *           no frame and 0xE4 bytes. No jal in this payload reached it and no
  *           pointer word names it, so its caller was the overlay loader or a
  *           script-invoked callback, and it takes no arguments.
- * @status partial
- * @match 94.74
- * @residual The last case leaf is arranged differently. For kind 0xC0 the
- *           original branches on bne to the shared return-three block with
- *           0x3 in that branch delay slot and falls through into the inline
- *           return-zero body, while this candidate branches on beq onto the
- *           shared return block with the return-zero move in the delay slot
- *           and reaches return three through a threaded jump. Both forms are
- *           four instructions at the same 0xE4-byte size, so the mismatch is
- *           confined to that leaf: 54 of 57 instructions and 228 of 228 bytes.
- *           Eight other switch and arm spellings were measured and reverted.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u8 resolveKindCodeIs(void) {
   u16 kind;
@@ -43,22 +35,17 @@ u8 resolveKindCodeIs(void) {
   if (battleActionModeState == 4) {
     kind = battleKindState;
     switch (kind) {
-      case 0x1E:
-        return 1;
-      case 0x1F:
-        return 2;
-      case 0x58:
-        return 1;
-      case 0x59:
-        return 2;
       case 0x5A:
-        return 0;
-      case 0xBE:
-        return 1;
-      case 0xBF:
-        return 2;
       case 0xC0:
         return 0;
+      case 0x1E:
+      case 0x58:
+      case 0xBE:
+        return 1;
+      case 0x1F:
+      case 0x59:
+      case 0xBF:
+        return 2;
     }
   } else if (battleKindState == 0x112) {
     battleKindState = 0x5A;

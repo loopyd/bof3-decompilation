@@ -57,20 +57,18 @@ extern u8 D_801D8EE0[]; /* @source 0x801D8EE0 @kind data */
  *           first id that is zero or seven through the cell eleven bytes past
  *           uiWorkCursorState (D_8014833C) and leaves that cell unchanged when no id
  *           matches.
- * @status partial
- * @match 77.17
- * @residual 98/127 insns at the original 508-byte size. The loop uses the
- *           original cursor and sentinel registers, but the sentinel load
- *           follows the cursor setup rather than preceding the base setup.
- *           Tail constant scheduling and allocation still differ, including
- *           the two -0x14 halfword stores moving ahead of the zero stores.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initializeBateUiState(void) {
   u8* base;
   u8* slot;
   u8 index;
+  int sentinel;
 
   index = 0;
+  sentinel = 7;
   base = uiWorkCursorState;
   slot = base + 11;
   base[0] = 2;
@@ -80,21 +78,11 @@ void initializeBateUiState(void) {
   panelBaseXState = 0x140;
   panelBaseYState = 0x3E;
   for (; index < 3; index++) {
-    if (D_80144F5A[index] == 0 || D_80144F5A[index] == 7) {
+    if (D_80144F5A[index] == 0 || D_80144F5A[index] == sentinel) {
       slot[0] = index;
       break;
     }
   }
-  listPanelXState = -0xAA;
-  listPanelYState = 0x3E;
-  listPanelSlotState = 7;
-  listPanelRowState = 0xFF;
-  slot = D_801D8EE0;
-  D_80148350 = slot;
-  D_80148374 = slot;
-  notePanelXState = 0x14;
-  D_8014838A = 0x118;
-  panelExtentXState = 0xA4;
   D_80148339 = 0;
   D_8014833B = 0;
   selectedBankIndexState = 0;
@@ -105,18 +93,28 @@ void initializeBateUiState(void) {
   listPanelParamState = 3;
   listPanelStepState = 2;
   listPanelModeState = 1;
+  listPanelXState = -0xAA;
+  listPanelYState = 0x3E;
   listPanelColumnState = 0;
+  listPanelSlotState = 7;
+  listPanelRowState = 0xFF;
   selectedFieldRecordState = 1;
+  slot = D_801D8EE0;
+  D_80148350 = slot;
+  D_80148374 = slot;
   notePanelKindState = 2;
   notePanelParamState = 4;
   notePanelRunState = 2;
   notePanelModeState = 1;
+  notePanelXState = 0x14;
   notePanelYState = -0x14;
   D_80148388 = 0;
+  D_8014838A = 0x118;
   noteDetailKindState = 2;
   noteDetailParamState = 4;
   bateUiState = 3;
   D_8014839C = 1;
+  panelExtentXState = 0xA4;
   panelExtentYState = -0x14;
   D_801483AC = 0;
   D_801483AE = 0x80;

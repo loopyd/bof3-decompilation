@@ -36,15 +36,15 @@ class WriterLease(HarnessRecord):
 ACTIVE_WRITER: ContextVar[WriterLease | None] = ContextVar(
     "active_writer", default=None
 )
-WAIT_FOR_LEASE: ContextVar[bool] = ContextVar("wait_for_lease", default=False)
+WAIT_FOR_LEASE: ContextVar[float | None] = ContextVar("wait_for_lease", default=None)
 
 
-def _verify_lease(lease: WriterLease, root: Path) -> None:
+def _verify_lease(lease: WriterLease, root: Path, path: str = LOCK_PATH) -> None:
     if os.getpid() != lease.process or root.resolve() != lease.root:
         raise RuntimeError("writer lease belongs to another process or root")
     current_root = os.stat(root, follow_symlinks=False)
     opened = os.fstat(lease.descriptor)
-    named = leaf_stat(root, LOCK_PATH)
+    named = leaf_stat(root, path)
     if (
         not stat.S_ISDIR(current_root.st_mode)
         or (current_root.st_dev, current_root.st_ino) != lease.identity
@@ -74,9 +74,9 @@ def require_writer(root: Path) -> None:
 
 
 @contextmanager
-def wait_for_writer() -> Iterator[None]:
+def wait_for_writer(*, timeout: float | None = None) -> Iterator[None]:
     """Queue for the writer lease instead of reporting its holder as a failure."""
-    token = WAIT_FOR_LEASE.set(True)
+    token = WAIT_FOR_LEASE.set(WAIT_SECONDS if timeout is None else timeout)
     try:
         yield
     finally:
@@ -85,13 +85,14 @@ def wait_for_writer() -> Iterator[None]:
 
 def _take_lease(descriptor: int) -> None:
     """Take the lease fail-fast, or bounded-wait when the caller queued for it."""
-    if not WAIT_FOR_LEASE.get():
+    timeout = WAIT_FOR_LEASE.get()
+    if timeout is None:
         try:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise RuntimeError(BUSY_MESSAGE) from error
         return
-    deadline = time.monotonic() + WAIT_SECONDS
+    deadline = time.monotonic() + timeout
     while True:
         try:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -102,8 +103,8 @@ def _take_lease(descriptor: int) -> None:
             time.sleep(WAIT_POLL_SECONDS)
 
 
-def _open_lease(root: Path) -> int:
-    parent, leaf = open_parent_fd(root, LOCK_PATH, create=True)
+def _open_lease(root: Path, path: str) -> int:
+    parent, leaf = open_parent_fd(root, path, create=True)
     descriptor = -1
     try:
         flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
@@ -126,14 +127,12 @@ def _open_lease(root: Path) -> int:
 
 
 @contextmanager
-def acquire_writer(root: Path) -> Iterator[None]:
-    """Fail fast on another cooperating writer; retain the lock inode on release."""
-    if ACTIVE_WRITER.get() is not None:
-        raise RuntimeError("nested source writers are not allowed")
+def acquire_lease(root: Path, path: str) -> Iterator[WriterLease]:
+    """Hold a verified lock inode without granting source publication rights."""
     root_descriptor = root_fd(root)
     try:
         identity = os.fstat(root_descriptor)
-        descriptor = _open_lease(root)
+        descriptor = _open_lease(root, path)
         try:
             lease = WriterLease(
                 root.resolve(),
@@ -141,19 +140,27 @@ def acquire_writer(root: Path) -> Iterator[None]:
                 descriptor,
                 os.getpid(),
             )
-            _verify_lease(lease, root)
+            _verify_lease(lease, root, path)
             _take_lease(descriptor)
-            _verify_lease(lease, root)
-            token = ACTIVE_WRITER.set(lease)
-            try:
-                yield
-                _verify_lease(lease, root)
-            finally:
-                ACTIVE_WRITER.reset(token)
+            _verify_lease(lease, root, path)
+            yield lease
+            _verify_lease(lease, root, path)
         finally:
             os.close(descriptor)
     finally:
         os.close(root_descriptor)
+
+
+@contextmanager
+def acquire_writer(root: Path) -> Iterator[None]:
+    if ACTIVE_WRITER.get() is not None:
+        raise RuntimeError("nested source writers are not allowed")
+    with acquire_lease(root, LOCK_PATH) as lease:
+        token = ACTIVE_WRITER.set(lease)
+        try:
+            yield
+        finally:
+            ACTIVE_WRITER.reset(token)
 
 
 def exclude_writers(

@@ -7,11 +7,11 @@
  * stored into 0x80148584.
  * @source 0x80097FE8
  * @status partial
- * @match 64.58
- * @residual 31/48 instructions at the original 192-byte size. The original
- *   holds the 0x80148570 base in $a0 for the head and +0x6C stores. This build
- *   folds both into symbol-relative $at stores, leaving $a0 free and shifting
- *   the work, slot and value register assignments from the first instruction.
+ * @match 72.92
+ * @residual 35/48 instructions at the original 192-byte size. The head and
+ *   +0x6C stores fold into symbol-relative stores instead of sharing $a0.
+ *   The active slot and span registers differ, the first work byte loads
+ *   before the stream stores, and the shop byte store moves to the end.
  */
 void initActiveSelectionState(void) {
   BattleSelectionState *sel;
@@ -25,12 +25,12 @@ void initActiveSelectionState(void) {
   eight = 8;
   sel->first = 1;
   work = battleMessageSlotState;
+  value = work[5];
   active = activeSelectionSlotState;
   selectionStreamSpanState = eight;
   selectionStreamPhaseState = 2;
   selectionStreamState = 2;
   selectionScroll = 2;
-  value = work[5];
   selectionCursorSentinelState = 0xFF;
   selectionBandPhaseState = 2;
   selectionBandOffsetState = 0;

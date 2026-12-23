@@ -5,18 +5,17 @@
  *   Otherwise uses the signed byte at selectionActionPercentTable plus the current table index
  *   times 20 as the delta for clampBattleModifier at the low-byte index,
  *   calls func_800A9BD8 with the current battler byte, and returns 0.
- * @status partial
- * @match 81.08
- * @residual Table-index and scaled-offset registers are exchanged; an extra
- *   low-byte return mask remains.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-u8 querySelectionClampIndexed(u8 index)
+s32 querySelectionClampIndexed(u8 index)
 {
-  u8 result;
+  s32 result;
 
-  result = querySelectionChance(actingBattlerWorkIndex, damageTargetIndexState);
-  if (result == 0) {
-    clampBattleModifier((s8)selectionActionPercentTable[battleStateCode * 20], index);
+  if ((u8)querySelectionChance(actingBattlerWorkIndex, damageTargetIndexState) == 0) {
+    result = battleStateCode * 5;
+    clampBattleModifier((s8)selectionActionPercentTable[result * 4], index);
     func_800A9BD8(damageTargetIndexState);
     result = 0;
   } else {

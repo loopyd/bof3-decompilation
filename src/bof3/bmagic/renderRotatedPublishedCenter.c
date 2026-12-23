@@ -107,20 +107,16 @@ s32 GetGraphType(void);
  *           walk has covered the whole turn. It keeps a 0x30-byte frame for ra
  *           and the four saved registers 0x18 to 0x24, and writes no state
  *           outside the scratchpad cells and the primitives it emits.
- * @status partial
- * @match 95.52
- * @residual 192 of 201 instructions match at 804 bytes against 804. The frame,
- *           scratchpad base register, memory accesses, sampler arguments,
- *           palette arithmetic and packet links agree. Nine instructions
- *           exchange the counter and phase registers: the original keeps
- *           the counter in s2 and phase in s1, while this build keeps the
- *           counter in s1 and phase in s2.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRotatedPublishedCenter(
     void) {
   u16 *cell;
   s16 *radius;
   s32 phase;
+  s32 nextPhase;
   POLY_G3 *primitive;
   s32 tpage;
   s32 i;
@@ -158,9 +154,9 @@ void renderRotatedPublishedCenter(
     phase = i << 9;
     primitive->x1 = cell[0] + ((mathSineFixed(phase) * ((s16 *)cell)[2]) >> 12);
     primitive->y1 = cell[1] + ((mathCosineFixed(phase) * ((s16 *)cell)[2]) >> 12);
-    phase = (i + 1) << 9;
-    primitive->x2 = cell[0] + ((mathSineFixed(phase) * ((s16 *)cell)[2]) >> 12);
-    primitive->y2 = cell[1] + ((mathCosineFixed(phase) * ((s16 *)cell)[2]) >> 12);
+    nextPhase = (i + 1) << 9;
+    primitive->x2 = cell[0] + ((mathSineFixed(nextPhase) * ((s16 *)cell)[2]) >> 12);
+    primitive->y2 = cell[1] + ((mathCosineFixed(nextPhase) * ((s16 *)cell)[2]) >> 12);
 
     primitive->r0 = cell[4];
     primitive->g0 = cell[5];

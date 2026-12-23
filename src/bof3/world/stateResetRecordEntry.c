@@ -31,14 +31,12 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  *           into the shared substate byte 0x801448ED, leaving the middle byte
  *           0x801448EC untouched. Takes no arguments and returns 0.
  * @status partial
- * @match 48.72
- * @residual Allocation and scheduling: the original keeps the shared 4 in a2,
- *           the third record pointer in a1 and division temporaries in a0/v1.
- *           This body keeps them in a0, v1 and v0/v1 respectively. The array
- *           base materialization follows the byte +0x77 clear rather than
- *           preceding it, and the final state/substate stores are reversed.
- *           The three pointer reloads, access widths and signed stride
- *           division (`negu` then `sra`) are preserved.
+ * @match 46.15
+ * @residual The shared 4 uses a1 instead of a2, and the third pointer uses
+ *           a0 instead of a1. The table base follows the +0x77 clear. The
+ *           +0x7E clear follows the division, whose final shift is logical
+ *           rather than arithmetic before byte truncation. The substate
+ *           store precedes the index and state stores.
  *
  * The record index is an element difference between 0x98-byte record pointers.
  * The corresponding sequence in emi/world00/area032/13 at 0x801F3C18 and
@@ -49,18 +47,16 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  */
 s32 stateResetRecordEntry(
     void) {
-  s32 index;
+  u8 index;
   u8 state;
 
   startFrontendSession();
   state = 4;
   workRecordPointerState->bytes[1] = state;
-  do {
-    workRecordPointerState->bytes[0x77] = 0;
-    index = workRecordPointerState - workRecordTable;
-    *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
-  } while (0);
-  D_80146867 = (u8)index;
+  workRecordPointerState->bytes[0x77] = 0;
+  index = (u8)(workRecordPointerState - workRecordTable);
+  *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
+  D_80146867 = index;
   uiMode = state;
   fairySlotIndexState = 9;
   return 0;

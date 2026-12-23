@@ -86,16 +86,9 @@ s32 GetGraphType(void);
  *           drawSemiTransFlatQuadHemisphereOfFourLatitudeBandsSixteenLongitudeStepsAtRadius32CentredZ448SkippingFourLeadingBmagicMagic10703_801EF544
  *           (the cell pointer formed into a register with the vector base
  *           derived from it by subtracting eight).
- * @status partial
- * @match 92.35
- * @residual 181/192 original instructions; 768->784 bytes. A loop-local radius pointer
- *           initialized from the scratchpad symbol gives the pre-loop radius,
- *           vector base and counter the payload's $s1/$s2/$s3 allocation. It
- *           also introduces a saved-pointer copy into $s4, moves the -0x400
- *           constant into $s1, and rematerializes the three tint addresses.
- *           Initializing that loop-local pointer from cells, or block-scoping
- *           the single radius pointer, measured the prior 155/192 allocation
- *           rotation at 768 bytes. Compiler and flags remain unchanged.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGreyTexPage(
     void) {
@@ -103,6 +96,7 @@ void renderGreyTexPage(
   SVECTOR *shape;
   u16 *next;
   s16 *cells;
+  s16 *radius;
   u8 *work;
   long p;
   long flag;
@@ -113,6 +107,7 @@ void renderGreyTexPage(
   u16 vx;
   u16 vy;
   s32 ty;
+  s32 depth;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = ((g_battle_work[0xB] & 3) << 7) | 0x25;
@@ -130,9 +125,11 @@ void renderGreyTexPage(
   next = &D_1F80001C;
   next[0] = (mathSineFixed(0) * *cells) >> 12;
   scratchpadMidYState = (mathCosineFixed(0) * *cells) >> 12;
+  i = 1;
   shape = (SVECTOR *)(next - 4);
-  for (i = 1; i < 17; i++) {
-    s16 *radius = &scratchpadTypeFlagsTable;
+  radius = &scratchpadTypeFlagsTable;
+  depth = -0x400;
+  for (; i < 17; i++) {
     phase = i << 8;
     vx = shape[1].vx;
     vy = shape[1].vy;
@@ -140,14 +137,14 @@ void renderGreyTexPage(
     shape[0].vy = vy;
     shape[2].vx = vx;
     shape[2].vy = vy;
-    shape[0].vz = -0x400;
+    shape[0].vz = depth;
     shape[2].vz = 0;
     shape[1].vx = (mathSineFixed(phase) * *radius) >> 12;
     ty = (mathCosineFixed(phase) * *radius) >> 12;
     shape[1].vy = ty;
     shape[3].vx = shape[1].vx;
     shape[3].vy = ty;
-    shape[1].vz = -0x400;
+    shape[1].vz = depth;
     shape[3].vz = 0;
     prim = (POLY_FT4 *)g_PrimCursor;
     SetPolyFT4(prim);

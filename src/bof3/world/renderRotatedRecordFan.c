@@ -55,22 +55,12 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *        0x801F3468 of emi/world03/area120/13, and both of those spans differ
  *        in their carried literals, so they are shape evidence only.
  *
- * Residual: this candidate is 191 of 205 instructions and 808 of 820 bytes.
- *        Every opcode, literal, callee, stack offset and array layout agrees;
- *        the remaining span of difference is one allocation tie. The loop
- *        counter shares width's $s2 slot here, where the original keeps it in
- *        $s7 and moves shade0 to $s8, so the extra $s8 save/restore slot, the
- *        0x100-step loop-tail nop and the loop counter's registers differ.
- *        Clean-C variants that flip the counter to its own register while
- *        keeping the heading conversion and phase placement measured 179-189
- *        of 205, and the candidates using an in-line u16 parameter measured
- *        149 of 205, so this measured best is retained.
  * @status partial
- * @match 93.17
- * @residual 191/205 instructions and 808 of 820 bytes: the loop counter i shares
- *           $s2 with width and shade0 holds $s7 where the original places i in
- *           $s7 and shade0 in $s8, so the extra saved slot, the loop-tail nop
- *           and the counter registers differ while every other opcode agrees.
+ * @match 93.66
+ * @residual 192/205 instructions, 816 vs 820 bytes. The counter reuses width's
+ *           $s2 instead of $s7, leaving shade0 in $s7 rather than $s8. The
+ *           save/restore slots differ and the increment uses a temporary
+ *           after linkGridPrimitive instead of updating $s7 before the call.
  */
 void renderRotatedRecordFan(
     u8* point, s16 width, s16 height, u16 rotation, u8 shade0, u8 shade1) {
@@ -127,6 +117,5 @@ void renderRotatedRecordFan(
     prim->g2 = shade1;
     prim->b2 = shade1;
     linkGridPrimitive(*(s32*)point, *(s32*)(point + 4), 0, 0x1C);
-    i++;
-  } while (i < 16);
+  } while (++i < 16);
 }

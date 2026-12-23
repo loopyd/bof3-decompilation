@@ -13,29 +13,14 @@
  * -0x1000/+0x1000, sets their 0x20 flag bit, clears their 0x5C byte, submits both
  * through submitPositionEffect with the 0xF mask, and finally sets cursor byte 9 to 4
  * and cursor byte 1 to 1.
- * @status partial
- * @match 91.30
- * @residual frame and scheduler residual (210/229 instructions, 920 vs 916
- * bytes). The measured clean-C shape is the split read-modify-write: load the
- * record byte or accumulator into a local, apply the operation as its own
- * statement, then store, which reproduces the original's $v0 scaled-offset /
- * $v1 value registers at all six sites exactly as the exact sibling
- * stateCountdownReleasePair records it. The remaining difference is the frame: the original
- * reserves 0x38 bytes of frame with 32 bytes below the save area, this build 0x30
- * with 24, and no original instruction addresses the extra eight bytes (the only
- * stack references are the five saves, the two 0x10 outgoing argument stores and
- * the epilogue), so the extra local area is an allocation artifact that no
- * evidenced source shape reproduces; the prologue/epilogue offsets and the
- * instruction placement of the submitPositionEffect argument setup (0xF/0/0 argument
- * constants and the hoisted cursor[3] load) follow from it. Measured and rejected
- * this lane: one folded `offset` local per site (159/229, 920 bytes), struct
- * member indexing through World00Area032WorkRecord (160/229, 840 bytes), the 0xF
- * mask carried in a local (210/229, unchanged), and a local 5th argument
- * (210/229, unchanged). Compiler-profile, flag-search and permuter rungs are not
- * authorized for this lane and remain untried.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateArmEffectPair(void) {
+  u8 unused[8];
   u32 offset;
+  u32 firstOffset;
   s32 accum;
   u8 value;
   u8* cursor;
@@ -95,9 +80,9 @@ void stateArmEffectPair(void) {
 
   pair = scratchpadWorkPointer;
   offset = pair[4] * 0x98;
+  firstOffset = pair[3] * 0x98;
   workRecordTable[offset + 0x5C] = 0;
-  offset = pair[3] * 0x98;
-  workRecordTable[offset + 0x5C] = 0;
+  workRecordTable[firstOffset + 0x5C] = 0;
 
   submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
   submitPositionEffect(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);

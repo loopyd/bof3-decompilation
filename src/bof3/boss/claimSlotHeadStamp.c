@@ -50,20 +50,21 @@ typedef struct {
  *           slot times 0x78 at queuedSlotStoreTable as seven 16-byte chunks plus one
  *           trailing word, and stamps entry bytes +0x01 = 0, +0x02 = 0,
  *           +0x06 = 3, +0x05 = 4, +0x09 = 0 and +0x29 = 3. The entry word at
- *           +0x74 is left as copied. It takes no arguments and returns nothing;
+ *           +0x74 is untouched. It takes no arguments and returns nothing;
  *           the 0x18-byte frame keeps the return address at 0x10 across the
  *           single call. No word of this payload holds this address and no jal
  *           names it; the handler run table at 0x800C1F98 holds the word, so
  *           the indexed dispatcher selects this handler as its third entry.
  * @status partial
- * @match 93.75
- * @residual 75/80 instructions, 320->320 bytes; register/scheduling order of the copy tail
+ * @match 97.50
+ * @residual 78/80 instructions, 320->320 bytes; acting battler load precedes slot scaling
  */
 void claimSlotHeadStamp(
     void) {
   u8 *work;
   u8 slot;
   s32 enemy;
+  SlotRecordHead *head;
 
   work = D_1F800044;
   if ((*(u32 *)(void *)work & 0x00FFFF00u) != 0x00010700u) {
@@ -73,10 +74,10 @@ void claimSlotHeadStamp(
     return;
   }
   slot = (u8)claimFreeActionSlot(3u, 4u);
+  head = (SlotRecordHead *)(queuedSlotStoreTable + slot * 0x78u);
   enemy = actingBattlerIndexState;
   enemy -= 3;
-  *(SlotRecordHead *)(queuedSlotStoreTable + slot * 0x78u) =
-      *(SlotRecordHead *)(enemyReserveRecordsTable + enemy * 0x118);
+  *head = *(SlotRecordHead *)(enemyReserveRecordsTable + enemy * 0x118);
   D_801EC331[slot * 0x78u] = 0;
   D_801EC332[slot * 0x78u] = 0;
   D_801EC336[slot * 0x78u] = 3;

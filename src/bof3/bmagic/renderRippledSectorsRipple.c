@@ -69,8 +69,8 @@ s32 GetGraphType(void);
  *           stamps a POLY_FT4 at the primitive cursor through SetPolyFT4, sets
  *           semi-transparency with a fixed one, writes GetTPage(1, 1, 0x340,
  *           0x100) and GetClut(0, 0x1FA), places the quad in the 0x40-wide
- *           atlas column 0xC0 wide by the band group and the step parity and
- *           the 0x3F-wide neighbour, reads the two band rows of the atlas byte
+ *           atlas column selected by the band group and step parity, sets the
+ *           right edge 0x3F texels from the left, reads the two atlas byte
  *           lanes for its four v coordinates, copies the three tint lanes into
  *           the red, green and blue bytes, projects the four vectors into x0 to
  *           x3 through RotTransPers4, and appends the 0x28-byte primitive to
@@ -78,19 +78,9 @@ s32 GetGraphType(void);
  *           and returns nothing; the 0x58-byte frame keeps $ra, $fp and $s0 to
  *           $s7, and the two projection outputs stay in the frame at 0x28 and
  *           0x2C. Unknown work-object and cell roles stay offset-anchored.
- * @status partial
- * @match 92.47
- * @residual 270/292 original instructions; 1152 bytes against 1168. The
- *           first difference is at +0x2FC in the atlas column calculation.
- *           Reusing the third-vector local for the outer band's real rim
- *           accesses keeps its later address assignment in the inner-loop
- *           preheader; separate temporaries for the two vector copies also
- *           recover their original load/store order. The atlas column's signed
- *           division uses different temporaries. The original also stores the
- *           first v coordinate before it forms u1, copies
- *           the u value for u2, and loads the 0x801F1C1B lane after the
- *           0x801F1C13 lane of the same v expression. Compiler and flags
- *           remain unchanged.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRippledSectorsRipple(
     void) {
@@ -107,8 +97,6 @@ void renderRippledSectorsRipple(
   u8 band;
   u8 i;
   s32 tpage;
-  s32 u;
-  s32 quarter;
   u16 vx;
   u16 vy;
   u16 next_vx;
@@ -169,16 +157,14 @@ void renderRippledSectorsRipple(
       SetSemiTrans(prim, 1);
       prim->tpage = GetTPage(1, 1, 0x340, 0x100);
       prim->clut = GetClut(0, 0x1FA);
-      quarter = (band - 1) / 4;
-      u = ((i & 1) + (quarter << 1)) << 6;
-      prim->u0 = u;
+      prim->u0 = ((i & 1) + (((band - 1) / 4) << 1)) << 6;
       prim->v0 = D_801F1C13[band];
-      prim->u1 = u + 0x3F;
+      prim->u1 = (((i & 1) + (((band - 1) / 4) << 1)) << 6) + 0x3F;
       prim->v1 = D_801F1C13[band];
-      prim->u2 = u;
-      prim->v2 = D_801F1C1B[band] + (D_801F1C13[band] + 0xFF);
-      prim->u3 = u + 0x3F;
-      prim->v3 = D_801F1C1B[band] + (D_801F1C13[band] + 0xFF);
+      prim->u2 = ((i & 1) + (((band - 1) / 4) << 1)) << 6;
+      prim->v2 = D_801F1C13[band] + (D_801F1C1B[band] + 0xFF);
+      prim->u3 = (((i & 1) + (((band - 1) / 4) << 1)) << 6) + 0x3F;
+      prim->v3 = D_801F1C13[band] + (D_801F1C1B[band] + 0xFF);
       RotTransPers4(shape, (SVECTOR *)&D_1F80001C, third, rim,
                     (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                     (long *)&prim->x3, &p, &flag);

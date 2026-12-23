@@ -4,7 +4,7 @@ void drawTexturedRibbonAlong(void);
 
 /* Shared published work-pointer cell: the original re-materialises the cell
  * address and reloads the pointer for each of the four access groups below. */
-extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
+extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F4400
  * @behavior Overlay work-record step handler, entry 1 of the handler table
@@ -51,22 +51,9 @@ extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
  * the re-armed byte written through the cell symbol); this function's own
  * literals, clamp limit, step, sweep value and call target come from its
  * original bytes.
- * @status partial
- * @match 95.83
- * @residual The re-arm constant 0x10 is materialised one instruction later
- *           than the original. The original computes it in the delay slot of
- *           the countdown test (li v0,16 at 0x801F4480) and then reloads the
- *           cell into v1 with an unfilled load delay, while this build
- *           reloads the cell into v0 first and materialises the constant at
- *           the store (nop at 0x801F4480, li v0,16 after the load). The other
- *           46 of 48 instructions match, and size, frame and call are
- *           unchanged. Both reachable clean-C spellings were measured: the
- *           cross-block form of the constant makes it a global pseudo that
- *           conflicts with the countdown's own v0 (allocator dump: "78
- *           conflicts: 78 2 29"), and the block-local form keeps its own
- *           definition but is emitted after the cell reload, so the delay slot
- *           stays a nop. The record's word at +0x14, its halfword at +0x20 and
- *           the step 0x01000000 stay described by offset.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void advanceRibbonSweep(
     void) {

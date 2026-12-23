@@ -16,32 +16,20 @@ extern void drawCardFaceTile(s16 x, s16 y, u8 tile);
  *           higher when raised is nonzero; every other slot, and every slot of a
  *           zero raised call, keeps row y. Nothing is written and no value is
  *           returned.
- * @status partial
- * @match 77.19
- * @residual The frame, the seven saved registers and the operation sequence
- *           match, but the size is four bytes short. The original narrows the
- *           raised row coordinate where it is defined and sign-extends it at the
- *           call, while this build folds both shifts onto the call. The unraised
- *           row copy, raised and the raised coordinate also hold each other's
- *           adjacent saved registers inside one allocator priority bucket, and
- *           the original's entry `addiu` on the incoming row argument, `move` of
- *           the unraised copy and loop counter store order differ from this
- *           build's.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderCardRaisedCard(s32 x, s32 y, u8 hand, u32 raised) {
+void renderCardRaisedCard(s32 x, s16 y, u8 hand, u8 raised) {
     u8 base;
-    s32 top;
-    s16 yRaised;
     s32 i;
 
-    yRaised = (s16)(y - 8);
-    top = y;
     base = (u8)(hand * 5 + 3);
     for (i = 0; i < 3; i++) {
         if (D_801DB0B8 == i && (u8)raised != 0) {
-            drawCardFaceTile((s16)(x + i * 0x20), yRaised, D_801DB080[base + i]);
+            drawCardFaceTile((s16)(x + i * 0x20), (s16)(y - 8), D_801DB080[base + i]);
         } else {
-            drawCardFaceTile((s16)(x + i * 0x20), (s16)top, D_801DB080[base + i]);
+            drawCardFaceTile((s16)(x + i * 0x20), (s16)y, D_801DB080[base + i]);
         }
     }
 }

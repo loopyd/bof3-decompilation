@@ -18,13 +18,13 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  * 0x7FFFFF signed. Reloads the record pointer after each call. Callback
  * at table word 0x801F12B4; takes no arguments and returns nothing.
  * Other record roles remain offset-based.
- * @status partial
- * @match 94.59
- * @residual 70 of 74 instructions at the original 296 bytes. The first
- * post-call record pointer uses a2 instead of the original a0.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stepProjectPairLimit(void) {
     u8 *record;
+    u8 *sineRecord;
     s16 *angle;
     s32 sample;
     s32 direction;
@@ -38,8 +38,8 @@ void stepProjectPairLimit(void) {
     *(s32 *)(record + 8) += 0x80000;
     *angle = (u8)direction << 8;
     sample = mathSineFixed(direction << 8);
-    record = D_801F22BC;
-    *(s32 *)(record + 0x10) = *(s32 *)(battleCurrentLocalWork + 0x34) + sample * record[7];
+    sineRecord = D_801F22BC;
+    *(s32 *)(sineRecord + 0x10) = *(s32 *)(battleCurrentLocalWork + 0x34) + sample * sineRecord[7];
     sample = mathCosineFixed(*angle);
     record = D_801F22BC;
     *(s32 *)(record + 0x14) = *(s32 *)(battleCurrentLocalWork + 0x38) + sample * record[7];

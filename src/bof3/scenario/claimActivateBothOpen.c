@@ -101,34 +101,11 @@ s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /*
  *           these 796 bytes, and the 0x40-byte window holding the two distinct
  *           0x10000 immediates, at offset 0xA3C of this payload alone, so no
  *           byte-identical twin exists and this span was not cloned.
- * @status partial
- * @match 96.00
- * @residual This build measures 192 of 199 instructions (96.00%) and 796 ->
- *           800 bytes
- *           against the 199-instruction original. The extra word is a `nop` in
- *           the load-delay slot after `lbu $v1,0x4($v0)`, where the original
- *           schedules `addiu $a1,$zero,0xF` there, and the two `beq`/`j`
- *           instructions that name the shared return label shift by that one
- *           word. Every other instruction matches, including the 0x38-byte
- *           frame with its five saves, all nine scaled-index chains and every
- *           record address. The frame needs the unreferenced 8-byte local
- *           below: without it this build reserves 0x30 where the original
- *           reserves 0x38. Measured and rejected this lane: a flat byte-array
- *           spelling with a named `u32 offset` scalar (151/200, first
- *           difference the third scaled chain, which ends `sll $v1,$v0,3`
- *           where the original ends `sll $v0,$v0,3`), the same with a `s32`
- *           offset, with a `152u` multiplier, with a `s32` accumulator and
- *           with `accum += 0x10000u` (151/200 each), a fully inline spelling
- *           with no named offset (99/199, 752 bytes), a named `accum` word
- *           local over the record field (184/200), a `u8 value` flag local
- *           (192/200, no change) and four declaration orders of the
- *           unreferenced frame local (192/200 each). The remaining miss is the
- *           scheduler's placement of one argument constant, the same class the
- *           scena03 and world02 siblings of this body retain, so the clean-C
- *           ladder is not claimed exhausted.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void claimActivateBothOpen(
-    void) {
+void claimActivateBothOpen(void) {
   /* Unreferenced frame reservation. The prologue reserves 0x38 bytes while this
    * body's only stack references are the five saves and the two 0x10 outgoing
    * argument stores, so 8 of those bytes are dead local space in the original
@@ -139,6 +116,7 @@ void claimActivateBothOpen(
   u8 *cursor;
   u8 *pair;
   u16 *slot;
+  u32 firstIndex;
 
   (void)unusedFrameSlot;
   D_1F800044[3] = func_8015CA48();
@@ -171,8 +149,9 @@ void claimActivateBothOpen(
   workRecordTable[D_1F800044[4]].flags_00 |= 0x20;
 
   pair = D_1F800044;
+  firstIndex = pair[3];
   workRecordTable[pair[4]].byte_5C = 1;
-  workRecordTable[pair[3]].byte_5C = 1;
+  workRecordTable[firstIndex].byte_5C = 1;
 
   submitPositionEffect(&workRecordTable[cursor[3]], 0xF, 0, 0, 1);
   submitPositionEffect(&workRecordTable[cursor[4]], 0, 0, 0xF, 1);

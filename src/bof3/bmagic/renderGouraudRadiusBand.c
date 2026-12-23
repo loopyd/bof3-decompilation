@@ -21,19 +21,21 @@ s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
  *           0xA5 for graph type one or two, otherwise 0x35, querying each test.
  *           No direct caller or address word occurs in this payload; the
  *           argument roles follow their signed products in this body.
- * @status partial
- * @match 89.88
- * @residual Saved-register allocation differs for the loop index and both radii.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderGouraudRadiusBand(s32 radius0, s32 radius1) {
+void renderGouraudRadiusBand(s32 baseRadius0, s32 baseRadius1) {
   POLY_G4 *prim;
+  s32 radius0;
+  s32 radius1;
   s32 i;
   s32 phase;
   s32 nextPhase;
   s32 graph;
 
-  radius0 += D_80143E6C & 1;
-  radius1 += D_80143E6C & 1;
+  radius0 = baseRadius0 + (D_80143E6C & 1);
+  radius1 = baseRadius1 + (D_80143E6C & 1);
   i = 0;
   do {
     if (GetGraphType() == 1 || GetGraphType() == 2) {

@@ -22,9 +22,9 @@ extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
  *           record through 0x801F4430 and increments byte +0x09; when the
  *           reloaded unsigned byte reaches eight, advances byte +0x02 and
  *           queues cue 0x200. Takes no arguments and returns nothing.
- * @status partial
- * @match 97.66
- * @residual First-loop argument setup and induction update scheduling differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRotatingBandsCorners(void) {
   s16* vec;
@@ -33,24 +33,19 @@ void renderRotatingBandsCorners(void) {
   u8* step;
   s32 i;
   s32 k;
-  s32 band_seed;
-  s32 draw_seed;
   s32 seed;
   s32 x;
   s32 y;
 
   i = 0;
-  band_seed = 0xE00;
   SPAD_REF(s16, 0x14u) = -0x1A40;
   SPAD_REF(s16, 0x16u) = -0x14C0;
   SPAD_REF(s16, 0x18u) = 0x160;
   SPAD_REF(s16, 0x1Cu) = 0x620;
   SPAD_REF(s16, 0x1Eu) = 0;
   for (; i < 4; i++) {
-    draw_seed = band_seed;
-    band_seed += 0x400;
     SPAD_REF(s16, 0x20u) = (s16)((D_80143E6C << 5) + (i << 10));
-    func_801F46C8(scratchpadWorkPointer[9] << 2, 0x1F, draw_seed, 0x18);
+    func_801F46C8(scratchpadWorkPointer[9] << 2, 0x1F, 0xE00 + (i << 10), 0x18);
   }
   if (scratchpadWorkPointer[9] >= 3u) {
     i = 0;

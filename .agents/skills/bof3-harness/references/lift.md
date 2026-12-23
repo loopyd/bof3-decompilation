@@ -223,6 +223,8 @@ Fields:
 - `target_id` (str)
 - `naming_check` (Path)
 - `json` (flag)
+- `generation_only` (flag)
+- `generation` (flag)
 
 Request:
 

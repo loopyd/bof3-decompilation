@@ -40,30 +40,21 @@ extern Commu0107ChannelPalette textStatFormat; /* @source 0x801D0C04 @kind data 
  * colour and its bottom edge at a quarter of it, so the pair is one bar whose
  * bright core sits at y + 2. Each quad repeats the first vertex pair's x on
  * the second pair, and appendRenderPrim appends it under ordering-table slot 1.
- * It returns nothing and writes no global state beyond the primitive. Its x, y and
- * channel arguments are the 16-bit and byte quantities its callers sign-extend or
- * mask before the call.
+ * The caller passes sign-extended coordinates. The low byte of channel selects
+ * the palette entry.
  * @status partial
- * @match 89.29
- * @residual 150 of 168 instructions. The instruction set, register allocation, frame
- * size and byte count match; the two remaining regions are order only. The original
- * interleaves each moved parameter's save with its move in parameter order, which also
- * frees $a1 and $a2 as scratch for the palette copy, while the compiler here emits the
- * saves in its own order and schedules the $s6 and $s5 moves after the copy block. In
- * the first quad the y + 2 store follows the y + 2 computation in the original and
- * trails two stores here. No source spelling tried moved either region: six sweeps
- * covering the copy form (struct assignment, initializer, memcpy, byte array plus cast,
- * array global, source pointer), the vertex statement order (vertex order, all x before
- * all y, emitted order, second pair grouped) and direct palette indexing measured the
- * same 150 or worse.
+ * @match 99.40
+ * @residual 167 of 168 instructions. The first quad's y2 store follows the
+ * y + 2 calculation at +0xC8 in the original and follows the y0 store at
+ * +0xD8 here. The prologue, register allocation and size match.
  */
-void renderChannelGradientBar(s16 x, s16 y, s32 width,
-                                                     u8 channel, u8 blink) {
+void renderChannelGradientBar(s32 x, s32 y, s32 width, s32 channel, u8 blink) {
     Commu0107ChannelPalette palette;
     POLY_G4* prim;
     u8* rgb;
     u32 brightness;
     u32 counter;
+    s32 right;
 
     palette = textStatFormat;
     if (blink != 0) {
@@ -81,13 +72,14 @@ void renderChannelGradientBar(s16 x, s16 y, s32 width,
     SetPolyG4(prim);
     prim->x0 = x;
     prim->y0 = y;
-    prim->x1 = x + width;
+    right = x + width;
+    prim->y2 = y + 2;
+    prim->x1 = right;
     prim->y1 = y;
     prim->x2 = prim->x0;
-    prim->y2 = y + 2;
     prim->x3 = prim->x1;
     prim->y3 = y + 2;
-    rgb = palette.rgb[channel];
+    rgb = palette.rgb[(u8)channel];
     prim->r2 = rgb[0] * brightness;
     prim->g2 = rgb[1] * brightness;
     prim->b2 = rgb[2] * brightness;
@@ -106,7 +98,7 @@ void renderChannelGradientBar(s16 x, s16 y, s32 width,
     SetPolyG4(prim);
     prim->x0 = x;
     prim->y0 = y + 2;
-    prim->x1 = x + width;
+    prim->x1 = right;
     prim->y1 = y + 2;
     prim->x2 = prim->x0;
     prim->y2 = y + 4;

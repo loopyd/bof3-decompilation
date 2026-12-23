@@ -6,7 +6,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
  * in the main executable every battle overlay runs against, so it keeps its
  * address-qualified name; this target's generated undefined_syms_auto.txt binds
  * the address, so no target-map row is added. */
-extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEE94
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8
@@ -30,12 +30,12 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  *           transcribes the sibling
  *           raiseFlag4AndInvokeHelperBmagicMagic05603_801EF17C unchanged, with
  *           this payload's own callee binding and symbol rows.
- * @status partial
- * @match 85.71
- * @residual Preserving volatile access keeps the halfword store before the call and adds four bytes.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRaiseFlagCall(void) {
-    volatile u16 *flags = &battleFlagsState;
+    u16 *flags = &battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

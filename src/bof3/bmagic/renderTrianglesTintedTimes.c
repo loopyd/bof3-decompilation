@@ -72,27 +72,11 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
  *           The original 0x28-byte frame keeps $ra at 0x24 and $s0 to $s4 at
  *           0x10 to 0x20, and the body writes no state outside the scratchpad
  *           cells, the cursor and the primitives it emits.
- *
- *           Residual: the owning compiler's loop pass hoists the repeated
- *           centre-colour constant into a sixth callee-saved register. Its
- *           loop dump records `Insn 230: regno 150 (life 3), move-insn savings
- *           1  moved to 310`, so this body keeps 0xF0 in $s5 across the loop
- *           (a 0x30-byte frame, `sw`/`lw $s5`) and stores it three times, where
- *           the original re-materializes it per iteration as `li $v0,0xF0`. The
- *           same compiler leaves a three-use constant in the loop of
- *           drawTranslucentGouraudFanOfEightTrianglesAroundWorkScreenPairAtRadiusArgumentWithGreyCentre
- *           at 0x801F0A84 (`insn 221 ... savings 1 not desirable`), so the
- *           divergence is that pass's desirability threshold for this loop, not
- *           a statement spelling: chain, raw-byte, PsyQ setRGB0/1/2, `for`, and
- *           narrow-local forms of the colour block all measured the same body.
- * @status partial
- * @match 90.41
- * @residual 132/146 instructions; 584/580 bytes. The loop pass hoists the
- *           repeated 0xF0 centre colour into $s5 instead of re-materializing
- *           `li $v0,0xF0` inside the loop.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderTrianglesTintedTimes(
-    void) {
+void renderTrianglesTintedTimes(void) {
     u16 *cells;
     u16 *colours;
     u16 *point;
@@ -101,6 +85,7 @@ void renderTrianglesTintedTimes(
     s32 phase;
     s32 i;
     s32 shade;
+    s32 sampleOrIntensity;
 
     cells = &scratchpadTypeFlagsTable;
     *cells = g_battle_work[0xA];
@@ -120,10 +105,10 @@ void renderTrianglesTintedTimes(
     shade = *(s8 *)(g_battle_work + 0x5F);
     *(u16 *)0x1F80000A = shade << 4;
 
+    i = 1;
     edge = point;
     colours = cells;
 
-    i = 1;
     do {
         primitive = (POLY_G3 *)g_PrimCursor;
         seedTrianglePrimitive(primitive);
@@ -138,13 +123,15 @@ void renderTrianglesTintedTimes(
         edge[0] = *(u16 *)(g_battle_work + 0x2E) +
                   ((mathSineFixed(phase) * *(s16 *)colours) >> 12);
         primitive->x2 = edge[0];
+        sampleOrIntensity = mathCosineFixed(phase);
         edge[1] = *(u16 *)(g_battle_work + 0x30) +
-                  ((mathCosineFixed(phase) * *(s16 *)colours) >> 12);
+                  ((sampleOrIntensity * *(s16 *)colours) >> 12);
         primitive->y2 = edge[1];
 
-        primitive->r0 = 0xF0;
-        primitive->g0 = 0xF0;
-        primitive->b0 = 0xF0;
+        sampleOrIntensity = 0xF0;
+        primitive->r0 = sampleOrIntensity;
+        primitive->g0 = sampleOrIntensity;
+        primitive->b0 = sampleOrIntensity;
         primitive->r1 = colours[3];
         primitive->g1 = colours[4];
         primitive->b1 = colours[5];

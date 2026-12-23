@@ -7,10 +7,9 @@
  * third equals value while the y fraction is nonzero, and the fourth equals
  * value while both fractions are nonzero.
  * @source 0x801C3A18
- * @status partial
- * @match 80.90
- * @residual Combined trailing checks compile as one boolean join; explicit
- * guard nesting is the next probe.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u8 queryTileForwardUniform(s32 arg0, s32 arg1, u8 value, u8 option) {
   u8  cells[4];
@@ -42,12 +41,8 @@ u8 queryTileForwardUniform(s32 arg0, s32 arg1, u8 value, u8 option) {
       return 0;
     }
   }
-  if ((arg0 & 0xFFFF) != 0) {
-    if ((arg1 & 0xFFFF) != 0) {
-      if (cells[3] != value) {
-        return 0;
-      }
-    }
+  if (!(arg0 & 0xFFFF) || !(arg1 & 0xFFFF) || cells[3] == value) {
+    return 1;
   }
-  return 1;
+  return 0;
 }

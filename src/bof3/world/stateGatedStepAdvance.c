@@ -22,19 +22,16 @@ extern u8 D_80146866;
  * exact same-target sibling advanceWorkStepCount at 0x801F3370 word for word,
  * and its status/mode gate reproduces the exact gating shape of that run; the
  * status byte and the counter clear belong to this handler's own lower arm.
- * @status partial
- * @match 90.00
- * @residual 40 instructions and 160 bytes on both sides with no frame. Only the
- * 0x17 arm differs: its pointer load and its constant 0x17 land in $v1 and $v0
- * where the original has them in $v0 and $v1, so rows 25, 26, 27 and 29 differ;
- * every other instruction, the counter store delay slot, both state arms and
- * all four scratchpad pointer reloads match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateGatedStepAdvance(void) {
   u8** slots;
   u8* work;
   u8* status;
   u8 value;
+  u8 state;
   u8* next;
   u8* cleared;
 
@@ -47,9 +44,11 @@ void stateGatedStepAdvance(void) {
     slots[0x11][0x01] = 0x0D;
   } else {
     status = &scenarioWindowState;
-    if (*status == 0xFF || D_80146866 == 0x80) {
+    state = *status;
+    if (state == 0xFF || D_80146866 == 0x80) {
       next = SPAD_PTR_SLOT(u8, 0x44);
-      next[1] = 0x17;
+      state = 0x17;
+      next[1] = state;
     } else {
       cleared = SPAD_PTR_SLOT(u8, 0x44);
       *status = 0;

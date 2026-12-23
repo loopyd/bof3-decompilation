@@ -28,11 +28,12 @@ typedef struct Area14313SeedRecord {
  *           OR 0xF0 and rand AND 0x1F, expands the signed coordinate pair at
  *           0x801F42E8 into words 4 and 8, and stores the shared helper result
  *           shifted left 16 into word 0x0C. Called during overlay setup.
- * @status partial
- * @match 79.17
- * @residual Frame is 0x20 rather than 0x30; body instructions otherwise match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initialize16RecordsSignedPairs(void) {
+  u8 unusedFrame[0x10];
   u8* flags;
   Area14313SeedRecord* record;
   u16 i;

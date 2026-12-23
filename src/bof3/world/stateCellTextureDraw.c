@@ -72,13 +72,9 @@ extern void renderShapeQuadStrip(s32 arg0, s32 arg1);
  *           clearShapeCellTexture cell-texture family of this world overlay
  *           set; this handler is the state-byte +0x02 step that follows
  *           stateRampRaiseDraw and precedes updatePositionPairCue.
- * @status partial
- * @match 90.91
- * @residual Row-offset register allocation and schedule at the row branch:
- *           the original keeps the product in v0 before the map loads while
- *           this seed allocates a2 and sinks the add after the map mult, plus
- *           the post-loop work pointer loads use a1 where the original uses
- *           v1. All branch bodies, table forms and calls otherwise agree.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateCellTextureDraw(void) {
   s32 rowStep;
@@ -104,8 +100,10 @@ void stateCellTextureDraw(void) {
     rowStep = i * ((u8 *)work)[8];
     if (((u8 *)work)[8] == 0) {
       rowStep += 1;
+      row += rowStep;
+    } else {
+      row += rowStep;
     }
-    row += rowStep;
     mapWork = PSX_PTR(u8, 0x80104000);
     biasBase = D_80104002 * 4;
     areaBase = ((mapWork[0] * mapHeightState + 1) >> 1) * 4 + (u32)mapWork;
@@ -139,9 +137,8 @@ void stateCellTextureDraw(void) {
       }
     }
   }
-  work = scratchpadWorkRecord;
   D_80149333 = 2;
-  ((u8 *)work)[2] = ((u8 *)work)[2] + 1;
+  ((u8 *)scratchpadWorkRecord)[2]++;
   tailWork = scratchpadWorkRecord;
   renderShapeQuadStrip(((u8 *)tailWork)[8], FIELD_REF(s16, tailWork, 0x3E));
 }

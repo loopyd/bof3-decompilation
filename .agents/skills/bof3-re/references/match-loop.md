@@ -1,5 +1,12 @@
 # Clean-C match loop
 
+## Prohibited matching actions
+
+No `do { ... } while (0)` or equivalent single-pass loop as a compiler aid.
+Reject it at proposal, experiment, review and harvest, even if bytes match.
+Use plain lexical scopes or evidence-backed control flow. Restore and re-gate
+the last clean candidate if a wrapper was introduced.
+
 ## Required loop
 
 Before changing existing C, obtain a live normal asm diff. For absent C, follow

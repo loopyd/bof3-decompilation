@@ -8,11 +8,6 @@ void updateBattleWorkPass(void); /* @source 0x800AF764 */
  *   updateBattleWorkPass, sets counter +0x10 to -14, clears byte +0x09, subtracts
  *   24 from halfword +0x2E and byte +0x0A from halfword +0x30, sets byte
  *   +0x0A to 1, and advances work byte +0x01.
- * @status partial
- * @match 82.69
- * @residual 43/52 instructions match at 208 versus 204 bytes. Post-call
- *   halfword/byte loads move before the counter store, adding a load-delay
- *   nop; halfword temporaries and stores also differ in allocation/order.
  */
 void countdownCopyPositionStage(void)
 {
@@ -24,6 +19,7 @@ void countdownCopyPositionStage(void)
     u16 first;
     u8 step;
     u16 second;
+    u8 *current;
 
     entry = g_battle_work;
     counter = entry[9] - 1;
@@ -37,13 +33,14 @@ void countdownCopyPositionStage(void)
         updateBattleWorkPass();
         work = g_battle_work;
         FIELD_REF(s32, work, 0x10) = -14;
-        first = FIELD_REF(u16, work, 0x2E) - 24;
+        first = FIELD_REF(u16, work, 0x2E);
         step = work[0x0A];
-        second = FIELD_REF(u16, work, 0x30) - step;
+        second = ((BattleWork *)work)->unk_30;
         work[9] = 0;
-        FIELD_REF(u16, work, 0x2E) = first;
-        FIELD_REF(u16, work, 0x30) = second;
-        g_battle_work[0x0A] = 1;
+        FIELD_REF(u16, work, 0x2E) = first - 24;
+        current = g_battle_work;
+        ((BattleWork *)work)->unk_30 = second - step;
+        current[0x0A] = 1;
         g_battle_work[1]++;
     }
 }

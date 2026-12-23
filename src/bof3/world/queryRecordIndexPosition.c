@@ -65,13 +65,10 @@ extern u8 D_80146254;
  *           words, no call is made, and the frame holds only a reconstruction
  *           slot no instruction touches.
  * @status partial
- * @match 63.64
- * @residual Four bytes short, with register and scheduling differences in
- *           the projected-position calculations. The entry copy into $t2,
- *           index in $t0, bound in $t1 and first product in $t4 agree.
- *           The scale occupies $a0 instead of $v1, the origin loads reverse,
- *           and the second projected sum precedes the first magnitude guard
- *           rather than filling its rejection branch delay slot.
+ * @match 74.24
+ * @residual Same size. The query X stays in $a0 instead of moving to $t2.
+ *           The scale and radius use $a3 instead of $v1, the radius loads
+ *           before both origins, and the Y product uses $t1 instead of $a3.
  */
 s8 queryRecordIndexPosition(s32 x, s32 y) {
   u32 unusedFrameSlot[2];
@@ -79,9 +76,9 @@ s8 queryRecordIndexPosition(s32 x, s32 y) {
   s32 offset;
   s32 count;
   s32 limit;
-  s32 scale;
-  s32 radius;
+  s32 scaleOrRadius;
   s32 sx;
+  s32 sy;
   s32 oy;
   s32 ox;
   s32 dx;
@@ -95,25 +92,20 @@ s8 queryRecordIndexPosition(s32 x, s32 y) {
     offset = 0;
     do {
       if (partyWorkRecordTable[offset] != 0) {
-        scale = workRecordScaleState[offset];
-        sx = *(s32 *)(scaledPositionXState + offset) * scale;
-        /* Both products consume the same scale byte, and its value is dead
-         * after the second multiply, so keep that product in the same local. */
-        scale = *(s32 *)(scaledPositionYState + offset) * scale;
+        scaleOrRadius = workRecordScaleState[offset];
+        sx = *(s32 *)(scaledPositionXState + offset) * scaleOrRadius;
+        sy = *(s32 *)(scaledPositionYState + offset) * scaleOrRadius;
         oy = *(s32 *)(sharedPositionYState + offset);
         ox = *(s32 *)(sharedPositionXState + offset);
-        radius = (recordRadiusTable[offset] + 3) << 15;
-        oy += scale;
+        scaleOrRadius = (recordRadiusTable[offset] + 3) << 15;
         dx = ox + sx - x;
-        if (dx < 0) {
-          dx = -dx;
-        }
-        if (dx < radius) {
-          dy = oy - y;
+        dx = dx >= 0 ? dx : -dx;
+        if (dx < scaleOrRadius) {
+          dy = oy + sy - y;
           if (dy < 0) {
             dy = -dy;
           }
-          if (dy < radius) {
+          if (dy < scaleOrRadius) {
             return i;
           }
         }

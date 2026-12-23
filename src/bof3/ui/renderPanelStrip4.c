@@ -20,20 +20,12 @@ extern void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
  *           Finally it reserves a 0x100-by-0x100 texture window, installs its
  *           draw mode and fills the inner rectangle from (arg0 + 2, arg1 + 2)
  *           with width arg2 - 4 and height arg3 - 4 through fillFlatRectangle.
- *           The 0x54C bytes equal the partial lifts at 0x801D6090 in
- *           emi/etc/shisu/00 and 0x801D1E54 in emi/etc/sisyou/00, so the body
- *           carries no target-specific literal and keeps their statement order
- *           and spelling.
  * @status partial
- * @match 92.92
- * @residual 315 of 339 instructions match at the exact 0x54C-byte size and the
- *           original 0x78 frame. The six remaining regions are scheduling: the
- *           first quad materialises the GetClut row constant 0x1E1 five
- *           instructions early and defers the left-edge add and the arg1/arg3
- *           reloads past the colour stores; the third quad hoists the
- *           right-inner edge chain, the clut argument and the odd-width load
- *           above its y0 store; and the fourth quad forwards the y2/v2 stores
- *           without the two reloads the original emits.
+ * @match 97.64
+ * @residual 331 of 339 instructions match at 0x54C bytes. In the third quad,
+ *           the CLUT argument, odd-width load and right-edge arithmetic precede
+ *           the y0 store. The width sum uses s1 instead of v0, and the UV sum
+ *           adds t1 to s4 in reverse operand order.
  */
 void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
 {
@@ -49,8 +41,6 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     u8        strip_v;
     u16       odd16;
     u16       narrow_width;
-    s32       y2_read;
-    u16       v2_read;
     s32       width_plus_1;
     s32       odd_width;
     s32       right_base;
@@ -81,11 +71,16 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     two = 2;
     primitive->x0 = (s16)sx;
     primitive->y0 = (s16)sy;
-    primitive->y1 = (s16)sy;
-    primitive->x2 = (s16)sx;
     left_x = arg0 + two;
     primitive->x1 = (s16)left_x;
+    primitive->y1 = (s16)sy;
+    primitive->x2 = (s16)sx;
+    bottom_v = arg3 + 1;
+    bottom_y = arg1 + bottom_v;
+    strip_v = (u8)bottom_v;
+    primitive->y2 = (s16)bottom_y;
     primitive->x3 = (s16)left_x;
+    primitive->y3 = (s16)bottom_y;
     primitive->u0 = 0u;
     primitive->v0 = 0u;
     primitive->v1 = 0u;
@@ -93,11 +88,6 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     primitive->r0 = 0xacu;
     primitive->g0 = 0xacu;
     primitive->b0 = 0xacu;
-    bottom_v = arg3 + 1;
-    bottom_y = arg1 + bottom_v;
-    strip_v = (u8)bottom_v;
-    primitive->y2 = (s16)bottom_y;
-    primitive->y3 = (s16)bottom_y;
     primitive->u1 = 2u;
     primitive->v2 = strip_v;
     primitive->u3 = 2u;
@@ -189,22 +179,20 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     primitive = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(primitive);
     SetSemiTrans(primitive, 1);
-    primitive->y2 = (s16)bottom_y;
-    y2_read = primitive->y2;
-    primitive->v2 = strip_v;
-    v2_read = primitive->v2;
     primitive->x0 = (s16)(arg0 + width_plus_1 - two);
-    primitive->x2 = (s16)(arg0 + width_plus_1 - two);
+    primitive->y0 = (s16)sy;
     primitive->x1 = (s16)(arg0 + width_plus_1);
     primitive->y1 = (s16)sy;
+    primitive->x2 = (s16)(arg0 + width_plus_1 - two);
+    primitive->y2 = (s16)bottom_y;
     primitive->x3 = (s16)(arg0 + width_plus_1);
     primitive->y3 = (s16)bottom_y;
-    primitive->y0 = (s16)sy;
     primitive->u0 = 0u;
     primitive->v0 = 0u;
     primitive->u1 = 2u;
     primitive->v1 = 0u;
     primitive->u2 = 0u;
+    primitive->v2 = strip_v;
     primitive->u3 = 2u;
     primitive->v3 = strip_v;
     primitive->r0 = 0xacu;
@@ -212,9 +200,9 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     primitive->b0 = 0xacu;
     primitive->y1 += two;
     primitive->y3 -= 3;
-    primitive->y2 = (s16)(y2_read - 1);
+    primitive->y2--;
     primitive->v1 += two;
-    primitive->v2 = (u8)(v2_read - 1);
+    primitive->v2--;
     primitive->v3 -= 3;
     primitive->clut = GetClut(clut_x, 0x1e1);
 

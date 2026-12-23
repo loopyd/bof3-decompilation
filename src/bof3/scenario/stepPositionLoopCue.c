@@ -19,9 +19,9 @@ void queueFrontendCue(u32 cue);
  * 0x8015DF18 with cue 0x202, re-reads the pointer cell, increments the work
  * object's byte at 0x02, and negates its word at 0x14. Takes no arguments,
  * returns nothing, and its 0x18-byte frame keeps only $ra.
- * @status partial
- * @match 52.38
- * @residual Loop register allocation and store scheduling differ from the original; the original also emits an initial work-pointer copy (move a2,v1) that this clean-C form coalesces away.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stepPositionLoopCue(void) {
   u8* work;
@@ -29,14 +29,14 @@ void stepPositionLoopCue(void) {
   u8 i;
 
   trailSizeInput = 0xC0;
+  *(u32*)&workPointerCell[0x14] = 0;
   work = workPointerCell;
-  *(u32*)&work[0x14] = 0;
   i = 0;
   do {
     *(u32*)&work[0x14] += 0x800000;
+    *(u32*)&work[0x34] += 0x10000;
     *(u32*)&work[0x38] += 0;
     *(u32*)&work[0x3C] += *(u32*)&work[0x14];
-    *(u32*)&work[0x34] += 0x10000;
     i++;
   } while (i < 0x10);
   queueFrontendCue(0x202);

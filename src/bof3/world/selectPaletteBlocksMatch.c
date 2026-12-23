@@ -21,21 +21,22 @@ void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
  *           block 8 to block 0 in the row from table 0x801F627D at the reloaded
  *           index. Reloads the work pointer after stores and calls. Takes no
  *           arguments; returns nothing.
- * @status partial
- * @match 90.74
- * @residual Flag shift scheduling, nibble-mask reassociation, condition shift
- *           signedness and test-result register differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void selectPaletteBlocksMatch(void) {
   u8* work;
-  s32 condition;
+  u32 condition;
+  u32 mask;
   u32 row;
   s32 flags;
 
   work = scratchpadWorkPointer;
   flags = exeFlagBank >> 4;
   condition = *(u16*)(work + 0x3A);
-  if ((((condition >> 4) & 15) & flags) == (condition & 15)) {
+  mask = (condition >> 4) & 15;
+  if ((flags & mask) == (condition & 15)) {
     work[2] = 3;
     row = paletteStepRowTable[*(s16*)(scratchpadWorkPointer + 0x36)];
     copyPaletteStageBlock(row, 9, row, 0);

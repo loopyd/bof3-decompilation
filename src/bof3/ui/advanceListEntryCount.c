@@ -5,7 +5,7 @@
  *           battle counter has moved far enough past its snapshot at
  *           0x801455BC: returns while the count already reads ten, then, for
  *           each of the eight stride-8 local slots at 0x801457A8/0x801457A9
- *           that carry slot kind four and a nonzero second byte, walks the
+ *           that carry slot kind four and a zero second byte, walks the
  *           sixty stride-8 active-record entries and sums the container-local
  *           stride-9 byte column at 0x801F2708 over the present entries whose
  *           kind byte equals the slot index plus one, counting them; it returns
@@ -16,9 +16,10 @@
  *           for the current count at 0x801F2523, and advances the count byte,
  *           adds the requirement to the snapshot and appends notification kind
  *           6 to the pending queue at 0x80145E60/0x80145E5D.
- * @status exact
- * @match 100.00
- * @residual none
+ * @status partial
+ * @match 97.03
+ * @residual At +0x140 the increment stays in a0 instead of v0, delaying
+ *           the count store until after the snapshot store.
  */
 void advanceListEntryCount(void) {
   u32 total;

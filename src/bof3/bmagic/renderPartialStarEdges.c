@@ -21,12 +21,12 @@ extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 @kind function
  * times 20, 14, 16 when work byte 2 is 2; that state enables semi-transparency.
  * Queues lines and enclosing draw-mode packets at ordering-table slot 5.
  * Called without arguments by 0x801EFC28; returns nothing.
- * @status partial
- * @match 89.27
- * @residual 208/232 original instructions; 932 bytes against the original 928.
- * Scratchpad vector bases and their access forms differ from the original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPartialStarEdges(void) {
+    s32 fadeState;
     s32 graph;
     s32 i;
     s32 count;
@@ -34,8 +34,8 @@ void renderPartialStarEdges(void) {
     SVECTOR *start;
     SVECTOR *end;
     u8 *primitive;
-    long projected;
-    long flags;
+    long projection[2];
+    long *projectionFlags;
 
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         graph = 0xA5;
@@ -44,7 +44,12 @@ void renderPartialStarEdges(void) {
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
     GpuAppendPrim(5, 0xC);
-    for (i = 0; i < 5; i++) {
+    i = 0;
+    fadeState = 2;
+    projectionFlags = &projection[1];
+    start = (SVECTOR *)&scratchpadVectors;
+    end = (SVECTOR *)((u8 *)start + 8);
+    for (; i < 5; i++) {
         if ((i << 3) < g_battle_work[9]) {
             remaining = g_battle_work[9] - (i << 3);
             count = 8;
@@ -53,25 +58,23 @@ void renderPartialStarEdges(void) {
             }
             primitive = g_PrimCursor;
             func_8017AA80(primitive);
-            if (g_battle_work[2] == 2) {
+            if (g_battle_work[2] == fadeState) {
                 SetSemiTrans(primitive, 1);
             }
-            start = (SVECTOR *)&scratchpadVectors;
-            end = (SVECTOR *)((u8 *)start + 8);
             start->vx = (mathSineFixed(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
             start->vy = (mathCosineFixed(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
             start->vz = 0;
-            RotTransPers(start, (long *)(primitive + 8), &projected, &flags);
+            RotTransPers(start, (long *)(primitive + 8), projection, projectionFlags);
             D_1F80001C = (mathSineFixed(D_801F0BB9[i] * 0x111) * 0x120) >> 12;
             scratchpadMidYState = (mathCosineFixed(D_801F0BB9[i] * 0x111) * 0x120) >> 12;
             D_1F80001C = start->vx + ((D_1F80001C - start->vx) / 8) * count;
             scratchpadMidYState = scratchpadEdgeYState + ((scratchpadMidYState - scratchpadEdgeYState) / 8) * count;
             D_1F800020 = 0;
-            RotTransPers(end, (long *)(primitive + 0xC), &projected, &flags);
+            RotTransPers(end, (long *)(primitive + 0xC), projection, projectionFlags);
             primitive[4] = 0xF0;
             primitive[5] = 0xAA;
             primitive[6] = 0xC8;
-            if (g_battle_work[2] == 2) {
+            if (g_battle_work[2] == fadeState) {
                 primitive[4] = 0xF0 - g_battle_work[0xA] * 20;
                 primitive[5] = 0xAA - g_battle_work[0xA] * 14;
                 primitive[6] = 0xC8 - g_battle_work[0xA] * 16;

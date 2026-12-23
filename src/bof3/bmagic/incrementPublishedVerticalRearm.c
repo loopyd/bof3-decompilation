@@ -60,8 +60,8 @@ void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           re-reads the scratchpad cell, and stores work word 0x34 as the
  *           published record's word 0x34 added onto work word 0xC, work word
  *           0x38 as that record's word 0x38 added onto work word 0x10, and work
- *           word 0x3C as that record's word 0x3C. It then re-reads work byte
- *           0xB, masks bit 0 into the same local that carries the vertical step,
+ *           word 0x3C as that record's word 0x3C. It tests bit 0 of work byte
+ *           0xB before storing the record word in the branch delay slot,
  *           zeroes work word 0xC and stores 0x1000 or -0x1000 into work word
  *           0x10, positive when the bit is set, and invokes func_801DD350 on the
  *           work object a second time. Finally, only while the work object's
@@ -77,26 +77,17 @@ void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           of work byte 9 beyond this countdown, of work byte 0xB beyond this
  *           direction bit, and of the words 0xC/0x10 beyond these seeded steps
  *           are not established, so the name describes the effect and the
- *           offsets stay anchored. The single local that first carries the
- *           record word then the masked direction bit is the shape that keeps
- *           the arm constants in one register across the branch, as the
- *           original does.
- * @status partial
- * @match 95.45
- * @residual 84 of 88 instructions match; both spans are 352 bytes, not byte
- *           identical. First difference is at +0xC4: the original loads record
- *           word 0x3C into $v1, while this build loads it into $v0. This build
- *           stores that word before loading the direction into $v0, emits bnez
- *           with the positive arm constant in its delay slot and omits the
- *           original beqz/j pair and branch-delay record-word store. Extra load
- *           delay nops leave the total size unchanged. The unresolved mechanism
- *           spans value allocation and delay-slot reorganization.
+ *           offsets stay anchored.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void incrementPublishedVerticalRearm(void) {
   u8 *work;
   u8 *source;
   u8 *motion;
-  u32 step;
+  u32 recordWord;
+  u32 direction;
 
   if ((D_1F800044[9] += 1) == 0x10) {
     work = D_1F800044;
@@ -114,18 +105,12 @@ void incrementPublishedVerticalRearm(void) {
     *(u32 *)(motion + 0x34) = *(u32 *)(source + 0x34) + *(u32 *)(motion + 0xC);
     *(u32 *)(motion + 0x38) = *(u32 *)(battleSourceRecordState + 0x38) + *(u32 *)(motion + 0x10);
 
-    step = *(u32 *)(battleSourceRecordState + 0x3C);
-    *(u32 *)(motion + 0x3C) = step;
-
-    step = motion[0xB];
-    step &= 1;
-    if (step) {
-      step = 0x1000;
-    } else {
-      step = -0x1000;
-    }
-    *(u32 *)(motion + 0xC) = 0;
-    *(u32 *)(motion + 0x10) = step;
+    recordWord = *(u32 *)(battleSourceRecordState + 0x3C);
+    direction = motion[0xB] & 1;
+    *(u32 *)(motion + 0x3C) = recordWord;
+    *(u32 *)(motion + 0x10) = direction
+        ? (*(u32 *)(motion + 0xC) = 0, 0x1000)
+        : (*(u32 *)(motion + 0xC) = 0, -0x1000);
 
     func_801DD350(D_1F800044);
     if (D_1F800044[0xB] == 0) {

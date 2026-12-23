@@ -112,16 +112,9 @@ typedef struct BmagicMagic00800QueuedRecordHead {
  *           of the stamped entry bytes and of record bytes 8, 0x24, 0x27, 0x28,
  *           0x34, 0x38 and 0x3C are not established, so the name describes the
  *           measured effect and those fields stay offset-anchored.
- * @status partial
- * @match 97.14
- * @residual 170/175 instructions, 700 bytes. The only difference is one head
- *           group at +0x0054: the shared work record's word 0x3C is loaded into
- *           $v0 rather than $v1 and the pointer-cell read that follows into $a2
- *           rather than $v0, so the group's two stores keep $v0 and $a2 instead
- *           of $v1 and $v0. Both record-copy loops, the three slot stamps, the
- *           work-pointer publication, the pass ordinal and the whole tail match,
- *           so the residual is register allocation inside one store group and
- *           not statement shape or order.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateActingOrdinalStat(
     void) {
@@ -131,6 +124,7 @@ void stateActingOrdinalStat(
   u32 slot;
   u32 offset;
   u32 word3C;
+  u8 *nextWork;
   u8 selector;
   u8 i;
 
@@ -140,9 +134,9 @@ void stateActingOrdinalStat(
   *(u32 *)&work[0x38] = *(u32 *)&battleCurrentLocalWork[0x38];
   word3C = *(u32 *)&battleCurrentLocalWork[0x3C];
   work[0xB] = 0;
-  work = g_battle_work;
+  nextWork = g_battle_work;
   *(u32 *)&work[0x3C] = word3C;
-  work[9] = 0;
+  nextWork[9] = 0;
   g_battle_work[1] += 1;
   func_800AEF98(0xC, 2);
   for (i = 0; i < 3; i++) {

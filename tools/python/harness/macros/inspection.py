@@ -9,7 +9,9 @@ import re
 import sqlite3
 
 from harness.analysis.index import connect
+from harness.analysis.refresh import connect_fresh
 from harness.common.lexicon import mask_c_text
+from harness.domain.coordination import coordinated_target
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.inspection import InspectionScope, ListingScope
 from harness.domain.manifests import TargetManifest, load_target_manifests
@@ -71,18 +73,38 @@ def _rank_byte_repeat(row: dict) -> tuple[int, int, str]:
     return -instructions, -support, row["id"]
 
 
+@coordinated_target
 def list_report(
-    root: Path, target: str, *, kind: str = "definitions", limit: int | None = None
+    root: Path,
+    target: str,
+    *,
+    kind: str = "definitions",
+    limit: int | None = None,
+    member: str | None = None,
+    defer_refresh: bool = False,
 ) -> dict:
     root = root.resolve()
     target = normalize_target_id(target).value
     if kind not in KINDS or limit is not None and limit < 1:
         raise ValueError("listing requires a supported kind and a positive limit")
+    if member is not None:
+        identity = parse_function_id(member)
+        if kind != "byte-repeats" or identity.target.value != target:
+            raise ValueError(
+                "member requires byte-repeats and a selector in the requested target"
+            )
+        member = str(identity)
+        if limit is None:
+            limit = 20
     scope = ListingScope(operation="macros", target=target, kind=kind, limit=limit)
     rows, findings = [], []
     try:
         targets = None if kind in {"byte-repeats", "all"} else (target,)
-        with closing(connect(root, targets=targets)) as connection:
+        with closing(
+            connect_fresh(
+                root, opener=connect, targets=targets, defer_refresh=defer_refresh
+            )
+        ) as connection:
             target = _target(connection, target)
             if kind in {"definitions", "all"}:
                 rows.extend(
@@ -120,12 +142,20 @@ def list_report(
                     for row in near_duplicates_payload(
                         connection, root, target=None, limit=0
                     )
-                    if any(member["target"] == target for member in row["members"])
+                    if any(
+                        item["target"] == target
+                        and (member is None or item["function"] == member)
+                        for item in row["members"]
+                    )
                 )
                 rows.extend(
                     {"record_kind": "byte_repetition", **row}
                     for row in block_opportunities_payload(
-                        connection, root, min_instructions=4, target=target
+                        connection,
+                        root,
+                        min_instructions=4,
+                        target=target,
+                        member=member,
                     )
                 )
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
@@ -145,7 +175,14 @@ def list_report(
     return scope.report(rows, findings)
 
 
-def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
+@coordinated_target
+def check_report(
+    root: Path,
+    target: str,
+    selectors: tuple[str, ...] = (),
+    *,
+    defer_refresh: bool = False,
+) -> dict:
     root = root.resolve()
     target = normalize_target_id(target).value
     selected = InspectionScope(target=target).select(selectors)
@@ -160,7 +197,11 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
     # normalised through parse_function_id before it is compared or reported.
     consumers = {str(value) for value in selected}
     try:
-        with closing(connect(root, targets=(target,))) as connection:
+        with closing(
+            connect_fresh(
+                root, opener=connect, targets=(target,), defer_refresh=defer_refresh
+            )
+        ) as connection:
             # A target-scoped check covers the macros this target defines and
             # the macros its functions consume. Shared macros owned elsewhere are
             # checked where they are owned; counting their corpus-wide uses here

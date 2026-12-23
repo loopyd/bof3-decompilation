@@ -84,8 +84,8 @@ void func_801AFF04(const void* arg0, void* arg1);
  *           index, the live count 0x801D40A8 is raised by one and the cursor
  *           advances by 0xA. The body finally increments work byte +0x9 and,
  *           when the stored value reads 2, advances work byte +0x1 to select the
- *           next step of the run. Every cell value, count and index is re-read
- *           per use because an emitted record may alias the published cells; the
+ *           next step of the run. The emitter samples the record count before
+ *           writing the colour and publishes the increment afterwards. The
  *           0x50-byte frame holds the 0x10-byte outgoing argument area, the
  *           point at +0x10, the screen pair at +0x20, the projection scratch at
  *           +0x28 and $ra at +0x48.
@@ -108,27 +108,11 @@ void func_801AFF04(const void* arg0, void* arg1);
  * The two spans therefore share one reconstruction problem, and this candidate
  * starts from the best measured shape of that duplicate.
  * @status partial
- * @match 81.51
- * @residual The pattern-entry index. This candidate reproduces the span's 146
- *           instructions and its 584 bytes and 119 instructions match in place;
- *           the first difference is instruction 23, where the original loads
- *           byte 0x801D40AC into $a0 and this candidate loads it into $a1. The
- *           original therefore reuses $a0 for the entry base value of the second
- *           position store, which frees $a1 to hold the live count 0x801D40A8
- *           and lets that load issue before the colour store, while the count
- *           store fills the entry-base load slot; this candidate keeps $a1 for
- *           the index, spends $v0 on the count and issues it after the colour
- *           store. Measured in this lane: moving the count update ahead of the
- *           colour store - the order the original's own instruction sequence
- *           implies, since the count load precedes the colour store - does give
- *           the index $a0, but it rotates the record cursor to $a1, the row
- *           counter to $a2 and the cell index to $a3 and emits 148 instructions
- *           in 592 bytes at 110/146 from instruction 36; the same move ahead of
- *           the cursor read, and the u16-pointer, struct-record and cell-local
- *           spellings of the emit block, measured the same or one slot worse and
- *           were reverted. The remaining difference follows from that one
- *           allocation choice, which the allocator reaches before any scheduling
- *           decision.
+ * @match 89.73
+ * @residual 131 of 146 instructions match at 584 bytes. At instruction 57
+ *           the cell loads into $v1 instead of $v0. The count uses $v0 instead
+ *           of $a1, the X subtraction follows the column mask rather than
+ *           preceding it, and the Y calculation and cursor swap $v0 and $v1.
  */
 void emitProjectedPatternGrid2(
     void) {
@@ -140,6 +124,7 @@ void emitProjectedPatternGrid2(
   u8 column;
   u8 count;
   u8 counter;
+  u16 recordCount;
 
   func_801AFE18(scratch);
   point[0] = *(s32*)(*(u32*)(D_1F800044 + 0x4C) + 0x34);
@@ -154,8 +139,9 @@ void emitProjectedPatternGrid2(
     for (column = 0u; column < D_801D393C[D_801D40AC].bound; column++) {
       if (*(u16*)D_801D40B0 != 0) {
         record = D_801D40B4;
+        recordCount = D_801D40A8;
         *(u16*)(record + 2) = *(u16*)D_801D40B0;
-        D_801D40A8 = D_801D40A8 + 1;
+        D_801D40A8 = recordCount + 1;
         *(u16*)(record + 4) = screen.x - D_801D393C[D_801D40AC].baseX + column;
         D_801D40B4 = record + 0xA;
         *(u16*)(record + 6) =

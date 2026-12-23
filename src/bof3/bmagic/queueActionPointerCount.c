@@ -32,7 +32,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC33A[]; /* @source 0x801EC33A @kind data */
-extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
+extern u8 *actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Slot allocator of the battle image at 0x801E590C, outside this overlay and
  * bound through this target's generated undefined_funcs_auto.txt. It returns the
@@ -73,25 +73,9 @@ extern u32 func_800AED5C(u32 arg0, u32 arg1); /* @source 0x800AED5C */
  *           so the seed is written from this span's own bytes; the same-address
  *           0x801EF1AC of bmagic/magic038/03 is a longer, unlifted neighbour and
  *           names nothing for this body.
- * @status partial
- * @match 83.53
- * @residual Fourteen of the 85 instructions differ and every differing word is
- *           a register spelling or a block offset inside the two claim arms.
- *           The original keeps the scaled slot index in $v0 and the
- *           work-object pointer in $v1; this candidate keeps the product in $a1
- *           and the pointer in $a0, so the four address triples and the two
- *           constant loads of each arm differ only by register. The original
- *           additionally hoists the tail's first pointer-cell read above the
- *           then arm's `j` onto the join block, which this candidate leaves at
- *           the join. The two arms' store order, byte widths, constants, the
- *           0x18-byte frame and the 0x154-byte size already agree. The levers
- *           already measured are the index local's width and cast site
- *           (u8/u16/u32, `(u8)` at the assignment, `& 0xFF`, chained), the
- *           offset local against the inline repeated subscript that this
- *           candidate keeps, and the placement of each arm's cell read against
- *           the product; the remaining difference is a register tie, so the
- *           next rung is compiler allocation evidence rather than another
- *           spelling.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void queueActionPointerCount(void) {
   u8 *work;
@@ -104,19 +88,20 @@ void queueActionPointerCount(void) {
   }
   if ((u8)func_800AED5C(D_800B6BF0[work[4]], D_80146384) != 0) {
     slot = (u8)claimFreeActionSlot(1, 0x48);
-    record = g_battle_work;
-    *(u32 *)&actionSlotPointerTable[slot * 0x78u] = (u32)record;
+    actionSlotPointerTable[slot * 30u] = g_battle_work;
+    D_801EC334[slot * 0x78u] = g_battle_work[4] + 4;
     D_801EC339[slot * 0x78u] = 1;
     D_801EC33A[slot * 0x78u] = 0;
-    D_801EC334[slot * 0x78u] = record[4] + 4;
+    work = g_battle_work;
   } else {
     slot = (u8)claimFreeActionSlot(1, 0x48);
     record = g_battle_work;
     D_801EC334[slot * 0x78u] = 8;
     D_801EC339[slot * 0x78u] = 1;
     D_801EC33A[slot * 0x78u] = 0;
-    *(u32 *)&actionSlotPointerTable[slot * 0x78u] = (u32)record;
+    actionSlotPointerTable[slot * 30u] = record;
+    work = g_battle_work;
   }
-  g_battle_work[0xB]++;
+  work[0xB]++;
   g_battle_work[1]++;
 }

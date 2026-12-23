@@ -117,34 +117,15 @@ typedef struct ShisuAttributeBlock {
  *   addresses, the three jal target words and the forward jump word - while
  *   every lui half stayed equal; both copies are still asm rows there, so no
  *   sibling source carried this body.
- * @status partial
- * @match 96.60
- * @residual the level-cap tail. These 0x3A0 bytes are byte-exact through the
- *   level load and its 0x63 test, and the two hunks that remain sit in the
- *   arms below that test. The original copies y into the saved register that
- *   already holds the experience row origin (move s0,s8 in the beqz delay
- *   slot) and leaves that register untouched on the level-capped arm, whose
- *   placeholder sprintf emits no store at all, so the shared text call adds
- *   0x39 to that register and the capped arm reaches it holding the shifted
- *   value. This body declares the row origin s32 and both coordinates s16, and
- *   the mode pass shortens that local to the narrow form: it converts y at the
- *   copy (sll v0,s8,0x10; sra v0,v0,0x10), rebuilds the +0x30 on the capped
- *   arm and adds 0x39 to that scratch register, three instructions the original
- *   does not carry. Declaring y full width removes all three and reproduces the
- *   capped arm's empty body, but the two coordinate copies at
- *   0x801D49B4..0x801D49C4 then swap the s0 and s1 saved registers, the taken
- *   arm's copy leaves the delay slot and the tail adds 0x39 to s1. Fourteen
- *   further measured variants of the tail shape, the local's width, its
- *   declaration order, an early-armed copy and a mutated parameter kept that
- *   swap, so the remaining difference reads as psi's register order for that
- *   copy group and not as a statement-order choice.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderMemberAttributesExp(s16 x, s16 y,
                                                           u8 index, u8 flag) {
   ShisuAttributeBlock* record;
   u8 align;
   u8 level;
-  s32 rowY;
 
   align = flag ? 7 : 0;
   func_801AED54((s16)(x + 2), (s16)(y + 2), 0x86, 0x2A, 0xF1);
@@ -175,10 +156,8 @@ void renderMemberAttributesExp(s16 x, s16 y,
   if (level < 0x63) {
     sprintf((char*)D_80145AD4, D_801D0C28,
             sumLevelExp(index, (u8)(level + 1)));
-    rowY = y;
   } else {
     sprintf((char*)D_80145AD4, D_801D0C2C);
-    rowY = y + 0x30;
   }
-  drawGlyphString((s16)(x + 0x4E), (s16)(rowY + 0x39), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x4E), (s16)(y + 0x39), align, D_80145AD4);
 }

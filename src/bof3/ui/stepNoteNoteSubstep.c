@@ -41,14 +41,9 @@ extern u8 noteCursorLimitState; /* @source 0x801483C2 @kind data */
  *           shares the cancel mask padCancelMaskState instead it plays cue 0x106, stores
  *           1 into both notePanelRunState and bateUiState and steps the UI phase byte
  *           D_80148651 down by one.
- * @status partial
- * @match 95.45
- * @residual The confirm arm's constant materialisation differs: the original
- *           loads 1 and 0xFF into $v1 and $a0 at the head of the arm and
- *           materialises 0x140 before the arming stores, while this spelling
- *           materialises each literal inline in $v0. Eight of the original's
- *           176 instructions differ at the same 704-byte size; the note-cursor
- *           stores, both cue arms and the D_80148652 increment are exact.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stepNoteNoteSubstep(void) {
   s32 direction;
@@ -91,18 +86,18 @@ void stepNoteNoteSubstep(void) {
   if (GAME_FRONT_PAD_STATE & confirmPadMaskState) {
     queueFrontendCue(0x103);
     queueFrontendCue(0x102);
+    notePanelRunState = 1;
+    D_801483A8 = 0xFF;
     bateUiState = 3;
+    noteCursorArmState = 1;
     D_801483C1 = 7;
     noteCursorLimitState = 0xB;
     battleEffectModeState = 2;
-    noteOriginXState = 0x140;
-    D_801483A8 = 0xFF;
     D_801483CC = 0xFF;
     step = &D_80148652;
-    notePanelRunState = 1;
-    noteCursorArmState = 1;
     D_801483CA = 0;
     D_801483CB = 0;
+    noteOriginXState = 0x140;
     noteOriginYState = 0x3E;
     D_801483CD = 0;
     *step = *step + 1;

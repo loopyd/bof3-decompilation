@@ -70,32 +70,28 @@ extern void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind funct
  *           panel is not redrawn between slots and nothing is returned; the
  *           0x18-byte frame only keeps the return address at 0x10 across the
  *           redraw and, on the closing arm, the mode call.
- * @status partial
- * @match 56.06
- * @residual The original materializes the address of the cursor-kind byte once
- *           in $a2 right after the two calls and then reaches that byte three
- *           times at offset 0 of that register (`lb`, `lb` after the slot
- *           store, `lbu` before the slot advance), with the slot address
- *           recomputed from the reloaded index both times. This build folds all
- *           of those reads into one `lui`/`lb` pair and carries the value in an
- *           allocator copy across the branch, so it is two reads and the
- *           materialized base short. Measured shapes that force a reload each
- *           cost the frame eight bytes (0x20 against 0x18) or drop the
- *           materialized base, so the remaining lever is the compiler's
- *           cross-block copy of the entry-block load, not statement order,
- *           cast spelling or pointer local choice.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void advanceSlotRampStep(void) {
-  s8 *kindp;
+  struct Cursor {
+    s8 slot;
+  } *cursor;
+  s32 slot;
 
   renderSpriteGrid(spriteGridIndexState);
   renderMasterListPanel(0x37, 0x37);
-  kindp = (s8 *)&D_80148658;
-  if (*kindp < 6) {
-    D_801D8F00[*kindp] = D_801D8F00[*kindp] + D_801D8778[*kindp];
-    if (D_801D8F00[*kindp] >= D_801D8EE8[*kindp] || GAME_FRONT_PAD_STATE != 0) {
-      D_801D8F00[*kindp] = D_801D8EE8[*kindp];
-      D_80148658 = D_80148658 + 1;
+  cursor = (struct Cursor *)&D_80148658;
+  slot = cursor->slot;
+  if (slot < 6) {
+    s32 current;
+
+    D_801D8F00[slot] += D_801D8778[slot];
+    current = cursor->slot;
+    if (D_801D8F00[current] >= D_801D8EE8[current] || GAME_FRONT_PAD_STATE != 0) {
+      D_801D8F00[current] = D_801D8EE8[current];
+      cursor->slot++;
     }
   } else if (GAME_FRONT_PAD_STATE != 0) {
     setFrontLocalMode(2);

@@ -132,10 +132,9 @@ extern s32 findFreeRecord(void);
  * @match 99.15
  * @residual Four of 471 instructions differ, all in sub-states 0x15 and 0x18:
  * those two cases emit the shared serial store 0x8014932C before the countdown
- * decrement's store and take $a0 for the serial value, where the original
- * stores the countdown first and takes $v0 for the serial. The store order and
- * the serial register move together, so every shape that fixes one breaks the
- * other: a countdown-first statement order measured 457 of 471 with both
+ * decrement's store and mask. The original stores and masks the countdown
+ * first. Both versions use $v1 for the countdown and $v0 for the serial.
+ * A countdown-first statement order measured 457 of 471 with both
  * registers exchanged, and the form that reaches this order measured 465. Every
  * literal, cell, callee binding and the thirty-word jump table measure equal.
  */

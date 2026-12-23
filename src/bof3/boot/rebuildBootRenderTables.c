@@ -12,39 +12,37 @@ extern u32  bootArenaLimitState;
 /* @behavior rebuilds the active boot-frame ordering-table and packet-pointer
  * tables, then restores the two fixed packet arena bounds.
  * @source 0x8014B020
- * @status partial
- * @match 42.31
- * @residual loop induction shape only: 22/52 instructions; 208 original bytes
- * versus 204 current. Both loops compare an ascending signed counter against a
- * literal bound, so the canonical -O2 profile rewrites each into a countdown
- * trip counter and schedules the address materialisation ahead of the counter.
  */
 void rebuildBootRenderTables(void) {
+  u32   page_offset;
   s32   index;
   u32   buffer_index;
+  u32   arena_page;
   u8*   packet;
   u8*   packet_table;
   u32** ordering_table;
   u32   table_offset;
+  u32   arena_offset;
 
   index = 0;
   ordering_table = bootOrderingTableHeads;
   buffer_index = framePageIndexState;
   packet_table = bootPacketHeadTable;
+  page_offset = buffer_index << 5;
   g_PrimCursor = 0x80020000u + ((buffer_index * 9) << 12);
   do {
-    *ordering_table = (u32*)(packet_table + (buffer_index << 5));
+    *ordering_table = (u32*)(page_offset + (u32)(packet_table + index * 4));
     ordering_table++;
-    packet_table += 4;
   } while (++index < 8);
 
   index = 0;
-  buffer_index = framePageIndexState;
+  arena_page = framePageIndexState;
   packet = bootPacketArenaTable;
-  table_offset = (buffer_index + 4) << 3;
+  arena_offset = arena_page << 3;
+  table_offset = (arena_page + 4) << 3;
   do {
     *(u32*)(bootSlotHeaderTable + table_offset) = 0;
-    *(u32*)(renderCellTable + table_offset) = (u32)(packet + (buffer_index << 3));
+    *(u32*)(renderCellTable + table_offset) = (u32)(packet + arena_offset);
     packet += 0x30;
     table_offset += 0x30;
   } while (++index < 0x38);

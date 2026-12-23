@@ -6,11 +6,9 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u16 D_801492D8; /* @source 0x801492D8 @kind unknown */
 extern u8 D_801F0C58[]; /* @source 0x801F0C58 @kind data */
 extern u8 D_801F0C5C[]; /* @source 0x801F0C5C @kind data */
+extern u8 D_801F0C90[]; /* @source 0x801F0C90 @kind data */
 extern u8 D_801F0C91[]; /* @source 0x801F0C91 @kind data */
 extern u8 D_801F0C99[]; /* @source 0x801F0C99 @kind data */
-extern u8 D_801F0C9A[]; /* @source 0x801F0C9A @kind data */
-extern u8 D_801F0C9B[]; /* @source 0x801F0C9B @kind data */
-extern u8 D_801F0CED[]; /* @source 0x801F0CED @kind data */
 extern u8 D_801F0D04[]; /* @source 0x801F0D04 @kind data */
 extern s32 claimFreeRecord(void); /* @source 0x801F0B8C @kind function */
 extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
@@ -42,9 +40,9 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           frame keeps $ra and $s0. The claim test, byte scaling and 0x78
  *           stride follow statePoolSourceActivate and the exact sibling
  *           initWorkSlotTables.
- * @status partial
- * @match 80.71
- * @residual 113/140 instructions, 560-byte target; claim loop register assignment and store schedule differ at +0x010c
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateSeedLocalPool(void) {
   u32 *work32;
@@ -54,9 +52,11 @@ void stateSeedLocalPool(void) {
   u16 *half;
   u32 slotOffset;
   u32 offset;
+  u32 seed;
   u32 row;
   u8 slot;
   u8 seedSlot;
+  u8 rowValue;
   u8 index;
 
   work32 = (u32 *)g_battle_work;
@@ -87,13 +87,15 @@ void stateSeedLocalPool(void) {
         offset -= seedSlot;
         offset <<= 3;
         record = battleCurrentLocalWork;
-        D_801F0C91[offset] = 0;
-        *(u32 *)&D_801F0D04[offset] = (u32)record;
-        row = index >> 3;
-        D_801F0C9B[offset] = index & 7;
-        D_801F0C99[offset] = row * 3 + 1;
-        D_801F0CED[offset] = D_801F0C58[row];
-        D_801F0C9A[offset] = D_801F0C5C[row];
+        D_801F0C90[offset + 1] = 0;
+        *(u32 *)&D_801F0C90[offset + 0x74] = (u32)record;
+        seed = index;
+        row = seed >> 3;
+        rowValue = D_801F0C58[row];
+        D_801F0C90[offset + 0xB] = seed & 7;
+        D_801F0C90[offset + 9] = row * 3 + 1;
+        D_801F0C90[offset + 0x5D] = rowValue;
+        D_801F0C90[offset + 0xA] = D_801F0C5C[row];
         battleCurrentLocalWork[0xB]++;
       }
     }

@@ -2,7 +2,7 @@
 
 void clearQueuedSlotState(void);
 
-extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x800C1CFC
  * @behavior Step handler that raises bit 0x4 of the shared battle global
@@ -16,12 +16,12 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  * indexes by work record byte 1, so no jal and no other word of the payload
  * names it. The 0x18-byte frame only keeps $ra at 0x10 across the helper call;
  * nothing is returned and no other state is read or written.
- * @status partial
- * @match 85.71
- * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRaiseFlagCall(void) {
-  volatile u16 *flags = &battleFlagsState;
+  u16 *flags = &battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

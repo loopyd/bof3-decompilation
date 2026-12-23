@@ -58,15 +58,12 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  *           Takes no arguments and returns nothing; the 0x48-byte frame keeps
  *           $ra at 0x44 and $s0 through $s4 below it.
  * @status partial
- * @match 87.44
- * @residual 174 of 199 original instructions match at 796 bytes. The first
- *           difference is the mirror-byte conversion at +0x188: this build
- *           emits xori/addiu for the signed-byte bias, while the original
- *           emits sll/sra. Both preserve the original unsigned byte load.
- *           The multiply low word and its addend use different registers and
- *           operand order, and the tail texture word is
- *           or-ed in the other operand order; none of the three changes a
- *           count.
+ * @match 93.97
+ * @residual 187 of 199 original instructions match at 796 bytes. At +0x188
+ *           and three later sites the unsigned mirror byte is sign-extended
+ *           by xori/addiu instead of sll/sra. The final record reload uses
+ *           a0 instead of v0, and the texture constant combines with the
+ *           shifted route byte instead of the pass-dependent low word.
  */
 void renderMirroredGraphType(void) {
   u8* setupWork;
@@ -80,6 +77,7 @@ void renderMirroredGraphType(void) {
   s32 offset;
   s32 value;
   s32 scale;
+  s32 product;
   long depth;
   long flag;
 
@@ -125,25 +123,25 @@ void renderMirroredGraphType(void) {
     work = *(u8**)work;
     if (work[8] != 0) {
       scale = D_801F3AAC[i];
-      offset = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
-      offset += 0x40;
-      value = offset + ((FIELD_REF(s16, work, 0x36) - 0x7F) << 7);
+      product = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
+      offset = product + 0x40;
+      value = ((FIELD_REF(s16, work, 0x36) - 0x7F) << 7) + offset;
       v[0].vx = v[2].vx = value;
       scale = D_801F3AAC[i];
-      offset = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
-      offset -= 0x40;
-      value = offset + ((FIELD_REF(s16, work, 0x36) - 0x80) << 7);
+      product = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
+      offset = product - 0x40;
+      value = ((FIELD_REF(s16, work, 0x36) - 0x80) << 7) + offset;
       v[1].vx = v[3].vx = value;
     } else {
       scale = D_801F3AAC[i];
-      offset = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
-      offset += 0x40;
-      value = offset + ((FIELD_REF(s16, work, 0x3A) - 0x7F) << 7);
+      product = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
+      offset = product + 0x40;
+      value = ((FIELD_REF(s16, work, 0x3A) - 0x7F) << 7) + offset;
       vy[0] = vy[8] = value;
       scale = D_801F3AAC[i];
-      offset = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
-      offset -= 0x40;
-      value = offset + ((FIELD_REF(s16, work, 0x3A) - 0x80) << 7);
+      product = FIELD_REF(u16, work, 0x30) * ((scale ^ 0x80) - 0x80);
+      offset = product - 0x40;
+      value = ((FIELD_REF(s16, work, 0x3A) - 0x80) << 7) + offset;
       vy[4] = vy[0xC] = value;
     }
 
@@ -152,7 +150,7 @@ void renderMirroredGraphType(void) {
 
     work = SPAD_ADDR(u8, 0x44u);
     work = *(u8**)work;
-    func_80155560(0x12510000 | (0x10C - i) | (work[8] << 21), (void*)prim, 1);
+    func_80155560((work[8] << 21) | ((0x10C - i) | 0x12510000), (void*)prim, 1);
     GpuAppendPrim(6, 0x28);
   }
 }

@@ -51,23 +51,10 @@ extern void func_800AF4A0(u8 *record, s32 value, s32 extra); /* @source 0x800AF4
  *           is the indirect dispatch through that run. Takes no arguments,
  *           returns nothing and reads or writes no other state; work and record
  *           field roles remain offset-anchored.
- * @status partial
- * @match 83.05
- * @residual The first 28 instructions match. The tail keeps the record in $v0
- *           and the copy temporary in $v1, as the original does, but advances
- *           the record cursor with two extra address updates. The battle-record
- *           argument load and argument setup are scheduled differently, and the
- *           countdown branch targets the shifted epilogue (236 versus 228 bytes).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-/* Probe record, kept so a later rung does not repeat it. Writing both record
- * accesses on the named cell symbol folded the address into each load and lost
- * the saved-register base: 20/57 instructions. One work pointer reused by both
- * store blocks also lost that base: 27/59. A separate tail pointer restored it
- * and the first block matched at 45/59; adding the second helper call's record
- * as a tail local moved the copy pointer off the argument register and reached
- * 48/58. Declaration order of the locals (four orders), statement order of the
- * countdown against the step, an early-return form, and explicit word and
- * halfword temporaries each measured the same 48/58 first difference at +0x70. */
 void advanceMotionCountdown(void) {
   u8 **recordCell;
   u8 *work;
@@ -90,14 +77,11 @@ void advanceMotionCountdown(void) {
   *(s32 *)(work + 0x44) += 0x1000;
   if (count == 0) {
     record = *recordCell;
-    battle = battleCurrentLocalWork;
     copy = D_1F800044;
-    record += 0x34;
-    *(u32 *)(copy + 0x34) = *(u32 *)record;
-    record += 4;
-    *(u32 *)(copy + 0x38) = *(u32 *)record;
-    record += 6;
-    half = *(u16 *)record + 0xC00;
+    *(u32 *)(copy + 0x34) = *(u32 *)(record + 0x34);
+    *(u32 *)(copy + 0x38) = *(u32 *)(record + 0x38);
+    battle = battleCurrentLocalWork;
+    half = *(u16 *)(record + 0x3E) + 0xC00;
     *(u16 *)(copy + 0x3E) = half;
     func_800AF4A0(battle, 0x20000, 0);
     D_1F800044[2]++;

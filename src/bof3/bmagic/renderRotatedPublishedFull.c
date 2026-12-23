@@ -79,30 +79,12 @@ s32 GetGraphType(void);
  *           nothing, keeps a 0x40-byte frame for $ra, all eight saved registers
  *           and the fifth draw-mode argument at 0x10, and writes no state
  *           outside the scratchpad cells and the primitives it emits.
- * @status partial
- * @match 93.98
- * @residual 156 of 166 instructions match and the build is 664 bytes, equal to
- *           the original's 664 bytes. The whole 68-instruction loop body, the
- *           draw-mode arm, the tint publication, the preheader pointer bases and
- *           the 0x40-byte frame match instruction for instruction. What remains
- *           is one compiler-pass class and the allocation that follows from it.
- *           The original keeps the raw first argument in $s7 and recomputes
- *           (arg0 & 0xFFFF) + 0x20 inside the loop's exit test as `andi` plus
- *           `addiu` plus `slt`, so its pre-test folds to `li $v0,1` plus `beqz`
- *           once combine sees that triple adjacent. This build's loop pass moves
- *           that invariant instead: the pre-test carries the three-instruction
- *           `andi`/`addiu`/`slt` triple and the exit test is one `slt` against
- *           the moved value, which also leaves the raw argument in $s0 and the
- *           scale in $s3 rather than $s7 and $s0. Six clean-C spellings of this
- *           one class measured the same hoist (if plus do-while, while, for,
- *           bare do-while, a u16 counter, and the reversed and constant-first
- *           comparison), and none of them changes the exit test. The span-equal
- *           twin at emi/bmagic/magic070/03 0x801EFA44, whose lift recorded the
- *           same class at 87.35 percent, names it a source-shape-unreachable
- *           loop-pass move after its own `-da` dump work.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRotatedPublishedFull(
-    s32 arg0, s32 arg1) {
+    s32 phaseCounter, s32 fullRadius) {
   u8 *work;
   u8 *record;
   u8 *primitive;
@@ -113,6 +95,7 @@ void renderRotatedPublishedFull(
   s32 half;
   s32 tpage;
   s32 i;
+  s32 phaseIndex;
 
   work = D_801F21F0;
   *(u16 *)0x1F800000 = *(u16 *)(work + 0x20);
@@ -134,23 +117,21 @@ void renderRotatedPublishedFull(
   *(u16 *)0x1F80000A = record[5] * 6;
   *(u16 *)0x1F80000C = record[5] * 6;
 
-  i = arg0;
+  i = phaseCounter;
   i &= 0xFFFF;
-  if (i < (arg0 & 0xFFFF) + 0x20) {
+  if (i < i + 0x20) {
     phase = (s16 *)tint - 1;
     center = tint - 4;
-    scale = arg1 & 0xFFFF;
+    scale = fullRadius & 0xFFFF;
     half = (u32)scale >> 1;
 
-    /* The guard holds the zero-iteration case and the original's own top test
-     * folds away, because its bound is recomputed inside the loop; the do form
-     * below is the rotated loop the original emits. */
     do {
       primitive = g_PrimCursor;
       func_8017AAC8(primitive);
       SetSemiTrans(primitive, 1);
 
-      *phase = (i & 0x1F) << 7;
+      phaseIndex = i & 0x1F;
+      *phase = phaseIndex << 7;
       *(u16 *)(primitive + 8) = ((u16 *)phase)[-3];
       *(u16 *)(primitive + 0xA) = ((u16 *)phase)[-2];
       *(u16 *)(primitive + 0x10) =
@@ -175,6 +156,7 @@ void renderRotatedPublishedFull(
       linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
                     0x20);
       i += 8;
-    } while (i < (arg0 & 0xFFFF) + 0x20);
+      phaseIndex = phaseCounter & 0xFFFF;
+    } while (i < phaseIndex + 0x20);
   }
 }

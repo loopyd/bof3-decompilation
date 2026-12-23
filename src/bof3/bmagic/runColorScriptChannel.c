@@ -17,12 +17,10 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 /* Acting battler byte of the main executable, outside this overlay's image.
  * Party slots are 0, 1 and 2 and the enemy panel slots are 3 and above, so the
  * unsigned compare below against 3 selects the party work base this span
- * publishes. The original reads it once, after the record-triplet copy and
- * before the compare, so the declaration is volatile to keep that read at the
- * position its bytes show instead of letting it fill the copy's load-delay nop.
+ * publishes.
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern volatile u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle record pointer cell in main RAM, outside this overlay's image.
  * The world and bmagic lifts read the same cell for the word triplet at 0x34,
@@ -86,19 +84,9 @@ extern void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257
  *           step 7. The 0x18-byte frame keeps the return address at 0x14 and the
  *           saved work object at 0x10. Takes no arguments, returns nothing and
  *           reads or writes no other state.
- * @status partial
- * @match 93.48
- * @residual One instruction over the original: the acting-battler read at
- *           0x80146374 loads into a scratch register and is copied to the
- *           argument register with an extra andi 0xFF, where the original lbu
- *           lands in that register directly. The three record-triplet reads and
- *           stores, the 0x140-stride party record form, both helper calls, the
- *           restore of the saved work object and the byte-2 advance all match
- *           instruction for instruction. The 0x16C-byte span is not byte
- *           identical to any span of the 396 payloads under out/binaries, so it
- *           was authored from the original bytes: the same target's 0x801F00C8
- *           supplied the fade, record-triplet copy and byte-2 advance, and
- *           0x801F042C the leading shared-update call and frame.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void runColorScriptChannel(void) {
   u8 *work;
@@ -118,7 +106,7 @@ void runColorScriptChannel(void) {
     target[14] = ((s32 *)D_8014637C)[14];
     target[15] = ((s32 *)D_8014637C)[15];
 
-    index = actingBattlerIndexState;
+    index = actingBattlerIndexState[0];
     if (index < 3u) {
       record = &partyWorkRecordTable[index * 0x140];
       g_battle_work = record;

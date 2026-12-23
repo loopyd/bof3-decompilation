@@ -85,8 +85,8 @@ void func_801AFF04(const void* arg0, void* arg1);
  *           index, the live count 0x801D40A8 is raised by one and the cursor
  *           advances by 0xA. The body finally increments work byte +0x9 and,
  *           when the stored value reads 2, advances work byte +0x1 to select the
- *           next step of the run. Every cell value, count and index is re-read
- *           per use because an emitted record may alias the published cells; the
+ *           next step of the run. Each nonzero cell samples the live record
+ *           count before writing the colour and position halfwords. The
  *           0x50-byte frame holds the 0x10-byte outgoing argument area, the
  *           point at +0x10, the screen pair at +0x20, the projection scratch at
  *           +0x28 and $ra at +0x48.
@@ -110,22 +110,13 @@ void func_801AFF04(const void* arg0, void* arg1);
  * over the entry bound; the inner for needs no pre-test of its own because the
  * bound it tests is the one the outer while already carries.
  * @status partial
- * @match 81.51
- * @residual The pattern-entry index. This candidate reproduces the span's 146
- *           instructions and its 584 bytes, and 119 instructions match in place;
- *           the first difference is instruction 23, where the original loads
- *           byte 0x801D40AC into $a0 and this candidate loads it into $a1. The
- *           original therefore reuses $a0 as the entry-base value of the second
- *           position store, which frees $a1 to hold the live count 0x801D40A8
- *           and lets that load issue before the colour store, while this
- *           candidate has to keep $a1 for the index, takes $v0 for both base
- *           values and issues the count load after the colour store. Every
- *           remaining difference is inside that block and follows from the one
- *           register choice, which the allocator reaches before any scheduling
- *           decision. Declaration order, the count local's type, the screen
- *           declarations, the emit statement order, the entry-pointer and index
- *           local forms, and both loop spellings were measured and did not move
- *           the allocation.
+ * @match 94.52
+ * @residual 138 of 146 instructions match in place at 584 bytes. The original
+ *           stores the incremented count before the X subtraction at instruction
+ *           72; this build stores it after the X halfword and before the cursor
+ *           update. The projected Y and next cursor use $v0 and $v1 instead of
+ *           $v1 and $v0. Moving the count store before the X store in C changes
+ *           the colour load register at instruction 57 and matches 131 words.
  *
  * Matching note: the block was measured first as a row loop guarded by its own
  * bound test over an inner for, which emitted the guard twice (101/146 at 584
@@ -157,10 +148,13 @@ void emitProjectedPatternGrid(
          ((s16)D_801D393C[D_801D40AC].step >> 1) * (D_1F800044[9] + 1)) {
     for (column = 0u; column < D_801D393C[D_801D40AC].bound; column++) {
       if (*(u16*)D_801D40B0 != 0) {
+        u16 emitted;
+
         record = D_801D40B4;
+        emitted = D_801D40A8;
         *(u16*)(record + 2) = *(u16*)D_801D40B0;
-        D_801D40A8 = D_801D40A8 + 1;
         *(u16*)(record + 4) = screen.x - D_801D393C[D_801D40AC].baseX + column;
+        D_801D40A8 = emitted + 1;
         D_801D40B4 = record + 0xA;
         *(u16*)(record + 6) =
             screen.y - D_801D393C[D_801D40AC].baseY + (u8)cellIndex;

@@ -252,6 +252,26 @@ def naming_check_selectors(path: Path, target: str | None) -> tuple[str, list[st
     return owner, selectors
 
 
+def _generation(root, selections):
+    from contextlib import closing
+    from harness.common.io import file_sha256
+    from harness.match.status_cache import target_fingerprint
+    from harness.match.status_programs import StatusPrograms
+
+    target = target_fingerprint(root, selections[0][1])
+    with closing(StatusPrograms(root)) as programs:
+        result = {}
+        for _, _, source in selections:
+            if source not in result:
+                result[source] = {
+                    "source": file_sha256(source),
+                    "target_inputs": target,
+                    "compiler": programs.fingerprint(source),
+                }
+        programs.validate()
+        return result
+
+
 def _run(args: argparse.Namespace) -> int:
     structured = getattr(args, "json", False)
     stages = []
@@ -296,6 +316,25 @@ def _run(args: argparse.Namespace) -> int:
         if source is None:
             raise ValueError(f"no authored source for {selector}")
 
+    if getattr(args, "generation_only", False):
+        if not structured or check is not None or args.generation:
+            raise ValueError(
+                "generation-only requires JSON and explicit selectors only"
+            )
+        pins = _generation(root, resolved)
+        emit_json(
+            {
+                "schema": "harness.lift-inputs/v1",
+                "target": target,
+                "measured": False,
+                "members": [
+                    {"selector": function.value, "input_generation": pins[source]}
+                    for function, _, source in resolved
+                ],
+            }
+        )
+        return 0
+
     rc = 0
     # ---- target-scoped metadata stages, once per target ---------------------
     map_path = root / TARGETS_ROOT / target / TARGET_SYMBOLS_NAME
@@ -335,6 +374,8 @@ def _run(args: argparse.Namespace) -> int:
     units = {}
     for member in current:
         units.setdefault(member[2], []).append(member)
+    pinned = getattr(args, "generation", False)
+    before = _generation(root, current) if pinned else None
     reports = {}
     for selector, (function, _, source) in zip(selectors, current, strict=True):
         report(f"== asm-diff {selector} ==")
@@ -370,6 +411,11 @@ def _run(args: argparse.Namespace) -> int:
         capture_output=True,
         text=True,
     )
+    if before is not None:
+        if before != _generation(root, current):
+            raise ValueError("lift gate input generation changed during comparison")
+        for outcome, (_, _, source) in zip(outcomes, current, strict=True):
+            outcome["input_generation"] = before[source]
     if structured:
         emit_json(
             {
@@ -414,6 +460,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="use every affected function record from this saved naming check, including discovered callers",
     )
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--generation-only",
+        action="store_true",
+        help="inspect current input pins without running or accepting a gate",
+    )
+    parser.add_argument(
+        "--generation",
+        action="store_true",
+        help="bind native results to source, target inputs and compiler hashes",
+    )
     parser.set_defaults(handler=_run)
     return parser
 

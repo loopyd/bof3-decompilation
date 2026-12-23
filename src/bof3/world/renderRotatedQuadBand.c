@@ -56,18 +56,11 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           the rotation at 0x30, the matrix at 0x38, the flag at 0x58 and the
  *           projection depth at 0x5C.
  * @status partial
- * @match 94.78
- * @residual 109 of 115 instructions at 460 of 460 bytes. Every opcode, store
- *           order, memory access, call, frame slot and byte count agrees with
- *           the original; the six differing rows are operand-only swaps of the
- *           two callee-saved temporaries s1 and s2 (the loop step i + 1 and the
- *           band offset i * 128 exchange registers). More than thirty measured
- *           clean-C shapes, including named step and offset locals, alternate
- *           loop forms, declaration orders, direct and named pointer-cell reads
- *           and alternate vector statement orders, keep those two temporaries
- *           swapped while holding the same 109/115 and 460-byte result, and the
- *           nearest exact sibling renderStepBandQuads at 0x801F2EFC uses the
- *           opposite assignment for the same two values.
+ * @match 98.26
+ * @residual 113 of 115 instructions at 460 of 460 bytes. Before the queue
+ *           call, the compiler loads y before x and adds the band offset to y
+ *           before biasing and shifting x. The original loads x first and
+ *           finishes scaling x before adding the band offset to y.
  *
  * Naming evidence: both in-overlay callers name this span as the rotated quad
  * band helper - renderTickQuadSpread passes the band selector byte from
@@ -104,6 +97,8 @@ void renderRotatedQuadBand(s32 arg0) {
   SetTransMatrix(&matrix);
   vec = scratchpadVectors;
   for (; i < 2; i++) {
+    s32 x, y;
+
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
@@ -116,9 +111,10 @@ void renderRotatedQuadBand(s32 arg0) {
                   (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p,
                   &flag);
     func_80155560(D_801F42D4[i], (void*)prim, 1);
-    linkGridPrimitive((*(s32*)(D_1F800044 + 0x34) + 0x4000) << 9,
-                  ((*(s32*)(D_1F800044 + 0x38) + (i << 7)) + 0x4040) << 9, 2,
-                  0x28);
+    x = *(s32*)(D_1F800044 + 0x34);
+    y = *(s32*)(D_1F800044 + 0x38);
+    y += i << 7;
+    linkGridPrimitive((x + 0x4000) << 9, (y + 0x4040) << 9, 2, 0x28);
   }
   PopMatrix();
 }

@@ -26,7 +26,7 @@ extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
  * `sh` form the quad needs, with the single priming store made through a
  * register holding 0x1F80001C and the loop base then derived from it with one
  * `addiu -8`. */
-extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors[16]; /* @source 0x1F800014 @kind data */
 
 /* The remaining primed halfwords of that quad. The original materialises each
  * of these addresses on its own before the store instead of reusing the quad
@@ -82,107 +82,99 @@ s32 GetGraphType(void);
  *           RotTransPers4 into the primitive vertex pairs at 0x08, 0x10, 0x18
  *           and 0x20 with two frame words as the depth and flag results, gives
  *           all four vertices the colour word in red with 1 in green and blue
- *           after subtracting 4 from that word between the first and second
- *           vertices, links the 0x24-byte quad at the same record words with
+ *           after subtracting 4 from that word between the second
+ *           and third vertices, links the 0x24-byte quad at the same words with
  *           kind 2, and steps the six-bit phase down by one. The 0x50-byte
  *           frame keeps $ra, all six $s registers and the six outgoing stack
  *           words of RotTransPers4.
- * @status partial
- * @match 95.45
- * @residual Eleven of the 242 instructions differ at the payload-exact 968
- *           bytes, all of them in the block before the pass loop. The original
- *           materialises the primed halfword address 0x1F80001C into a saved
- *           register and stores through it, then derives the quad base
- *           0x1F800014 from that register with one `addiu -8` in the loop
- *           preheader; this source spells the same store as `shape[4]` over a
- *           quad base the compiler folds to a constant address, so it emits
- *           the store through `$at` and materialises the quad base with its
- *           own `lui`/`addiu` pair. The same fold leaves the tint pointer in
- *           `$s5` instead of the original `$s0` plus the preheader `move $s5,
- *           $s0`, and puts the loop-condition decrement in `$v0` instead of
- *           `$v1`. Every instruction from the loop body's first rotator call
- *           to the epilogue matches, and the two radius stores, the
- *           preheader phase store and the five absolute primed-halfword
- *           stores are identical, so the residual is the allocation of one
- *           saved register rather than a body shape.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderSteppingSixtyFading(
-    void) {
+void renderSteppingSixtyFading(void) {
+  s32 *colour;
   s32 *tint;
   s32 *phase;
+  u16 *next;
   u16 *shape;
   POLY_G4 *prim;
   s32 steps;
   s32 step;
   s32 phase_value;
+  s32 one;
   s32 tpage;
   long depth;
   long flag;
 
-  tint = &scratchpadCentreYState;
-  *tint = (g_battle_work[0xA] >> 1) * 4 + 1;
+  colour = &scratchpadCentreYState;
+  *colour = (g_battle_work[0xA] >> 1) * 4 + 1;
   scratchpadTypeFlagsTable = 0x180;
   scratchpadAngleState = 0x1E0;
   step = g_battle_work[0x9] & 0x3F;
   steps = (g_battle_work[0xA] >> 1) + 1;
 
   scratchpadWidthState = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
-  shape = &scratchpadVectors;
-  shape[4] = 0;
+  next = &scratchpadVectors[4];
+  *next = 0;
   scratchpadMidYState = (mathCosineFixed(scratchpadWidthState) * scratchpadTypeFlagsTable) >> 12;
   D_1F800020 = (mathSineFixed(scratchpadWidthState) * scratchpadTypeFlagsTable) >> 12;
   scratchpadFarXState = 0;
   scratchpadFarYState = (mathCosineFixed(scratchpadWidthState) * scratchpadAngleState) >> 12;
   D_1F800030 = (mathSineFixed(scratchpadWidthState) * scratchpadAngleState) >> 12;
 
-  phase = tint - 1;
-  while ((step = (step - 1) & 0x3F) != ((g_battle_work[0x9] - steps) & 0x3F)) {
-    phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
-    *phase = phase_value;
-    shape[0] = 0;
-    shape[4] = 0;
-    shape[1] = shape[5];
-    shape[2] = shape[6];
-    shape[5] = (mathCosineFixed(phase_value) * *(phase - 2)) >> 12;
-    shape[6] = (mathSineFixed(*phase) * *(phase - 2)) >> 12;
-    shape[8] = 0;
-    shape[0xC] = 0;
-    shape[9] = shape[0xD];
-    shape[0xA] = shape[0xE];
-    shape[0xD] = (mathCosineFixed(*phase) * *(phase - 1)) >> 12;
-    shape[0xE] = (mathSineFixed(*phase) * *(phase - 1)) >> 12;
+  if ((step = (step - 1) & 0x3F) != ((g_battle_work[0x9] - steps) & 0x3F)) {
+    phase = colour - 1;
+    shape = next - 4;
+    one = 1;
+    tint = colour;
+    do {
+      phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
+      *phase = phase_value;
+      shape[0] = 0;
+      shape[4] = 0;
+      shape[1] = shape[5];
+      shape[2] = shape[6];
+      shape[5] = (mathCosineFixed(phase_value) * *(phase - 2)) >> 12;
+      shape[6] = (mathSineFixed(*phase) * *(phase - 2)) >> 12;
+      shape[8] = 0;
+      shape[0xC] = 0;
+      shape[9] = shape[0xD];
+      shape[0xA] = shape[0xE];
+      shape[0xD] = (mathCosineFixed(*phase) * *(phase - 1)) >> 12;
+      shape[0xE] = (mathSineFixed(*phase) * *(phase - 1)) >> 12;
 
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
-      tpage = 0xA5;
-    } else {
-      tpage = 0x35;
-    }
-    SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
-                  *(s32 *)(g_battle_work + 0x38), 2, 0xC);
+      if (GetGraphType() == one || GetGraphType() == 2) {
+        tpage = 0xA5;
+      } else {
+        tpage = 0x35;
+      }
+      SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
+      linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
+                        *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
-    prim = (POLY_G4 *)g_PrimCursor;
-    SetPolyG4(prim);
-    SetSemiTrans(prim, 1);
-    RotTransPers4((SVECTOR *)shape, (SVECTOR *)(shape + 4),
-                  (SVECTOR *)(shape + 8), (SVECTOR *)(shape + 0xC),
-                  (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
-                  (long *)&prim->x3, &depth, &flag);
+      prim = (POLY_G4 *)g_PrimCursor;
+      SetPolyG4(prim);
+      SetSemiTrans(prim, 1);
+      RotTransPers4((SVECTOR *)shape, (SVECTOR *)(shape + 4),
+                    (SVECTOR *)(shape + 8), (SVECTOR *)(shape + 0xC),
+                    (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
+                    (long *)&prim->x3, &depth, &flag);
 
-    prim->r0 = *tint;
-    prim->g0 = 1;
-    prim->b0 = 1;
-    prim->r1 = *tint;
-    prim->g1 = 1;
-    prim->b1 = 1;
-    prim->r2 = (*tint -= 4);
-    prim->g2 = 1;
-    prim->b2 = 1;
-    prim->r3 = *tint;
-    prim->g3 = 1;
-    prim->b3 = 1;
+      prim->r0 = *tint;
+      prim->g0 = one;
+      prim->b0 = one;
+      prim->r1 = *tint;
+      prim->g1 = one;
+      prim->b1 = one;
+      prim->r2 = (*tint -= 4);
+      prim->g2 = one;
+      prim->b2 = one;
+      prim->r3 = *tint;
+      prim->g3 = one;
+      prim->b3 = one;
 
-    linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
-                  *(s32 *)(g_battle_work + 0x38), 2, 0x24);
+      linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
+                        *(s32 *)(g_battle_work + 0x38), 2, 0x24);
+    } while ((step = (step - 1) & 0x3F) != ((g_battle_work[0x9] - steps) & 0x3F));
   }
 }

@@ -8,6 +8,8 @@ from contextlib import closing
 from pathlib import Path
 
 from harness.analysis.index import connect
+from harness.analysis.refresh import connect_fresh
+from harness.domain.coordination import coordinated_target
 from harness.common.lexicon import c_identifiers
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.inspection import InspectionScope, ListingScope
@@ -109,6 +111,7 @@ class TypeInspection:
         return declarations, foreign
 
 
+@coordinated_target
 def list_report(
     root: Path, target: str, *, kind: str = "declarations", limit: int | None = None
 ) -> dict:
@@ -119,7 +122,7 @@ def list_report(
     scope = ListingScope(operation="types", target=target, kind=kind, limit=limit)
     rows, findings = [], []
     try:
-        with closing(connect(root)) as connection:
+        with closing(connect_fresh(root, opener=connect)) as connection:
             if not connection.known_target(target):
                 raise ValueError(f"unknown target: {target}")
             inspection = TypeInspection(connection, target)
@@ -157,6 +160,7 @@ def list_report(
     return scope.report(rows, findings)
 
 
+@coordinated_target
 def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
     root = root.resolve()
     target = _target(root, target)
@@ -164,7 +168,7 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
     findings, declarations = [], []
     consumers = {str(value) for value in selected}
     try:
-        with closing(connect(root)) as connection:
+        with closing(connect_fresh(root, opener=connect)) as connection:
             declarations, foreign = TypeInspection(connection, target).affected(
                 selected, consumers
             )

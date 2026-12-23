@@ -69,21 +69,11 @@ void renderCellOrientedQuad(s32 arg0);
  *           finishes with the overlay record draw routine 0x801F381C called with
  *           a zero mode argument. Takes no arguments and returns nothing; the
  *           record pointer is loaded before the frame is created and the
- *           0x18-byte frame keeps $ra at 0x14 and the doubled column index at
- *           0x10 across the distance call.
- * @status partial
- * @match 95.78
- * @residual The body is 664 bytes like the original and only two scheduler
- *           placements differ, seven instructions in all. The pose row store at
- *           offset 0x3A is emitted before the argument pointer reload instead
- *           of filling that reload load delay slot, which costs one load delay
- *           nop, and the first window test materialises 0x8000 in the bgez
- *           delay slot where the original leaves a nop and loads it after the
- *           negation. Giving the camera-test column and row their own
- *           quantities closed the earlier leading hunk; separate locals for the
- *           distance arguments, a per-group record pointer, a table pointer
- *           local for the depth pair, a scalar window bound and both pose store
- *           orders were measured and moved the score by nothing.
+ *           0x18-byte frame saves $ra at 0x14 and $s0 at 0x10. The doubled
+ *           column index stays in $s0 across the height call.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void statePoseTablesInside(
     void) {
@@ -93,6 +83,9 @@ void statePoseTablesInside(
   s32 row;
   s32 cur;
   s32 dist;
+  u8 poseRow;
+  u8* pose;
+  u8* coords;
 
   col = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
   index = col * 2;
@@ -100,11 +93,13 @@ void statePoseTablesInside(
   FIELD_REF(u8, scratchpadWorkPointer, 0x0B) =
       D_801F5138[FIELD_REF(s16, scratchpadWorkPointer, 0x3A)];
   FIELD_REF(s16, scratchpadWorkPointer, 0x36) = D_801F515C[index];
-  FIELD_REF(s16, scratchpadWorkPointer, 0x3A) = D_801F515D[index];
+  poseRow = D_801F515D[index];
+  pose = scratchpadWorkPointer;
   FIELD_REF(u8, scratchpadWorkPointer, 0x08) = col == 0;
+  coords = scratchpadWorkPointer;
+  FIELD_REF(s16, pose, 0x3A) = poseRow;
 
-  dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
-                       FIELD_REF(s32, scratchpadWorkPointer, 0x38));
+  dist = sampleMapHeight(FIELD_REF(s32, coords, 0x34), FIELD_REF(s32, coords, 0x38));
   FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - spriteMetricTable[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x32) = spriteMetricTable[col];
 
@@ -123,9 +118,7 @@ void statePoseTablesInside(
     s32 diff;
 
     diff = sharedPositionXState - (((cur + 1) << 16) | 0x8000);
-    if (diff < 0) {
-      diff = -diff;
-    }
+    diff = diff >= 0 ? diff : -diff;
     if (diff > 0x8000) {
       goto draw;
     }
@@ -136,14 +129,10 @@ void statePoseTablesInside(
     s32 diff;
 
     diff = sharedPositionYState - (row << 16);
-    if (diff < 0) {
-      diff = -diff;
-    }
+    diff = diff >= 0 ? diff : -diff;
     if (diff > 0x10000) {
       diff = sharedPositionYState - ((row + 1) << 16);
-      if (diff < 0) {
-        diff = -diff;
-      }
+      diff = diff >= 0 ? diff : -diff;
       if (diff > 0x10000) {
         goto draw;
       }

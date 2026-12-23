@@ -55,54 +55,37 @@ void seedTrianglePrimitive(void* arg0);
  *           and scratch hold the projected centre, the size conversion and the
  *           projection scratch. The roles of the callees and of the two colour
  *           bytes stay described by address and operand.
- * @status partial
- * @match 98.11
- * @residual The remaining two instruction positions are a scheduling reorder in
- *           the first vertex block: the original computes the u16 angle cast
- *           and call argument move before the first screen load and store,
- *           while this candidate issues the first load before the cast and
- *           delays the argument move to the second load delay slot. The
- *           instruction count and size match the original exactly.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRadialTriangleFan(
     const void* origin, s16 extent, u8 centre_colour, u8 rim_colour) {
   RadialFanScreenPoint screen[3];
   u8 scratch[0x20];
   POLY_G3* prim;
-  s32 temp_lo_1;
-  s32 temp_lo_2;
-  s32 wrapped;
-  s32 next;
-  s32 angle;
   s16 radius;
+  u16 phase;
+  u16 next;
 
   func_801AFE18(scratch);
   func_801AFF04(origin, &screen[0]);
   screen[1].x = extent;
   func_801AFFD8(origin, &screen[1], &screen[2]);
-  angle = 0;
   radius = (s16)(screen[2].x + (D_80143E6C & 1));
+  phase = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
     seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
-    do {
-      next = angle + 0x80;
-    } while (0);
-    wrapped = next & 0xFFF;
-    {
-      u16 current = angle;
-
-      prim->x0 = screen[0].x;
-      prim->y0 = screen[0].y;
-      prim->x1 = screen[0].x + ((radius * mathCosineFixed(current)) >> 12);
-      prim->y1 = screen[0].y + ((radius * mathSineFixed(current)) >> 12);
-    }
-    temp_lo_1 = radius * mathCosineFixed((u16)wrapped);
-    angle = next;
-    prim->x2 = screen[0].x + (temp_lo_1 >> 12);
-    temp_lo_2 = radius * mathSineFixed((u16)wrapped);
-    prim->y2 = screen[0].y + (temp_lo_2 >> 12);
+    next = (phase + 0x80) & 0xFFF;
+    prim->x0 = screen[0].x;
+    prim->y0 = screen[0].y;
+    prim->x1 = (u16)(screen[0].x + ((radius * mathCosineFixed(phase)) >> 12));
+    prim->y1 = (u16)(screen[0].y + ((radius * mathSineFixed(phase)) >> 12));
+    phase += 0x80;
+    prim->x2 = (u16)(screen[0].x + ((radius * mathCosineFixed(next)) >> 12));
+    prim->y2 = (u16)(screen[0].y + ((radius * mathSineFixed(next)) >> 12));
     prim->r0 = centre_colour;
     prim->g0 = centre_colour;
     prim->b0 = centre_colour;
@@ -113,5 +96,5 @@ void renderRadialTriangleFan(
     prim->g2 = rim_colour;
     prim->b2 = rim_colour;
     appendRenderPrim(1, 0x1C);
-  } while ((u16)angle < 0x1000u);
+  } while (phase < 0x1000);
 }

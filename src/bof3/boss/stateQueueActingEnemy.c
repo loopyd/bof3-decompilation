@@ -67,19 +67,20 @@ typedef struct Boss03616EnemyWorkHead {
  *           0x10700 guard, the (3, 3) claim pair, the enemy-indexed source and
  *           all six stamped values. Roles of the copied head, of the mask and
  *           of the stamped bytes stay offset-anchored.
- * @status partial
- * @match 93.33
- * @residual 70/75 instructions, 300->300 bytes; copy tail register/scheduling order
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateQueueActingEnemy(void) {
   u8 slot;
   s32 enemy;
+  u32 slotOffset;
 
   if ((*(u32 *)(void *)SPAD_PTR_SLOT(u8, 0x44u) & 0xFFFF00u) == 0x10700u) {
     slot = (u8)func_801E590C(3u, 3u);
-    enemy = actingBattlerIndexState;
-    enemy -= 3;
-    *(Boss03616EnemyWorkHead *)(queuedSlotStoreTable + slot * 0x78u) =
+    slotOffset = slot * 0x78u;
+    enemy = actingBattlerIndexState - 3;
+    *(Boss03616EnemyWorkHead *)(queuedSlotStoreTable + slotOffset) =
         *(Boss03616EnemyWorkHead *)(enemyReserveRecordsTable + enemy * 0x118);
     D_801EC331[slot * 0x78u] = 0;
     D_801EC332[slot * 0x78u] = 0;

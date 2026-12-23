@@ -64,14 +64,6 @@ typedef struct Battle03EnemySubjectBlock {
  * no 0x2000 bit, mode 1 and mode 4 with the 0x801CA71C kind mask bit 0x800
  * call func_800AB834/func_800AB910, and the pass clears the 0x801462E8 bit
  * 0x80, runs enemyReadyOrHelper1 and advances scratch work byte +0x03.
- * @status partial
- * @match 98.10
- * @residual 310/316 instructions matched at 1264 bytes. From +0x0008 the
- * opening block loads the current enemy work cell into a0 instead of v1 and
- * the selector into v1 instead of a0. The selector load follows the scratch
- * pointer publish, and the record +0xF8 clear follows the two subject clears.
- * The remainder of the body matches. The two subject clears use volatile
- * field views to retain the original ordered pointer reloads and stores.
  */
 void resolveDamageSubmit(void) {
   Battle03LocalWork* work;
@@ -85,13 +77,13 @@ void resolveDamageSubmit(void) {
   record = battleCurrentEnemyWork;
   targetStatusGateState = 0;
   D_801463D8 = 0;
-  selectionRecordPointerState = (u8*)work;
   selector = work->unk_05;
+  selectionRecordPointerState = (u8*)work;
   selectionResultPointerState = (s16*)((u8*)record + 0xF4);
   damageTargetIndexState = selector;
+  *(volatile u16*)&record->unk_f8 = 0;
   ((volatile s16*)selectionResultPointerState)[3] = 0;
   *(volatile u8*)(selectionResultPointerState + 4) = 0;
-  record->unk_f8 = 0;
   *(Battle03EnemySubjectBlock*)D_801EC2E8 =
       *(Battle03EnemySubjectBlock*)((u8*)battleCurrentEnemyWork + 0xA0);
   switch (battleActionModeState) {

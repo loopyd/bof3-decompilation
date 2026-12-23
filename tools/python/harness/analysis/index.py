@@ -9,6 +9,7 @@ from ..domain.manifests import load_target_manifests
 from ..domain.manifests import TargetManifest
 from ..repository.paths import reverse_index_path
 from ..repository.validation import validate_index
+from .coordination import analysis_reader
 
 if TYPE_CHECKING:
     from ..repository.reverse_index import ReverseIndexRepository
@@ -40,15 +41,16 @@ def connect(
     # still verify candidates live before acceptance.
     from ..repository.reverse_index import open_index_repository
 
-    return open_index_repository(
-        index_path(root),
-        root,
-        shared=shared,
-        allow_stale=allow_stale,
-        manifests=manifests,
-        targets=targets,
-        manifest_loader=load_target_manifests,
-    )
+    with analysis_reader(root):
+        return open_index_repository(
+            index_path(root),
+            root,
+            shared=shared,
+            allow_stale=allow_stale,
+            manifests=manifests,
+            targets=targets,
+            manifest_loader=load_target_manifests,
+        )
 
 
 def connect_status(
@@ -57,12 +59,13 @@ def connect_status(
     """Open an index with lightweight validation equivalent for status facts."""
     from ..repository.reverse_index import open_index_repository
 
-    return open_index_repository(
-        index_path(root),
-        root,
-        targets=targets,
-        validate_status=True,
-    )
+    with analysis_reader(root):
+        return open_index_repository(
+            index_path(root),
+            root,
+            targets=targets,
+            validate_status=True,
+        )
 
 
 __all__ = [

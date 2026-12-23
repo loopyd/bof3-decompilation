@@ -27,16 +27,17 @@
  *           load for the published x offset, while the other readers of the
  *           same byte use lbu.
  * @status partial
- * @match 82.98
- * @residual The confirm arm's panel-record stores retain scheduling and scratch
- *           register differences, beginning with li a0,7 versus li v1,7.
- *           The complete function size and 0x20 frame match; 24 of 141
- *           instructions differ.
+ * @match 92.91
+ * @residual The confirm arm exchanges a1 and a2 for the list index and first
+ *           entry, beginning at instruction 64. The 0xFF load, sub-step
+ *           increment and final stores also differ in order. The 0x20 frame
+ *           and size match; 10 of 141 instructions differ.
  */
 void publishNoteConfirmCancel(void) {
   u16* pad;
   s8*  flag;
   u8 firstEntry;
+  u8 secondEntry;
 
   panelCodeState = 0x36;
   cursorVisibleFlagState = 1;
@@ -61,20 +62,21 @@ void publishNoteConfirmCancel(void) {
       notePanelRunState = 2;
       notePanelModeState[0] = 1;
       firstEntry = shopFieldIndexTable[D_801E625C];
-      bateUiState = 2;
       notePanelXState = -150;
       notePanelYState = 0x74;
       noteDetailParamState = 0xC;
       noteDetailKindState = 7;
+      bateUiState = 2;
       D_8014839C = 1;
       selectedNoteEntryState = firstEntry;
+      secondEntry = shopFieldIndexTable[D_801E625C];
       D_801483A8 = 0xFF;
       panelExtentXState = 0x140;
       D_801483A7 = 0;
       D_801483A9 = 0;
-      panelExtentYState = 0x3E;
-      D_801483A6 = shopFieldIndexTable[D_801E625C];
       D_80148652 = D_80148652 + 1;
+      panelExtentYState = 0x3E;
+      D_801483A6 = secondEntry;
       return;
     }
   } else if (!(*pad & padCancelMaskState)) {

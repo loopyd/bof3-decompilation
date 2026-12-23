@@ -47,22 +47,9 @@ extern u16 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
  * sibling scenario overlays found no byte-identical copy of this body; the
  * scena16 controller walks the same countdown and palette pair with different
  * counts and no such setup block, so it supplies shape only.
- * @status partial
- * @match 82.86
- * @residual Reassociation and register order after the window call.
- *
- * Detail: the retained body reproduces 58 of the original 70 instructions in
- * 280 bytes, and every remaining difference sits in the block after the window
- * call. The code generator reassociates that branch's channel value as
- * 0x20 - ((remain + 0x20) - total) where the original computes remain minus the
- * total-biased-by-0x20 term first, and it keeps the reloaded fade difference,
- * its 0xFFFF-widened copy and the 0x20 limit in $v1/$a0/$a1 where the original
- * uses $a1/$v1/$a2. Shapes measured and rejected on this block: signed and
- * unsigned literal spellings of the same nesting, a signed inner term shared
- * with the branch test, an explicit u16 truncation, a u32 snapshot with an
- * explicit 0xFFFF mask at every test, and a statement-per-line rewrite through
- * an s32/u32 level local; the last two lost five instructions each and the
- * others kept this residual unchanged.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void armWindowStepChannels(
     u32 id, u32 frames) {
@@ -87,8 +74,9 @@ void armWindowStepChannels(
     } else if (remain == 0x20u) {
       copyPaletteSerial();
     } else if ((s32)(*steps - 0x20u) < (s32)remain) {
-      mathPaletteChannels(
-          (0x20 - (remain - (*steps - 0x20u))) & 0xFF);
+      s16 gap = remain - (*steps - 0x20);
+      s16 level = 0x20 - gap;
+      mathPaletteChannels(level & 0xFF);
     }
   } else if (scratchpadTypeFlagsTable[0] == limit) {
     copyPaletteSerial();

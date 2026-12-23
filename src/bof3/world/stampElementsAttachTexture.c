@@ -74,11 +74,10 @@ extern u8 D_801F5990[];              /* @source 0x801F5990 @kind table */
  *           registers, and the probed flag byte is spilled once and reloaded per
  *           cell.
  * @status partial
- * @match 98.64
- * @residual 145 of 147 instructions match at the original 596-byte size.
- *           Two commutative address additions have reversed operands: the
- *           scaled row offset plus the bias, and the cell-table base plus its
- *           byte offset. All other instructions match.
+ * @match 99.32
+ * @residual 146 of 147 instructions match at the original 596-byte size.
+ *           The addition of the cell-table base and its byte offset has
+ *           reversed operands at +0x178.
  *
  * Matching shape: the three banner tables are indexed as subscript chains
  * (plane[first][row][cell]), which is what makes the original add the symbol to
@@ -127,7 +126,7 @@ void stampElementsAttachTexture(
 
       areaBase = ((mapWork[0] * mapHeightState + 1) >> 1) * 4 + (u32)mapWork;
       biasBase = D_80104002 * 4;
-      cellOffset = (row + 0x8E) * mapWork[0] * 2 + biasBase + col * 2;
+      cellOffset = biasBase + (row + 0x8E) * mapWork[0] * 2 + col * 2;
       biasBase += areaBase;
       entry = (u32*)(biasBase + *(u16*)(D_8010402C + cellOffset) * 4);
       *entry &= 0xFFFFFF00;

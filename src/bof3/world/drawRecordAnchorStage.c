@@ -74,16 +74,9 @@ void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
  *           the elapsed value and the next stage code to the stage at 0x801F504C
  *           and answers its narrowed result. The 0x20-byte frame keeps $ra, $s0
  *           and $s1.
- * @status partial
- * @match 69.57
- * @residual 64 of 92 instructions match at the original 368 bytes. The first
- *           difference at offset 0x34 is the missing entry copy of the first
- *           argument: the original keeps the elapsed value in $a2 and lets the
- *           two-bit selector take $a0, while this candidate lets the selector
- *           take $a2 and keeps the elapsed value in $a0. The table-arm delay
- *           slots and pointer-add join differ too, as do the record-offset copy
- *           and coordinate register allocation. The draw request, tail tests
- *           and epilogue agree. The candidate is review-pending.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Name evidence: the caller at 0x801F4DA4 already documents 0x801F4EDC as the
  * stage walk it delegates to at its row end, and the body differs from that
@@ -115,6 +108,7 @@ u8 drawRecordAnchorStage(
     s32 arg0, s32 arg1) {
   StageEntry* stage;
   s32 sel;
+  s32 units;
   s32 off;
   s32 elapsed;
   u16 t;
@@ -126,24 +120,26 @@ u8 drawRecordAnchorStage(
   s32 x;
   s32 y;
 
+  elapsed = arg0;
   sel = (*(s32*)((u8*)&D_80147AC4 + (arg1 & 0xFF) * 0x98) >> 9) & 3;
   if ((arg1 & 0xFF) != 1) {
     stage = D_801F5CFC + sel;
   } else {
     stage = D_801F5CEC + sel;
   }
-  elapsed = arg0 - 5;
+  elapsed -= 5;
+  mx = elapsed;
   t = (u16)elapsed;
-  off = (arg1 & 0xFF) * 0x98;
+  units = (arg1 & 0xFF) * 19;
+  off = units << 3;
   limit = stage->length;
   dx = walkStepXTable[stage->route * 2] << 16;
-  mx = elapsed;
   if (limit < t) {
     mx = limit;
   }
   x = *(s32*)((u8*)&D_80147A8C + off) + dx * (u16)mx;
-  dy = walkStepYTable[stage->route * 2] << 16;
   my = elapsed;
+  dy = walkStepYTable[stage->route * 2] << 16;
   if (limit < t) {
     my = limit;
   }

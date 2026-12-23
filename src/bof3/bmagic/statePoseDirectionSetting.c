@@ -108,29 +108,15 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           pool bytes 0x01 and 0x02, of work byte 0x08, of the two halfword
  *           tables and of byte 0x80145988 are not established here, so they stay
  *           address-anchored.
- * @status partial
- * @match 89.76
- * @residual Measured live at 114 of 127 instructions in 508 bytes, the
- *           original size. Every instruction of the original is present, in
- *           order, with the same memory accesses and calls; the thirteen that
- *           still differ are register choices and one slot. The record-clear
- *           loop emits its latch addiu after the stride chain where the
- *           original emits it before, and the work-pointer loads of the
- *           byte-0x08 group, of the post-direction store group and of the
- *           claim loop sit in $a0 where the original holds $v1, $v1 and $v0,
- *           while the claim loop's count load sits in $v1 where the original
- *           holds $a0, which also leaves that load one nop of padding. Source
- *           shapes measured at this same first difference: for, while,
- *           do-while, goto and for-with-break loops, u8, u16 and u32 counters
- *           with explicit byte casts, five declaration orders, one shared
- *           work pointer against one per group, and four claim-loop store
- *           orders. Statement order and operand forms follow the exact
- *           siblings named above.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void statePoseDirectionSetting(
     void) {
     u8 index;
     u32 offset;
+    u32 slotOffset;
     u8 *record;
     u8 *work;
     u8 *next;
@@ -163,12 +149,12 @@ void statePoseDirectionSetting(
     *(s32 *)(tail + 0xC) = direction;
     tail[0xB] = 0;
     for (index = 0; index < 7; index++) {
-        offset = (u8)claimFreeActionSlot(1, 0x33) * 0x78;
+        slotOffset = (u8)claimFreeActionSlot(1, 0x33) * 0x78;
         slot = g_battle_work;
-        D_801EC331[offset] = 0;
-        D_801EC334[offset] = index;
+        D_801EC331[slotOffset] = 0;
+        D_801EC334[slotOffset] = index;
         count = g_battle_work;
-        *(u8 **)(actionSlotPointerTable + offset) = slot;
+        *(u8 **)(actionSlotPointerTable + slotOffset) = slot;
         count[0xB] = count[0xB] + 1;
     }
     for (index = 0; index < 0x10; index++) {

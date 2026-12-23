@@ -2,41 +2,35 @@
 
 /* @behavior Initializes a battle panel state from the active work record.
  * @source 0x8009B160
- * @status partial
- * @match 83.72
- * @residual same-CFG allocator/scheduling residual from +0x0000 (live
- *   byte-match DIFFER): the instruction sequence matches but the two short
- *   constants swap registers -- original holds 1 in $a0 and 3 in $v1, this
- *   shape holds 1 in $v1 and 3 in $a0. Rejected variants: literal 1/3 without
- *   a constant local and a named three = 3 local both measure 34/43 (worse
- *   than 36/43). The 52-profile canonical flag catalog returns no exact match
- *   (best 83.72).
  */
 void resetPanelBandFlags(void) {
   u8 *work;
-  u8 value;
-  u8 *work_cell;
-  int trailing_value;
-  u8 one;
+  u8 configValue;
+  u8 *messageSlot;
+  int trailingValue;
+  int panelValue;
+  u8 step;
 
-  one = 1;
+  panelValue = 1;
+  messageSlot = battleMessageSlotState;
+  work = messageSlot;
+  panelBandEnableState = panelValue;
   panelBandSpanState = 8;
-  work_cell = battleMessageSlotState;
-  work = work_cell;
-  panelBandEnableState = one;
-  panelBandStepState = 3;
-  panelPresetStepState = 3;
+  step = 3;
+  panelBandStepState = step;
+  panelPresetStepState = step;
   panelPresetOffsetState = 0;
   panelPresetMaskState = 0xff;
-  value = work[5];
+  configValue = work[5];
   panelBandPointerState = (u32)panelBandState;
   panelStartXState = -0xaa;
   panelStartYState = 0x3f;
-  panelBandIndexState = one;
+  panelBandIndexState = panelValue;
   selectionStreamState = 4;
-  panelConfigValueState = value;
-  trailing_value = work[5];
-  panelBandIndexState = 3;
-  one = trailing_value;
-  shopWorkBlockState = one;
+  panelConfigValueState = configValue;
+  trailingValue = work[5];
+  panelBandIndexState = step;
+  step = trailingValue;
+  panelValue = step;
+  shopWorkBlockState = panelValue;
 }

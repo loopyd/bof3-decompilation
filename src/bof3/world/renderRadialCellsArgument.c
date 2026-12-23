@@ -94,37 +94,17 @@ extern s32 GetGraphType(void);
  *           pass then links the cell through linkGridPrimitive with kind 2 and size
  *           0xC after re-reading the record's position pair. Takes one argument
  *           and returns nothing.
- * @status partial
- * @match 87.22
- * @residual 116 of the 133 compared instructions match (87.22%), at 540 -> 540
- *           bytes.
- *           Every constant, call site, store and the frame are reproduced; the
- *           residual is scheduling and one scratch register. The reported first
- *           mismatch is +0x0054: the original materialises the three
- *           RotTransPers and store addresses ($a0, $a1, $a2) after the
- *           halved-distance sequence that follows the distance call, where this
- *           build places them before it, and it emits the preheader's
- *           in-place `sll $s3,$s3,0x2` before the counter clear rather than
- *           after the projected-pair base is materialised. The loop tail then
- *           differs in the same way: the original keeps the projected y halfword
- *           in $a0 from just after the x store, defers the multiply to after the
- *           colour stores and fills the HILO stall with two nops, where this
- *           build keeps the accumulator in $v0/$v1 next to the colour chain.
- *           The shapes that did not move the measurement: the three orders of
- *           the x store, the y store and the colour stores; a single sample
- *           local reused for both rotator calls; the y accumulator as a named
- *           unsigned halfword read before the colour stores; the tint levels as
- *           named locals; the vector built through a local pointer versus the
- *           0x1F800014 array base; and the x accumulator as a named local.
- *           Grouping the y halfword's +8 into the product (kept here) moved the
- *           measurement from 115 to 116.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRadialCellsArgument(
-    s32 arg0) {
+    s32 radius) {
   u8*     record;
+  u8*     linkRecord;
   SVECTOR* vec;
   u8*     prim;
-  s32     scale;
+  s32     centerY;
   s32     cy;
   s32     phase;
   s32     tpage;
@@ -132,7 +112,8 @@ void renderRadialCellsArgument(
   s16     distance;
   s32     xSpan;
   s32     ySpan;
-  s32     edge;
+  s16     edge;
+  s32     yOffset;
   long    p;
   long    flag;
 
@@ -152,9 +133,9 @@ void renderRadialCellsArgument(
   } else {
     tpage = 0xB5;
   }
-  scale = arg0 << 2;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 1, 0xC);
+  radius <<= 2;
   i = 0;
   do {
     prim = g_PrimCursor;
@@ -162,14 +143,16 @@ void renderRadialCellsArgument(
     SetSemiTrans(prim, 1);
     phase = i << 7;
     *(u16*)(prim + 8) =
-        projectedScreenPairState[0] + ((mathSineFixed(phase) * scale) >> 14);
+        projectedScreenPairState[0] + ((mathSineFixed(phase) * radius) >> 14);
     cy = mathCosineFixed(phase);
-    prim[4] = (scale ^ 0x3F) << 1;
-    prim[5] = ((scale ^ 0x3F) << 1) * (D_80143E6C & 1);
-    prim[6] = (scale ^ 0x3F) * (D_80143E6C & 1);
-    *(u16*)(prim + 0xA) = projectedScreenPairState[1] + (((cy * scale) >> 15) + 8);
-    linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 2,
-                  0xC);
+    centerY = projectedScreenPairState[1];
+    yOffset = ((cy * radius) >> 15) + 8;
+    prim[4] = (radius ^ 0x3F) << 1;
+    prim[5] = ((radius ^ 0x3F) << 1) * (D_80143E6C & 1);
+    prim[6] = (radius ^ 0x3F) * (D_80143E6C & 1);
+    linkRecord = scratchpadWorkPointer;
+    *(u16*)(prim + 0xA) = centerY + yOffset;
+    linkGridPrimitive(*(s32*)(linkRecord + 0x34), *(s32*)(linkRecord + 0x38), 2, 0xC);
     i++;
   } while (i < 0x40);
 }

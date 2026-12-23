@@ -69,22 +69,16 @@ s32 GetGraphType(void);
  *           SetPolyFT4, sets semi-transparency with a fixed 1, writes
  *           GetTPage(1, 1, 0x340, 0x100) and GetClut(0, 0x1FA), writes texture
  *           coordinates from the two band tables at 0x801EF77F and 0x801EF787
- *           offset by the quad column and step parity, copies the three tint
- *           lanes into the primitive red, green and blue bytes, projects the
- *           four vectors into x0 to x3 through RotTransPers4, and calls
+ *           offset by the quad column and step parity, projects the four
+ *           vectors into x0 to x3 through RotTransPers4, copies the three tint
+ *           lanes into the primitive red, green and blue bytes, and calls
  *           linkGridPrimitive with kind 1 and size 0x28. Takes no arguments and
  *           returns nothing; the 0x60-byte frame keeps $ra, $fp and $s0 to $s7,
  *           with the two projection outputs at 0x28 and 0x2C and the band
  *           counter at 0x30.
- * @status partial
- * @match 94.39
- * @residual 286/303 instructions; 1212->1200 bytes. The signed division
- *           reassignment keeps the original a0 dividend and v1 copy, but the
- *           first difference at +0x32c is the parity mask placed after the
- *           branch rather than before it, with the quotient and parity taking
- *           a0/v1 where the original has v0/a1 and scheduling the
- *           texture-coordinate stores and RotTransPers4 argument setup early.
- *           Compiler and flags remain unchanged.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderTexturedQuadBands(void) {
   POLY_FT4 *prim;
@@ -100,8 +94,6 @@ void renderTexturedQuadBands(void) {
   u8 band;
   u8 i;
   s32 tpage;
-  s16 u;
-  s32 quarter;
   s32 x;
   s32 y;
   u16 vx;
@@ -166,16 +158,13 @@ void renderTexturedQuadBands(void) {
       SetSemiTrans(prim, 1);
       prim->tpage = GetTPage(1, 1, 0x340, 0x100);
       prim->clut = GetClut(0, 0x1FA);
-      quarter = band - 1;
-      quarter = quarter / 4;
-      u = ((i & 1) + (quarter << 1)) << 6;
-      prim->u0 = u;
+      prim->u0 = ((i & 1) + (((band - 1) / 4) << 1)) << 6;
       prim->v0 = D_801EF77F[band];
-      prim->u1 = u + 0x3F;
+      prim->u1 = (((i & 1) + (((band - 1) / 4) << 1)) << 6) + 0x3F;
       prim->v1 = D_801EF77F[band];
-      prim->u2 = u;
+      prim->u2 = ((i & 1) + (((band - 1) / 4) << 1)) << 6;
       prim->v2 = D_801EF77F[band] + (D_801EF787[band] - 1);
-      prim->u3 = u + 0x3F;
+      prim->u3 = (((i & 1) + (((band - 1) / 4) << 1)) << 6) + 0x3F;
       prim->v3 = D_801EF77F[band] + (D_801EF787[band] - 1);
       RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                     (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,

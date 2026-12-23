@@ -18,10 +18,9 @@ extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 @kind function
  * byte 2 is 2; that state also enables semi-transparency. Queues lines and
  * enclosing draw-mode packets at ordering-table slot 5. Called without
  * arguments by 0x801EF7A0 after it publishes the radius; returns nothing.
- * @status partial
- * @match 99.46
- * @residual 184/185 instructions at the original 740-byte size; the loop
- * radius-pointer copy precedes rather than follows the flags-pointer setup.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPartialFlatLines(void) {
     s32 graph;
@@ -50,7 +49,6 @@ void renderPartialFlatLines(void) {
     i = 1;
     fadeState = 2;
     vector = (SVECTOR *)seedEdge;
-    radius = initialRadius;
     SPAD_REF(s16, 0x18u) = 0;
     for (; i < 0x21; i++) {
         if (i < g_battle_work[9]) {
@@ -60,6 +58,7 @@ void renderPartialFlatLines(void) {
                 SetSemiTrans(primitive, 1);
             }
             RotTransPers(vector, (long *)(primitive + 8), &projected, &flags);
+            radius = &scratchpadTypeFlagsTable;
             phase = i << 7;
             vector->vx = (mathSineFixed(phase) * *radius) >> 12;
             SPAD_REF(s16, 0x16u) = (mathCosineFixed(phase) * *radius) >> 12;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-/* Scratchpad work-object pointer cell; the original re-materialises its
- * address for every access, so it keeps the symbol form.
+/* Scratchpad work-object pointer cell; the coordinate call reloads the
+ * pointer after the motion update.
  * @source 0x1F800044 @kind data
  */
 extern u8 *D_1F800044;
@@ -45,30 +45,31 @@ void func_8015C9CC(void);
  *           The 0x28-byte frame keeps $ra, $s3, $s2, $s1 and $s0 across the
  *           calls.
  * @status partial
- * @match 78.33
- * @residual 94/120 instructions, 480 of 480 bytes; first difference at
- *           offset 4 where the work pointer is loaded before the s3 save,
- *           leaving the prologue, argument loads and work-pointer register
- *           different in 26 instructions.
+ * @match 91.67
+ * @residual 110/120 instructions, 480 of 480 bytes; the timer load at
+ *           offset 0x28 is delayed, and argument 4 uses a signed halfword
+ *           load instead of a word load and sign-extension shifts.
  */
-s32 advanceWorkCursorMotion(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4,
+s32 advanceWorkCursorMotion(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                             s32 arg5, s32 arg6) {
   s32 oldWord;
   u8 mode5;
   u8 mode6;
   u16 depth;
+  u8 *work;
 
-  oldWord = *(s32 *)(D_1F800044 + 0x14);
-  *(s32 *)(D_1F800044 + 0x34) =
-      *(s32 *)(D_1F800044 + 0x34) + *(s32 *)(D_1F800044 + 0x0C);
-  *(s32 *)(D_1F800044 + 0x38) =
-      *(s32 *)(D_1F800044 + 0x38) + *(s32 *)(D_1F800044 + 0x10);
-  D_1F800044[0x0A] = D_1F800044[0x0A] - 1;
-  *(u16 *)(D_1F800044 + 0x3E) =
-      *(u16 *)(D_1F800044 + 0x3E) + (*(s32 *)(D_1F800044 + 0x14) >> 8);
-  *(s32 *)(D_1F800044 + 0x14) = oldWord + arg4;
+  work = D_1F800044;
+  oldWord = *(s32 *)(work + 0x14);
+  *(s32 *)(work + 0x34) =
+      *(s32 *)(work + 0x34) + *(s32 *)(work + 0x0C);
+  *(s32 *)(work + 0x38) =
+      *(s32 *)(work + 0x38) + *(s32 *)(work + 0x10);
   mode5 = (u8)arg5;
   mode6 = (u8)arg6;
+  *(u16 *)(work + 0x3E) =
+      *(u16 *)(work + 0x3E) + (*(s32 *)(work + 0x14) >> 8);
+  work[0x0A] = work[0x0A] - 1;
+  *(s32 *)(work + 0x14) = oldWord + (s16)arg4;
   depth = (s16)sampleMapHeight(*(s32 *)(D_1F800044 + 0x34),
                              *(s32 *)(D_1F800044 + 0x38));
   if (*(s32 *)(D_1F800044 + 0x14) < 0) {

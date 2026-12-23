@@ -70,19 +70,11 @@ extern u8 D_80146254;
  *           0x801F3BE4-0x801F3CEF is one complete function with its own 0x8-byte
  *           frame and one jr $ra epilogue, so data and carve are ineligible.
  * @status partial
- * @match 59.70
- * @residual 40 of 67 instructions match at the original 268 bytes. The body,
- *           frame, loop control and every access agree; the first difference is
- *           at +0x0014 (instruction 5), where the original clears the record
- *           index in $t0 and this build clears it in $t2. The original keeps the
- *           index in $t0, the loop bound in $t1 and the shifted first argument in
- *           $t2 while this build holds them in $t2, $t3 and $a0; the scale,
- *           first product, origin words and radius registers differ with it.
- *           Declaration order, parameter width, shift placement, inline second
- *           product, separate second-product local and statement order were all
- *           measured, and every cleaner shape scored lower at the same or
- *           greater size, so the residual is the compiler's local-alloc
- *           tie-break rather than a statement-shape difference.
+ * @match 80.60
+ * @residual 54 of 67 instructions match at the original 268 bytes. At +0x54
+ *           the compiler loads Y before X. The original multiplies X first,
+ *           loads both origins before the radius and adds the Y product in
+ *           the first distance comparison's branch delay slot.
  */
 s8 queryLiveRecordIndex(s16 x, s16 y) {
   u32 unusedFrameSlot[2];
@@ -93,11 +85,11 @@ s8 queryLiveRecordIndex(s16 x, s16 y) {
   s32 fx;
   s32 fy;
   s32 scale;
+  s32 sy;
   s32 radius;
   s32 sx;
   s32 oy;
   s32 ox;
-  s32 d;
 
   (void)unusedFrameSlot;
   count = D_80146254;
@@ -109,24 +101,29 @@ s8 queryLiveRecordIndex(s16 x, s16 y) {
     offset = 0;
     do {
       if (partyWorkRecordTable[offset] != 0) {
+        s32 dx;
+        s32 centerY;
+
         scale = workRecordScaleState[offset];
         sx = *(s32 *)(scaledPositionXState + offset) * scale;
-        /* Both products consume the same scale byte. Its value is dead after
-         * the second multiply, so keep that product in the same local. */
-        scale = *(s32 *)(scaledPositionYState + offset) * scale;
+        sy = *(s32 *)(scaledPositionYState + offset);
+        centerY = sy * scale;
         oy = *(s32 *)(sharedPositionYState + offset);
         ox = *(s32 *)(sharedPositionXState + offset);
-        radius = (recordRadiusTable[offset] + 2) << 15;
-        d = ox + sx - fx;
-        if (d < 0) {
-          d = -d;
+        radius = recordRadiusTable[offset];
+        radius = (radius + 2) << 15;
+        centerY = oy + centerY;
+        ox += sx;
+        dx = ox - fx;
+        if (dx < 0) {
+          dx = -dx;
         }
-        if (d < radius) {
-          d = oy + scale - fy;
-          if (d < 0) {
-            d = -d;
+        if (dx < radius) {
+          s32 dy = centerY - fy;
+          if (dy < 0) {
+            dy = -dy;
           }
-          if (d < radius) {
+          if (dy < radius) {
             return i;
           }
         }

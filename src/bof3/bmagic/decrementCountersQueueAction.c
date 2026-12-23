@@ -32,13 +32,8 @@ extern u32 claimFreeActionSlot(u32 kind, u32 mode); /* @source 0x801E590C */
  *           bytes 9 and 0xA to one and zero, publish the work pointer at 0x74,
  *           and increment work byte 0xB. Advance work byte 1 after the calls.
  *           Otherwise reset work byte 9 to four and decrement work byte 1.
- * @status partial
- * @match 88.44
- * @residual 130 of 147 instructions match at the original 588-byte size.
- *           Action-slot index arithmetic and work-pointer registers differ.
  */
 void decrementCountersQueueAction(void) {
-    u32 slot;
     u32 offset;
     u8 *record;
     u8 *arm_work;
@@ -52,19 +47,20 @@ void decrementCountersQueueAction(void) {
             completeBattlerTarget(D_80146384[0]);
             if (battleKindState == 0x2B) {
                 if ((u8)func_800AED5C(1, D_80146384[0]) != 0) {
-                    slot = (u8)claimFreeActionSlot(1, 0x48);
-                    offset = slot * 0x78u;
+                    offset = (u8)claimFreeActionSlot(1, 0x48) * 0x78u;
                     record = g_battle_work;
                     D_801EC334[offset] = 0;
+                    D_801EC339[offset] = 1;
+                    D_801EC33A[offset] = 0;
+                    arm_work = g_battle_work;
                 } else {
-                    slot = (u8)claimFreeActionSlot(1, 0x48);
-                    offset = slot * 0x78u;
+                    offset = (u8)claimFreeActionSlot(1, 0x48) * 0x78u;
                     record = g_battle_work;
                     D_801EC334[offset] = 8;
+                    D_801EC339[offset] = 1;
+                    D_801EC33A[offset] = 0;
+                    arm_work = g_battle_work;
                 }
-                D_801EC339[offset] = 1;
-                D_801EC33A[offset] = 0;
-                arm_work = g_battle_work;
                 *(u8 **)&actionSlotPointerTable[offset] = record;
                 arm_work[0xB]++;
             }

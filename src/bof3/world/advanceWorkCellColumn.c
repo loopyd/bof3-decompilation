@@ -53,14 +53,10 @@ extern void armFrontendRecord(u8 *record, u8 level);
  *           accumulation and record-arm tail. The word roles came from the
  *           shared work-record step family.
  * @status partial
- * @match 94.95
- * @residual live audit 94/99 instructions, 396 -> 388 bytes, first difference
- *           at offset 0x0008: the original copies both incoming arguments into
- *           $s0/$s1 before the two arithmetic shifts while this build shifts the
- *           incoming argument registers directly. Measured clean-C shapes of the
- *           signed local, explicit-cast, parameter-mutation and copy forms all
- *           kept that same two-instruction prologue delta; the two missing
- *           copies are the retained residual.
+ * @match 96.97
+ * @residual 96/99 instructions, 396 -> 396 bytes. At offset 0x0014 this
+ *           build shifts into $a0/$a1 separately from $s0/$s1. The original
+ *           shifts in place in $s0/$s1 and copies the results to $a0/$a1.
  */
 void advanceWorkCellColumn(s32 arg0, s32 arg1) {
   s16 x;
@@ -68,7 +64,7 @@ void advanceWorkCellColumn(s32 arg0, s32 arg1) {
 
   x = arg0 >> 16;
   y = arg1 >> 16;
-  func_80155038(x, y, 0);
+  func_80155038((s16)((u32)arg0 >> 16), (s16)((u32)arg1 >> 16), 0);
   func_801A4BC0(x, y, D_1F800044[0x18]);
   func_80155038(x, y + 1, 0);
   func_801A4BC0(x, y + 1, D_1F800044[0x1C]);

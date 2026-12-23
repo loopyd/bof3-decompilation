@@ -39,36 +39,13 @@ s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /*
  * their 0x20 flag bit, clears their 0x5C byte, submits both through
  * submitPositionEffect with the 0xF mask and mode 1, and finally sets cursor byte 9 to
  * 4 and cursor byte 1 to 1.
- * @status partial
- * @match 91.30
- * @residual This lane's gate measured 210 of 229 instructions and 920 against
- * 916 bytes. The first difference is the frame, which this build reserves as
- * 0x30 with 24 bytes below the save area where the original reserves 0x38 with
- * 32, shifting every save offset. The extra eight bytes are never addressed:
- * the original's only stack references are the five saves, the two 0x10
- * outgoing argument stores and the epilogue, so they are dead local space in
- * the original source. The body itself is proven by the span comparison: this
- * span and its span-identical sibling emi/world00/area032/13 at 0x801F30EC
- * differ in one internal jump word shifted by the span delta and in the
- * template address 0x801FCF5C alone, and that sibling's own recorded gate
- * holds the same 210 of 229 under the same compiler with the same frame first
- * difference. Measured and rejected this lane: a two-record u8 *records[2]
- * array carrying the submitted record pointers (189/236, 944 bytes), and an
- * unprototyped five-argument callee declaration (210/230, 920 bytes, frame
- * unchanged), which rules out the outgoing argument area as the source of the
- * eight bytes for those scalar declarations. Two further probes changed only
- * the first accumulator update to a 0x98-strided field view: a struct member
- * and a pointer-to-array view each measured 169/229 and 916 bytes, retaining
- * the 0x30 frame. Both were reverted. Baseline RTL under the owning compiler
- * contained no standalone orphan USE through global allocation. The tail also
- * schedules the submitPositionEffect argument constants and cursor loads differently;
- * the frame difference alone does not establish that scheduling cause. The
- * source construct behind the unused frame extent remains unknown. Further
- * compiler evidence and independent review are needed; the clean-C ladder is
- * not claimed exhausted.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void claimBothSpreadAccumulators(void) {
-  u32 offset;
+  u8 unused[8];
+  u32 offset, firstOffset;
   s32 accum;
   u8 value;
   u8 *cursor;
@@ -129,9 +106,9 @@ void claimBothSpreadAccumulators(void) {
 
   pair = scratchpadWorkPointer;
   offset = pair[4] * 0x98;
+  firstOffset = pair[3] * 0x98;
   D_801468E4[offset] = 0;
-  offset = pair[3] * 0x98;
-  D_801468E4[offset] = 0;
+  D_801468E4[firstOffset] = 0;
 
   submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
   submitPositionEffect(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);

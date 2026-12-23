@@ -60,14 +60,9 @@ extern void func_8015C214(s32 arg0, s32 arg1);
  *           through 0x8015C214. Takes no arguments, returns nothing and keeps
  *           a 0x28-byte frame with ra at +0x20 and the four saved registers s0
  *           to s3 at +0x10 to +0x1C.
- * @status partial
- * @match 87.63
- * @residual Live comparison is 85/97 instructions, 388 bytes on both sides.
- *           The first difference at +0x000C is the scratchpad pointer register:
- *           the original uses a0 for work and a1 for the probe table base,
- *           while this body uses a2 and a0. The split stride adds into a1
- *           before shifting it, where the original adds into v0 then shifts
- *           into a1. The remaining instructions match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateOffsetsFoundOctant(
     void) {
@@ -88,10 +83,12 @@ void stateOffsetsFoundOctant(
   probe = &D_801F616C[(work[0x09] >> 3) * 2];
   *(s32*)(work + 0x3C) = *(s32*)(work + 0x20);
   for (i = 0; i < 2; i++) {
+    u8* probeRecord;
+
     index = (quadrant + probe[i]) * 2;
-    work = D_1F800044;
-    target = (u8)func_801BE0C0(*(s32*)(work + 0x34) + (D_801F6180[index] << 16),
-                               *(s32*)(work + 0x38) + (D_801F6181[index] << 16),
+    probeRecord = D_1F800044;
+    target = (u8)func_801BE0C0(*(s32*)(probeRecord + 0x34) + (D_801F6180[index] << 16),
+                               *(s32*)(probeRecord + 0x38) + (D_801F6181[index] << 16),
                                0);
     if (target == 0xFF) {
       continue;
@@ -102,8 +99,7 @@ void stateOffsetsFoundOctant(
     if (D_80143BB0 != 0) {
       continue;
     }
-    off = (target << 2) + target;
-    off <<= 6;
+    off = (target * 5) << 6;
     mode = recordGameModeTable[off];
     octant = mode & 7;
     if ((mode & 1) == 0) {

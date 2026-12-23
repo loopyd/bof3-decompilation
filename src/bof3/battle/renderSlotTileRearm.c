@@ -12,26 +12,21 @@
  * +0x09; once that countdown expires it advances the slot state byte +0x01 and
  * re-arms the countdown at 2 (the twin clears the queued slot instead).
  * @status partial
- * @match 96.30
- * @residual Entry-block scheduling only: the build keeps the ra save at the top
- * of the entry block instead of after the texture-X constant, and hoists the
- * GetTPage 4th-argument zero into the channel load delay where the original
- * leaves a nop and fills the jal delay instead. Size, frame, calls, stores and
- * every later instruction match; 78/81 instructions, 324 bytes.
+ * @match 92.59
+ * @residual The build moves the ra save from before the slot word load into
+ * the halfword load delay, replacing a nop. Four branch or jump targets shift
+ * by one word; 75/81 instructions match, 320 of 324 bytes built.
  */
 void renderSlotTileRearm(void) {
-  Battle03QueuedSlot* work;
   Battle03QueuedSlot* slot;
   s32 level;
+  u16 page;
+  const s32* decrement = &queuedSlotState->unk_0c;
+  const s32 textureX = 0x3c0;
 
-  /* This single-execution scope is the twin's spelling: it keeps the texture-X
-   * constant's definition ahead of the global load in the entry block. */
-  do {
-    level = 0x3c0;
-  } while (0);
-  work = queuedSlotState;
-  D_8014932C = (u16)(D_8014932C - work->unk_0c);
-  SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, level, 0), 0);
+  D_8014932C -= *decrement;
+  page = GetTPage(0, 0, textureX, 0);
+  SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, page, 0);
   appendRenderPrim(1, 0x0c);
   if (actingBattlerIndex < 3u) {
     level = queuedSlotState->unk_10;

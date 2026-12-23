@@ -19,9 +19,9 @@ extern void func_801F4430(void); /* @source 0x801F4430 */
  *           queues cue 0x204, re-reads the cell to advance byte +0x02, and
  *           calls the work-record draw helper at 0x801F4430. Does nothing
  *           at other progress values. Takes no arguments and returns nothing.
- * @status partial
- * @match 60.00
- * @residual Register allocation and scheduling differ from offset 0x28; 33/55 instructions match at the original 220-byte size.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initializeFieldsQueueDraw(void) {
   u8* work;
@@ -43,8 +43,8 @@ void initializeFieldsQueueDraw(void) {
     *(s32*)(work + 0x0C) = 0;
     work[0x0B] = 2;
     *(s32*)(work + 0x34) = (x >> 9) - 0x4000;
-    *(s32*)(work + 0x38) = (y >> 9) - 0x4000;
     tick = scratchpadWorkPointer;
+    *(s32*)(work + 0x38) = (y >> 9) - 0x4000;
     tick[9] = 0;
     queueFrontendCue(0x204);
     step = scratchpadWorkPointer;

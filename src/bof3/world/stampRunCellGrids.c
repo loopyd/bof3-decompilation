@@ -16,6 +16,7 @@ extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
  * words: that grid starts four times this halfword bytes into the resident
  * map block at 0x80104000. */
 extern u16 D_8010402A; /* @source 0x8010402A @kind data */
+extern u32 D_80104030[]; /* @source 0x80104030 @kind data */
 
 /* Band table of this payload at 0x801F4218: four 4-byte records holding the
  * first column, the first row, the one-past-last column and the one-past-last
@@ -76,8 +77,8 @@ extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function *
  *           band table; this span writes two separate grids selected by the run
  *           and uses one byte symbol per band field.
  * @status partial
- * @match 86.83
- * @residual 211 of 243 instructions match at the original 972 bytes. The frame,
+ * @match 87.65
+ * @residual 213 of 243 instructions match at the original 972 bytes. The frame,
  *           all three passes, loop bounds, grid stores and the distance pass
  *           agree; the first difference is at +0x0038 (instruction 14), where
  *           the original keeps the flag answer in $t1 and this build holds it
@@ -126,7 +127,7 @@ void stampRunCellGrids(void) {
         fill = fillSrc[flag * 11];
         fillSrc++;
         cell++;
-        PSX_PTR(u32, 0x80104030u)[row * PSX_PTR(u8, 0x80104000u)[0] + col] =
+        D_80104030[row * PSX_PTR(u8, 0x80104000u)[0] + col] =
             ((u32)fill << 24) | ((u32)fill << 16) | ((u32)fill << 8) | fill;
       }
     }

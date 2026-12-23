@@ -24,12 +24,9 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  *           quadrangle through (x + 6, y), (x + 0x80, y), (x + 0x80, y + 0x34)
  *           and (x + 2, y + 0x34) as a 0x1C-byte packet; both are appended at
  *           ordering-table slot 1. Nothing is returned.
- * @status partial
- * @match 79.59
- * @residual 78 of 98 instructions match at 388 of 392 bytes. The colour loop
- *           and both line packets agree; parameter register homes are swapped
- *           between x and y, and the coordinate base shares the x-plus-2 and
- *           x-plus-0x80 additions differently from the original's split copies.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFieldSelectionFrame(s16 x, s16 y, u8 toggle, u8 mask) {
   LINE_F3 *prim3;
@@ -55,13 +52,14 @@ void renderFieldSelectionFrame(s16 x, s16 y, u8 toggle, u8 mask) {
       rgb[i] = 0;
     }
   }
+  x += 2;
   prim3 = (LINE_F3 *)g_PrimCursor;
   SetLineF3(prim3);
-  prim3->x0 = x + 6;
+  prim3->x0 = x + 4;
   prim3->y0 = y;
-  prim3->x1 = x + 2;
+  prim3->x1 = x;
   prim3->y1 = y + 4;
-  prim3->x2 = x + 2;
+  prim3->x2 = x;
   prim3->y2 = y + 0x34;
   prim3->r0 = rgb[2];
   prim3->g0 = rgb[1];
@@ -69,14 +67,13 @@ void renderFieldSelectionFrame(s16 x, s16 y, u8 toggle, u8 mask) {
   appendRenderPrim(1, 0x18);
   prim4 = (LINE_F4 *)g_PrimCursor;
   SetLineF4(prim4);
-  prim4->x0 = x + 6;
+  prim4->x0 = x + 4;
   prim4->y0 = y;
-  prim4->x1 = x + 0x80;
-  prim4->y1 = y;
-  prim4->x2 = x + 0x80;
-  prim4->y2 = y + 0x34;
-  prim4->x3 = x + 2;
+  prim4->x3 = x;
   prim4->y3 = y + 0x34;
+  prim4->y1 = y;
+  prim4->y2 = y + 0x34;
+  prim4->x1 = prim4->x2 = x + 126;
   prim4->r0 = rgb[2];
   prim4->g0 = rgb[1];
   prim4->b0 = rgb[0];

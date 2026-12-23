@@ -139,21 +139,10 @@ u8 claimCodesStageName(
  *           projected arm keeps one base for the three work-record reads. Two
  *           byte offsets are named separately below because the original computes
  *           the 0x74 row product and the 0x98 animation product into their own
- *           temporaries; naming them separately alone restored the success arm's
- *           instruction sequence. The measured residual is register naming only:
- *           the emitted instruction sequence, order and size are the original's,
- *           but this compiler build allocates the searched slot's unsigned byte
- *           and its sign-extended copy to $s1/$s0 where the original uses
- *           $s0/$s1, and then allocates the projected first word and its high
- *           half to $s1/$s2 where the original uses $s2/$s1. Fifteen of the 147
- *           instructions differ, all of them across those two spans, and every
- *           one of them is a register operand of an otherwise identical opcode.
- * @status partial
- * @match 89.80
- * @residual 132/147 instructions and 588 of 588 bytes: the searched slot and its
- *           sign-extended copy, and the projected first word and its high half,
- *           are coloured into each other's registers ($s0/$s1 and $s1/$s2), with
- *           opcode order and size unchanged.
+ *           temporaries.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void queueCueSeedRow(
     void) {
@@ -161,7 +150,6 @@ void queueCueSeedRow(
   u8 route;
   u8 claimed;
   s8 slot;
-  s8 found;
   s32 x;
   s32 y;
   s32 off;
@@ -187,9 +175,9 @@ void queueCueSeedRow(
         route = work[0x08];
         x = *(s32*)(work + 0x34) + routeOffsetXTable[route * 2] * 2;
         y = *(s32*)(work + 0x38) + routeOffsetYTable[route * 2] * 2;
-        found = findProjectedWorkSlot(x, y, 0);
-        if (found != -1) {
-          aoff = found * 0x98;
+        slot = findProjectedWorkSlot(x, y, 0);
+        if (slot != -1) {
+          aoff = slot * 0x98;
           workRecordAnimationTable[aoff] = workRecordAnimationTable[aoff] | 1;
           queueFrontendCue(0x10B);
         }

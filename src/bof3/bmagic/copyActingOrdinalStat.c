@@ -126,14 +126,9 @@ typedef struct Magic01703SlotBody {
  *           bytes and of record bytes 8, 0x24, 0x34, 0x38, 0x3C, 0x27 and 0x28
  *           are not established, so the name describes the measured effect and
  *           those fields stay offset-anchored.
- * @status partial
- * @match 95.00
- * @residual 171/180 instructions, 720 bytes. The first difference is +0x0034:
- *           the entry triplet uses $a1 rather than $a2 for the scratchpad work
- *           pointer; its last word store uses the next cell read, and the call
- *           setup schedules differently.
- *           Both record-copy loops, slot stamps, work-pointer publication and
- *           the tail match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void copyActingOrdinalStat(
     void) {
@@ -141,16 +136,14 @@ void copyActingOrdinalStat(
   u8 *work2;
   u32 slot;
   u32 offset;
-  u32 word3C;
   u8 sel;
   u8 i;
 
   D_1F800044[8] = battleCurrentLocalWork[8];
-  *(u32 *)&D_1F800044[0x34] = *(u32 *)&battleCurrentLocalWork[0x34];
-  *(u32 *)&D_1F800044[0x38] = *(u32 *)&battleCurrentLocalWork[0x38];
-  word3C = *(u32 *)&battleCurrentLocalWork[0x3C];
+  ((u32 *)D_1F800044)[13] = ((u32 *)battleCurrentLocalWork)[13];
+  ((u32 *)D_1F800044)[14] = ((u32 *)battleCurrentLocalWork)[14];
+  ((u32 *)D_1F800044)[15] = ((u32 *)battleCurrentLocalWork)[15];
   D_1F800044[0xB] = 0;
-  *(u32 *)&D_1F800044[0x3C] = word3C;
   D_1F800044[9] = 0;
   D_1F800044[1] += 1;
   func_800AEF98(0xC, 0);

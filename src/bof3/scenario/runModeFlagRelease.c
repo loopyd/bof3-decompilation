@@ -52,9 +52,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * keeps only $ra. The span is a complete function with its own prologue and one
  * jr $ra, holds no byte-identical copy in the payload set, and was written
  * directly from the original instructions.
- * @status exact
- * @match 100.00
- * @residual none
+ * @status partial
+ * @match 98.62
+ * @residual The dispatch table loads reference 0x801F8538 instead of 0x801F6CF4.
  */
 void runModeFlagRelease(void) {
   switch (D_80146875) {
@@ -66,13 +66,15 @@ void runModeFlagRelease(void) {
     break;
   case 1: {
     u8 *progress;
+    u8 *state;
 
     if (D_80143BB0 == 2) {
       break;
     }
     progress = &g_ScenarioProgress;
     if (*progress == 0xBE) {
-      D_80146875 = 2;
+      state = &D_80146875;
+      *state = 2;
     }
     if (*progress == 0xBF) {
       D_80146875 = 5;

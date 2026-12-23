@@ -110,39 +110,24 @@ void setSharedFlagBit(void* bitmap, s32 bit_index); /* @source 0x8015B580 */
  *   `$at`-folded stores, and every literal, cell address and cue id here comes
  *   from this span own bytes.
  *
- * Residual (live measurement 87/93 instructions, 93.55%, 372 bytes at the
- *   original size, first difference at instruction 7): the two hoisted
- *   constants of the claim block exchange their caller-saved registers and the
- *   order in which they are materialised. The build holds the value 1 in $a2,
- *   defined in the branch delay slot, and 0x3C8000 in $a1 defined in the two
- *   instructions after it; the original holds the value 1 in $a1, defined after
- *   the row-index chain and before the first store value, and 0x3C8000 in $a2
- *   defined in the delay slot pair. Every other instruction matches: the store
- *   order, the cue call, the three flag arms and the 0xFF retreat arm. Declaring
- *   the repeated 1 as a local assigned ahead of the guard is what keeps the two
- *   1-stores apart; with that assignment inside the block the scheduler sinks
- *   the value to its first use and merges the two stores (83/93).
- * @status partial
- * @match 93.55
- * @residual Constant materialisation order and caller-saved register pair of the
- *   claim block, first difference at instruction 7.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void claimQueueFlagLower(
     void) {
   s32 index;
-  u8  one;
 
   index = findFreeRecord() & 0xFF;
-  one = 1;
   if (index != 0xFF) {
+    recordTable[index].flags_00 = 1;
     recordTable[index].handler_05 = 0x37;
     recordTable[index].unk_34 = 0x410000;
     recordTable[index].unk_3C = 0x2000000;
     recordTable[index].unk_2C = 0x58;
     recordTable[index].unk_07 = 0x12;
-    recordTable[index].flags_00 = one;
     recordTable[index].unk_38 = 0x3C8000;
-    recordTable[index].unk_09 = one;
+    recordTable[index].unk_09 = 1;
     recordTable[index].unk_06 = 0;
     recordTable[index].unk_29 = 6;
     queueFrontendCue(0x202);

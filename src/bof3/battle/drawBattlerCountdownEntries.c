@@ -20,11 +20,9 @@ extern u8 countdownEntryYOffsets[];
  * six while their countdown bytes are non-zero, it draws through
  * drawBattlerCountdownTile the same inset position with countdown plus 0x10 as
  * size.
- * @status partial
- * @match 97.22
- * @residual The extra battlers five and six re-materialise the constant byte
- * pointer 0x80146301 into a scratch register for each read, where the original
- * keeps it in s0 across the intervening call and reads 0(s0) then 1(s0).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawBattlerCountdownEntries(s16 anchorX, s16 anchorY) {
   u8 index;
@@ -77,14 +75,15 @@ void drawBattlerCountdownEntries(s16 anchorX, s16 anchorY) {
   }
 
   extra = &actorCountdownTable[5];
-  countdown = extra[0];
+  countdown = *extra;
   if (countdown != 0u) {
     drawBattlerCountdownTile(5,
                   (u16)(anchorX + countdownEntryXOffsets[10] - (countdown >> 1)),
                   (u16)(anchorY + countdownEntryYOffsets[10] - (countdown >> 1)),
                   (u8)(countdown + 0x10), (u8)(countdown + 0x10), 0x80);
   }
-  countdown = extra[1];
+  extra++;
+  countdown = *extra;
   if (countdown != 0u) {
     drawBattlerCountdownTile(6,
                   (u16)(anchorX + countdownEntryXOffsets[12] - (countdown >> 1)),

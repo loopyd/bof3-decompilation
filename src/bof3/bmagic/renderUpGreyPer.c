@@ -59,14 +59,9 @@ extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           list 3 through the shared append routine. It takes no arguments and
  *           returns nothing; the roles of overlay counter byte 0x801F00B0 and
  *           work-object byte 0x9 stay offset-anchored.
- * @status partial
- * @match 95.16
- * @residual Single register exchange in the texture-coordinate and shade block:
- *           every store site, value, call and memory event is in place and the
- *           body is the original size, but the shared value local takes $v1
- *           where the original keeps $v0, so the 0x20 literal is issued before
- *           the clut store, $a0 and $a1 of RotTransPers4 follow it, and the
- *           shade subtraction writes $v1 instead of $v0.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderUpGreyPer(
     void) {
@@ -75,7 +70,7 @@ void renderUpGreyPer(
   SVECTOR *vec = scratchpadVectors;
   u8 *counter = D_801F00B0;
   s32 k = 0;
-  s32 v;
+  u16 textureValue;
   POLY_FT4 *prim;
   long p;
   long flag;
@@ -103,21 +98,21 @@ void renderUpGreyPer(
       vec[3].vz = -params->depth;
 
       prim->tpage = GetTPage(0, 1, 0x340, 0x100);
-      prim->clut = GetClut(0, 0x1E2);
+      textureValue = GetClut(0, 0x1E2);
+      prim->clut = textureValue;
 
-      v = 0x20;
+      textureValue = 0x20;
       prim->u0 = 0;
       prim->v0 = 0;
-      prim->u1 = v;
+      prim->u1 = textureValue;
       prim->v1 = 0;
       prim->u2 = 0;
-      prim->v2 = v;
-      prim->u3 = v;
-      prim->v3 = v;
+      prim->v2 = textureValue;
+      prim->u3 = textureValue;
+      prim->v3 = textureValue;
 
-      v = 0x41 - ((*counter >> 1) << 2);
-      params->shade = v;
-      prim->r0 = v;
+      params->shade = 0x41 - ((*counter >> 1) << 2);
+      prim->r0 = params->shade;
       prim->g0 = params->shade;
       prim->b0 = params->shade;
 

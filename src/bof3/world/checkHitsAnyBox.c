@@ -67,19 +67,10 @@ extern u8 D_801F492F[]; /* @source 0x801F492F @kind data */
  *           offset, no call is made, and the frame holds only a reconstruction
  *           slot no instruction touches.
  * @status partial
- * @match 75.34
- * @residual Every emitted instruction is the original's, in the original's
- *           order, at the original's 292 bytes; the only differing operands
- *           are register names. The original keeps the record index in $a3,
- *           the box index in $a1, the first projected coordinate in $t1 and
- *           the second in $t0; this build holds them in $t1, $a0, $t0 and $a3.
- *           Declaration order, loop form, signedness, shift form, product
- *           temporaries and one or two base temporaries were measured and none
- *           of them move that assignment, so the remainder is the compiler's
- *           local-alloc tie-break rather than a statement-shape difference.
- *           The unqualified source form of the two projections scores 52/73;
- *           holding the two base words in locals scores 55/73 and is the shape
- *           retained here.
+ * @match 87.67
+ * @residual Same 292-byte instruction sequence, with the record index in $t1
+ *           instead of $a3, the Y input in $a0 instead of $v0 and the X product
+ *           and projected coordinate sharing $a3 instead of $t0 and $t1.
  */
 s32 checkHitsAnyBox(void) {
   u32 unusedFrameSlot[2];
@@ -90,6 +81,7 @@ s32 checkHitsAnyBox(void) {
   s32 scale;
   s32 sx;
   s32 sy;
+  s32 productY;
   s32 j;
   s32 left;
   s32 top;
@@ -104,15 +96,16 @@ s32 checkHitsAnyBox(void) {
   i = 0;
   if (count > 0) {
     limit = count;
-    offset = 0;
     do {
+      offset = i * 0x140;
       scale = workRecordScaleState[offset];
       sx = *(s32 *)(scaledPositionXState + offset) * scale;
       baseX = *(s32 *)(sharedPositionXState + offset);
       baseY = *(s32 *)(sharedPositionYState + offset);
-      sy = *(s32 *)(scaledPositionYState + offset) * scale;
+      productY = *(s32 *)(scaledPositionYState + offset);
+      productY *= scale;
       sx = (baseX + sx) >> 16;
-      sy = (baseY + sy) >> 16;
+      sy = (baseY + productY) >> 16;
       j = 0;
       do {
         left = D_801F492C[j];
@@ -132,7 +125,6 @@ s32 checkHitsAnyBox(void) {
         j += 4;
       } while (j < 0x10);
       i++;
-      offset += 0x140;
     } while (i < limit);
   }
   return 0;

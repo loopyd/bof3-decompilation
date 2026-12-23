@@ -8,11 +8,11 @@ extern void appendRenderPrim(u32 ot_index, u32 primitive_size);
  * @behavior draws a zero-terminated byte string as skewed 8x8 textured quads,
  * advancing eight pixels per byte and skipping spaces. The low six palette
  * bits select a CLUT on row 0x1E0; every quad uses texture page 0xF.
- * @status partial
- * @match 98.04
- * @residual entry argument-copy order differs; all later instructions match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderGlyphStringQuads(s32 x, s32 y, u32 palette, const u8* text) {
+void renderGlyphStringQuads(s16 x, s16 y, u32 palette, const u8* text) {
   POLY_FT4* primitive;
   u16 clut;
 

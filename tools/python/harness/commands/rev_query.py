@@ -7,6 +7,7 @@ from dataclasses import asdict
 from typing import Any
 
 from harness.analysis.index import connect, connect_status
+from harness.analysis.refresh import connect_fresh
 from harness.analysis.mission import mission_brief, mission_briefs
 from harness.analysis.priority import RANK_FIELDS, priority_rows
 from harness.analysis.rev_queries import (
@@ -92,7 +93,7 @@ def run_query(args: argparse.Namespace) -> int:
         emit_json(result)
         return 2 if any("error" in row for row in result["members"]) else 0
     if args.command == "status":
-        connection = connect_status(resolved_root(args))
+        connection = connect_fresh(resolved_root(args), opener=connect_status)
         try:
             payload = status_payload(connection)
             _print(payload, args.json)
@@ -137,7 +138,7 @@ def run_query(args: argparse.Namespace) -> int:
     if getattr(args, "allow_stale", False):
         connection = connect(root, allow_stale=True)
     else:
-        connection = connect(root)
+        connection = connect_fresh(root, opener=connect)
     try:
         if getattr(args, "target", None):
             args.target = normalize_target_id(args.target).value

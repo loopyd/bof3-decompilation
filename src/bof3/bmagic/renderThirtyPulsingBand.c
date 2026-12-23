@@ -31,8 +31,8 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 bucket, s32 size); /* @source 0x
  *           same work words and bucket. Takes no arguments and returns nothing.
  *           The wider roles of the work words and angular helpers are unknown.
  * @status partial
- * @match 88.56
- * @residual Phase-byte result allocation, preheader scheduling and loop phase-load lifetimes differ; three extra call-delay nops.
+ * @match 94.40
+ * @residual First sine argument uses a move instead of a second shift. Preheader scheduling and loop radius and vertex-copy register allocation differ.
  */
 void renderThirtyPulsingBand(void) {
     POLY_G4 *prim;
@@ -43,7 +43,8 @@ void renderThirtyPulsingBand(void) {
     u16 *tint;
     u8 *work;
     s16 angle;
-    s16 initial;
+    s32 argument;
+    u16 initial;
     s32 sample;
     s32 step;
     s32 tpage;
@@ -89,14 +90,20 @@ void renderThirtyPulsingBand(void) {
         shape[0].vz = 0;
         shape[0].vy = shape[1].vy;
         phase[-3] = sample;
-        shape[1].vx = (mathSineFixed(*phase) * phase[-3]) >> 12;
-        shape[1].vy = (mathCosineFixed(*phase) * phase[-3]) >> 12;
+        sample = (mathSineFixed(*phase) * phase[-3]) >> 12;
+        argument = *phase;
+        shape[1].vx = sample;
+        sample = (mathCosineFixed(argument) * phase[-3]) >> 12;
+        argument = *phase;
+        shape[1].vy = sample;
         shape[1].vz = 0;
         shape[2].vz = 0;
         shape[2].vx = shape[3].vx;
         shape[2].vy = shape[3].vy;
-        shape[3].vx = (mathSineFixed(*phase) * phase[-2]) >> 12;
-        shape[3].vy = (mathCosineFixed(*phase) * phase[-2]) >> 12;
+        sample = (mathSineFixed(argument) * phase[-2]) >> 12;
+        argument = *phase;
+        shape[3].vx = sample;
+        shape[3].vy = (mathCosineFixed(argument) * phase[-2]) >> 12;
         shape[3].vz = 0;
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);

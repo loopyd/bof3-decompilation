@@ -60,40 +60,19 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           0x28-byte packet with the record's +0x04 and +0x08 words as kind
  *           2. Its 0x40-byte frame holds the four 8-byte screen points at
  *           +0x10..+0x2F and the saved $s0 to $s2 plus $ra.
- * @status partial
- * @match 93.28
- * @residual live gate 111/119 instructions, 476 -> 472 bytes (-4), first
- *           difference at byte +0x0188: original stores the GetTPage result
- *           with sh v0,0x16(s0) before the three colour-byte loads while this
- *           build delays that store to just before the submit call and uses
- *           v1 for the colour loads, leaving one fewer unfilled load-delay
- *           nop. The statement order follows the byte-identical-shape sibling
- *           at 0x801F2DF8 in emi/world00/area024/14 that differs in one
- *           constant word (the GetTPage page argument) and carries the same
- *           residual; the exact sibling at 0x801F312C in emi/world03/area125/13
- *           shares the tail shape but computes its channel values. Measured
- *           shapes: colour local with volatile work view 110/119 at 472 bytes;
- *           colour local with a volatile byte view of the primitive 111/119 at
- *           472 bytes (retained); direct field writes 109/119 at 468; tint
- *           pointer 109/119 at 468; non-volatile cast view 109/119 at 460;
- *           separate r/g/b locals and grouped loads 109/119 at 468; raw byte
- *           pointer 109/119 at 468; clut/tpage locals 109/119 at 476 with first
- *           difference at +0x0184; volatile byte stores without the local
- *           110/119 at 468; all-primitive volatile view 109/119 at 476 with
- *           first difference at +0x0180; volatile tpage store alone 110/119 at
- *           472; volatile clut and tpage 110/119 at 476 with first difference
- *           at +0x0180; tpage stored before clut 73/119; colour triple stored
- *           before the clut/tpage pair 89/119.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderProjectedRecordQuad(const void* arg0) {
   RenderProjectedRecordQuadScreenPoint            screen[4];
-  const volatile RenderProjectedRecordQuadWork*   work;
+  volatile RenderProjectedRecordQuadWork*         work;
   const void*                                     object;
   POLY_FT4*                                       prim;
   u16                                             size;
   u8                                              color;
 
-  work = (const volatile RenderProjectedRecordQuadWork*)arg0;
+  work = (volatile RenderProjectedRecordQuadWork*)arg0;
   object = (const void*)((const u8*)arg0 + 4u);
   prim = (POLY_FT4*)g_PrimCursor;
 

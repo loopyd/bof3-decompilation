@@ -10,13 +10,9 @@
  *   both to the 0x140-byte party record at 0x80145E90 + slot*0x140 and to its
  *   parallel band at 0x80145F20 + slot*0x140.
  * @source 0x800A4458
- * @status partial
- * @match 85.00
- * @residual allocation: 119/140 instructions and an exact 560-byte image; the
- *   party record base lands in $a1 where the original holds it in $a0 and the
- *   scaled template halfword in $a1, a two-register swap across the whole loop
- *   body, accounting for 21 register substitutions. The other instructions
- *   and both store targets match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateApplyPartyTemplate(void) {
   u8* tmpl;
@@ -24,6 +20,7 @@ void stateApplyPartyTemplate(void) {
   u32 offset;
   u8 slot;
   s16 x;
+  s16 scaled;
   u16 value;
   u8 colour;
 
@@ -33,13 +30,13 @@ void stateApplyPartyTemplate(void) {
     offset = (u32)slot * 0x140u;
     if ((battlerFlagRecords[slot].flags_00 & 0x2u) != 0u) {
       x = *(s16*)&tmpl[0];
-      x = x - (x * characterLevelTable[offset] + 5) / 10;
+      scaled = x - (x * characterLevelTable[offset] + 5) / 10;
       record = (u8*)partyWorkRecordTable;
       record += offset;
 
-      *(u16*)&record[0xB0] = x;
+      *(u16*)&record[0xB0] = scaled;
       value = *(u16*)&battleWorkAdjustmentFields[offset];
-      *(u16*)&partyMaxHpTable[offset] = x;
+      *(u16*)&partyMaxHpTable[offset] = scaled;
       value += *(u16*)&tmpl[2];
       *(u16*)&record[0xB4] = value;
       *(u16*)&partyVerticalPositionTable[offset] = value;

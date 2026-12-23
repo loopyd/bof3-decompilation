@@ -97,12 +97,12 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           constants. Every literal, passed constant and cell address here was
  *           read from this span's own bytes.
  * @status partial
- * @match 98.96
- * @residual 190/192 instructions and 768 of 764 bytes. Only the publication
- *           block differs: the build loads g_PrimCursor before work byte 9,
- *           then leaves a load-delay nop before the radius shift. The original
- *           loads work byte 9 before g_PrimCursor, filling that delay with the
- *           cursor address and load. Every other instruction matches.
+ * @match 97.92
+ * @residual 188/192 instructions, 768 vs 764 bytes. The build inserts a nop
+ *           after loading g_battle_work, reads work byte 9 before forming the
+ *           scale address and stores the radius before loading g_PrimCursor.
+ *           The original fills the work load delay with the scale address and
+ *           loads g_PrimCursor between the byte read and the shift.
  */
 void renderTranslucentTexturedTinted(
     void) {
@@ -120,10 +120,8 @@ void renderTranslucentTexturedTinted(
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
-  do {
-    work = g_battle_work;
-    scale = &scratchpadTypeFlagsTable;
-  } while (0);
+  work = g_battle_work;
+  scale = &scratchpadTypeFlagsTable;
   primitive = (POLY_FT4 *)g_PrimCursor;
   *scale = work[9] << 1;
   scratchpadAngleState = work[0xA] << 3;

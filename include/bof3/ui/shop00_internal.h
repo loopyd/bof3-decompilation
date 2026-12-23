@@ -2086,15 +2086,13 @@ extern u8 fieldRecordIndexTable[];
  * emi/battle/battle/03 (41-word records) declare the same table. The address is
  * not owned by the shared map, so this target declares it locally and adds a
  * target-map row.
- *
- * The record's +5 byte is its id: the sub-step handler rebuildShopSlotLists
- * reads it as its own byte list indexed by the record offset, and the id lists
- * it fills (D_80144F5A, D_801E6244) are the values fieldRecordIndexTable maps back to a
- * record index in the panel dispatchers. It is reached through this owning
- * table with the +5 offset rather than a second symbol at 0x8014496D, because
- * the original folds the offset into the same `%lo` immediate.
  * @source 0x80144968 @kind table */
 extern u8 characterRecordTable[];
+
+/* The +5 ID byte of each 164-byte characterRecordTable record. rebuildShopSlotLists
+ * compares these IDs with D_80144F5A and appends absent IDs to D_801E6244.
+ * @source 0x8014496D @kind table */
+extern u8 fieldRecordIdTable[];
 
 /* Six-slot id byte table of this EMI payload, read by drawShopEquipPanel as the
  * third argument of func_801AEA80 once per equipped-item slot: the six bytes are

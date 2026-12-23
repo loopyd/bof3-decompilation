@@ -15,11 +15,9 @@ extern void renderRingQuadFan(s32 arg0); /* @source 0x801F3F04 */
  * the increment, the saturated store and the state store each load the cell
  * again. Takes no arguments, carries a 0x18-byte frame that only keeps $ra at
  * 0x10 across the call, and returns nothing.
- * @status partial
- * @match 83.87
- * @residual The candidate is five instructions short at the original size; the
- *           first difference is at +0x0010, inside the countdown compare that
- *           the original folds into the loop test.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void incrementCountdownUpAdvance(void) {
   u8** slots;
@@ -28,8 +26,7 @@ void incrementCountdownUpAdvance(void) {
 
   renderRingQuadFan(7);
   slots = SPAD_PTR_TABLE(u8);
-  work = slots[0x11];
-  work[0x09] += 1;
+  slots[0x11][0x09] += 1;
   slots = SPAD_PTR_TABLE(u8);
   work = slots[0x11];
   count = work[0x09];

@@ -12,21 +12,16 @@
  * +0x09, clearing the queued slot once that countdown expires (the twin re-arms
  * the slot instead).
  * @status partial
- * @match 96.00
- * @residual Entry scheduling: ra save precedes the argument setup instead of
- * following a2 = 960; a3 = 0 fills the halfword load delay instead of the
- * GetTPage call delay. The complete range is 300 bytes; 72/75 instructions match.
+ * @match 90.67
+ * @residual The build moves a2 = 960 from before the ra save into the GetTPage
+ * call delay and a3 = 0 into the halfword load delay. Four branch or jump
+ * targets shift by one word; 68/75 instructions match, 296 of 300 bytes built.
  */
 void renderSlotTileSlot(void) {
   Battle03QueuedSlot* work;
   Battle03QueuedSlot* slot;
-  s32 level;
+  s32 level = 0x3c0;
 
-  /* This real initialization scope preserves the early texture-X setup;
-   * its value is consumed before level is reused for the tile colour. */
-  do {
-    level = 0x3c0;
-  } while (0);
   work = queuedSlotState;
   D_8014932C = (u16)(D_8014932C + work->unk_0c);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, level, 0), 0);

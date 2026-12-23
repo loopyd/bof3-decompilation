@@ -10,33 +10,26 @@
  * records first, then publishes the record pointer into the entry +0x74 pointer
  * and advances both the cursor and the battle state byte 0x801462E2; when the
  * scan exhausts it advances only the state byte.
- * @status partial
- * @match 85.83
- * @residual 109/127 instructions, 508 original bytes versus 496. The first live
- * difference is +0x0004: the volatile D_801462F0 count load is scheduled ahead of
- * the guard address instead of between the frame stores and the comparison. The
- * remaining kind-byte address differs for work_base + 0x79, along with
- * the longer suffix gcc shares between the two kind arms (the slot-entry scale
- * and the record-pointer add). The frame is 32 bytes with the saved set
- * {ra,s2,s1,s0} as in the original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 /* Matching note: the scan cursor keeps the addressed 0x801462E5 byte in one base
  * register for the whole body, which also reaches the paired state byte
  * 0x801462E2 as a -3 displacement; the advance increment is shared by both skip
- * arms because the original has exactly one increment-and-test block. The kind
- * byte is the +0x79 member of the same 0x140-byte record view, so one record
- * base serves the scan and the publish. */
+ * arms because the original has exactly one increment-and-test block. Each
+ * allocation arm scales the slot to eight-byte units before the common store. */
 void queueEligibleWorkRecord(void) {
   u8* cursor;
   u8* start;
   u8* work_base;
   u32 flags;
-  u32 slot;
+  u32 slot_units;
   u8  index;
   u8  current;
 
   start = &D_801462E5;
-  if (*start < localBattlerCount) {
+  if (*(volatile u8*)start < localBattlerCount) {
     cursor = start;
     work_base = (u8*)partyWorkRecordTable;
     do {
@@ -50,8 +43,8 @@ void queueEligibleWorkRecord(void) {
         }
       }
       battlerGuardFlagTable[*cursor].flags_00 |= 0x2000u;
-      if (((u8*)work_base)[*cursor * 0x140u + 0x79u] == 4u) {
-        slot = claimFreeActionSlot(0u, 0xBu) & 0xffu;
+      if (partyWorkRecordTable[*cursor].unk_79 == 4u) {
+        slot_units = (claimFreeActionSlot(0u, 0xBu) & 0xffu) * (sizeof(Battle03SlotStore) / 8u);
         current = *cursor;
       } else {
         index = 0u;
@@ -59,10 +52,11 @@ void queueEligibleWorkRecord(void) {
           battleLocalStatusArray[index].flags_00 &= 0xFFFFFFFEu;
           index += 1u;
         } while (index < 3u);
-        slot = claimFreeActionSlot(0u, 0xCu) & 0xffu;
+        slot_units = (claimFreeActionSlot(0u, 0xCu) & 0xffu) * (sizeof(Battle03SlotStore) / 8u);
         current = D_801462E5;
       }
-      queuedSlotStoreTable[slot].ptr_74 = (u32)(work_base + current * 0x140u);
+      ((Battle03SlotStore*)((u8*)queuedSlotStoreTable + slot_units * 8u))->ptr_74 =
+          current * 0x140u + (u32)work_base;
       *cursor += 1u;
       cursor[-3] += 1u;
       return;

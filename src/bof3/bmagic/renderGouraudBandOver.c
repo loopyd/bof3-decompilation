@@ -87,21 +87,9 @@ void stampPrimitiveHeader(void *arg0); /* @source 0x8017AA94 */
  *           not even on its first 0x40 bytes, and the sce10eff sibling differs
  *           in constants and callees, so the clone lever was declined and the
  *           body is seeded from the original bytes.
- * @status partial
- * @match 93.89
- * @residual The original reaches the seed store to 0x1F800014 through $s2 and
- *           copies that address into $s3 in the loop-entry branch delay slot.
- *           This build keeps the address in $s3 from the seed store on, so the
- *           four-byte copy is missing (716 of the original 720 bytes) and every
- *           later instruction carries the shifted offset; the remaining body,
- *           including both projections, the tpage selection and the two
- *           appends, is instruction-identical. Fourteen clean-C shapes over the
- *           cell's declaration view (named SVECTOR cell, block-local pointer,
- *           two pointer locals), the seed-store order (before and after the
- *           index and shade seeds), the loop-base derivation (pre-loop,
- *           in-loop, `base + 1` spelling) and the sampled product's local all
- *           measured 169/180 at this same first difference, so the residual is
- *           the entry-block address copy, not statement order.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGouraudBandOver(
     void) {
@@ -128,14 +116,14 @@ void renderGouraudBandOver(
   scratchpadVectors.vx = 0;
   rotation_or_product = mathSineFixed(scratchpadAngleState) * *base;
   scratchpadVectors.vz = 0;
-  stage = (s32*)(base + 1);
-  count_or_ready = stage[2];
+  count_or_ready = base[3];
   count_or_ready = i < count_or_ready;
   sample_or_scale = rotation_or_product >> 12;
   scratchpadVectors.vy = (s16)sample_or_scale;
   while (count_or_ready) {
     origin_x = ((s32)scratchpadVectors.vx >> 3) + FIELD_REF(s32, g_battle_work, 0x34u);
     origin_y = ((s32)scratchpadVectors.vy >> 3) + FIELD_REF(s32, g_battle_work, 0x38u);
+    stage = (s32*)(base + 1);
     if (GetGraphType() == 1 || GetGraphType() == 2) {
       graph_value = 0x2a5;
     } else {

@@ -13,6 +13,7 @@ from ..domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
 from ..domain.symbols import load_target_symbols
 from .graph import enrich_graph, function_metrics
 from .index import connect
+from .refresh import connect_fresh
 
 
 def mission_brief(root: Path, function_selector: str) -> dict[str, Any]:
@@ -33,7 +34,9 @@ def mission_briefs(root: Path, selectors: list[str]) -> list[dict[str, Any]]:
     manifests = load_target_manifests(root)
     if target not in manifests:
         raise ValueError(f"unknown target: {target}")
-    connection = connect(root, targets=(target,), manifests=manifests)
+    connection = connect_fresh(
+        root, opener=connect, targets=(target,), manifests=manifests
+    )
     try:
         metrics = function_metrics(connection, target)
         enrich_graph(connection, metrics)

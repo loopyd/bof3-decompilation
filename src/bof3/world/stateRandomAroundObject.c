@@ -44,29 +44,9 @@ s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
  *           helper takes the record in $a0, returns nothing and reads no other
  *           state; the 0x28-byte frame saves $ra and $s0-$s3 for the angle, the
  *           reach, the record pointer and the work pointer.
- * @status partial
- * @match 70.45
- * @residual 31/44 instructions, 176 -> 176 bytes. Every instruction is
- *           byte-identical except that this build puts the record pointer in
- *           $s1 and the reach in $s2, where the original puts the record in
- *           $s2 and the reach in $s1; the two registers swap in the prologue
- *           saves, the incoming-argument copy, both `mult`s, the seven `sh`
- *           stores and the epilogue restores, which is exactly the 13
- *           instructions the diff reports. Measured clean-C shapes that keep
- *           the payload's instruction order: the reach-first `mult` with a
- *           `s32` y copy for +0x2/+0xA reproduces the whole body including the
- *           delayed `li 0x20`; `u16` y, an extra `s32` x local, declaration
- *           permutations, `void*`/`u16*` record and the store orders
- *           8/4/6/2/A/C, 2/A/8/4/6/C, 8/4/6/C/2/A and 4/6/8/2/A/C all reproduce
- *           the same swap. `s32` angle drops the required second `andi 0xFFFF`
- *           (26/44, 172 bytes), so the u16 angle is proven. Compiler source
- *           (gcc 2.7.2 local-alloc.c) assigns callee-saved registers in qty
- *           priority order `floor_log2(n_refs) * n_refs * size / (death -
- *           birth)`, lowest free register first; every store references the
- *           record pointer, so its reference count and both live ranges are
- *           fixed by the payload, and no evidenced source shape moves the
- *           ordering. The register choice therefore needs the permuter rung,
- *           which requires parent authorization.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRandomAroundObject(
     u8* record) {
@@ -77,7 +57,8 @@ void stateRandomAroundObject(
 
   work = scratchpadWorkPointer;
   angle = rand() & 0xFC0;
-  reach = rand() & 0x38;
+  reach = rand();
+  reach &= 0x38;
   FIELD_REF(u16, record, 0x0u) =
       FIELD_REF(u16, work, 0xCu) + ((reach * mathCosineFixed(angle)) >> 12);
   y = FIELD_REF(u16, work, 0xEu) + ((reach * mathSineFixed(angle)) >> 13);

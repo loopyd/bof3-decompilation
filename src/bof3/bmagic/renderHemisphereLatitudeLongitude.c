@@ -61,27 +61,11 @@ extern void func_8017A9A4(void *arg0); /* @source 0x8017A9A4 */
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
 
-/* Shape evidence, not clone proof: the payload holds no byte-identical copy of
- * this 988-byte span in any extracted binary, and the nearest same-family body
- * shares only its tail. The statement order and the scratchpad access forms
- * follow the exact same-target sibling
- * renderJitteredSteppingCounted,
- * which binds the same 0x1F800044 cell, the same tint byte 0x5D, the same
- * biased profile pointer and the same GetGraphType/SetDrawMode/0x80155A08/
- * SetSemiTrans tail, and the flat-quad hemisphere tail of
- * drawSemiTransFlatQuadHemisphereOfFourLatitudeBandsSixteenLongitudeStepsAtRadius32CentredZ448SkippingFourLeadingBmagicMagic10703_801EF544,
- * which shows the POLY_F4 seed call, the four-vertex RotTransPers4 with the two
- * frame words and the carried-vertex copies this body also makes. */
 /* @source 0x801F026C
- * @behavior Semi-transparent flat-quad hemisphere of this overlay draw group
- *           with no caller inside this overlay: no `jal`, no jump and no table
- *           word of the magic151 payload names 0x801F026C, and the body reads
- *           no incoming register, so the overlay loader entry is its only
- *           route and it takes no arguments and returns nothing. The only
- *           pointer word at 0x801F026C in the extracted binaries belongs to the
- *           overlay bmagic magic113, which loads at the same base and holds its
- *           own span at that address (a different body), so it does not name
- *           this one.
+ * @behavior Draws a semi-transparent flat-quad hemisphere. The overlay's
+ *           dispatchStepGatedCalls calls it at 0x801EFE68 between the work
+ *           matrix setup and the Gouraud ring. It takes no arguments and
+ *           returns nothing.
  *           It first reads the scratchpad work-object pointer cell at
  *           0x1F800044 once, writes the signed work byte 0x5D times fifteen as
  *           the tint halfword at 0x1F80000A and the work byte 9 shifted left
@@ -126,29 +110,15 @@ s32 GetGraphType(void);
  *           keeps $ra, all eight $s registers and $fp with the six outgoing
  *           argument words, and the body writes nothing outside the scratchpad
  *           and the primitives it emits.
- * @status partial
- * @match 95.14
- * @residual 235 of 247 original instructions match at the original 988-byte
- *           size; two drifts remain, both the allocation and scheduling of the
- *           two scratchpad constant bases. First, the payload keeps the tint
- *           halfword base 0x1F80000A in the callee-saved $s0 across the two
- *           prologue rotator calls and derives the profile pointer as $s0 minus
- *           6 and the phase pointer as $s0 plus 4 after the second call; this
- *           body publishes the same three addresses, but the compiler hoists
- *           the two derivations above the calls, holds the base in the
- *           caller-saved $a3 and moves the frame reservation ahead of the
- *           work-object load with the saved $s5 word displaced. Second, the
- *           three tint reads of the closing colour stores take one shared base
- *           temp in the payload, while this body forms that base once, one
- *           instruction earlier and in $a3 instead of $v1. Statement forms that
- *           moved the seeds ahead of the derivations, wrote them through the
- *           absolute cells, or reached the two seed halfwords through the tint
- *           pointer all measured worse (144 to 137 matched of 252 to 254
- *           instructions), so the coherent best candidate is retained. */
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
 void renderHemisphereLatitudeLongitude(
     void) {
   POLY_F4 *prim;
   u16 *tint_cell;
+  s16 *sample;
   SVECTOR *shape;
   SVECTOR *next;
   s16 *cells;
@@ -164,14 +134,15 @@ void renderHemisphereLatitudeLongitude(
 
   tint_cell = (u16 *)&scratchpadCentreXState;
   *tint_cell = (s8)g_battle_work[0x5D] * 15;
-  scratchpadTypeFlagsTable = g_battle_work[9] << 4;
+  sample = &scratchpadTypeFlagsTable;
+  *sample = g_battle_work[9] << 4;
+  ((s16 *)tint_cell)[-4] = (mathSineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
+  ((s16 *)tint_cell)[-2] = (mathCosineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
   band = 9;
   cells = (s16 *)(tint_cell - 3);
   ring = (s16 *)(tint_cell + 2);
   next = (SVECTOR *)&D_1F80001C;
   shape = next - 1;
-  cells[-1] = (mathSineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
-  cells[1] = (mathCosineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
   do {
     angle = band << 7;
     cells[0] = cells[-1];
@@ -211,10 +182,10 @@ void renderHemisphereLatitudeLongitude(
       RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
                     (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
                     &depth, &flag);
-      tint_cell = (u16 *)&scratchpadCentreXState;
-      prim->r0 = (u8)*tint_cell;
-      prim->g0 = (u8)*tint_cell;
-      prim->b0 = (u8)*tint_cell;
+      sample = (s16 *)&scratchpadCentreXState;
+      prim->r0 = (u8)*sample;
+      prim->g0 = (u8)*sample;
+      prim->b0 = (u8)*sample;
       linkGridPrimitive(x, y, 1, 0x18);
     } while (i < 0x11);
     band++;

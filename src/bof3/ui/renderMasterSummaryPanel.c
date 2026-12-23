@@ -12,15 +12,16 @@
  *           finally the panel row streams at 0x801D3FE8, 0x801D4014 (once per
  *           each of the sixteen cells at x + cell*8) and 0x801D4020 through
  *           drawSpriteRecordTable.
- * @status partial
- * @match 96.12
- * @residual 198/206 instructions and 820 current bytes versus 824 original; the residual hunks are the badge byte promotion (the original masks the loaded byte with andi v1,a0,0xFF before the 0xFF compare) and the panel-cell loop keeping a second live copy of x (the original copies x with move s2,s3 and uses s2 for the cell address and the final call). No measured clean-C spelling reproduces either one without adding an instruction, truncating the callee argument, or spilling the x parameter out of the 0x48 frame.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderMasterSummaryPanel(s32 x, u16 y, u8 entry) {
+void renderMasterSummaryPanel(u16 x, u16 y, u8 entry) {
   SisyouEntry* record;
   u8* base;
   u8* table;
   s32 offset;
+  u16 badge;
   u8 i;
 
   base = &clutBank;
@@ -50,8 +51,9 @@ void renderMasterSummaryPanel(s32 x, u16 y, u8 entry) {
   sprintf((char*)D_80145AD4, statDecimalFormat, record->unk_24);
   drawGlyphString((s16)(x + 0x78), (s16)(y + 0x17), 0, D_80145AD4);
 
-  if (record->unk_1B != 0xFF) {
-    func_8016620C(0, 8, resolveTextHandle(record->unk_1B + 0x111));
+  badge = record->unk_1B;
+  if ((u8)badge != 0xFF) {
+    func_8016620C(0, 8, resolveTextHandle(badge + 0x111));
     drawEncodedTextAt((s16)(x + 0xB), (s16)(y + 0x22), 0, 0xFF,
                   resolveTextHandle(0x34));
   }

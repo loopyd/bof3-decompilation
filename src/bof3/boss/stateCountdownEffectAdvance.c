@@ -57,9 +57,9 @@ extern u8 func_801E30F8(void); /* @source 0x801E30F8 */
  *           When the sum equals that target word it forwards shared battle
  *           byte 0x80146384 to shared helper 0x800A9820, calls shared
  *           flag-and-slot helper 0x801E5704 with no arguments, re-reads the
- *           work pointer cell, increments work byte 1 at byte width, subtracts
- *           0x30000 from work word 0x18, re-reads the cell once more and clears
- *           work byte 2. Every path ends by calling shared readiness helper
+ *           work pointer cell, increments work byte 1 at byte width, reloads
+ *           the cell for the closing clear, subtracts 0x30000 from work word
+ *           0x18 and clears byte 2 through the reloaded pointer. Every path ends by calling shared readiness helper
  *           0x801E30F8, whose return value stays in $v0 at the epilogue. The
  *           0x18-byte frame keeps only $ra at 0x10 across the calls; the body
  *           takes no arguments and writes no other state. The countdown and
@@ -70,29 +70,32 @@ extern u8 func_801E30F8(void); /* @source 0x801E30F8 */
  *           and the byte-1 advance. Roles of work bytes 1, 2, 9 and words 0xC,
  *           0x18, 0x34 stay offset-anchored; only their widths, reload points
  *           and the stored values are established here.
- * @status partial
- * @match 56.36
- * @residual 31/53 instructions, 212->220 bytes; scratchpad cell reload/register order
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateCountdownEffectAdvance(void) {
-  u8 *work;
+  u8 *timer;
+  u8 *cursor;
+  u8 *advance;
+  u8 *clear;
   s32 delta;
 
-  work = D_1F800044;
-  if (--work[9] == 0) {
+  timer = D_1F800044;
+  if (--timer[9] == 0) {
     func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, battleCurrentEnemyWork, 0xE8u), 0u));
   }
-  work = D_1F800044;
-  delta = *(s32 *)(work + 0x34) + *(s32 *)(work + 0xC);
-  *(s32 *)(work + 0x34) = delta;
-  if (delta == *(s32 *)(work + 0x18)) {
+  cursor = D_1F800044;
+  delta = *(s32 *)(cursor + 0x34) + *(s32 *)(cursor + 0xC);
+  *(s32 *)(cursor + 0x34) = delta;
+  if (delta == *(s32 *)(cursor + 0x18)) {
     markBattlerTargetReady(D_80146384);
     func_801E5704();
-    work = D_1F800044;
-    work[1] = (u8)(work[1] + 1);
-    *(s32 *)(work + 0x18) -= 0x30000;
-    work = D_1F800044;
-    work[2] = 0;
+    advance = D_1F800044;
+    advance[1] = (u8)(advance[1] + 1);
+    clear = D_1F800044;
+    *(s32 *)(advance + 0x18) -= 0x30000;
+    clear[2] = 0;
   }
   func_801E30F8();
 }

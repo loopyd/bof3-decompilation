@@ -213,7 +213,14 @@ def status(
     manifest: TargetManifest | None = None,
     manifests: Mapping[str, TargetManifest] | None = None,
 ) -> dict[str, object]:
-    target = prepare_target(root, target_id, manifest=manifest, manifests=manifests)
+    from .coordination import analysis_reader
+
+    with analysis_reader(root):
+        target = prepare_target(root, target_id, manifest=manifest, manifests=manifests)
+        return _snapshot_status(root, target)
+
+
+def _snapshot_status(root: Path, target: RizinProjectSpec) -> dict[str, object]:
     binary_sha256 = hashlib.sha256(target.binary.read_bytes()).hexdigest()
     snapshot_exists = target.snapshot.is_file()
     fresh = False

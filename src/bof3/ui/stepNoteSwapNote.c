@@ -31,17 +31,9 @@
  *           pad state shares the cancel mask padCancelMaskState instead it plays cue
  *           0x106. Both of those paths then step the UI sub-step byte
  *           D_80148652 down by one.
- * @status partial
- * @match 94.31
- * @residual two allocation-only hunks against an exact 844-byte body and the
- *           original 24-byte frame: the right-hand pad arm keeps the raw and
- *           the narrowed view of D_801483CA in exchanged scratch registers and
- *           folds (start + 0x77) - column into start - (column - 0x77); the
- *           confirm arm loads D_801483A7 ahead of the 164 * D_801483A6 product
- *           and adds the fieldRecordSkillTable base after the D_801483A7 term instead of
- *           before it. Spelled alternatives for both hunks (per-arm local split,
- *           wide snapshot types, signed casts, named intermediate, and three
- *           slot-base orderings) measured neutral or worse.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stepNoteSwapNote(void) {
   s32 direction;
@@ -88,15 +80,16 @@ void stepNoteSwapNote(void) {
       D_801483CA = column - 9;
     }
   } else if (direction & 0x8) {
-    column = D_801483CA;
-    if (column == 0x77) {
+    u8 last = D_801483CA;
+    if (last == 0x77) {
       D_801483CB = 0x7F;
-    } else if (column >= 0x6F) {
-      D_801483CB = (start + 0x77) - column;
+    } else if (last >= 0x6F) {
+      s32 base = start + 0x77;
+      D_801483CB = base - last;
       D_801483CA = 0x77;
     } else {
       D_801483CB = start + 9;
-      D_801483CA = column + 9;
+      D_801483CA = last + 9;
     }
   }
 
@@ -109,7 +102,8 @@ void stepNoteSwapNote(void) {
   }
 
   if (GAME_FRONT_PAD_STATE & confirmPadMaskState) {
-    slot = &fieldRecordSkillTable[D_801483A6 * 164 + D_801483A7];
+    u8* record = fieldRecordSkillTable + D_801483A6 * 164;
+    slot = &record[D_801483A7];
     value = skillNotesBankTable[*cursor];
     if (value != 0 || *slot != 0) {
       swapped = *slot;

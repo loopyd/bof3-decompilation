@@ -21,11 +21,10 @@ extern u16 D_80104024; /* @source 0x80104024 @kind data */
  *           0x23, 0x24 or 0x25 are inspected, and a state word whose mask
  *           0xF000 equals 0x8000 returns its low bit.
  * @status partial
- * @match 98.06
- * @residual 101 of 103 instructions match; 412 bytes against 412 original.
- *           The first mismatch is the register that receives the column +1
- *           at +0x7C, and the state lookup adds the base to the first index
- *           term before scaling the second instead of after it.
+ * @match 99.03
+ * @residual 102 of 103 instructions match; 412 bytes against 412 original.
+ *           At +0x158 the state lookup adds the base to the first index
+ *           before scaling the second instead of adding it to the second.
  */
 s32 readCellNodeFlag(s32 pos0, s32 pos1) {
   u16 originX;
@@ -58,7 +57,11 @@ s32 readCellNodeFlag(s32 pos0, s32 pos1) {
   if ((u32)col >= 0x38) {
     return 0;
   }
-  col = D_80149324 + (col / 2 + 1);
+  {
+    s32 colOrigin = D_80149324;
+    s32 nextCol = col / 2 + 1;
+    col = colOrigin + nextCol;
+  }
   col = (col < 0x1C) ? col : col - 0x1C;
   code = D_80141880[row][col];
   if (code == 0) {

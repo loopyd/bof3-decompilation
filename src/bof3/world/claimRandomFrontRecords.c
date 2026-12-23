@@ -25,8 +25,8 @@ extern int rand(void);
  * shared `sampleMapHeight` distance helper, biased by `0x400`, into the signed
  * timer at record offset `0x3E`.
  * @status partial
- * @match 75.00
- * @residual Allocator sentinel hoisting, cursor-base allocation and loop-entry shape differ; current body has 80 instructions versus 79 original.
+ * @match 88.61
+ * @residual Cursor setup precedes the loop guard, the cursor and occupancy registers are exchanged, and the allocator limit uses sltiu/beqz instead of li/beq.
  */
 void claimRandomFrontRecords(void) {
   u8 index;
@@ -34,7 +34,7 @@ void claimRandomFrontRecords(void) {
   u32 value;
   u32 masked;
   u32 shaped;
-  s32 count;
+  s16 count;
   s32* source;
 
   if ((sharedFrontFlagState & 1) != 0) {
@@ -53,7 +53,7 @@ void claimRandomFrontRecords(void) {
 
   for (i = 0; i < count; i++) {
     index = findFreeRecord();
-    if (index == 0xFF) {
+    if (index > 0xFE) {
       return;
     }
     recordTable[index].flags_00 = 1;

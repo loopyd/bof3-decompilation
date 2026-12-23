@@ -11,19 +11,14 @@
  *   battler index, then the cursor pass for the active selection substate. The
  *   label index count is 7 while the active message slot's +0x8A word is below
  *   the 0x801463B8 selection byte and 0 otherwise.
- * @status partial
- * @match 85.43
- * @residual 129/151 instructions; 604 original bytes versus 600 current.
- * The selection-substate tail uses different argument register homes and
- * scheduling. The cursor call keeps the fixed declaration; its callee ignores
- * incoming registers beyond the coordinates.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawBattleLocalPanel(void)
 {
   u16 panel_count;
   s8 substate;
-  u16 cursor_x;
-  u16 cursor_y;
   u8 *bank;
   u8 *sel;
 
@@ -60,13 +55,14 @@ void drawBattleLocalPanel(void)
   if (PSX_REF(u8, 0x801462E3u) == 4) {
     substate = (s8)selectionSubstate;
     if (substate == (s8)-1) {
-      cursor_x = (u16)(BATTLE_PANEL_BOX->x + 0xE);
-      cursor_y = (u16)(BATTLE_PANEL_BOX->y + 0xC);
+      drawCursorMarker((u16)(BATTLE_PANEL_BOX->x + 0xE),
+                       (u16)(BATTLE_PANEL_BOX->y + 0xC), 0);
     } else {
-      cursor_x = (u16)(BATTLE_PANEL_BOX->x + 0xE +
-                       PSX_REF(u8, 0x801462E7u) * 0x1E);
-      cursor_y = (u16)(BATTLE_PANEL_BOX->y + 0x2C + ((u8)substate << 5));
+      u16 origin_x = BATTLE_PANEL_BOX->x + 0xE;
+      u16 origin_y = BATTLE_PANEL_BOX->y + 0x2C;
+
+      drawCursorMarker((u16)(origin_x + PSX_REF(u8, 0x801462E7u) * 0x1E),
+                       (u16)(origin_y + ((u8)substate << 5)), 0);
     }
-    drawCursorMarker(cursor_x, cursor_y, 0);
   }
 }

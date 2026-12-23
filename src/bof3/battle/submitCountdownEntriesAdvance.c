@@ -11,15 +11,15 @@ extern u8 countdownEntryYOffsets[];
  * their countdown as position offsets, with both dimensions equal to the byte
  * value 16 minus the countdown and final argument 128. If countdown zero is
  * zero, advances panel state byte +3; otherwise decrements all seven countdowns.
- * @status partial
- * @match 78.26
- * @residual First-loop load scheduling and register allocation differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void submitCountdownEntriesAdvance(void) {
   u8 index;
   u32 countdown;
-  u8 dimension;
-  u32 inset;
+  u32 dimension;
+  u8 inset;
   u32 x_offset;
   u32 y_offset;
   u32 offset;
@@ -31,7 +31,7 @@ void submitCountdownEntriesAdvance(void) {
     x_offset = countdownEntryXOffsets[offset];
     y_offset = countdownEntryYOffsets[offset];
     inset = countdown >> 1;
-    dimension = 16 - countdown;
+    dimension = (u8)(16 - countdown);
     drawIconSpriteAt(index,
                  (u16)(inset + (*(u16*)&((u8*)battlePanelRoot)[4] + x_offset)),
                  (u16)(inset + (*(u16*)&((u8*)battlePanelRoot)[6] + y_offset)),

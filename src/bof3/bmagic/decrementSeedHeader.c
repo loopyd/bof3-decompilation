@@ -71,32 +71,10 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function
  *           in their own targets; this function writes its own literals, its own
  *           store order and its own extra groups.
  * @status partial
- * @match 91.09
- * @residual 92/101 instructions and 404 of 404 bytes: the emitted instruction
- *           sequence, the store order, the size, the frame and every memory
- *           event are the original, and all nine differing instructions are the
- *           register operand of an otherwise identical opcode. This build
- *           colours the battle record pointer into $v1 and the reused word
- *           temporary into $a1, where the original holds them the other way
- *           round, so the first difference at 0x68 is the record pointer's load
- *           and the two delta loads, both sums and the 0x3C load follow it. The
- *           reuse pattern itself is the original's: one word local serves both
- *           record words, one word local serves both deltas, and the 0x3C word is
- *           held across the 0x40/0x44/0x48 group. Measured and reverted
- *           spellings of this group: the two deltas folded inline into their
- *           statements measured 89/101 at 400 bytes with one merged load; a
- *           single reused delta read before the record pointer measured 85/101;
- *           two named sum destinations measured 408 bytes; two temporaries ahead
- *           of the record pointer measured 404 bytes with the motion group moved;
- *           the record pointer re-read at its fixed address measured 420 and 416
- *           bytes; operand order, a second narrow temporary and declaration-order
- *           permutations of these locals measured the same nine-instruction
- *           exchange. The 0x3C copy held in its own word local across the header
- *           group was the change that fixed the instruction order, taking the
- *           body from 89/101 to 92/101 at the original size. The smallest missing
- *           evidence is the register-assignment order of this compiler build for
- *           a pointer that shares one store group with two reused word
- *           temporaries, not a further spelling of the source.
+ * @match 97.03
+ * @residual 98/101 instructions, 404 bytes. The first battle record pointer
+ *           uses $a1 instead of $v0 at offsets 0x2C, 0x30 and 0x3C. Reloading
+ *           the same local after motion setup matches the entire motion group.
  */
 void decrementSeedHeader(
     void) {
@@ -105,7 +83,6 @@ void decrementSeedHeader(
   u8 *source;
   u8 *name;
   u8 *work;
-  u8 *record;
   s32 sourceWord;
   s32 delta;
   s32 tail;
@@ -133,15 +110,15 @@ void decrementSeedHeader(
   *(u32 *)(work + 0xC) = 0;
   *(u32 *)(work + 0x10) = work[0xB] << 15;
   func_801DD350(work);
-  record = battleCurrentLocalWork;
+  source = battleCurrentLocalWork;
   work = D_1F800044;
-  sourceWord = *(s32 *)(record + 0x34);
+  sourceWord = *(s32 *)(source + 0x34);
   delta = *(s32 *)(work + 0xC);
   *(s32 *)(work + 0x34) = sourceWord + delta;
-  sourceWord = *(s32 *)(record + 0x38);
+  sourceWord = *(s32 *)(source + 0x38);
   delta = *(s32 *)(work + 0x10);
   *(s32 *)(work + 0x38) = sourceWord + delta;
-  tail = *(s32 *)(record + 0x3C);
+  tail = *(s32 *)(source + 0x3C);
   *(u32 *)(work + 0x40) = 0x8000;
   *(u32 *)(work + 0x44) = 0x8000;
   work[0x48] = 2;

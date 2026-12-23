@@ -103,20 +103,12 @@ extern void func_8015C214(u8 arg0, s32 arg1);
  *           frame and its own return. No byte-identical twin exists, so clone
  *           stayed ineligible.
  * @status partial
- * @match 82.03
- * @residual Live comparison is 105 of 128 instructions at 512 bytes against
- *           the original's 127 at 508, so this body emits one instruction the
- *           original does not: in mode 0 the table-derived point reaches the
- *           probe's second argument through a move out of $v0, where the
- *           original builds that value in $a1 in the first place. Everything
- *           else is register naming and ordering inside the answered-record
- *           block of both modes: the original issues the scratchpad cell load
- *           before the offset shift and reads the record word into $v0 ahead of
- *           the shared camera word, while this body shifts the offset first
- *           and swaps those two registers, which also swaps the operands of
- *           the final subtraction. The probe call, the three gates, the stride
- *           build, the octant store pair and the action request agree
- *           instruction for instruction.
+ * @match 95.28
+ * @residual 121/127 instructions match at 508 bytes. In both modes the
+ *           original loads the scratchpad pointer into $v1 before the final
+ *           stride shift and reads the work coordinate before the shared
+ *           position. This build loads the pointer into $v0 after the shift
+ *           and reads the work coordinate after the shared position.
  */
 void probeAxisFoundOctant(
     u8 axis) {
@@ -126,6 +118,7 @@ void probeAxisFoundOctant(
   s32 target;
   s32 point;
   s32 value;
+  s32 position;
   s32 off;
 
   if (axis == 0) {
@@ -134,9 +127,9 @@ void probeAxisFoundOctant(
     for (; i < 4; i++) {
       work = D_1F800044;
       FIELD_REF(s32, work, 0x34) = 0x5C0000;
-      point = run[i] << 16;
-      FIELD_REF(s32, work, 0x38) = point;
-      target = func_801BE0C0(FIELD_REF(s32, work, 0x34), point, 0);
+      FIELD_REF(s32, work, 0x38) = run[i] << 16;
+      target = func_801BE0C0(FIELD_REF(s32, work, 0x34),
+                             FIELD_REF(s32, work, 0x38), 0);
       if ((u8)target == 0xFF) {
         continue;
       }
@@ -147,8 +140,8 @@ void probeAxisFoundOctant(
         continue;
       }
       off = (((u8)target << 2) + (u8)target) << 6;
-      value = FIELD_REF(s32, D_1F800044, 0x34) -
-          FIELD_REF(s32, sharedPositionXState, off);
+      position = FIELD_REF(s32, sharedPositionXState, off);
+      value = FIELD_REF(s32, D_1F800044, 0x34) - position;
       if (value > 0) {
         FIELD_REF(u8, recordGameModeTable, off) = 3;
       } else {
@@ -175,8 +168,8 @@ void probeAxisFoundOctant(
         continue;
       }
       off = (((u8)target << 2) + (u8)target) << 6;
-      value = FIELD_REF(s32, D_1F800044, 0x38) -
-          FIELD_REF(s32, sharedPositionYState, off);
+      position = FIELD_REF(s32, sharedPositionYState, off);
+      value = FIELD_REF(s32, D_1F800044, 0x38) - position;
       if (value > 0) {
         FIELD_REF(u8, recordGameModeTable, off) = 5;
       } else {

@@ -10,10 +10,7 @@ extern u8 D_80144F56;   /* @source 0x80144F56 @kind unknown */
 extern u32 D_8014686C;  /* @source 0x8014686C @kind data */
 
 s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
-u8 queryRowColumnEntry(u32 arg0,
-                                                                    u32 arg1,
-                                                                    u32 arg2,
-                                                                    u32 arg3);
+u16 queryRowColumnEntry(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 
 /* @source 0x801F326C
  * @behavior Selects one byte of a five-row table from the caller's code byte
@@ -33,21 +30,9 @@ u8 queryRowColumnEntry(u32 arg0,
  * Every table access masks the summed index with 0xFF, and the masked index is
  * shared by the two closing table reads. The pending-wait result is truncated
  * to 16 bits at the call, which is the function's own return width.
- * @status partial
- * @match 70.21
- * @residual 66 of 94 instructions and 368 of 376 bytes. The whole body shape
- * and every access, constant, branch and call is accounted for; the single
- * remaining difference is that the original keeps the row base row*9 in its
- * own callee-saved register $s4 and copies it into the working index $s0, whose
- * value it re-reads at the pending-wait argument and accumulates for the 0x801F3880
- * column entry, so its frame saves six registers. Every clean-C shape tried here
- * makes this compiler fold the copy, delete the separate row base and save five,
- * which shifts the prologue and every later instruction. Fifteen variants (copy in
- * either direction, chained assignment, declaration order, copy after the clamp,
- * after the record load and after the bank move, base computed before the counter
- * load, CSE-shaped double product, table arm reading the row base, repeated row*9
- * expression in the fixed-offset arms, the dead formal reused as the index and an
- * initialized index) all measured 66 of 94 with first difference at byte 0x0004.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Name evidence: the searched five-entry row table 0x801F3878, the 0x801F3880
  * column entry and the two 0x801F3818/0x801F3848 five-row tables selected by the
@@ -70,7 +55,6 @@ u16 queryRowCodeEntry(u32 arg0) {
   u8 level;
   u8 rec;
   u32 base;
-  u32 index;
 
   code = arg0 & 0xFF;
   row = 0;
@@ -83,7 +67,7 @@ u16 queryRowCodeEntry(u32 arg0) {
   bank = &D_80144F56;
   level = *bank;
   base = row * 9;
-  index = base;
+  row = base;
   if (level > 8) {
     level = 8;
   }
@@ -91,19 +75,19 @@ u16 queryRowCodeEntry(u32 arg0) {
   rec = D_80144982[fieldRecordIndexTable[code] * 164];
   if (testSharedFlagBit((u32)bank, 0x0A) != 0) {
     return (u16)queryRowColumnEntry(
-        index & 0xFF, code, level, rec);
+        row & 0xFF, code, level, rec);
   }
   if (rec < 8) {
-    if (rec < 5 || level >= 7) {
-      index += D_801F3880[level];
+    if (rec >= 5 && level < 7) {
+      row = base + 7;
     } else {
-      index = base + 7;
+      row += D_801F3880[level];
     }
   } else {
-    index = base + 8;
+    row = base + 8;
   }
   if (testSharedFlagBit(D_8014686C, 2) != 0) {
-    return D_801F3848[index & 0xFF];
+    return D_801F3848[row & 0xFF];
   }
-  return D_801F3818[index & 0xFF];
+  return D_801F3818[row & 0xFF];
 }

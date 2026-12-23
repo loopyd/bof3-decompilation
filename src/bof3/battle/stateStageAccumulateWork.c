@@ -6,21 +6,10 @@
  * that counter into halfword +0x30; when byte +0x09 reaches 0x0C it resets
  * counter +0x10 to -6 and increments work byte +0x01.
  * @status partial
- * @match 55.88
- * @residual first mismatch +0x0000: the work pointer is allocated to $a1 and
- *   the +0x09 counter to $a0, the reverse of the original. Every one of the 15
- *   differing instructions is that single swap, both bodies are 136 bytes, and
- *   the reset arm already matches. Residual class: allocator choice between a
- *   block-local counter pseudo and a cross-block pointer pseudo. Repair round:
- *   hoisting the post-if reload out of the if body, so the pointer's second
- *   value stops crossing the join, measures 18/34 at 136 bytes and still
- *   allocates $a1, which refutes that explanation, and it also makes the reload
- *   unconditional where the original reloads only on the taken path. Three
- *   declaration-order permutations of the same statements all stay at 19/34,
- *   and moving the reset arm's `u8 *current;` to function scope (declaration
- *   scope, the last untried numbering dimension) is also inert at 19/34.
- *   Compiler-profile and permuter rungs are not authorized, so they stay untried
- *   rather than exhausted.
+ * @match 88.24
+ * @residual +0x0048: sh of the total precedes the counter mask instead of sb
+ *   of the counter. The mask and branch use $v1 instead of $a1, and sb takes
+ *   the branch delay slot instead of sh. Both bodies are 136 bytes.
  */
 void stateStageAccumulateWork(void)
 {
@@ -31,11 +20,13 @@ void stateStageAccumulateWork(void)
 
     work = (BattleWork *)g_battle_work;
     if (work->unk_09[1] < 8) {
-        work->unk_09[1] = work->unk_09[1] + 1;
+        counter = work->unk_09[1];
+        work->unk_09[1] = counter + 1;
         work = (BattleWork *)g_battle_work;
     }
-    counter = work->unk_09[0] + 1;
+    counter = work->unk_09[0];
     value = work->unk_10 + 2;
+    counter++;
     total = work->unk_30 + value;
     work->unk_09[0] = counter;
     work->unk_10 = value;

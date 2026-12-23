@@ -321,7 +321,7 @@ void updateEntryActionPanel(u32 arg0);
  * arg2 is the record's first byte and arg3 the record index. */
 void renderMasterListRow(u16 arg0, u16 arg1, u8 arg2, u8 arg3);
 /* Draws the characterIndexTable record selected by arg2 at (arg0, arg1). */
-void renderMasterSummaryPanel(s32 arg0, u16 arg1, u8 arg2);
+void renderMasterSummaryPanel(u16 arg0, u16 arg1, u8 arg2);
 /* Emits the shared panel strip at (arg0, arg1) sized arg2 by arg3; arg4 is
  * read from a byte global by every callsite. */
 void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);

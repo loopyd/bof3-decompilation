@@ -59,23 +59,9 @@ s32 GetGraphType(void);
  *           radius minus 0xD before the rim colour. The loop repeats while the
  *           radius stays at or above 0x10, so a shrinking jitter lengthens the
  *           burst.
- * @status partial
- * @match 99.50
- * @residual One word, a rematerialisation frontier. The original shifts the
- *           shade twice into separate registers, sll a0, v1, 7 for the sampler
- *           argument and sll v1, v1, 7 for the stored cell, so the argument is
- *           its own SImode result while the store keeps the narrow one. This
- *           source narrows the shade once into a u16 and widens it back for the
- *           call, which costs move a0, v1 in that slot: measured 199 of 200
- *           instructions, 800 to 800 bytes, first difference at 0x134.
- *           Measured live on this body and reverted: the argument as a fresh
- *           shift beside the narrow store (195 of 200, 800 bytes), the same with
- *           the argument after the store (194 of 200, 796 bytes), a masked
- *           store (i << 7) & 0xF80 (188 of 201, 804 bytes) and
- *           ((i & 0x1F) << 7) & 0xFFF (194 of 200, 796 bytes), the store
- *           multiplier (i & 0x1F) * 0x80 (194 of 200, 796 bytes), and the
- *           argument alone recomputed while the store and the argument shared
- *           one shift (177 of 200, 788 bytes).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderJitteredSpokesJitter(
     s32 startPhase, s16 jitterMask) {
@@ -86,7 +72,7 @@ void renderJitteredSpokesJitter(
   u16 centreX;
   u16 centreY;
   s32 sample;
-  u16 shade;
+  u16 shadeField;
   s32 graph;
   s32 i;
 
@@ -123,9 +109,9 @@ void renderJitteredSpokesJitter(
     prim->x0 = centreX + ((mathSineFixed(phase[0]) * phase[-2]) >> 12);
     prim->y0 = centreY + ((mathCosineFixed(phase[0]) * phase[-2]) >> 12);
 
-    shade = (i & 0x1F) << 7;
-    ((u16 *)phase)[-1] = shade;
-    sample = mathSineFixed(shade);
+    shadeField = i & 0x1F;
+    ((u16 *)phase)[-1] = (i & 0x1F) << 7;
+    sample = mathSineFixed(shadeField << 7);
     ((u16 *)phase)[-2] = ((u16 *)phase)[-2] + ((sample * (rand() & jitterMask)) >> 12);
     ((u16 *)phase)[0] = (((u16 *)phase)[0] + (rand() & 0x7F)) & 0xFFF;
 

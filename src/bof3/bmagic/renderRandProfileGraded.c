@@ -100,37 +100,20 @@ s32 GetGraphType(void);
  *           The 0x58-byte frame keeps $ra and all seven $s registers, re-using the
  *           $s0 slot that held the seeded phase base for the primitive cursor,
  *           and the six outgoing stack words of RotTransPers4 sit at 0x10 to 0x24.
- * @status partial
- * @match 91.24
- * @residual Measured live: 250 of 274 instructions at 1092 bytes against the
- *           original 1096, first difference at +0x60. The entry block's phase
- *           cell store is the original's second shift of the masked nibble:
- *           0x801EF670 masks the nibble once, shifts it into the seeded local
- *           and shifts it a second time for the cell store, which sits in the
- *           mathSineFixed jal delay slot with that fresh shift ahead of it.
- *           Every spelling that builds the store value from the same masked
- *           nibble is common-subexpression-eliminated into one shift here, so
- *           the store reads the seeded local and the body is one instruction
- *           and four bytes short. Probes on that site, all measured at the same
- *           1096-byte size: shifting for the store while the seeded local keeps
- *           its own shift, masking the nibble at its assignment, masking the
- *           shifted value instead, and spelling one side as a multiply each
- *           measured 218 of 274; storing the local and reading it back measured
- *           241 of 275 and the store written ahead of the local 238 of 275; a
- *           s16 or u16 conversion at the store, an s16 sampler formal and an
- *           initialised shape pointer measured neutral or worse. Every remaining
- *           difference is statement-order and register pick inside blocks that
- *           this site re-schedules.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRandProfileGraded(
     void) {
   s16 *cells;
   s16 *phases;
   u16 *shape;
+  u16 *vertex;
   POLY_G4 *prim;
   s32 jitter;
   s32 sample;
-  s32 delta;
+  s16 delta;
   s32 initial;
   s32 phase;
   s32 phase16;
@@ -145,7 +128,7 @@ void renderRandProfileGraded(
   jitter = (rand() & 3) + g_battle_work[9];
   cells = &scratchpadAngleState;
   *SPAD_ADDR(u16, 0x00) = 0x80;
-  initial = (jitter & 0xF) << 8;
+  initial = (s16)((jitter & 0xF) << 8);
   cells[0] = (jitter & 0xF) << 8;
   sample = mathSineFixed(initial);
   i = 1;
@@ -154,8 +137,8 @@ void renderRandProfileGraded(
   delta = ((sample << 3) >> 12) - 0x20;
   cells[2] = (g_battle_work[0xA] << 3) - delta;
 
-  shape = &D_1F80001C;
-  shape[0] = (mathCosineFixed(0) * cells[-1]) >> 12;
+  vertex = &D_1F80001C;
+  vertex[0] = (mathCosineFixed(0) * cells[-1]) >> 12;
   *SPAD_ADDR(u16, 0x1E) = (mathSineFixed(0) * cells[-1]) >> 12;
   *SPAD_ADDR(u16, 0x20) = -*(u16 *)(cells + 2);
   *SPAD_ADDR(u16, 0x2C) = (mathCosineFixed(0) * cells[-2]) >> 12;
@@ -163,7 +146,7 @@ void renderRandProfileGraded(
   *SPAD_ADDR(u16, 0x28) = 0;
   *SPAD_ADDR(u16, 0x30) = 0;
   phases = cells;
-  shape -= 4;
+  shape = vertex - 4;
 
   do {
     jitter = ((rand() & 3) + i + g_battle_work[9]) & 0xF;
@@ -177,15 +160,18 @@ void renderRandProfileGraded(
     phase = i << 6;
     sample = mathSineFixed(phases[0]);
 
+    delta = ((sample << 3) >> 12) - 0x20;
+    delta = (g_battle_work[0xA] << 3) - delta;
     shape[0] = shape[4];
     shape[1] = shape[5];
     shape[2] = shape[6];
-    phases[2] = (g_battle_work[0xA] << 3) - (((sample << 3) >> 12) - 0x20);
+    phases[2] = delta;
     shape[4] = (mathCosineFixed(phase) * phases[-1]) >> 12;
-    shape[5] = (mathSineFixed(phase) * phases[-1]) >> 12;
+    sample = mathSineFixed(phase) * phases[-1];
     shape[6] = -*(u16 *)(phases + 2);
     shape[8] = shape[0xC];
     shape[9] = shape[0xD];
+    shape[5] = sample >> 12;
     shape[0xC] = (mathCosineFixed(phase) * phases[-2]) >> 12;
     shape[0xD] = (mathSineFixed(phase) * phases[-2]) >> 12;
 

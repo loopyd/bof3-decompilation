@@ -94,21 +94,9 @@ void func_801B0DFC(void);
  * 0x801C24D0, 0x801C4C48, the countdown byte 0x09 and 0x801B0DFC; 1 and 0xFF
  * restore the facing, clear work bytes 0x09 and 0x02 and write 3 to record byte
  * 0x11C. Takes no arguments and returns nothing.
- * @status partial
- * @match 88.39
- * @residual The entry gates, the mask update, the facing compare, the whole
- * eight-way turn of the first stage and the complete 0x801B0E44 dispatch match
- * the original instruction for instruction, including the registers of the
- * latched facing, both sign-extended operands and the first distance. The
- * second distance is the whole residual: the original keeps it in v0, the same
- * register its first distance used, while this candidate keeps the two
- * distances in separate variables and the second one is allocated v1. That
- * makes the ring constant the low register and lets it be hoisted into both
- * branch delay slots, so the candidate is one instruction shorter and every
- * later branch displacement sits four bytes early. Writing both distances into
- * one variable did not hold, because it collapses the first stage back to the
- * v1 copy and the duplicated three-way compare; naming the second distance
- * before the first only swaps which of the two takes v1.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void turnTowardSavedOutcome(
     void) {
@@ -191,10 +179,7 @@ void turnTowardSavedOutcome(
     want8 = (s8)want;
     cur8 = (s8)cur;
     diff = want8 - cur8;
-    if (diff < 0) {
-      diff = -diff;
-    }
-    if (diff == 2) {
+    if ((diff < 0 ? -diff : diff) == 2) {
       if (cur8 < want8) {
         scratchpadWorkRecord[8] = saved - 1;
       } else {

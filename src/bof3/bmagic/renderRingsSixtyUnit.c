@@ -123,8 +123,8 @@ extern s32 D_801F003C[]; /* @source 0x801F003C @kind table */
  *           0x801EFAA4 of bmagic/magic039/03, which indexes its own 18-byte
  *           palette rows by work byte 4 and steps the same 64th-turn phase.
  * @status partial
- * @match 91.97
- * @residual 275 of 299 original instructions match at 1196 bytes. The table
+ * @match 92.67
+ * @residual 278 of 299 original instructions match at 1200 bytes. The table
  *           index is narrowed within its proven range zero through five.
  *           The compiler retains an extra saved table-address register across
  *           the step loop instead of re-materialising the address there, and
@@ -192,8 +192,8 @@ void renderRingsSixtyUnit(
       cells[1] = ((i + D_801F003C[(u16)band] + 1) & 0xF) << 8;
       shape[3].vx = (mathCosineFixed(cells[0]) * cells[-2]) >> 12;
       shape[3].vy = (mathSineFixed(cells[0]) * cells[-2]) >> 12;
-      prim = (POLY_F4 *)g_PrimCursor;
       shape[3].vz = -(cells[2] + ((mathSineFixed(cells[1]) * cells[2]) >> 12));
+      prim = (POLY_F4 *)g_PrimCursor;
       func_8017A9A4(prim);
       SetSemiTrans(prim, 1);
       RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,

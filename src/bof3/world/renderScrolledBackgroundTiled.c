@@ -39,15 +39,11 @@ extern u8 D_801F454C;   /* @source 0x801F454C @kind data */
  *           SetPolyFT4 and SetShadeTex(kind 1) and linked at ordering table
  *           index 7 with its own size. Takes the vertical offset and returns no
  *           value.
- * @status partial
- * @match 96.63
- * @residual The two fixed-quad texture pages use $a2 instead of $v0, and
- *           the second quad materializes and stores x=320 before x=256.
- *           The record loop matches with an independent byte offset and an
- *           explicit backedge. Measured under the owning compiler profile.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderScrolledBackgroundTiled(
-    s32 arg0) {
+void renderScrolledBackgroundTiled(s32 verticalOffset) {
   RECT* win;
   POLY_FT4* prim;
   s32 cell;
@@ -88,22 +84,21 @@ void renderScrolledBackgroundTiled(
   prim->v2 = 0xFF;
   prim->u3 = 0xFF;
   prim->v3 = 0xFF;
-  prim->tpage =
-      GetGraphType() == 1 ? 0x229 : (GetGraphType() == 2 ? 0x229 : 0x99);
+  prim->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x229 : 0x99;
   prim->clut = 0x79C0;
   appendRenderPrim(7, 0x28);
 
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
   SetShadeTex(prim, 1);
-  prim->x1 = 0x140;
-  prim->x3 = 0x140;
   prim->x0 = 0x100;
+  prim->y0 = 0;
+  prim->x1 = 0x140;
+  prim->y1 = 0;
   prim->x2 = 0x100;
   prim->y2 = 0x100;
+  prim->x3 = 0x140;
   prim->y3 = 0x100;
-  prim->y0 = 0;
-  prim->y1 = 0;
   prim->u0 = 0;
   prim->v0 = 0;
   prim->u1 = 0x40;
@@ -112,8 +107,7 @@ void renderScrolledBackgroundTiled(
   prim->v2 = 0xFF;
   prim->u3 = 0x40;
   prim->v3 = 0xFF;
-  prim->tpage =
-      GetGraphType() == 1 ? 0x229 : (GetGraphType() == 2 ? 0x229 : 0x99);
+  prim->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x229 : 0x99;
   prim->clut = 0x79C0;
   appendRenderPrim(7, 0x28);
 
@@ -137,13 +131,13 @@ next_band:
     SetPolyFT4(prim);
     SetShadeTex(prim, 1);
     prim->x0 = *(u16*)(D_801F44D4 + i);
-    prim->y0 = *(u16*)(D_801F44D6 + i) + arg0;
+    prim->y0 = *(u16*)(D_801F44D6 + i) + verticalOffset;
     prim->x1 = *(u16*)(D_801F44D4 + i) + *(u16*)(D_801F44D8 + i);
-    prim->y1 = *(u16*)(D_801F44D6 + i) + arg0;
+    prim->y1 = *(u16*)(D_801F44D6 + i) + verticalOffset;
     prim->x2 = *(u16*)(D_801F44D4 + i);
-    prim->y2 = *(u16*)(D_801F44D6 + i) + arg0 + *(u16*)(D_801F44DA + i);
+    prim->y2 = *(u16*)(D_801F44D6 + i) + verticalOffset + *(u16*)(D_801F44DA + i);
     prim->x3 = *(u16*)(D_801F44D4 + i) + *(u16*)(D_801F44D8 + i);
-    prim->y3 = *(u16*)(D_801F44D6 + i) + arg0 + *(u16*)(D_801F44DA + i);
+    prim->y3 = *(u16*)(D_801F44D6 + i) + verticalOffset + *(u16*)(D_801F44DA + i);
     prim->u0 = D_801F44DD[i];
     prim->v0 = D_801F44DE[i];
     prim->u1 = D_801F44DD[i] + D_801F44DF[i];

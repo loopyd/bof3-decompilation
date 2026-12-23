@@ -9,6 +9,7 @@ frontContextBState = 0x80144904;
 clutBank = 0x80144952;
 spriteGridIndexState = 0x80144953;
 characterRecordTable = 0x80144968;
+fieldRecordIdTable = 0x8014496D;
 partyLevelTable = 0x8014496E;
 fieldRecordFlagTable = 0x8014496F;
 fieldSlotMaskTable = 0x80144981;

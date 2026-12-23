@@ -65,12 +65,10 @@ extern u8 D_801F58B8[];
  *           $ra at 0x4C and $s0 through $s6 below it, and the cells after each
  *           branch and each load stay nops.
  * @status partial
- * @match 90.31
- * @residual 233/258 instructions match at 1032 bytes. The unsigned scale load
- * remains an lbu, but its signed conversion uses xori/addiu rather than the
- * original sll/sra pair. Width-cap addition is reassociated onto the shifted
- * axis, the loop-counter initialization is scheduled later, and texture-state
- * OR grouping differs. Geometry, projection and packet appends agree.
+ * @match 93.80
+ * @residual 242/258 instructions match, 1020 of 1032 bytes. The four signed
+ * scale reads use lb instead of lbu and a shift pair. The last work pointer
+ * reload moves earlier, branch targets shift and the texture OR order differs.
  *
  * Shape evidence: the deck, the four RotTransPers4 vertex pairs, the
  * func_80155560 texture state and the appendRenderPrim append are the same
@@ -119,41 +117,42 @@ void renderAxisSplitScaled(
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   appendRenderPrim(6, 0xC);
+  i = 0;
   v = scratchpadVectors;
   vy = (s16*)v + 1;
-  for (i = 0; i < 2; i++) {
+  for (; i < 2; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
     if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) != 0) {
       {
         s32 axis;
+        s8 scale = D_801F58B8[i];
+        s32 width = FIELD_REF(u16, scratchpadWorkPointer, 0x30) * scale + 0x40;
         axis = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
-        v[0].vx = v[2].vx =
-            ((axis - 0x7F) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) + 0x40);
+        v[0].vx = v[2].vx = ((axis - 0x7F) << 7) + width;
       }
       {
         s32 axis;
+        s8 scale = D_801F58B8[i];
+        s32 width = FIELD_REF(u16, scratchpadWorkPointer, 0x30) * scale - 0x40;
         axis = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
-        v[1].vx = v[3].vx =
-            ((axis - 0x80) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x40);
+        v[1].vx = v[3].vx = ((axis - 0x80) << 7) + width;
       }
     } else {
       {
         s32 axis;
+        s8 scale = D_801F58B8[i];
+        s32 width = FIELD_REF(u16, scratchpadWorkPointer, 0x30) * scale + 0x40;
         axis = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
-        vy[0] = vy[8] =
-            ((axis - 0x7F) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) + 0x40);
+        vy[0] = vy[8] = ((axis - 0x7F) << 7) + width;
       }
       {
         s32 axis;
+        s8 scale = D_801F58B8[i];
+        s32 width = FIELD_REF(u16, scratchpadWorkPointer, 0x30) * scale - 0x40;
         axis = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
-        vy[4] = vy[0xC] =
-            ((axis - 0x80) << 7) +
-            (((D_801F58B8[i] ^ 0x80) - 0x80) * FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x40);
+        vy[4] = vy[0xC] = ((axis - 0x80) << 7) + width;
       }
     }
     x = v[0].vx;

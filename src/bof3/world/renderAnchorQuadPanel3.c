@@ -9,7 +9,7 @@
  * displacement rather than through a literal address of its own.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR scratchpadVectors;
+extern SVECTOR scratchpadVectors[4];
 
 /* Shared world-angle halfword triplet the rotation matrix is built from. The
  * same cell carries the world position in the front-end and battle-magic
@@ -33,13 +33,9 @@ extern SVECTOR D_801492D8;
  *           lands at the point they name. Queues the 0x24-byte primitive through
  *           the shared append helper under ordering-table index 1 and pops the
  *           matrix stack. Takes a signed screen anchor and returns nothing.
- * @status partial
- * @match 96.03
- * @residual 121 of 126 original instructions match at the original 504-byte
- *           size. The projector argument additions for a2 and a3 issue in the
- *           opposite order. The 0xFF colour uses v0 instead of a2, moving the
- *           corner-3 blue store and the first coordinate loads. The primitive
- *           cursor load and all scratchpad seeds match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   MATRIX matrix;
@@ -48,6 +44,7 @@ void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   POLY_G4* prim;
   SVECTOR* vertices;
   SVECTOR* seed;
+  SVECTOR* lower;
 
   PushMatrix();
   RotMatrix(&D_801492D8, &matrix);
@@ -58,11 +55,11 @@ void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   SetTransMatrix(&matrix);
 
   prim = (POLY_G4*)g_PrimCursor;
-  vertices = &scratchpadVectors;
+  vertices = scratchpadVectors;
 
   /* One record per cross offset: the x halfword is stored through the
    * advancing base and the other two through their own fixed addresses. */
-  seed = &scratchpadVectors;
+  seed = scratchpadVectors;
   seed->vx = -10;
   SPAD_REF(SVECTOR, 0x14u).vy = 0;
   SPAD_REF(SVECTOR, 0x14u).vz = 0;
@@ -74,23 +71,23 @@ void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   seed->vx = 0;
   SPAD_REF(SVECTOR, 0x24u).vy = 4;
   SPAD_REF(SVECTOR, 0x24u).vz = 0;
-  seed++;
+  lower = seed++;
   seed->vx = 10;
   SPAD_REF(SVECTOR, 0x2cu).vy = 0;
   SPAD_REF(SVECTOR, 0x2cu).vz = 0;
 
   SetPolyG4(prim);
-  RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
+  RotTransPers4(vertices, vertices + 1, lower, seed,
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &depth, &flag);
 
+  prim->r0 = 0xff;
+  prim->g0 = 0;
+  prim->b0 = 0;
   prim->r1 = 0x80;
   prim->b1 = 0x80;
   prim->r2 = 0x80;
   prim->b2 = 0x80;
-  prim->r0 = 0xff;
-  prim->g0 = 0;
-  prim->b0 = 0;
   prim->g1 = 0;
   prim->g2 = 0;
   prim->r3 = 0;

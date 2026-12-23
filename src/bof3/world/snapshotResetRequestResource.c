@@ -28,64 +28,66 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  *           emi/world00/area016/13 except for the five internal jump
  *           displacements, which encode that overlay own addresses; this
  *           target carries the identical table and seed cell addresses.
- * @status partial
- * @match 69.23
- * @residual 54/78 instructions match; the body is 296 bytes versus 312.
- *           The first difference is the branch target at +0x34. The original
- *           reloads the work byte for modes 2 to 4, while this body reuses the
- *           mode-1 test value. Seed and table offset occupy the opposite
- *           argument registers, the offset copy is absent, and state/record
- *           initialization schedules differently. Retained for review.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void snapshotResetRequestResource(
     void) {
   u8* record;
-  u32 seed;
-  u32 offset;
+  u32 entryOffset;
   u32 resource;
   u8 state;
+  u32 initialValue;
+  u32 mode;
 
   record = scratchpadWorkPointer;
   record[0x07] = record[0x0B];
   if (scratchpadWorkPointer[0x0B] == 1) {
-    seed = selectionContextSeedState;
-    offset = 0;
-  search:
-    if (seed == FIELD_REF(u16, D_801F4D7C, offset)) {
-      goto found;
+    u32 entryIndex;
+
+    resource = selectionContextSeedState;
+    entryIndex = 0;
+    for (;;) {
+      entryOffset = entryIndex * 4;
+      if (resource == FIELD_REF(u16, D_801F4D7C, entryOffset)) {
+        goto found;
+      }
+      entryIndex++;
     }
-    offset += 4;
-    goto search;
   }
-  if (scratchpadWorkPointer[0x0B] == 2) {
+  record = scratchpadWorkPointer;
+  mode = record[0x0B];
+  if (mode == 2) {
     resource = 3;
     goto reset;
   }
-  if (scratchpadWorkPointer[0x0B] == 3) {
+  if (mode == 3) {
     resource = 0;
     goto reset;
   }
   goto mode4;
 found:
   record = scratchpadWorkPointer;
+  initialValue = 0x10000;
   state = 2;
-  FIELD_REF(u32, record, 0x18) = seed;
+  FIELD_REF(u32, record, 0x18) = resource;
   FIELD_REF(u32, record, 0x40) = 0;
-  FIELD_REF(u32, record, 0x44) = 0x10000;
+  FIELD_REF(u32, record, 0x44) = initialValue;
   record[0x48] = state;
   scratchpadWorkPointer[0x09] = 8;
-  resource = FIELD_REF(u8, D_801F4D7E, offset);
+  resource = FIELD_REF(u8, D_801F4D7E, entryOffset);
   goto request;
 mode4:
-  if (scratchpadWorkPointer[0x0B] != 4) {
+  if (mode != 4) {
     return;
   }
   resource = 1;
 reset:
-  record = scratchpadWorkPointer;
+  initialValue = 0x10000;
   state = 2;
   FIELD_REF(u32, record, 0x40) = 0;
-  FIELD_REF(u32, record, 0x44) = 0x10000;
+  FIELD_REF(u32, record, 0x44) = initialValue;
   record[0x48] = state;
   scratchpadWorkPointer[0x09] = 8;
 request:

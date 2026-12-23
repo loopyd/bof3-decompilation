@@ -26,9 +26,9 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
  *           frame keeps $ra and $s0. The angle cell publish, rotator sampling
  *           and signed division expansion follow the exact sibling
  *           projectSeedAngleScale; the statement order is this span's own.
- * @status partial
- * @match 89.19
- * @residual 66/74 instructions, 296-byte target; inner exponent table load copy and schedule differ at +0x00a4
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void projectIntegrateReseed(void) {
   s16 *angle;
@@ -37,6 +37,8 @@ void projectIntegrateReseed(void) {
   u8 *work;
   u8 *work2;
   s32 value;
+  s32 quotient;
+  u8 *nextWork;
 
   angle = &scratchpadAngleState;
   direction = (g_battle_work[0xB] - 2) & 0xF;
@@ -52,8 +54,10 @@ void projectIntegrateReseed(void) {
     work2 = g_battle_work;
     value = D_801F0C68[work2[0xB] & 3];
     *(s32 *)(work2 + 0x14) = value;
+    quotient = value / 8;
     work2[9] = 0x10;
-    *(s32 *)(work2 + 0x20) = -(value / 8);
-    g_battle_work[2]++;
+    nextWork = g_battle_work;
+    *(s32 *)(work2 + 0x20) = -quotient;
+    nextWork[2]++;
   }
 }

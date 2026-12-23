@@ -10,7 +10,7 @@ extern u8 paletteTickRowTable[];
 extern s32 exeFlagBank;
 
 void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
-                                               u32 destinationRow, u32 destinationBlock);
+                           u32 destinationRow, u32 destinationBlock);
 
 /* @source 0x801F4DF8
  * @behavior Copies palette block 1 to block 0 in the row selected by table
@@ -20,22 +20,26 @@ void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
  *           bits 4..7 of work halfword +0x3A equals its low nibble, clears
  *           work bytes +9/+10 and increments byte +2, reloading the work
  *           pointer after each store. Takes no arguments; returns nothing.
- * @status partial
- * @match 84.31
- * @residual Shared-word load scheduling, nibble-mask placement and test registers differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void copyPaletteBlocksMatch(void) {
   u32 row;
   u8* work;
   u32 condition;
+  s32 flags;
+  u32 mask;
 
   row = paletteStepRowTable[*(s16*)(scratchpadWorkPointer + 0x36)];
   copyPaletteStageBlock(row, 1, row, 0);
   row = paletteTickRowTable[*(s16*)(scratchpadWorkPointer + 0x36)];
   copyPaletteStageBlock(row, 8, row, 0);
   work = scratchpadWorkPointer;
+  flags = exeFlagBank >> 4;
   condition = *(u16*)(work + 0x3A);
-  if (((exeFlagBank >> 4) & ((condition >> 4) & 15)) == (condition & 15)) {
+  mask = (condition >> 4) & 15;
+  if ((flags & mask) == (condition & 15)) {
     work[9] = 0;
     scratchpadWorkPointer[10] = 0;
     scratchpadWorkPointer[2]++;

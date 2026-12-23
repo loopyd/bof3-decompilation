@@ -14,28 +14,6 @@
  *           passes the loader gate advances the battle front-end state byte
  *           battleDispatchStep that dispatchStateTableAd20 uses to select
  *           entry 1 of the battlerSnapshotHandlers handler table, which is this handler.
- * @status partial
- * @match 95.77
- * @residual The whole 71-instruction body is present with one displaced
- *           three-instruction group: gcc 2.7.2 schedules the
- *           `lui $at,%hi(D_80181EBB)` / `addu $at,$at,$a1` /
- *           `lbu $a0,%lo(D_80181EBB)($at)` address-and-load group of the second
- *           staged byte ahead of the loaderPrimaryEffectState store, so it sits at offsets
- *           0x74-0x7C instead of the original 0x88-0x94 and the instruction
- *           diff starts at index 31. The original keeps that load after the
- *           loaderPrimaryEffectState store and the flag `ori`; sched1's ready-list order
- *           (stores carry priority 2 because their value comes from a
- *           load-delay `lbu`, loads carry 1) pulls every table load to the top
- *           of the block. Probes of the staged-byte/flag statement order and of
- *           the value representation measured 77.46-95.77% with this ordering
- *           the latest frontier: both staged bytes together with the flag store
- *           last 77.46%, the gate byte read first 92.96%, an early staged temp
- *           95.77% with first=29, one u16 temp shared by the second staged byte
- *           and the stream slot 95.77% with first=27, a named selection*4 offset
- *           neutral at first=31, and one shared 0x80181EBA base with +1 for the
- *           second byte 90.14% with a 32-byte frame. The register web, store
- *           order, constants, calls and 24-byte frame all match this candidate;
- *           no behaviour or ABI difference is known.
  */
 void audioSelectionEmiStream(void) {
   volatile u8* state;
@@ -43,6 +21,7 @@ void audioSelectionEmiStream(void) {
   u8 selection;
   u16 slot;
   u8 gate;
+  u8 secondary;
 
   if (func_80162D00() != 0) {
     battleFrontendHookState();
@@ -52,9 +31,10 @@ void audioSelectionEmiStream(void) {
       if (selection != 0xFFu) {
         loaderState = emiLoaderState;
         loaderPrimaryEffectState = D_80181EBA[selection * 4];
+        secondary = ((u8 *)D_80181EBB)[selection * 4];
         emiLoaderState = loaderState | 0x20u;
         gate = battleStateFlags;
-        loaderSecondaryEffectState = D_80181EBB[selection * 4];
+        loaderSecondaryEffectState = secondary;
         if ((gate & 0x10u) != 0u) {
           emiLoaderState = loaderState | 0x60u;
         }

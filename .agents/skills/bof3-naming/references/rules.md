@@ -214,7 +214,7 @@ unique evidence for parent recovery. Do not restore, retry or discard history
 without the owning decision. A transaction's internal refused-proof rollback is
 not permission for worker-initiated recovery. Parent whole-target comparison and
 independent review precede acceptance. A snapshot becomes stale after config
-renames; analysis refresh is explicit, never silent.
+renames; refresh automatically before the next indexed read, outside pinned transactions.
 
 Reports separate applied, unchanged, blocked and verification-only rows. A no-op
 needs a reason. Keep one structured, receipt-derived row list; optional Markdown

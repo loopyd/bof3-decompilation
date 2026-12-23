@@ -31,22 +31,6 @@
  *           sub-step byte D_80148652, increments the UI phase byte D_80148651
  *           and switches the frontend-local mode through setFrontLocalMode with
  *           the constant 2.
- * @status partial
- * @match 87.61
- * @residual The 0x4000 increment arm schedules six instructions shorter than
- *           the original: this candidate keeps the incremented byte in a live
- *           pointer local, so psyq fills both load-delay slots and the branch
- *           delay slot and rematerializes the (s8) cast once per arm, while the
- *           original leaves a nop after each of its two byte loads and one more
- *           after the kind branch and carries a single sign extension into both
- *           comparisons. The arithmetic, both list bounds and both wrap stores
- *           agree; every other instruction of the function matches, and the
- *           branch displacements that follow the arm are the same branches
- *           shifted by the same delta. Thirteen further clean-C spellings of
- *           that arm (a shared sign-extended local, plain cell comparison, one
- *           increment per arm and a per-arm array view among them) measured
- *           between 183 and 200 matched instructions with the arm unmoved, so
- *           the residual is scheduling, not expression.
  */
 void drawSwapSavedSelection(void) {
   s32 direction;
@@ -99,17 +83,16 @@ void drawSwapSavedSelection(void) {
       *cur = index;
     }
   } else if (direction & 0x4000) {
-    u8* cur;
+    s8* cursor = &D_80148659;
+    s32 next = ++*cursor;
 
-    cur = &shopWorkBlockState[3];
-    index = *cur + 1;
-    *cur = index;
     if (D_80148658 == 0) {
-      if ((s8)index > count - 1) {
-        D_80148659 = 0;
+      if (next > count - 1) {
+        goto resetSlot;
       }
     } else {
-      if ((s8)index > D_801E6250 - 1) {
+      if (next > D_801E6250 - 1) {
+      resetSlot:
         D_80148659 = 0;
       }
     }

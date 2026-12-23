@@ -64,52 +64,39 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  *           0x80143F50). The step at 0x801F4140 in this same payload is the
  *           caller and passes 3, 7, 5 and 1.
  *
- *           Two measured facts pin the operand forms. The column halving is
- *           the compiler's logical shift only when the quotient is kept in a
- *           u8 local (a signed `/ 2` in an s32 local emits `sra`, which this
- *           compiler produces for every other lifted `/ 2` in the tree), and
- *           the row halving stays `sra`, so the two coordinates are declared
- *           apart exactly that way. The record store is bound at
- *           0x80147A58 + 8 through the 0x98-byte record type, which reproduces
- *           the original `lui`/`addu`/`sb` pair on that address.
- * @status partial
- * @match 62.30
- * @residual 38/61 instructions, 236 of 244 bytes; first difference at
- *           0x801F4548. The original copies the row quotient into a second
- *           register (`move a2,v0`) before the odd/even test, then recomputes
- *           the row byte offset from that copy inside each arm, which leaves
- *           0x801448EB's neighbouring byte mask in the branch delay slot. This
- *           candidate shares the offset computation ahead of the test instead.
- *           Every tested spelling that computes the offset inside the arms
- *           (a copied `line`, a per-arm u8 half, the offset written inline, and
- *           a u8 or s32 column) moves the first `lui`/`lh` of the scroll pair
- *           into $v0 and cascades; only a pre-test computation keeps the
- *           original's $v1/$v0 homes. Remaining class: register allocation and
- *           branch-delay-slot fill, not statement order or constants.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void selectScrollCellEnter(
     u8 value) {
-  const u8* cell;
+  u32 mapBase;
+  u32 cellAddress;
   u8 col;
-  s32 row;
-  s32 half;
+  u8 row;
   u8 code;
-  u8 slot;
 
   col = (sharedScrollYState - 0xB1) / 2;
   row = (sharedScrollXState[0] - 0xB) / 2;
-  half = (row & 0xFF) >> 1;
   if (row & 1) {
-    cell = (const u8*)D_801F5C18 + (col & 0xFF) * 4;
-    code = cell[half] & 0xF;
+    cellAddress = col;
+    mapBase = (u32)D_801F5C18;
+    cellAddress <<= 2;
+    cellAddress += mapBase;
+    cellAddress += row >> 1;
+    code = *(const u8*)cellAddress & 0xF;
   } else {
-    cell = (const u8*)D_801F5C18 + (col & 0xFF) * 4;
-    code = cell[half] >> 4;
+    cellAddress = col;
+    mapBase = (u32)D_801F5C18;
+    cellAddress <<= 2;
+    cellAddress += mapBase;
+    cellAddress += row >> 1;
+    code = *(const u8*)cellAddress >> 4;
   }
-  slot = code - 1;
-  fairySlotIndexState = slot;
+  --code;
+  fairySlotIndexState = code;
   uiMode = 0x11;
   fairyProgress = value;
-  selectedWorkRecordTable[slot].bytes[8] = value;
+  selectedWorkRecordTable[code].bytes[8] = value;
   startFrontendSession();
 }

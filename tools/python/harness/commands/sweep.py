@@ -30,7 +30,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from time import perf_counter_ns
 
+from harness.common import profiling
 from harness.common.cli import run_main
 from harness.common.process import ProcessCleanupError, run_bounded
 from harness.common.io import repo_layout
@@ -112,6 +114,10 @@ def _measure(selector: str) -> tuple[str, str, str]:
                 raise error
     if result["failure"]:
         raise RuntimeError(f"sweep comparison aborted: {result['failure']}")
+    if result["exit_code"] not in (0, 1):
+        raise RuntimeError(
+            (result["stderr"] or result["stdout"])[-400:] or "comparison failed"
+        )
     lines = [
         line
         for line in (result["stdout"] + result["stderr"]).splitlines()
@@ -229,18 +235,30 @@ def _prepare_fast(source: Path) -> _FastContext | None:
     return _FastContext(repo, request, resolved, commands, directory)
 
 
+class CompileFailure(RuntimeError):
+    pass
+
+
 def _measure_compiled(context: _FastContext) -> tuple[str, str, str]:
     """Compile the installed variant with the canonical command and compare."""
 
     from harness.match._asm_diff_run import _asm_diff_compare
 
+    started = perf_counter_ns()
+    if work := profiling.active:
+        work.add("sweep_compiles")
     for command in context.commands:
         compile_result = _run_owned(command, context.directory)
         if compile_result["exit_code"] != 0:
-            raise RuntimeError(
+            raise CompileFailure(
                 (compile_result["stdout"] + compile_result["stderr"]).strip()[-400:]
             )
+    if work:
+        work.elapsed("sweep_compile_ns", started)
+    started = perf_counter_ns()
     payload = _asm_diff_compare(context.repo, context.request, context.resolved)
+    if work:
+        work.elapsed("sweep_compare_ns", started)
     instructions = payload.get("instruction_count") or {}
     matching = instructions.get("matching")
     original = instructions.get("original")
@@ -261,7 +279,14 @@ def _run(args: argparse.Namespace) -> int:
         emit_error(f"shape-sweep: source path does not exist: {source}")
         return 2
 
+    if not variants or any(not Path(path).is_file() for path in variants):
+        emit_error("shape-sweep: expected a nonempty list of existing variant files")
+        return 2
+    started = perf_counter_ns()
     context = None if args.subprocess else _prepare_fast(source)
+    if work := profiling.active:
+        work.elapsed("sweep_prepare_ns", started)
+    measured: dict[bytes, tuple[str, str, str]] = {}
     route = "in-process" if context is not None else "subprocess"
     emit_text(f"shape-sweep: {len(variants)} variant(s) via {route} route")
 
@@ -269,6 +294,7 @@ def _run(args: argparse.Namespace) -> int:
     best_insn = -1
     backup: Path | None = None
     cleanup_unconfirmed = False
+    completed = False
     try:
         descriptor, name = tempfile.mkstemp()
         os.close(descriptor)
@@ -277,28 +303,38 @@ def _run(args: argparse.Namespace) -> int:
         emit_text(f"{'VARIANT':<28} {'INSNS':>8} {'BYTES':>8} FIRST")
         for variant_name in variants:
             variant = Path(variant_name)
-            if not variant.is_file():
-                emit_text(f"{variant.name:<28} {'-':>8} {'-':>8} missing")
-                continue
             shutil.copyfile(variant, source)
-            if context is not None:
+            content = source.read_bytes()
+            if content in measured:
+                if work:
+                    work.add("sweep_reused")
+                insns, bytes_text, first = measured[content]
+            elif context is not None:
                 try:
                     insns, bytes_text, first = _measure_compiled(context)
+                    if insns != "-":
+                        measured[content] = (insns, bytes_text, first)
                 except ProcessCleanupError:
                     raise
+                except CompileFailure as error:
+                    emit_error(f"shape-sweep: {variant.name}: {error}")
+                    return 2
                 except Exception as error:
                     emit_text(f"  fast route declined: {error}")
                     context = None
+                    measured.clear()
                     insns, bytes_text, first = _measure(selector)
             else:
                 insns, bytes_text, first = _measure(selector)
             emit_text(f"{variant.name:<28} {insns:>8} {bytes_text:>8} {first}")
             matched = insns.split("/", 1)[0]
-            if not matched.isdigit():
-                matched = "0"
+            if not matched.isdigit() or bytes_text == "-":
+                emit_error(f"shape-sweep: no usable measurement for {variant.name}")
+                return 2
             if int(matched) > best_insn:
                 best_insn = int(matched)
                 best_file = variant
+        completed = True
         return 0
     except ProcessCleanupError as error:
         cleanup_unconfirmed = True
@@ -308,7 +344,7 @@ def _run(args: argparse.Namespace) -> int:
         raise
     finally:
         if not cleanup_unconfirmed:
-            if keep_best and best_file is not None:
+            if completed and keep_best and best_file is not None:
                 shutil.copyfile(best_file, source)
                 emit_text(f"shape-sweep: kept best variant {best_file.name}")
             elif backup is not None:

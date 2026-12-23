@@ -111,8 +111,7 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  * @match 97.54
  * @residual The first claim loads the work object through $a0 instead of $v0
  *           and stores that register to slot word 0x74. The pool-clear loop
- *           matches after capturing the old byte index separately from the
- *           offset and incrementing the index in a single-execution scope.
+ *           matches with the old byte index captured before incrementing.
  */
 void statePoolPoseHalf(
     void) {
@@ -125,9 +124,7 @@ void statePoolPoseHalf(
 
   for (index = 0; index < 0x30;) {
     u32 priorIndex = index;
-    do {
-      index++;
-    } while (0);
+    index++;
     offset = priorIndex * 0x78u;
     slotFlagTable[offset] = 0;
     D_801EFF3D[offset] = 0;

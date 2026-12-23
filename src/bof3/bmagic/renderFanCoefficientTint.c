@@ -12,11 +12,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Scratchpad radius cell at 0x1F800000 and phase cell at 0x1F800004. The body
  * publishes the radius 0x18 once before the loop and the phase 0 at the same
  * time, then reads the radius four times per pass and reads, stores and
- * re-reads the phase around the second vertex pair. The original materialises
- * the phase cell address once and keeps it live across the loop, so the pair
- * stays two named rows. */
-extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
-extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+ * re-reads the phase around the second vertex pair. */
+extern u16 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 
 /* The two interleaved coefficient bytes of the fan tint, at 0x801F0B9C and
  * 0x801F0B9D inside the fourteen-word code-pointer run this overlay stores at
@@ -73,26 +70,6 @@ s32 GetGraphType(void);
  *           the first rim vertex pair is sampled at the phase published on the
  *           previous pass and the second at the phase advanced by 0x100 per
  *           pass, so the sixteen phases 0x100 to 0x1000 close the circle.
- * @status partial
- * @match 96.13
- * @residual Every word except the phase pointer's register agrees with the
- *           original: 149 of 155 instructions, 620 to 616 bytes, and the four
- *           mismatching words and the one missing word share a single root
- *           cause. The original materialises the address 0x1F800004 into $a1
- *           for the pre-loop reset store, keeps it there across the tint
- *           computation and copies it into $s2 at loop entry, where
- *           $s6 = $s2 - 4 derives the tint base and the phase store follows the
- *           work load. This body makes every shape materialise the address
- *           straight into $s2, which drops the copy and shifts the loop's
- *           backward branch one instruction earlier. Measured live: the seed
- *           statement order (149/155), the work load hoisted before the phase
- *           store (149/155), a constant-address pre-loop store with the pointer
- *           assigned at loop entry (137/155), that same pair plus the hoisted
- *           work load (137/155), and a dedicated seed pointer for the reset
- *           with the loop pointer formed later (139/155). The exact bmagic fan
- *           sibling 0x801EF7CC carries the identical $a1-then-copy signature,
- *           so the split is an allocation frontier of this overlay's source
- *           idiom rather than a spelling gap.
  */
 void renderFanCoefficientTint(
     void) {
@@ -115,8 +92,7 @@ void renderFanCoefficientTint(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  phase = (s16 *)&scratchpadAngleState;
-  *phase = 0;
+  scratchpadTypeFlagsTable[2] = 0;
   SPAD_REF(u16, 0x00) = 0x18;
 
   work = g_battle_work;
@@ -128,6 +104,7 @@ void renderFanCoefficientTint(
   SPAD_REF(u16, 0x0C) = work[9] * D_801F0B9D[work[0xB] * 2];
 
   i = 0;
+  phase = (s16 *)&scratchpadTypeFlagsTable[2];
   cells = (u16 *)(phase - 2);
   do {
     prim = (POLY_G3 *)g_PrimCursor;
@@ -137,10 +114,9 @@ void renderFanCoefficientTint(
     prim->x0 = centreX;
     prim->y0 = centreY;
 
-    i++;
     prim->x1 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
     prim->y1 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
-    *phase = i << 8;
+    *phase = (i + 1) << 8;
     prim->x2 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
     prim->y2 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
 
@@ -155,5 +131,5 @@ void renderFanCoefficientTint(
     prim->b2 = 1;
 
     GpuAppendPrim(3, 0x1C);
-  } while (i < 0x10);
+  } while (++i < 0x10);
 }

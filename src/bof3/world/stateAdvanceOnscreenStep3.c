@@ -39,17 +39,6 @@ void renderRecordTexturedQuad(void);
  *           the record's step byte at +2, the byte the overlay dispatcher
  *           indexes, is advanced by one. Takes no arguments and returns
  *           nothing; the frame is 0x18 bytes and only keeps $ra.
- * @status partial
- * @match 95.00
- * @residual 76/80 instructions at the original 320 bytes. Both arms place the
- *           tail's 0x10000 limit load in the absolute-difference branch's
- *           delay slot where the original leaves a `nop` and keeps it in the
- *           following off-window branch's delay slot instead. Every measured
- *           arm shape moves one of the two: assigning the limit before the
- *           absolute difference keeps the limit out of the guard delay slot
- *           but lets the same branch absorb the compare constant, and
- *           assigning it after the guard restores that constant's place while
- *           moving the limit one branch earlier.
  */
 void stateAdvanceOnscreenStep(
     void) {
@@ -69,9 +58,7 @@ void stateAdvanceOnscreenStep(
 
     limit = 0x10000;
     d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
-    if (d < 0) {
-      d = -d;
-    }
+    d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }
@@ -82,9 +69,7 @@ void stateAdvanceOnscreenStep(
 
     limit = 0x10000;
     d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
-    if (d < 0) {
-      d = -d;
-    }
+    d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }

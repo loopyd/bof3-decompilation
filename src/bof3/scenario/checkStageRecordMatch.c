@@ -97,27 +97,15 @@ s32 queueFrontEndPrimary(s32 arg0);
  *   func_801FCD68 in the scena05 00 overlay is 0x3A8 bytes and gates on its own
  *   route word, so the clone lever is ineligible and this body is shape
  *   evidence only.
- * @status partial
- * @match 91.60
- * @residual The state byte's zero extension. This body reuses the compiler's
- *   QImode-to-SImode promotion of the game-mode byte for the range reject, so
- *   each state-gated arm opens with `andi $v1,$v0,0xFF` (raw byte in $v0) ahead
- *   of the `sb`, where the original computes the reject on the raw `lbu`
- *   register in $v1 and issues its single `andi $v1,$v1,0xFF` only on the
- *   fallthrough, before `li $v0,4` and `beq`. That 5-instruction block in each
- *   of the two arms is the whole residual: 109/119 instructions at the
- *   original's 476 bytes, first difference the `lui` of that load. Measured
- *   clean-C shapes that all keep this shape or lose the `andi` entirely (468
- *   bytes): u8 local with an explicit mask, a plain `state == 4`, a
- *   `(u32)state` cast at the use, `(u8)` casts from u32/s32 locals, separate
- *   QImode and SImode copies of one load, a named delta local, the two tests
- *   combined with `||`, and a volatile byte view. Every SImode spelling folds
- *   the widening (the load's own zero extension is known), so only the QImode
- *   local carries the `andi`, and the range reject then consumes it.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 checkStageRecordMatch(
     s32 arg0, s32 arg1) {
-  u8 state;
+  u32 state;
+  u8 mode;
+  u32 modeIsFiveOrSix;
 
   if (testSharedFlagBit(D_8014686C, 2) == 0) {
     if ((u32)((arg0 >> 16) - 0x57) < 4u &&
@@ -127,7 +115,7 @@ s32 checkStageRecordMatch(
       if ((u32)(state - 5) < 2u) {
         return 0;
       }
-      if (state == 4) {
+      if ((u8)state == 4) {
         return 0;
       }
       startFrontendSession();
@@ -146,7 +134,9 @@ s32 checkStageRecordMatch(
         (u32)((arg1 >> 16) - 0xB) < 6u) {
       state = recordGameModeTable[0];
       scratchpadTypeFlagsTable[0] = state;
-      if ((u32)(state - 5) >= 2u && state != 4) {
+      modeIsFiveOrSix = state - 5u < 2u;
+      mode = (u8)state;
+      if (!modeIsFiveOrSix && mode != 4) {
         D_80146874 = 1;
         D_80146875 = 0;
         return (s8)queueFrontEndPrimary(2);
@@ -157,7 +147,7 @@ s32 checkStageRecordMatch(
       D_80146875 = 0;
       return (s8)queueFrontEndPrimary(3);
     }
-  } else if (testSharedFlagBit(D_8014686C, 7) == 0) {
+  } else if ((state = testSharedFlagBit(D_8014686C, 7)) == 0) {
     if ((u32)((arg0 >> 16) - 0x1F) < 3u && arg1 == 0x248000) {
       D_80146874 = 1;
       D_80146875 = 0;

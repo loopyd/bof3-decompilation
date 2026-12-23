@@ -44,14 +44,13 @@ extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
  *           names this body only through the stored `jal` word at 0x801EF064
  *           inside the textbin blob at 0x801EF054, a script/data table that
  *           carries no prototype, so the roles stay structural.
- * @status partial
- * @match 74.71
- * @residual provisional seed metadata; replaced with the measured tags before
- *           the lane gate.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void projectInstallTransformAxis(
-    void) {
+void projectInstallTransformAxis(void) {
   u8 *work;
+  u8 *positionWork;
   s16 objectPosition[3];
   s16 objectRotation[3];
   MATRIX object_work;
@@ -66,23 +65,23 @@ void projectInstallTransformAxis(
     objectRotation[1] = 0x1000 - (work[0x9] << 6);
     break;
   case 1:
-    objectRotation[1] = 0;
     objectRotation[0] = work[0x9] << 6;
+    objectRotation[1] = 0;
     break;
   case 2:
     objectRotation[0] = 0;
     objectRotation[1] = work[0x9] << 6;
     break;
   case 3:
-    objectRotation[1] = 0;
     objectRotation[0] = 0x1000 - (work[0x9] << 6);
+    objectRotation[1] = 0;
     break;
   }
   objectRotation[2] = 0;
-  work = g_battle_work;
-  objectPosition[0] = (s16)(*(s32 *)(work + 0x34) >> 9) - 0x4000;
-  objectPosition[1] = (s16)(*(s32 *)(work + 0x38) >> 9) - 0x4000;
-  objectPosition[2] = (s16)(-(*(s16 *)(work + 0x3E) + 0x20) / 2);
+  positionWork = g_battle_work;
+  objectPosition[0] = (s16)(*(s32 *)(positionWork + 0x34) >> 9) - 0x4000;
+  objectPosition[1] = (s16)(*(s32 *)(positionWork + 0x38) >> 9) - 0x4000;
+  objectPosition[2] = (s16)(-(*(s16 *)(positionWork + 0x3E) + 0x20) / 2);
   RotTrans((SVECTOR *)objectPosition, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)objectRotation, (MATRIX *)&object_work);
   MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);

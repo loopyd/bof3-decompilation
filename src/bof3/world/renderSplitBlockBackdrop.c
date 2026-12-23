@@ -23,11 +23,9 @@ extern void appendRenderPrim(s32 ot_index,
  * @behavior Draws the four-block backdrop this overlay hands every closing
  *           drawing pass. It reads the work record published at the scratchpad
  *           pointer cell 0x1F800044 and turns the record's fixed-point position
- *           words 0x34 and 0x38 into the two split sizes the blocks are cut
- *           with: the width is the low five bits of the integer x coordinate
- *           (the upper halfword of word 0x34) flipped about 0x10 and halved,
- *           and the height is the low five bits of the integer y coordinate
- *           (the upper halfword of word 0x38). The four blocks then partition a
+ *           words 0x34 and 0x38 into two split sizes. The width is bits 12-16
+ *           of the x word with bit 4 of the extracted value toggled, then
+ *           halved. The height is bits 12-16 of the y word. The blocks partition a
  *           0x10-wide by 0x20-high area at the split point (width, height):
  *           0x170/0x1A0 with size (width, height), 0x170 + width/0x1A0 with
  *           size (0x10 - width, height), 0x170/0x1A0 + height with size
@@ -45,17 +43,9 @@ extern void appendRenderPrim(s32 ot_index,
  *           0x170, 0x1A0, 0x270 and 0x120 sit in $s6, $s3, $s4 and $s1. The
  *           meaning of the draw-area origins and of the five-bit split stays
  *           described by value.
- * @status partial
- * @match 91.49
- * @residual The original recomputes the (0x270 - width) argument into $a2 for
- *           both the first and the third packet, so it keeps the 0x270 constant
- *           in $s4 across the whole body and needs no extra packet setup. This
- *           candidate CSEs the two identical arguments across the two calls:
- *           the merged value takes the freed 0x270 register and costs one extra
- *           `addu $a2,<value>,zero` in the first group and a copy instead of the
- *           recompute in the third (94 instructions against the original's 93).
- *           Measured allocations: the 0x120 - height argument, whose two sites
- *           are one call apart, is CSEd into $s1 by both bodies.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderSplitBlockBackdrop(void) {
   RECT rect;
@@ -71,7 +61,7 @@ void renderSplitBlockBackdrop(void) {
   rect.y = 0x1A0;
   rect.w = width;
   rect.h = height;
-  SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x270 - width, 0x120 - height);
+  SetDrawMove((DR_MOVE*)g_PrimCursor, &rect, 0x270 - rect.w, 0x120 - height);
   appendRenderPrim(6, 0x18);
 
   rect.x = 0x170 + width;

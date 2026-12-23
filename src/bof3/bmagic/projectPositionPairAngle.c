@@ -21,16 +21,16 @@ extern s32 mathCosineFixed(s32 angle);
  *           occurs at table word 0x801F08B8, with no direct in-payload call.
  *           Takes no arguments and returns nothing; field roles remain
  *           offset-anchored.
- * @status partial
- * @match 97.06
- * @residual Angle mask and duplicated shift scheduling differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void projectPositionPairAngle(void) {
   u8 *initial;
   u8 *record;
   u8 *work;
   s16 *radius;
-  s32 angle;
+  s16 angle;
   s32 sample;
   s32 position;
   u8 count;
@@ -39,8 +39,9 @@ void projectPositionPairAngle(void) {
   radius = &scratchpadTypeFlagsTable;
   *radius = (initial[9] << 3) - (initial[0xA] - 0xC0);
   angle = initial[4];
-  scratchpadCentreXState = (angle & 7) << 9;
-  sample = mathSineFixed((angle << 9) & 0xE00);
+  angle &= 7;
+  scratchpadCentreXState = angle << 9;
+  sample = mathSineFixed(angle << 9);
   *(s32 *)(g_battle_work + 0x34) =
       *(s32 *)(battleCurrentLocalWork + 0x34) + ((sample * *radius) >> 3);
   sample = mathCosineFixed(scratchpadCentreXState);

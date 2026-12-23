@@ -124,15 +124,9 @@ s32 GetGraphType(void);
  *           bytes 0x04 and 0x09 beyond the palette row and jitter uses above are
  *           not established, so they stay offset-anchored, and the scratchpad
  *           cells are named by address.
- * @status partial
- * @match 93.96
- * @residual Measured live: 342 of 364 instructions at the original 1456-byte
- *           size. The entry sampler argument shifts before the low-nibble
- *           mask and masks the shifted result in the call delay slot; the
- *           original masks first, shifts twice and leaves that slot empty.
- *           The pass sampler argument uses a move instead of a second shift.
- *           Other differences concern preheader address derivation and
- *           interleaving vertex copies with profile-radius calculations.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderSteppingRandProfile(
     void) {
@@ -140,13 +134,13 @@ void renderSteppingRandProfile(
   s16 *amp;
   s16 *edge;
   s16 *cells;
-  u16 *tint;
   u16 *shape;
+  u16 *seed;
   POLY_G4 *prim;
   s32 jitter;
   s32 sample;
   s32 delta;
-  u16 phase16;
+  s32 radius;
   s32 phase;
   s32 offset;
   s32 origin_x;
@@ -160,7 +154,7 @@ void renderSteppingRandProfile(
   *amp = g_battle_work[0xA];
   jitter = (rand() & 3) + g_battle_work[9];
   scratchpadCentreXState = (jitter & 0xF) << 8;
-  sample = mathSineFixed((jitter << 8) & 0xF00);
+  sample = mathSineFixed(scratchpadCentreXState);
   *SPAD_ADDR(u16, 0x0C) = 0x80;
   *SPAD_ADDR(s16, 0x06) = ((sample << 1) * *amp >> 12) - *amp * 6;
   sample = mathSineFixed(scratchpadCentreXState);
@@ -179,38 +173,38 @@ void renderSteppingRandProfile(
   }
 
   edge = &D_1F80000E;
-  shape = &D_1F80001C;
+  seed = &D_1F80001C;
 
-  shape[0] = (mathCosineFixed(0) * *edge) >> 12;
+  seed[0] = (mathCosineFixed(0) * *edge) >> 12;
   *SPAD_ADDR(u16, 0x1E) = (mathSineFixed(0) * *edge) >> 12;
   *SPAD_ADDR(u16, 0x20) = *SPAD_ADDR(u16, 0x06);
   *SPAD_ADDR(u16, 0x2C) = (mathCosineFixed(0) * scratchpadCentreYState) >> 12;
   *SPAD_ADDR(u16, 0x2E) = (mathSineFixed(0) * scratchpadCentreYState) >> 12;
   i = 1;
   cells = edge - 2;
-  tint = (u16 *)(edge - 7);
+  shape = seed - 4;
   *SPAD_ADDR(u16, 0x28) = 0;
   *SPAD_ADDR(u16, 0x30) = 0;
-  shape -= 4;
 
   do {
     phase = i << 6;
     jitter = ((rand() & 3) + i + g_battle_work[9]) & 0xF;
-    phase16 = jitter << 8;
-    cells[0] = phase16;
-    sample = mathSineFixed(phase16);
+    cells[0] = jitter << 8;
+    sample = mathSineFixed(cells[0]);
     cells[-2] = ((sample << 1) * cells[-1] >> 12) - cells[-1] * 6;
-    delta = ((mathSineFixed(cells[0]) << 2) * cells[-1] >> 12) - 0x80;
-    cells[2] = cells[-1] * 8 - delta;
-
+    sample = (mathSineFixed(cells[0]) << 2) * cells[-1];
+    radius = cells[-1] * 8;
+    shape[0] = shape[4];
     shape[1] = shape[5];
     shape[2] = shape[6];
-    shape[0] = shape[4];
+    delta = (sample >> 12) - 0x80;
+    cells[2] = radius - delta;
     shape[4] = (mathCosineFixed(phase) * cells[2]) >> 12;
-    shape[5] = (mathSineFixed(phase) * cells[2]) >> 12;
+    sample = mathSineFixed(phase) * cells[2];
     shape[6] = cells[-2];
     shape[8] = shape[0xC];
     shape[9] = shape[0xD];
+    shape[5] = sample >> 12;
     shape[0xC] = (mathCosineFixed(phase) * cells[1]) >> 12;
     shape[0xD] = (mathSineFixed(phase) * cells[1]) >> 12;
 
@@ -236,12 +230,12 @@ void renderSteppingRandProfile(
     prim->r1 = 1;
     prim->g1 = 1;
     prim->b1 = 1;
-    prim->r2 = tint[0];
-    prim->g2 = tint[1];
-    prim->b2 = tint[2];
-    prim->r3 = tint[0];
-    prim->g3 = tint[1];
-    prim->b3 = tint[2];
+    prim->r2 = ((u16 *)&D_1F80000E)[-7];
+    prim->g2 = ((u16 *)&D_1F80000E)[-6];
+    prim->b2 = ((u16 *)&D_1F80000E)[-5];
+    prim->r3 = ((u16 *)&D_1F80000E)[-7];
+    prim->g3 = ((u16 *)&D_1F80000E)[-6];
+    prim->b3 = ((u16 *)&D_1F80000E)[-5];
 
     i++;
     RotTransPers4((SVECTOR *)shape, (SVECTOR *)(shape + 4),

@@ -160,23 +160,9 @@ extern int rand(void);
  *           differs in the terminal work byte its non-zero arm stores (6 there,
  *           9 here) and in the whole 0x64-byte gated tail this span adds after
  *           the shared store, so nothing here is cloned.
- * @status partial
- * @match 95.05
- * @residual The 0x2D8-byte span matches its original size and 173 of 182
- *           instructions. The one residual class is the register of the local
- *           that carries the value stored to work byte 2: the original keeps
- *           it in $v0 (li v0,255 in the helper test delay slot, addiu v0,v0,1
- *           in both arm seed tails, lbu v0,2(v1)/sb v0,2(v1) in the else arm
- *           and the shared store) while this body allocates $a0 for the same
- *           three sites. The original also keeps two byte-identical arm
- *           suffixes, and the owning cc1 cross-jumps identical arm bodies, so
- *           the second arm seeds byte 9 in two statements to keep both copies
- *           at no instruction cost; nine allocation spellings (u32 next,
- *           declaration order, swapping which arm carries the split, casts at
- *           the increment) did not move that pseudo. The 0x10-byte frame
- *           reservation is evidenced by this span's own frame and save offsets
- *           (0x28 with $s0 at 0x20 and $ra at 0x24), not by a recovered
- *           declaration.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void callNonQueuedRepark(void) {
   u8 frameReservation[0x10];
@@ -207,6 +193,7 @@ void callNonQueuedRepark(void) {
       g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
       next = work[2] + 1;
+      work[2] = next;
     } else {
       index = selector - 3;
       if (D_801EB631[index * 0x118] == 6) {
@@ -226,13 +213,14 @@ void callNonQueuedRepark(void) {
       work = g_battle_work;
       next = work[2];
       next++;
+      work[2] = next;
     }
   } else {
     battleCurrentLocalWork[0xB] = 0xFF;
     work = g_battle_work;
     next = 9;
+    work[2] = next;
   }
-  work[2] = next;
 tail:
   if (g_battle_work[2] == 9) {
     return;

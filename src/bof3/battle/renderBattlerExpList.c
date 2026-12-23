@@ -77,11 +77,9 @@ extern s32 sumRemainingLevelExp(u8 battler);
  *   0x38-byte frame keeps $ra and $s0-$s5: the running y, the buffer pointer,
  *   the running index, the row byte offset, the row's eight-bit y copy and the
  *   row's eight-bit index copy. Takes no arguments and returns nothing.
- * @status partial
- * @match 75.96
- * @residual The candidate stops at 79 of 104 instructions with four extra bytes;
- *           the first difference is at +0x0004, in the panel setup where the
- *           row cursor and list-height stores differ from the original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  * 0x801F07E0 is entry 1 of the state table at callPanelLocalPair,
  * printed by the amount strip of the same overlay run as the per-battler
  * experience panel: its rows sit on the frame that the counted-list panel
@@ -99,15 +97,13 @@ void renderBattlerExpList(void) {
 
   y = 0x2c;
   renderPanelFrame(0x14, 0x28, 0x118, ((u8 *)panelTaskRoot)[9]);
+  i = 0;
   if (localBattlerCount != 0) {
-    i = 0;
     buffer = battleTextBuffer;
-    do {
+    for (;;) {
       offset = (u8)i * 0x140;
       drawEncodedTextAt(0x19, y, 0, 5, (u32)&D_80145F04[offset]);
-      if (D_80145F04[offset + 6] == 0x63) {
-        drawEncodedTextAt(0x55, y, 0, 0xff, resolveTextHandle(0x41));
-      } else {
+      if (D_80145F04[offset + 6] != 0x63) {
         sprintf((char *)buffer, (const char *)D_801EEC44,
                 sumRemainingLevelExp(i));
         drawTextBufferAt(0x50, y, 0, buffer);
@@ -115,9 +111,14 @@ void renderBattlerExpList(void) {
         sprintf((char *)buffer, (const char *)D_801EEC48,
                 D_80145F04[offset + 6] + 1);
         drawTextBufferAt(0x118, y, 0, buffer);
+      } else {
+        drawEncodedTextAt(0x55, y, 0, 0xff, resolveTextHandle(0x41));
       }
       i += 1;
+      if (i >= localBattlerCount) {
+        break;
+      }
       y += 0x10;
-    } while (i < localBattlerCount);
+    }
   }
 }

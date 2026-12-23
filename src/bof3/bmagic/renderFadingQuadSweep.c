@@ -80,24 +80,13 @@ s32 GetGraphType(void);
  *           with kind 2 while stepping the six-bit phase down by one. The
  *           0x50-byte frame keeps $ra, all six $s registers and the six
  *           outgoing stack words of RotTransPers4.
- * @status partial
- * @match 97.41
- * @residual The opening base handling is the only residual: five instructions
- *           of the preheader differ while every other instruction of the 193
- *           matches at the payload's own 772 bytes. The original forms the
- *           colour cell address once into $a1, stores through it, derives the
- *           phase cell as $a1 minus four into $s2 and copies $a1 into $s3 for
- *           the loop; this source binds the cell twice, once as the symbol
- *           store and once as the loop pointer, so the build materialises the
- *           phase cell address into $s2, derives the tint address as $s2 plus
- *           four into $s3 and reaches the pre-loop store through an absolute
- *           base in $at. Seeding the same base as one pointer local kept the
- *           loop pointer in $s3 with no copy, and giving the store its own
- *           local plus a copy reproduced the original's $a1 and move but
- *           moved the work-cell load and frame adjustment ahead of it.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFadingQuadSweep(
     void) {
+  s32 *colour;
   s32 *tint;
   s32 *phase;
   u16 *shape;
@@ -111,13 +100,13 @@ void renderFadingQuadSweep(
   long flag;
 
   level = g_battle_work[0xA] >> 2;
-  scratchpadCentreYState = level * 12 + 1;
   steps = level + 1;
-  phase = &scratchpadCentreYState - 1;
+  colour = &scratchpadCentreYState;
+  *colour = level * 12 + 1;
   step = g_battle_work[0x9] & 0x3F;
   if (step != ((g_battle_work[0x9] - steps) & 0x3F)) {
+    phase = colour - 1;
     shape = &scratchpadVectors;
-    tint = &scratchpadCentreYState;
     do {
       phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
       *phase = phase_value;
@@ -154,6 +143,7 @@ void renderFadingQuadSweep(
       prim->r0 = 1;
       prim->g0 = 1;
       prim->b0 = 1;
+      tint = &scratchpadCentreYState;
       prim->r1 = *tint;
       prim->g1 = *tint;
       prim->b1 = *tint;

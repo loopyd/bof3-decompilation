@@ -13,14 +13,12 @@ extern s16 D_801F004E[]; /* @source 0x801F004E @kind data */
  *           work bytes 0x0B, 9 and 0x0A, reloading the scratchpad pointer
  *           between store groups, then increments byte 2. Takes no arguments
  *           and returns nothing.
- * @status partial
- * @match 91.30
- * @residual Unused 8-byte SP adjustment around the final lbu/addiu/sb.
- *           No stack slot is read or written anywhere in the original 184
- *           bytes. The first 40 instructions are byte-identical; there is
- *           no access, call or ABI difference.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void copyTripletOffsetPair(void) {
+    u8 unusedFrame[8];
     u32 *source;
     u32 *work;
     u8 *clear9;

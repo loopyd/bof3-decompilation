@@ -33,17 +33,15 @@ extern u32 claimFreeActionSlot(u32 kind, u32 mode); /* @source 0x801E590C */
  *           set slot byte 9 to 1, byte 0xA to 0 and byte 4 to work byte 4.
  *           Otherwise set byte 4 to 8, byte 9 to 1, byte 0xA to 0, then publish
  *           the work pointer. Finally increment work bytes 0xB and 1.
- * @status partial
- * @match 80.14
- * @residual 117 of 146 instructions match; the candidate is four bytes short.
- *           The action-slot arms reorder the pointer store and kind-byte read,
- *           use different registers for the scaled slot and work pointer, and
- *           leave the tail work-pointer load at the join rather than in each arm.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateCountdownClaimSlot(void) {
     u32 slot;
-    u32 offset;
     u8 *record;
+    u8 actionKind;
+    u8 *nextWork;
 
     battleCounterRecordTable[g_battle_work[0xA]].counter_00--;
     battleCounterRecordTable[g_battle_work[0xA]].counter_01--;
@@ -52,23 +50,26 @@ void stateCountdownClaimSlot(void) {
         submitBattleRecord(battleSourceRecordState);
         completeBattlerTarget(D_80146384);
         if ((u8)func_800AED5C(D_800B6BF0[g_battle_work[4]], D_80146384) != 0) {
+            u8 *work;
+
             slot = (u8)claimFreeActionSlot(1, 0x48);
-            offset = slot * 0x78u;
-            record = g_battle_work;
-            *(u8 **)&actionSlotPointerTable[offset] = record;
-            D_801EC339[offset] = 1;
-            D_801EC33A[offset] = 0;
-            D_801EC334[offset] = record[4];
+            work = g_battle_work;
+            *(u8 **)&actionSlotPointerTable[slot * 0x78u] = work;
+            actionKind = work[4];
+            D_801EC339[slot * 0x78u] = 1;
+            D_801EC33A[slot * 0x78u] = 0;
+            D_801EC334[slot * 0x78u] = actionKind;
+            nextWork = g_battle_work;
         } else {
             slot = (u8)claimFreeActionSlot(1, 0x48);
-            offset = slot * 0x78u;
             record = g_battle_work;
-            D_801EC334[offset] = 8;
-            D_801EC339[offset] = 1;
-            D_801EC33A[offset] = 0;
-            *(u8 **)&actionSlotPointerTable[offset] = record;
+            D_801EC334[slot * 0x78u] = 8;
+            D_801EC339[slot * 0x78u] = 1;
+            D_801EC33A[slot * 0x78u] = 0;
+            nextWork = g_battle_work;
+            *(u8 **)&actionSlotPointerTable[slot * 0x78u] = record;
         }
-        g_battle_work[0xB]++;
+        nextWork[0xB]++;
         g_battle_work[1]++;
     }
 }

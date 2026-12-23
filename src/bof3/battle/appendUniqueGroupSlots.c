@@ -6,28 +6,25 @@
  * battler record (0x80145F04 + actingBattlerWorkIndex * 0x140), skipping group bytes that
  * are already present in the first slot slots; returns the resulting slot
  * count, or 9 when all nine slots are occupied.
- * @status partial
- * @match 77.78
- * @residual first mismatch +0x0008: the preheader materialises the list base
- * (lui/addiu) after the index scaling instead of before it, the compiler hoists
- * the `slot == 9` compare constant into a register live across the loop (t2
- * instead of the original's guard zero; the guard zero moves to t3), and the
- * full-check branch is inverted with an extra `j`, so the 9 constant is not
- * reused as the return value as in the original. Same instruction multiset as
- * the original minus that `j`, 212->216 bytes; 42/54 instructions, no byte
- * match. Clean-C alternatives measured: single-shared-return, break/goto exit,
- * if/else inversion, `entry` local, index-last spelling, `i = 0` hoist, post
- * increment, result variable (see the lane report; none exceeded 42/54).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u32 appendUniqueGroupSlots(u8 group, u8 slot)
 {
+  u32 slotIndex;
+  u32 result;
+  u32 groupIndex;
+  u8* groups;
   u8 i;
   u8 j;
   u8* row;
   u8* slots;
 
   i = 0;
-  row = &groupSlotTable[(u32)group * 3u];
+  groupIndex = group;
+  groups = groupSlotTable;
+  row = groups + groupIndex * 3u;
   slots = &battleWorkRecordBase[(u32)actingBattlerWorkIndex * 0x140u];
 
   for (; i < 3u; i++) {
@@ -35,17 +32,21 @@ u32 appendUniqueGroupSlots(u8 group, u8 slot)
       return slot;
     }
     for (j = 0; j < slot; j++) {
-      if (slots[0x70 + j] == row[i]) {
+      if ((slots + j)[0x70] == row[i]) {
         goto next;
       }
     }
-    if (slot == 9u) {
-      return 9u;
-    }
-    slots[0x70 + slot] = row[i];
+    slotIndex = slot;
     slot++;
+    result = 9;
+    if (slotIndex == result) {
+      goto done;
+    }
+    (slots + slotIndex)[0x70] = row[i];
   next:
     ;
   }
-  return slot;
+  result = slot;
+done:
+  return result;
 }

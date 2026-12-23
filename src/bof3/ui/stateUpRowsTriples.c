@@ -44,32 +44,16 @@
  *           into the work record besides the four cleared bytes. Takes no
  *           arguments and returns nothing; its 0x20-byte frame keeps only the
  *           return address and the three saved registers the two walks need.
- * @status partial
- * @match 89.33
- * @residual The body compiles to 712 bytes against the original 708. Three
- *           placement residuals remain, all of them code-motion decisions of
- *           the owning compiler rather than source facts. First, the rebuild
- *           arm: the original stores 0xFF into frontSelection and only then reloads
- *           D_80143F00, entering that block once at its head, while this build
- *           hoists the reload above the store, folds the store address into
- *           $at instead of the register the original reuses to derive
- *           exeFlagBank, and threads the 0xBF branch past the reload, which
- *           shifts every later label by three instructions. Second, the
- *           four-halfword walk: this build masks the row once and shares that
- *           value between the D_801E6100 index and the func_8016BB6C argument,
- *           where the original masks both uses separately and so fills the
- *           branch and call delay slots differently. Third, the work-record
- *           walk: the third table word is stored through the work cell reloaded
- *           for the next byte store, one load-delay nop later than the original,
- *           which stores it through the base it already holds. The table
- *           strides, every literal, the two walks, the arm split and the tail
- *           publishes do match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateUpRowsTriples(void) {
   u8* phaseCell;
   u8 group;
   u8 row;
   u8 i;
+  u32* recordWords;
   u32 triple;
 
   if (frontModeGate != 0) {
@@ -81,14 +65,14 @@ void stateUpRowsTriples(void) {
        testSharedFlagBit(D_8014686C, 5) != 0)) {
     for (row = 0; row < 4; row++) {
       if (D_801E6100[row] != 0) {
-        func_8016BB6C(0, row);
+        func_8016BB6C(0, (s16)row);
       }
     }
   } else {
     group = 0;
-    frontSelection = 0xFF;
+    D_801448D8[0x751] = 0xFF;
     if (D_80143F00 == 0x85) {
-      clearSharedFlagBit(&exeFlagBank, 0x77);
+      clearSharedFlagBit(&D_801448D8[0x650], 0x77);
       group = 1;
     }
     if (D_80143F00 == 0xBF) {
@@ -101,13 +85,14 @@ void stateUpRowsTriples(void) {
       scratchpadWorkRecordState = &workRecordTable[i * 0x140];
       func_801C1254(workRecordField79Table[i * 0x140], i);
       selectActiveWorkSequence(scratchpadWorkRecordState[8]);
-      *(u32*)(scratchpadWorkRecordState + 0x34) = D_801E537C[group][i][0];
-      *(u32*)(scratchpadWorkRecordState + 0x38) = D_801E537C[group][i][1];
+      recordWords = (u32*)(scratchpadWorkRecordState + 0x34);
+      recordWords[0] = D_801E537C[group][i][0];
+      recordWords[1] = D_801E537C[group][i][1];
       /* The third word keeps its own name because the original loads it before
        * the first byte clear and stores it after the work cell is reloaded. */
       triple = D_801E537C[group][i][2];
       scratchpadWorkRecordState[1] = 0;
-      *(u32*)(scratchpadWorkRecordState + 0x3C) = triple;
+      recordWords[2] = triple;
       scratchpadWorkRecordState[2] = 0;
       scratchpadWorkRecordState[3] = 0;
       scratchpadWorkRecordState[4] = 0;

@@ -102,33 +102,20 @@ s32 GetGraphType(void);
  *           the body was searched across all extracted payloads with those
  *           immediates masked and no other copy exists; it was written from the
  *           original bytes.
- * @status partial
- * @match 88.51
- * @residual 231 of 261 instructions match; the build is 1008 bytes against the
- *           original 1044 and the first difference is at +0x0004, an extra
- *           `sw $s2,32($sp)` ahead of the opening `jal`. The original keeps the
- *           incoming draw selector in $s0 and a second, later-narrowed copy of
- *           the same value in $s2, an allocation split of one pseudo that this
- *           body does not reproduce: here the selector stays in a single
- *           register and the $s0 save slot lands after the opening call, which
- *           also moves every `andi ...,$s0,3` onto that register. The four
- *           corner y halves follow from the same shape: the original re-reads
- *           the phase cell after the x store and leaves the rotator call's
- *           delay slot empty, while this build hoists that read into the
- *           preceding load-delay slot and fills the call delay slot with the x
- *           store, two instructions per corner. Operands, constants, call
- *           order, store order, uv and tint bytes and the 0x28-byte frame are
- *           the original's. Swept and rejected: holding the scale product in
- *           its own local (199 of 261), swapping the addition's operands on all
- *           eight corners and on the four y corners only (both 231, neutral),
- *           and an explicit second selector local for the two byte conversions
- *           (231, coalesced away). Both residuals are allocation and scheduling
- *           facts of this one body, not source spelling. */
+ *           Casting mode at both calls kept one register (231/261). Capturing
+ *           the blend byte before the graph queries restores the selector copy
+ *           (241/261). Scalar halfword stores to the x fields keep each phase
+ *           reload after its x store, unlike member assignments (246/261 with
+ *           only x0 changed, 261/261 with all four).
+ * @status exact
+ * @match 100.00
+ * @residual none */
 void renderRotatedTexturedPhased(
     u8 index, s32 mode) {
   POLY_FT4 *primitive;
   s32 *scale;
   s32 graph;
+  u8 blend = mode;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     graph = ((mode & 3) << 7) | 0x25;
@@ -145,10 +132,10 @@ void renderRotatedTexturedPhased(
 
   primitive = (POLY_FT4 *)g_PrimCursor;
   SetPolyFT4(primitive);
-  SetSemiTrans(primitive, (u8)mode);
+  SetSemiTrans(primitive, blend);
 
   scratchpadWidthState = ((g_battle_work[0xA] + 0xD) & 0xF) << 8;
-  primitive->x0 =
+  *(s16 *)((u8 *)primitive + 0x8) =
       *(u16 *)(g_battle_work + 0x2E) +
       ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y0 =
@@ -156,7 +143,7 @@ void renderRotatedTexturedPhased(
       ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
   scratchpadWidthState = ((g_battle_work[0xA] + 0xB) & 0xF) << 8;
-  primitive->x1 =
+  *(s16 *)((u8 *)primitive + 0x10) =
       *(u16 *)(g_battle_work + 0x2E) +
       ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y1 =
@@ -164,7 +151,7 @@ void renderRotatedTexturedPhased(
       ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
   scratchpadWidthState = ((g_battle_work[0xA] + 0x3) & 0xF) << 8;
-  primitive->x2 =
+  *(s16 *)((u8 *)primitive + 0x18) =
       *(u16 *)(g_battle_work + 0x2E) +
       ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y2 =
@@ -172,14 +159,14 @@ void renderRotatedTexturedPhased(
       ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
   scratchpadWidthState = ((g_battle_work[0xA] + 0x5) & 0xF) << 8;
-  primitive->x3 =
+  *(s16 *)((u8 *)primitive + 0x20) =
       *(u16 *)(g_battle_work + 0x2E) +
       ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y3 =
       *(u16 *)(g_battle_work + 0x30) +
       ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  primitive->tpage = GetTPage(1, (u8)mode, 0x340, 0x100);
+  primitive->tpage = GetTPage(1, blend, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1FA);
 
   primitive->u0 = g_battle_work[0xB] << 5;

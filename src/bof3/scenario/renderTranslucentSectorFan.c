@@ -43,8 +43,7 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  *
  * The loop runs 32 unsigned-byte iterations of one semi-transparent POLY_G3
  * emission at the primitive cursor. Vertex 0 is the projected point and vertex
- * 1 the phase-zero arc point seeded before the loop, so every triangle is the
- * circular sector from angle zero to its own phase; vertex 2 is rebuilt each
+ * 1 is the previous arc point, initially the phase-zero seed. Vertex 2 is rebuilt each
  * pass as the projected point plus the radius rotated by the phase, with
  * mathCosineFixed giving the x offset and mathSineFixed the y offset and both
  * products shifted down by twelve, the 0x1000-unit turn and the fixed-point
@@ -81,28 +80,6 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * halfword offsets the body addresses, 0x18/0x1A, 0x20/0x22, 0x28/0x2A and
  * 0x30/0x32, so one address-taken array of that entry type keeps them together
  * and in memory across the calls.
- * @status partial
- * @match 94.49
- * @residual Live measurement: 120 of 127 instructions at the original 508
- * bytes, first difference at +0x00B4 (index 45), and all seven differing slots
- * sit in the one straight-line block that converts the extent and seeds the
- * phase-zero arc point. That block carries the same instruction multiset as the
- * original in a different order and with different scratch registers. The
- * original issues the frame-counter load first, then the radius cell, then the
- * point's y cell, masks the counter bit, adds it to the radius, and only then
- * loads the point's x cell and the blue shift, storing radius, then y, then x;
- * this candidate issues the blue shift first, loads the y cell above the radius
- * cell, stores the y pair one slot before the radius store, and keeps the
- * counter's low bit in $a0 where the original uses $v0. Shapes measured at this
- * same first difference: the colour triplet before and after the seed block, the
- * parity add first or last, the y seed before or after the parity add, an
- * explicit u16 temp for the summed radius, chained and split seeds, a
- * three-entry scratch with a separate signed radius pair, the blue mask taken in
- * the loop body for loop-invariant hoisting, and declaration-order permutations.
- * Swapping the two loop-initialiser statements fixed the counter and accumulator
- * registers alone, 112 to 116, and moving the radius into its own u16 temp took
- * it to 120. The residue is a scheduler and register-allocation tie inside that
- * one block rather than a recovered declaration.
  */
 void renderTranslucentSectorFan(
     const void* origin, s16 extent, s32 channel_mask) {
@@ -128,11 +105,12 @@ void renderTranslucentSectorFan(
   func_801AFFD8(origin, &screen[2], &screen[3]);
   red = (channel_mask & 4) << 5;
   green = (channel_mask & 2) << 6;
-  blue = (channel_mask & 1) << 7;
+  blue = channel_mask & 1;
   radius = (u16)(screen[3].x + (D_80143E6C & 1));
-  screen[1].y = screen[0].y;
-  screen[1].x = (u16)(screen[0].x + radius);
+  blue <<= 7;
   screen[3].x = radius;
+  screen[1].x = (u16)(screen[0].x + radius);
+  screen[1].y = screen[0].y;
   turn = 0;
   i = 0;
   do {

@@ -17,14 +17,6 @@
  *           D_801E6254 with 0xFF, arms the frame timer phaseTimer with 3,
  *           advances the UI sub-step byte and switches the frontend-local mode
  *           through setFrontLocalMode with the bare constant 2.
- * @status partial
- * @match 89.57
- * @residual 103/115 insns match, 460 bytes versus the original 456; the first
- *           difference at +0x18 is the record flag address: the original uses
- *           a folded symbol-plus-offset load, while this form reduces it to a
- *           pointer. The first and third pair loops also hoist their offset
- *           reset; the third increments its slot before the store, leaving an
- *           extra load-delay nop. The guarded middle clear loop matches.
  */
 /* After the visible slots are marked, i is dead as a slot index. The guarded
  * clear loop reuses it as a byte offset: 2 * i addresses the first remaining
@@ -35,26 +27,26 @@ void rebuildShopSlotLists(void) {
   u8  count;
   s32 slot;
   s32 i;
-  s32 offset;
 
   count = func_801BDB7C(0);
   D_801E6250 = 0;
   for (i = 0; i < 8; i++) {
-    if ((fieldRecordFlagTable[i * 0xA4] & 1) != 0) {
+    s32 recordOffset = i * 0xA4;
+    u8 *id = &fieldRecordIdTable[i * 0xA4];
+
+    if ((fieldRecordFlagTable[recordOffset] & 1) != 0) {
       for (slot = 0; slot < count; slot++) {
-        if (characterRecordTable[i * 0xA4 + 5] == D_80144F5A[slot]) {
+        if (*id == D_80144F5A[slot]) {
           break;
         }
       }
       if (slot == count) {
-        D_801E6244[D_801E6250++] = characterRecordTable[i * 0xA4 + 5];
+        D_801E6244[D_801E6250++] = fieldRecordIdTable[i * 0xA4];
       }
     }
   }
-  i = 0;
-  offset = 0;
-  for (; i < count; i++, offset += 2) {
-    D_801E6248[offset] = 1;
+  for (i = 0; i < count; i++) {
+    D_801E6248[i << 1] = 1;
   }
   if (i < 3) {
     i *= 2;
@@ -63,10 +55,8 @@ void rebuildShopSlotLists(void) {
       i += 2;
     } while (i < 6);
   }
-  i = 0;
-  offset = 0;
-  for (; i < D_801E6250; i++, offset += 2) {
-    D_801E6249[offset] = 1;
+  for (i = 0; i < D_801E6250; i++) {
+    D_801E6249[i << 1] = 1;
   }
   D_8014865A = 0x7F;
   selectionSlotIndexState = 0x7F;

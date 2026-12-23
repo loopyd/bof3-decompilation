@@ -90,38 +90,14 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  *           and emi/bmagic/magic063/03 0x801EF40C are all still asm spans, so
  *           they are shape evidence only and this source was seeded from the
  *           original bytes, not cloned.
- * @status partial
- * @match 77.68
- * @residual Retained seed: 87 of 112 instructions and 440 of 448 bytes. Every
- *           statement, store order, load width, delay-slot filler and operand
- *           kind of the original is reproduced; the remaining delta is the
- *           register that carries the seed path's record pointer. The original
- *           keeps it in $v1 from the pointer cell's second read (0x801EEFDC)
- *           through the third read (0x801EF040) and leaves $a0 free for the
- *           rotator argument, whose shift it then computes a second time
- *           (sll $a0,$v0,7 before sll $v0,$v0,7) and leaves a nop in the
- *           mathSineFixed delay slot. This build allocates that record-pointer
- *           quantity to $a0, so the two position stores, the angle store and
- *           the battle-pointer reloads that follow are $a0 forms and the
- *           rotator argument reaches $a0 through the move that fills the delay
- *           slot; the second sll is not emitted. Measured clean-C shapes for
- *           that one allocation: cells as byte anchors with FIELD_REF widths
- *           (65/112), the retained u16 cell declarations with per-access
- *           symbol folding (81/112), a duplicate angle expression (83/112), the
- *           same with the countdown read through the cell instead of a local
- *           (87/113), assignment-inside-the-argument store (retained, 87/112),
- *           volatile views of the radius and angle cells (79/116 and 87/112),
- *           separate pointer locals per cell read (76/119), a non-volatile
- *           pointer cell with a single read (54/112), the spad setup before the
- *           record read (87/112), a split in-place angle shift (87/112), a
- *           masked-byte local feeding two shift expressions (85/112), and
- *           volatile views of the same cells (79/116). None moves the
- *           quantity off $a0, so the original's allocation source shape stays
- *           unrecovered. No layout, flag, compiler or binding change is
- *           implied.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void checkDownRadiusAngle(void) {
   u8 *record;
+  u8 *positionRecord;
+  u8 *phaseRecord;
   u16 *spad;
   s32 angle;
   s32 step;
@@ -131,18 +107,19 @@ void checkDownRadiusAngle(void) {
     spad = &scratchpadTypeFlagsTable;
     *spad = (u16)(((FIELD_REF(u8, record, 0x04) >> 5) << 4) + 0x60);
     angle = (FIELD_REF(u8, record, 0x04) & 0x1F) << 7;
-    step = mathSineFixed(scratchpadAngleState = (u16)angle);
+    scratchpadAngleState = (u16)angle;
+    step = mathSineFixed((s32)(s16)scratchpadAngleState);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x10) =
         FIELD_REF(u32, battleCurrentLocalWork, 0x34) +
         step * (s32)(s16)*spad;
     step = mathCosineFixed((s32)(s16)scratchpadAngleState);
-    record = D_801F05F8;
-    FIELD_REF(u32, record, 0x14) =
+    positionRecord = D_801F05F8;
+    FIELD_REF(u32, positionRecord, 0x14) =
         FIELD_REF(u32, battleCurrentLocalWork, 0x38) +
         step * (s32)(s16)*spad;
-    FIELD_REF(u32, record, 0x18) = FIELD_REF(u32, battleCurrentLocalWork, 0x3C);
-    FIELD_REF(u16, record, 0x0E) = scratchpadAngleState;
+    FIELD_REF(u32, positionRecord, 0x18) = FIELD_REF(u32, battleCurrentLocalWork, 0x3C);
+    FIELD_REF(u16, positionRecord, 0x0E) = scratchpadAngleState;
     FIELD_REF(u8, D_801F05F8, 0x05) = (rand() & 7) + 5;
     FIELD_REF(u8, D_801F05F8, 0x06) = (rand() & 7) + 5;
     FIELD_REF(u8, D_801F05F8, 0x07) = (rand() & 7) + 5;
@@ -150,8 +127,8 @@ void checkDownRadiusAngle(void) {
     FIELD_REF(u8, D_801F05F8, 0x09) = 0;
     FIELD_REF(u8, D_801F05F8, 0x0A) = (u8)((rand() & 3) << 3);
     FIELD_REF(u8, D_801F05F8, 0x0B) = (u8)rand();
-    record = D_801F05F8;
-    FIELD_REF(u16, record, 0x0C) = *spad;
-    FIELD_REF(u8, record, 0x02)++;
+    phaseRecord = D_801F05F8;
+    FIELD_REF(u16, phaseRecord, 0x0C) = *spad;
+    FIELD_REF(u8, phaseRecord, 0x02)++;
   }
 }

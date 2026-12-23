@@ -46,8 +46,8 @@ u32 checkBattlerInactiveFlag4000(u32 arg0); /* @source 0x801DB524 */
 u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* @source 0x801F0274
- * @behavior Claims one action slot for every battler that passes both scans of
- *           this body. The first scan walks the eight enemy battlers, selector
+ * @behavior Claims one action slot for each eligible enemy or party member.
+ *           The first scan walks the eight enemy battlers, selector
  *           3 to 10, with a byte offset stepped by the 0x118-byte enemy stride;
  *           the second walks the three local party members, selector 0 to 2,
  *           with a byte offset stepped by the 0x140-byte party stride. A battler
@@ -70,18 +70,9 @@ u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           bytes +0x04 and +0x0B, of the scanned halfwords and of the record
  *           byte 0x0B remain unestablished, so the name describes the measured
  *           effect and the unknown fields stay offset-anchored.
- * @status partial
- * @match 81.99
- * @residual 132/161 instructions at the original 644-byte image. The first
- *           difference is +0x0040: the enemy rejection branch targets a latch
- *           four bytes later. In both passes the slot-offset product uses $v1 where
- *           the original keeps it in $v0, so the constant 2, the four indexed
- *           address adds and the store registers pair the opposite way. The
- *           record cell's second read is scheduled after the pointer-word store
- *           instead of before it and costs one nop, and the party pass folds its
- *           two flag bit tests into one `andi 0x4001` where the original keeps
- *           them apart. The 0x28-byte frame, the {ra,s0..s4} save set, both loop
- *           inductions and every branch direction match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void queuePerEligibleOrdinal(
     void) {
@@ -91,7 +82,7 @@ void queuePerEligibleOrdinal(
   u8 *record;
   u32 offset;
   u32 slot;
-  u32 slotOffset;
+  u32 flags;
 
   created = 0u;
   index = 0;
@@ -106,15 +97,19 @@ void queuePerEligibleOrdinal(
           ((*(u16 *)&D_801EB6DA[offset] < 2u) ||
            ((*(u16 *)&enemyStatusFlagTable[offset] & 0x20u) != 0u) ||
            ((*(u32 *)&enemyStatusFlagsTable[offset] & 0x4000u) != 0u))) {
+        u32 slotOffset;
+        u8 *counterRecord;
+
         slot = (u8)claimFreeActionSlot(1u, 0x39u);
         slotOffset = slot * 0x78u;
         record = battleCurrentLocalWork;
         D_801EC331[slotOffset] = 2;
         D_801EC334[slotOffset] = created;
         actionSlotSelectorTable[slotOffset] = sel;
+        counterRecord = battleCurrentLocalWork;
         *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)record;
         created++;
-        battleCurrentLocalWork[0xB]++;
+        counterRecord[0xB]++;
       }
       sel++;
       index++;
@@ -128,17 +123,21 @@ void queuePerEligibleOrdinal(
         (actingBattlerIndexState[0x10] != index) &&
         ((*(u16 *)&partyBandThresholdTable[offset] < 2u) ||
          ((*(u16 *)&partyStatusFlagsTable[offset] & 0x20u) != 0u) ||
-         ((*(u32 *)&battlerFlagRecords[offset] & 0x4000u) != 0u) ||
-         ((*(u32 *)&battlerFlagRecords[offset] & 1u) != 0u))) {
+         (((flags = *(u32 *)&battlerFlagRecords[offset]) & 0x4000u) != 0u) ||
+         ((flags & 1u) != 0u))) {
+      u32 slotOffset;
+      u8 *counterRecord;
+
       slot = (u8)claimFreeActionSlot(1u, 0x39u);
       slotOffset = slot * 0x78u;
       record = battleCurrentLocalWork;
       D_801EC331[slotOffset] = 2;
       D_801EC334[slotOffset] = created;
       actionSlotSelectorTable[slotOffset] = index;
+      counterRecord = battleCurrentLocalWork;
       *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)record;
       created++;
-      battleCurrentLocalWork[0xB]++;
+      counterRecord[0xB]++;
     }
     index++;
   } while (index < 3);

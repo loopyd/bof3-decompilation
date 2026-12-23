@@ -1,46 +1,39 @@
 #include "bof3/bof3.h"
 
 extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
-extern u8 D_801F54D0; /* @source 0x801F54D0 @kind data */
-extern u8 D_801F54D1; /* @source 0x801F54D1 @kind data */
-extern u8 D_801F54D2; /* @source 0x801F54D2 @kind data */
-extern u8 D_801F54D3; /* @source 0x801F54D3 @kind data */
-extern u8 D_801F54D4; /* @source 0x801F54D4 @kind data */
-extern u8 D_801F54D5; /* @source 0x801F54D5 @kind data */
+extern u8 D_801F54D0[]; /* @source 0x801F54D0 @kind data */
 
 /* @source 0x801F2D7C
  * @behavior Clears the shared overlay state byte at 0x8014933B, seeds the
  *           scratch work record published at pointer cell 0x1F800044 with
  *           word +0x34 = 0x54 and words +0x38/+0x3C = 0, then writes the six
- *           overlay state bytes 0x801F54D0..0x801F54D5 with 0x7E, 0x14, 1,
- *           0x54, 0x13 and 0. Takes no arguments, returns no value, and the
- *           work field and overlay byte roles are unknown.
+ *           bytes at 0x801F54D0..0x801F54D5 as two trail samples. Their
+ *           column, row and flip values are (0x7E, 0x14, 1) and (0x54,
+ *           0x13, 0). Takes no arguments and returns no value.
  * @status partial
- * @match 77.78
- * @residual Register exchange: GCC 2.7.2 allocates this body's single
- *           scratchpad pointer quantity to $v0 and the 0x54 literal to $v1,
- *           while the original holds the pointer in $v1 and every literal in
- *           $v0. Size, frame and memory events match (108 bytes, 27
- *           instructions); the first difference is instruction 0, and the
- *           scheduled position of the 0x7E load follows from the same
- *           exchange. Local-alloc/global-alloc dumps show the pointer as a
- *           4-reference quantity and the literal as 2 references; measured
- *           shapes with the same instruction set (u8/u32/s32 views, indexed
- *           stores, per-store cell expressions, split cursor locals, reordered
- *           statements) all keep the pointer in $v0.
+ * @match 85.19
+ * @residual GCC materializes one trail base in $v1 for both column stores
+ *           instead of addressing each through $at. Both bodies are 108
+ *           bytes; 23 of 27 instructions match.
  */
 void seedOverlayTriplets(void) {
-  u8* work;
+  u8* cursor;
+  s32 column;
 
-  work = SPAD_PTR_SLOT(u8, 0x44);
+  cursor = SPAD_PTR_SLOT(u8, 0x44);
   overlayDrawMode = 0;
-  *(s32*)(work + 0x34) = 0x54;
-  *(s32*)(work + 0x38) = 0;
-  *(s32*)(work + 0x3C) = 0;
-  D_801F54D0 = 0x7E;
-  D_801F54D1 = 0x14;
-  D_801F54D2 = 1;
-  D_801F54D3 = 0x54;
-  D_801F54D4 = 0x13;
-  D_801F54D5 = 0;
+  column = 0x54;
+  *(s32*)(cursor + 0x34) = column;
+  column = 0x7E;
+  *(s32*)(cursor + 0x38) = 0;
+  *(s32*)(cursor + 0x3C) = 0;
+
+  cursor = D_801F54D0;
+  cursor[0] = column;
+  cursor[1] = 0x14;
+  cursor[2] = 1;
+  cursor += 3;
+  cursor[0] = 0x54;
+  cursor[1] = 0x13;
+  cursor[2] = 0;
 }

@@ -25,21 +25,11 @@ extern u8 renderCellTable[]; /* @source 0x80142CC4 */
  * scratchpad access and no stack frame. No payload holds a jal to this address
  * or a word equal to it, so its argument roles stay structural.
  * @status partial
- * @match 88.33
- * @residual Live gate: 53 of 60 instructions at the payload size of 240 bytes.
- *   Arithmetic, both position tests, the bounds test, the mask/or pair, every
- *   store and the return all match. The first difference is the register of the
- *   accumulated index: the build writes it in $t0 where the original carries it
- *   in $v1, and the drift that follows puts the signed byte step in $v1 instead
- *   of $a0 and adds the one to the index rather than to that step. Local/global
- *   allocation dumps of this source show why: the high-half difference and the
- *   index accumulate into one pseudo assigned $t0, whose range spans the $v1 and
- *   $a0 uses of the second position, while the original keeps three levels in
- *   $t0, $v1 and $a2. Naming the sum as its own variable does split it, but then
- *   the entry block schedules the second position ahead of the first, which
- *   measured 47 of 60; a single-expression sum measured 41 of 60 with four bytes
- *   over. The last difference is the cursor store, which this source schedules
- *   two slots ahead of the original's.
+ * @match 90.00
+ * @residual 54 of 60 instructions match at 240 bytes. The X difference and
+ *   sum share $t0 instead of the sum moving to $v1. The signed step then uses
+ *   $v1 instead of $a0, and the increment applies to the sum rather than the
+ *   step. The cursor store precedes the cell load and mask by two slots.
  */
 void stateCellCursorMapped(
     u32 pos0, u32 pos1, s8 extra, s32 advance, s32 *packet) {
@@ -58,7 +48,7 @@ void stateCellCursorMapped(
   }
   sum += dy;
   step = extra;
-  delta = sum + ((pos1 & 0xFFFF) ? step + 1 : step);
+  delta = ((pos1 & 0xFFFF) ? step + 1 : step) + sum;
 
   if (delta >= 0x38) {
     return;

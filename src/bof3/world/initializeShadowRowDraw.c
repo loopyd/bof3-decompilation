@@ -15,6 +15,10 @@ extern u8 paletteStageSerial; /* @source 0x80145988 @kind unknown */
 /* Overlay radial shade fan drawer at 0x801F2ED4. */
 void renderWedgesFadingBlack(s32 arg0, s32 arg1);
 
+typedef struct {
+  u16 row[8][32];
+} PaletteBank;
+
 /* @source 0x801F3228
  * @behavior When the shared gate byte 0x80149332 is zero, initializes the
  *           scratchpad work record read through pointer cell 0x1F800044:
@@ -27,30 +31,28 @@ void renderWedgesFadingBlack(s32 arg0, s32 arg1);
  *           and 2 to byte +0xA. Every path then calls the overlay fan drawer at
  *           0x801F2ED4 with radius 0x12C and shade 0xFF. Takes no arguments and
  *           returns nothing; the 0x18-byte frame holds ra at 0x10.
- * @status partial
- * @match 85.00
- * @residual 51 of 60 instructions and 240 of 240 bytes match; first divergence
- *           at +0x0048 is the second record-pointer reload and the shadow-row
- *           loop base and sub-block add order, with the loop row temporary
- *           registers swapped.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initializeShadowRowDraw(void) {
+  u8 *work;
+  u8 *state;
   u8 index;
-  u16 *row;
   s32 i;
 
   if (viewGateState == 0) {
-    *(u32 *)(scratchpadWorkPointer + 0x34) = 0x1F8000;
-    *(u32 *)(scratchpadWorkPointer + 0x70) = 0;
-    *(u32 *)(scratchpadWorkPointer + 0x38) = 0x1A0000;
-    scratchpadWorkPointer[0] = scratchpadWorkPointer[0] & 0xBF;
-    *(u16 *)(scratchpadWorkPointer + 0x3E) = 0xFF00;
-    scratchpadWorkPointer[4] = scratchpadWorkPointer[4] + 1;
+    work = scratchpadWorkPointer;
+    *(u32 *)(work + 0x34) = 0x1F8000;
+    *(u32 *)(work + 0x70) = 0;
+    *(u32 *)(work + 0x38) = 0x1A0000;
+    work[0] = work[0] & 0xBF;
+    state = scratchpadWorkPointer;
+    *(s16 *)(work + 0x3E) = -256;
+    state[4] = state[4] + 1;
     for (i = 0; i < 0x20; i++) {
       index = scratchpadWorkPointer[0x27];
-      row = PSX_PTR(u16,
-                    0x80037800u + (index >> 3) * 0x200 + (index & 7) * 0x40);
-      row[i] = 0;
+      PSX_PTR(PaletteBank, 0x80037800u)[index >> 3].row[index & 7][i] = 0;
     }
     paletteStageSerial = paletteStageSerial + 1;
     scratchpadWorkPointer[0xB] = 0;

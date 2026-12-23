@@ -42,8 +42,7 @@ extern u8 D_801F2707[]; /* @source 0x801F2707 @kind data */
 extern u8 slotCyanChannelTable[]; /* @source 0x801F2708 @kind data */
 
 void renderSmallWindowFrame(s16 x, s16 y);
-void renderChannelGradientBar(s16 x, s16 y, s32 width,
-                                                     u8 channel, u8 blink);
+void renderChannelGradientBar(s32 x, s32 y, s32 width, s32 channel, u8 blink);
 
 /* Representation notes: the direct spellings measured worse than the derived
  * base. Naming the clut byte and the name rows directly measured 280 of 318

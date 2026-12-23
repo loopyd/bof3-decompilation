@@ -55,22 +55,12 @@ extern s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
  *           0x38-byte frame and returns nothing. Row byte roles, the
  *           0x80143E6C counter role and the 0x80145EC4 pair role in this
  *           overlay are not established, so the accesses stay offset-based.
- * @status partial
- * @match 72.50
- * @residual The compiler hoists the 0xFF sentinel into a seventh callee-saved
- *           register (`li $s6,255`, saved at 0x30) where the original
- *           re-materialises `addiu $v0,$zero,0xFF` inside the loop, and it
- *           allocates the masked row count straight into a callee-saved
- *           register where the original tests it in $v0 and copies it with
- *           `move $s4,$v0`; the entry test is `beqz` where the original has
- *           `blez`. The frame stays 0x38 and every stored word, access width,
- *           call and literal agrees.
  */
 void spawnRandomRows(void) {
   u32 answer;
-  s32 nibble;
-  s32 count;
-  s32 slot;
+  u8 maskedAnswer;
+  s8 count;
+  u8 slot;
   u32 offset;
   s32 i;
 
@@ -84,7 +74,7 @@ void spawnRandomRows(void) {
   }
 
   answer = rand();
-  nibble = (answer & 0x33) >> 4;
+  maskedAnswer = answer & 0x33;
   count = answer & 3;
 
   for (i = 0; i < count; i++) {
@@ -97,7 +87,7 @@ void spawnRandomRows(void) {
     frontEntryHandlerState[offset] = 0x16;
     entryStateTable[offset] = 1;
     D_80143FCE[offset] = i;
-    D_80143FD0[offset] = nibble;
+    D_80143FD0[offset] = maskedAnswer >> 4;
     *(u16 *)(recordTable + offset + 0x3E) =
         (u16)(sampleMapHeight(sharedPositionXState[0], sharedPositionXState[1]) + 0x400);
   }

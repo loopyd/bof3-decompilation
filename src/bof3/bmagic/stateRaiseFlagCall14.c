@@ -2,12 +2,7 @@
 
 void clearQueuedSlotState(void);
 
-/* Shared battle global halfword at 0x801462E8. It lies outside this payload, in
- * the main executable every battle overlay runs against, so it keeps its
- * address-qualified name; this target's generated undefined_syms_auto.txt
- * already binds the address, so no target-map row is added. It is declared
- * unsigned here because the original loads and stores it as a halfword. */
-extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF00C
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8
@@ -22,17 +17,15 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  *           address and the table word is its only reference in the payload.
  *           The original materializes the halfword address once in a register
  *           (unsigned halfword load, ori with 0x4, halfword store through that
- *           one register, the store filling the call delay slot) and keeps it
- *           live across the call, so the read-modify-write is written through a
- *           local pointer. The 0x18-byte frame only keeps the return address at
+ *           one register, the store filling the call delay slot). The 0x18-byte frame only keeps the return address at
  *           0x10 across the helper call. Nothing is returned, no work-object
  *           byte is touched and no other cell is read or written.
- * @status partial
- * @match 85.71
- * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRaiseFlagCall(void) {
-  volatile u16 *flags = &battleFlagsState;
+  u16 *flags = &battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

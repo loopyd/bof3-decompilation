@@ -68,28 +68,8 @@ extern s8 D_801F4548[];
  *           further along the layer's row step and, when present, emits a second
  *           quad with the second byte offset of the layer. Takes no arguments and
  *           returns no value.
- * @status partial
- * @match 90.52
- * @residual Allocation only: the body reproduces every operation, both loops,
- *           both quad blocks and the sample push, but GCC 2.7.2 spills the two
- *           loop values the other way round and keeps the push cursor
- *           rematerialised. The 0x98-byte state offset is a source marching
- *           value here, so it owns frame slot 0x18 and 2*layer takes 0x20, while
- *           the original holds 2*layer in 0x18 and the state offset in 0x20, and
- *           the original keeps the cursor pointer in $fp instead of recomputing
- *           D_801F44B4 + layer at each use. The phase byte read then
- *           materialises the D_801F54D0 base into a register where the original
- *           uses a %hi/%lo pair. Measured shapes that move the two spills,
- *           including explicit 2*layer and 3*layer marching values, an
- *           expression-form state offset (which becomes a pointer giv and adds
- *           two instructions), a word-scaled state array, a separately bound
- *           0x801468C2 symbol and every declaration and initialisation order
- *           tried, all reduce the match, so the residual is the allocator's
- *           choice and not a missing operation.
  */
-void renderPairsAdvancedClock(
-    void) {
-  u8* pushCursor;
+void renderPairsAdvancedClock(void) {
   void* record;
   POLY_FT4* prim;
   u32 tint;
@@ -103,17 +83,19 @@ void renderPairsAdvancedClock(
 
   layer = 0;
   tint = 0x25808000;
-  pushCursor = trailLayerPushCursors;
-  stateOffset = 0x98;
   do {
+    s32 sampleOffset = layer * 3 + trailLayerPushCursors[layer] * 6;
+
+    stateOffset = (layer + 1) * 0x98;
     clock = *(s32*)(scenarioBandBoundTable + stateOffset);
-    if (D_801F54D0[*pushCursor * 6 + layer * 3] > ((clock + 0x4000) >> 16)) {
-      next = (*pushCursor + 1) & 0x1F;
+    if (D_801F54D0[sampleOffset] > ((clock + 0x4000) >> 16)) {
+      next = (trailLayerPushCursors[layer] + 1) & 0x1F;
       nextOffset = layer * 3 + next * 6;
       D_801F54D0[nextOffset] = (clock + 0x4000) >> 16;
       D_801F54D1[nextOffset] = *(u16*)(scenarioBandBoundTable + stateOffset + 6);
-      D_801F54D2[nextOffset] = (D_801F54D2[*pushCursor * 6 + layer * 3] - 1) & 1;
-      *pushCursor = next;
+      D_801F54D2[nextOffset] =
+          (D_801F54D2[trailLayerPushCursors[layer] * 6 + layer * 3] - 1) & 1;
+      trailLayerPushCursors[layer] = next;
     }
     i = 0;
     do {
@@ -150,8 +132,6 @@ void renderPairsAdvancedClock(
       }
       i += 1;
     } while (i < 0x20);
-    pushCursor += 1;
     layer += 1;
-    stateOffset += 0x98;
   } while (layer < 2);
 }

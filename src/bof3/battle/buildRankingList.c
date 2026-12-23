@@ -5,13 +5,12 @@ extern int rand(void);
  * selection bytes at `0x8014630c`, then resets the current owner cursor.
  * @source 0x801DAAE4
  * @status partial
- * @match 94.27
- * @residual 329 matching instructions out of 349 current and 349 original;
- * both ranges are 1396 bytes with a 48-byte frame. Bytes differ; the first
- * aligned difference is saved-register setup at +0x0C. Prefix differences
- * include maximum register and constant/reset setup, the eliminated unused
- * sum, conditional halfword addressing, second-mode allocation and affected
- * branch destinations.
+ * @match 92.57
+ * @residual 324 matching instructions out of 350 current and 349 original.
+ * The frame is 56 rather than 48 bytes at +0x00. The compiler eliminates
+ * the unused sum and holds the kind table base in s5. The maximum and
+ * second mode use different registers. Local loads move ahead of the
+ * zero and quotient stores, and branch destinations differ.
  * Kind has an independent word local for the signed decision tree. Rank holds
  * five, then the helper result. An ordinary byte holds the separate second
  * mode sample, then the fresh helper argument after the optional store.
@@ -59,8 +58,11 @@ void buildRankingList(void) {
 
   count = 0u;
   {
-    maximum_one = 1u;
+    u32 mode_four;
+
+    mode_four = 4u;
     phase_value = 0u;
+    maximum_one = 1u;
     while ((u8)phase_value < 3u) {
       if ((flaggedActorMode == 0u) ||
           ((battlerFlagRecords[(u8)phase_value].flags_00 & 0x8000u) != 0u)) {
@@ -73,12 +75,11 @@ void buildRankingList(void) {
           u32 rank_table_offset;
 
           rankingEntries[count].index = (u8)phase_value;
-          do {
-            local_row_offset = (u32)(u8)phase_value * 0x140u;
-            rankingEntries[count].value = 0;
-          } while (0);
-          if (FIELD_REF(volatile u8, (u8*)battleSetupModeState + local_row_offset, 0u) == 4u) {
-            kind = selectionKindFlagsTable[((u32)FIELD_REF(volatile u16, &battleSetupModeState[(u8)phase_value], 1u) * 0x14u) + 1u];
+          local_row_offset = (u32)(u8)phase_value * 0x140u;
+          rankingEntries[count].value = 0;
+          if (FIELD_REF(volatile u8, (u8*)battleSetupModeState + local_row_offset, 0u) == mode_four) {
+            kind = selectionKindFlagsTable[
+                ((u32)FIELD_REF(volatile u16, battleSetupModeState, local_row_offset + 1u) * 0x14u) + 1u];
             if (kind == maximum_one) {
               goto store_kind_two;
             }
@@ -95,7 +96,7 @@ void buildRankingList(void) {
             }
             goto kind_done;
           store_kind_four:
-            rankingEntries[count].value = 4;
+            rankingEntries[count].value = mode_four;
             goto kind_done;
           store_kind_two:
             rankingEntries[count].value = 2;
@@ -110,11 +111,9 @@ void buildRankingList(void) {
           rank = findThresholdRank(mode_or_argument, 1u);
           rank_entry_offset = (u32)count * 4u;
           rank_table_offset = (u32)(u8)rank * 2u;
-          do {
-            FIELD_REF(s16, rankingEntries, rank_entry_offset) =
-                (s16)(FIELD_REF(s16, rankingEntries, rank_entry_offset) *
-                      FIELD_REF(u16, rankPercentages, rank_table_offset)) / 100;
-          } while (0);
+          FIELD_REF(s16, rankingEntries, rank_entry_offset) =
+              (s16)(FIELD_REF(s16, rankingEntries, rank_entry_offset) *
+                    FIELD_REF(u16, rankPercentages, rank_table_offset)) / 100;
           FIELD_REF(s16, rankingEntries, rank_entry_offset) =
               (s16)(FIELD_REF(s16, rankingEntries, rank_entry_offset) +
                     partyRankingValueTable[(u8)phase_value].half_00);
@@ -189,10 +188,8 @@ void buildRankingList(void) {
         u32 left_entry_offset;
         Battle03RankEntry *left_swap;
 
-        do {
-          left_entry_offset = (u32)(u8)phase_value * 4u;
-          left_swap = FIELD_ADDR(Battle03RankEntry, rankingEntries, left_entry_offset);
-        } while (0);
+        left_entry_offset = (u32)(u8)phase_value * 4u;
+        left_swap = FIELD_ADDR(Battle03RankEntry, rankingEntries, left_entry_offset);
         latch_count = &rankingCount;
         if (FIELD_REF(s16, rankingEntries, left_entry_offset) < rankingEntries[entry_index].value) {
           Battle03RankEntry temp;
@@ -206,9 +203,7 @@ void buildRankingList(void) {
         } while (entry_index < *latch_count);
       }
       }
-      do {
-        phase_value += 1u;
-      } while (0);
+      phase_value += 1u;
       sampled_count = rankingCount;
     }
   }

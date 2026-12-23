@@ -62,20 +62,6 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           The red channel reads the colour as a byte and the green and blue
  *           channels as halfwords, which is the three-load form the original
  *           shows.
- *           The position, speed and life updates of one record are the only
- *           surviving residual; every other instruction of the span matches.
- * @status partial
- * @match 90.65
- * @residual The per-record update block. The original hoists its five loads
- *           (speed 8, speed 9, life 1, position 4, position 6) above every
- *           arithmetic instruction and keeps the three stores (position 4,
- *           position 6, life 1) together at the end, while this candidate
- *           measures the same fifteen instructions in statement order with the
- *           signs extended where each subtraction needs them: 97 of 107
- *           instructions and all 428 bytes. Spelling those five values as
- *           locals does hoist the loads, but the life load then folds into the
- *           guard load and the frame shortens by eight bytes to 420; both the
- *           delayed-branch fill and that fold are what keep the two forms apart.
  *
  * Matching note: the walk over one record base was measured first as an indexed
  * access over 0x800EA200, which multiplied the counter by ten on every pass,
@@ -94,9 +80,9 @@ void renderBlinkingTintedVelocity(void) {
   for (i = 0; i < D_801D40A8; record += 0xA, i++) {
     if (record[0] != 0) {
       if (record[1] != 0) {
-        *(u16*)(record + 4) = *(u16*)(record + 4) - (s8)record[8];
-        record[1] = record[1] - 1;
-        *(u16*)(record + 6) = *(u16*)(record + 6) - (s8)record[9];
+        *(u16*)(record + 4) -= (s8)record[8];
+        *(u16*)(record + 6) -= (s8)record[9];
+        record[1]--;
       }
       prim = g_PrimCursor;
       prepareCursorPrimitive(prim);

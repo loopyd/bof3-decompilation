@@ -20,9 +20,9 @@ extern int rand(void);
  * calls 0x8014D6B8 with zero. Sets byte 9 to 0x10, word C to 12 and
  * advances byte 2. Entry zero of the handler table at 0x801F03B0; takes
  * no arguments and returns nothing. Unknown field roles remain offset-based.
- * @status partial
- * @match 94.00
- * @residual Nine instructions exchange the pointer and result registers in the random-offset arms.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void checkDownHeadingHeader(void) {
     u8 *source;
@@ -32,7 +32,6 @@ void checkDownHeadingHeader(void) {
     u8 *clearWork;
     u8 *target;
     u8 *headingWork;
-    u8 *randomWork;
     u8 *scaleWork;
     u8 *kindWork;
     u8 *countWork;
@@ -58,12 +57,10 @@ void checkDownHeadingHeader(void) {
         *(s32 *)(headingWork + 0x14) = heading;
         if (headingWork[0xB] & 1) {
             randomValue = rand();
-            randomWork = g_battle_work;
-            *(u32 *)(randomWork + 0x14) += randomValue & 0xFF;
+            *(u32 *)(g_battle_work + 0x14) += randomValue & 0xFF;
         } else {
             randomValue = rand();
-            randomWork = g_battle_work;
-            *(u32 *)(randomWork + 0x14) -= randomValue & 0xFF;
+            *(u32 *)(g_battle_work + 0x14) -= randomValue & 0xFF;
         }
         g_battle_work[0x25] = 0x1D;
         g_battle_work[0x26] = 0x80;

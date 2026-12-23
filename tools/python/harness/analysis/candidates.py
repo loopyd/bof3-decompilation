@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from struct import iter_unpack
 
-from harness.analysis.index import connect
+from harness.analysis.refresh import connect_fresh
 from harness.analysis.priority import priority_rows
 from harness.domain.claims import collect_manifest_source_addresses
 from harness.domain.ids import normalize_target_id
@@ -137,7 +137,7 @@ class CandidatePool:
 def surviving_rows(root: Path, target: str, limit: int) -> tuple[list[dict], int]:
     manifests = load_target_manifests(root)
     owner = normalize_target_id(target).value
-    with connect(root, manifests=manifests, targets=(owner,)) as repository:
+    with connect_fresh(root, manifests=manifests, targets=(owner,)) as repository:
         return CandidatePool(root, manifests, repository).screen(owner, limit)
 
 
@@ -147,5 +147,5 @@ def select_lanes(
     if limit < 1 or pool < 1:
         raise ValueError("lane limit and pool must be positive")
     manifests = load_target_manifests(root)
-    with connect(root, manifests=manifests) as repository:
+    with connect_fresh(root, manifests=manifests) as repository:
         return CandidatePool(root, manifests, repository).lanes(limit, pool, exclude)

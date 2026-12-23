@@ -112,32 +112,13 @@ s32 GetGraphType(void);
  *           cell holds sixteen times the longitude step plus one below the
  *           eighth step and 0x81 minus sixteen times the step beyond the
  *           eighth, the ramp that peaks on the eighth step. Both tint arms
- *           write that blue, which this source states once after the arm join
- *           because the payload's repeat of the constant is described in the
- *           residual below. linkGridPrimitive links each quad at the same record
+ *           write that blue. linkGridPrimitive links each quad at the same record
  *           words with kind 2. Frame 0x58 keeps $ra and all nine saved
  *           registers plus the SetDrawMode stack argument and the six
  *           RotTransPers4 stack arguments.
- * @status partial
- * @match 94.17
- * @residual Three drifts remain against the payload. First, the scratchpad
- *           pointer is written straight into $s4 here, while the original
- *           forms 0x1F800000 in $v0 and copies it into $s4 before the 0x20
- *           publish, one instruction the present form does not emit; every
- *           shape that reproduced the copy - an absolute-address publish, the
- *           publish before the assignment, and a two-pointer form with a
- *           copied base - moved the pointer and the 0x800 band phase into each
- *           other's saved registers and cost about twenty instructions, so the
- *           single-pointer form is retained. Second, the payload stores the
- *           flat blue constant of one inside both tint arms, while this body
- *           writes one store after the arm join, which is the same colour on
- *           both paths: writing it in both arms was measured to make the
- *           compiler combine the three constant-one stores into one
- *           callee-saved register and spill the semi-transparency bit, a 0x60
- *           frame against 0x58 that cost sixty instructions. Third, the green
- *           ramp load and the level offset occupy $v0 here against $v1 in the
- *           payload, the register exchange this target records as an
- *           allocation fact. The source is review-pending.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderHemisphereCentredLeading(
     void) {
@@ -145,6 +126,7 @@ void renderHemisphereCentredLeading(
   SVECTOR *shape;
   u16 *next;
   s32 *cells;
+  s32 *radius;
   long depth;
   long flag;
   s32 tpage;
@@ -153,7 +135,7 @@ void renderHemisphereCentredLeading(
   s32 band;
   s32 outer;
   s32 i;
-  s32 level;
+  u8 channel;
 
   semi = g_battle_work[1] & 1;
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -168,8 +150,9 @@ void renderHemisphereCentredLeading(
   outer = 0x700;
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
-  cells = &scratchpadTypeFlagsTable;
-  *cells = 0x20;
+  radius = &scratchpadTypeFlagsTable;
+  *radius = 0x20;
+  cells = radius;
   do {
     next[0] = (mathSineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
     next[1] = (mathCosineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
@@ -207,19 +190,21 @@ void renderHemisphereCentredLeading(
                       &depth, &flag);
 
         if (g_battle_work[1] & 1) {
+          channel = 1;
           prim->r0 = g_battle_work[0xA] * 6;
-          prim->g0 = 1;
+          prim->g0 = channel;
+          prim->b0 = channel;
         } else {
           if (i < 8) {
-            level = (i << 4) + 1;
+            cells[3] = (i << 4) + 1;
           } else {
-            level = 0x81 - ((i - 8) << 4);
+            cells[3] = 0x81 - ((i - 8) << 4);
           }
-          *(cells + 3) = level;
-          prim->r0 = 0xC0;
+          channel = 0xC0;
+          prim->r0 = channel;
           prim->g0 = scratchpadCentreYState;
+          prim->b0 = 1;
         }
-        prim->b0 = 1;
 
         linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                       *(s32 *)(g_battle_work + 0x38), 2, 0x18);

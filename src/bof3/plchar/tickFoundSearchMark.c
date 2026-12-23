@@ -136,26 +136,9 @@ u8 claimMapCodesCue(s16 col, s16 row);
  *           queued before the row seed instead of after it; that lift was still
  *           review-pending at 89.80 percent when this seed was written, so it was
  *           used as shape evidence only.
- * @status partial
- * @match 89.51
- * @residual 128/143 instructions and 572 of 572 bytes: the emitted instruction
- *           sequence, order and size are the original, and every one of the
- *           fifteen differing instructions is a register operand of an
- *           otherwise identical opcode, across two spans. This compiler build
- *           colours the searched slot byte and its sign-extended copy into $s1
- *           and $s0 where the original uses $s0 and $s1, and then colours the
- *           projected first word and its high half into $s1 and $s2 where the
- *           original uses $s2 and $s1, which is the same mirror that the lifts
- *           of the byte-identical bodies at 0x801CF8B4 of PLP016 and 0x801CFCD8
- *           of PLP026 measured at 89.80 percent. Five source spellings of that
- *           pair were measured here and all five produced the same mirror: one
- *           signed local, a separate unsigned copy for the work byte store, one
- *           unsigned local with a signed index, a store through an unsigned
- *           cast, and explicit signed casts at the comparison and at the scale.
- *           This body own bytes fix both live ranges and both reference counts,
- *           so the smallest missing evidence is the register-assignment
- *           behaviour of the original compiler build for this shape, not a
- *           further spelling of the source.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void tickFoundSearchMark(
     void) {
@@ -163,7 +146,6 @@ void tickFoundSearchMark(
   u8 route;
   u8 claimed;
   s8 slot;
-  s8 found;
   s32 x;
   s32 y;
   s32 off;
@@ -188,9 +170,9 @@ void tickFoundSearchMark(
         route = work[0x08];
         x = *(s32*)(work + 0x34) + routeOffsetXTable[route * 2] * 2;
         y = *(s32*)(work + 0x38) + routeOffsetYTable[route * 2] * 2;
-        found = findProjectedWorkSlot(x, y, 0);
-        if (found != -1) {
-          aoff = found * 0x98;
+        slot = findProjectedWorkSlot(x, y, 0);
+        if (slot != -1) {
+          aoff = slot * 0x98;
           workRecordAnimationTable[aoff] = workRecordAnimationTable[aoff] | 1;
           queueFrontendCue(0x10B);
         }

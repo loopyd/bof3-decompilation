@@ -9,17 +9,15 @@
  * image, publishes the record pointer into the entry +0x74 pointer and the
  * 0x1F800044 scratch cell, and clears the entry's queue bytes.
  * @status partial
- * @match 82.47
- * @residual non-exact live audit: 127/154 instructions at 600 versus 616 bytes;
- * first difference at +0x0028 in the slot-class branch target. Each arm already
- * builds the queued entry pointer the original uses for the +0x74 publish, so
- * that store takes the original's base-plus-displacement form and the queue-byte
- * clears re-derive the entry address. The trailing record word copy remains
- * per-arm, while the copy loop's source pointer advance is scheduled before
- * the four word stores. The 0x1F800044 cell is published through the named extern, whose
- * `lui $at` / `sw %lo` encoding matches the original.
+ * @match 92.86
+ * @residual 143/154 instructions, 616 bytes. At +0xD8 and +0x1B4 the slot
+ * address calculation uses v1/v0 rather than v0/a0. The final slot mask
+ * precedes the entry and scratch pointer stores instead of following them.
  */
 void copyActiveBattlerRecords(void) {
+  typedef struct {
+    u32 words[29];
+  } RecordImage;
   u8 index;
   Battle03SlotStore* entry;
 
@@ -37,32 +35,9 @@ void copyActiveBattlerRecords(void) {
         goto advance;
       }
       {
-        volatile u32* dst;
-        const volatile u32* src;
-        const volatile u32* end;
-
         slot = claimFreeActionSlot(0u, 7u);
-        dst = (volatile u32*)&queuedSlotStoreTable[slot];
-        src = (const volatile u32*)((const volatile u8*)partyWorkRecordTable + work_offset);
-        end = (const volatile u32*)((const volatile u8*)src + 0x70u);
-        do {
-          u32 word_00;
-          u32 word_01;
-          u32 word_02;
-          u32 word_03;
-
-          word_00 = src[0];
-          word_01 = src[1];
-          word_02 = src[2];
-          word_03 = src[3];
-          dst[0] = word_00;
-          dst[1] = word_01;
-          dst[2] = word_02;
-          dst[3] = word_03;
-          src += 4;
-          dst += 4;
-        } while (src != end);
-        dst[0] = src[0];
+        *(RecordImage*)&queuedSlotStoreTable[slot] =
+            *(const RecordImage*)((const u8*)partyWorkRecordTable + work_offset);
         entry = &queuedSlotStoreTable[slot];
         work_ptr = (u32)&partyWorkRecordTable[index];
       }
@@ -74,33 +49,10 @@ void copyActiveBattlerRecords(void) {
         goto advance;
       }
       {
-        volatile u32* dst;
-        const volatile u32* src;
-        const volatile u32* end;
-
         work_offset = ((u32)index - 3u) * 0x118u;
         slot = claimFreeActionSlot(0u, 7u);
-        dst = (volatile u32*)&queuedSlotStoreTable[slot];
-        src = (const volatile u32*)((const volatile u8*)enemyReserveRecordsTable + work_offset);
-        end = (const volatile u32*)((const volatile u8*)src + 0x70u);
-        do {
-          u32 word_00;
-          u32 word_01;
-          u32 word_02;
-          u32 word_03;
-
-          word_00 = src[0];
-          word_01 = src[1];
-          word_02 = src[2];
-          word_03 = src[3];
-          dst[0] = word_00;
-          dst[1] = word_01;
-          dst[2] = word_02;
-          dst[3] = word_03;
-          src += 4;
-          dst += 4;
-        } while (src != end);
-        dst[0] = src[0];
+        *(RecordImage*)&queuedSlotStoreTable[slot] =
+            *(const RecordImage*)((const u8*)enemyReserveRecordsTable + work_offset);
         entry = &queuedSlotStoreTable[slot];
         work_ptr = (u32)&enemyReserveRecordsTable[(u32)index - 3u];
       }

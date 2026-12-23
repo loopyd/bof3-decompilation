@@ -13,6 +13,7 @@ from harness.common.cli import (
 
 from harness.common.logging import emit_json, emit_text
 
+from ..analysis.coordination import analysis_writer
 from ..analysis.engine import find_engine
 from ..analysis.project import analyze_project, prepare_target, rizin_argv, status
 
@@ -45,8 +46,10 @@ def run_status(args: argparse.Namespace) -> int:
 
 
 def run_analyze(args: argparse.Namespace) -> int:
-    project = analyze_project(_root(args), args.target)
-    emit_text(project.snapshot.relative_to(_root(args)))
+    root = _root(args)
+    with analysis_writer(root):
+        project = analyze_project(root, args.target)
+    emit_text(project.snapshot.relative_to(root))
     return 0
 
 

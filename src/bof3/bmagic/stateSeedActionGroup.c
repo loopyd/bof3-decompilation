@@ -69,55 +69,57 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           of the work bytes, of the slot bytes and of the allocator mode 0x51
  *           are not established beyond what this body does to them, so they
  *           stay offset-anchored.
- * @status partial
- * @match 67.37
- * @residual Allocation residual, measured live on this source whose statement order,
- *           call order, constants and store sizes agree with the original at 380
- *           bytes (64 of 95 instructions match). The first difference sits at
- *           +0x30 (original index 12) in the position copy: the record pointer
- *           is allocated to $a0 where the original keeps it in $v1, and the
- *           published and queued work-pointer registers that follow shift with
- *           it. Shape variants measured live at this size: copy block through
- *           local pointers (380 bytes, 61/95), direct copy with the shift chain
- *           scaling in both claims (380 bytes, 53/95) and the reused-locals
- *           loop with the shift chain (380 bytes, 61/95); none restores the
- *           original allocation.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateSeedActionGroup(void) {
-  u8 *record;
+  u8 *firstPublished;
   u8 *work;
+  u32 lastWord;
+  u8 *stateWork;
+  u8 *countWork;
   u32 first;
   u32 slot;
   u32 offset;
   u32 i;
 
   g_battle_work[8] = battleCurrentLocalWork[8];
-  *(u32 *)(g_battle_work + 0x34) = *(u32 *)(battleCurrentLocalWork + 0x34);
-  *(u32 *)(g_battle_work + 0x38) = *(u32 *)(battleCurrentLocalWork + 0x38);
-  *(u32 *)(g_battle_work + 0x3C) = *(u32 *)(battleCurrentLocalWork + 0x3C);
-  g_battle_work[0xB] = 0;
-  g_battle_work[1]++;
+  work = g_battle_work;
+  *(u32 *)(work + 0x34) = *(u32 *)(battleCurrentLocalWork + 0x34);
+  *(u32 *)(work + 0x38) = *(u32 *)(battleCurrentLocalWork + 0x38);
+  lastWord = *(u32 *)(battleCurrentLocalWork + 0x3C);
+  work[0xB] = 0;
+  stateWork = g_battle_work;
+  *(u32 *)(work + 0x3C) = lastWord;
+  stateWork[1]++;
   first = func_801E590C(1u, 0x51u) & 0xFFu;
   offset = first << 4;
   offset -= first;
   offset <<= 3;
-  record = g_battle_work;
+  firstPublished = g_battle_work;
   D_801EC331[offset] = 0;
-  work = g_battle_work;
-  *(u32 *)&actionSlotPointerTable[offset] = (u32)record;
-  work[0xB]++;
+  countWork = g_battle_work;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)firstPublished;
+  countWork[0xB]++;
   i = 0;
   do {
+    u8 *loopCountWork;
+    u8 *published;
+    u32 slotOffset;
+
     slot = func_801E590C(1u, 0x51u) & 0xFFu;
-    offset = slot * 0x78u;
-    work = g_battle_work;
-    D_801EC331[offset] = 1;
-    D_801EC334[offset] = first;
-    D_801EC339[offset] = i + 1;
-    actionSlotSelectorTable[offset] = i;
-    record = g_battle_work;
-    *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
-    record[0xB]++;
+    slotOffset = slot << 4;
+    slotOffset -= slot;
+    slotOffset <<= 3;
+    published = g_battle_work;
+    D_801EC331[slotOffset] = 1;
+    D_801EC334[slotOffset] = first;
+    D_801EC339[slotOffset] = i + 1;
+    actionSlotSelectorTable[slotOffset] = i;
+    loopCountWork = g_battle_work;
+    *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
+    loopCountWork[0xB]++;
     i++;
   } while (i < 8);
   requestResourceSelector(0x100);

@@ -24,46 +24,13 @@ extern void renderSignedScaleQuads(void);
  *           returns nothing. The shared state byte and camera words are
  *           outside this payload.
  *
- *           Shape evidence: transcribed from the exact same-target body
- *           advanceRecordCoordinateWindow,
- *           taking that body's flat else arm for the statement order, the
- *           abs() expansion, the cell-centre operand form and the offset-local
- *           spelling, with this span's guard, its fixed 0x36-then-0x3A axis
- *           order and its own literals and call.
- *
- *           Measured variants: moving the window constant before the record
- *           pointer dereference, before the pointer address, and above the
- *           guard; inline 0x20000 literals in all three comparisons; a guard
- *           spelled as an early jump to a trailing draw label; a negated
- *           comparison; and three compositions of those neutral spellings. All
- *           kept the residual below, and the two that moved the constant above
- *           the guard or changed the comparison polarity regressed to 43 of 52.
- * @status partial
- * @match 96.08
- * @residual The body, the 0xCC size and every control-flow decision match. One
- *           two-word scheduling difference remains: the original materializes
- *           the 0x20000 window constant in the load-delay slot of the work
- *           record pointer load (word 8 of 51) and leaves the abs branch delay
- *           slot a nop, while this build commits the same constant to that
- *           branch delay slot (word 17) and leaves the pointer load slot a nop.
- *           Compiler RTL at the owning profile keeps the constant between the
- *           pointer load and the first halfword read through sched2, and the
- *           delay-branch reorganization then moves it into the branch delay
- *           slot. Nine clean-C variants covering statement order, literal form,
- *           jump and label control flow, comparison polarity and their
- *           compositions left it unchanged. A first-window predicate captured
- *           before the sign test kept the constant early but duplicated the
- *           comparison and regressed to 47 of 51; branch-local predicates
- *           returned to 49 of 51 with the original scheduling residual.
- *           The same-family sibling
- *           advanceWorkByte2WhenCameraOutsideRecordCoordinateWindowWorld04Area17113_801F2F5C
- *           carries the same review-pending residual in its own target. No
- *           compiler, flag or binding change was used.
- *
- *           Unsigned shifts, subtraction and negation preserve modulo-32-bit
- *           arithmetic for negative cell indices and overflowing differences.
- *           Conversion back to s32 uses the owning compiler's two's-complement
- *           interpretation, including a negative result for negated 0x80000000.
+ *           The first absolute difference uses the compiler's in-place
+ *           negation, leaving the window constant in the load delay slot
+ *           of the work pointer. On this target negating 0x80000000 leaves
+ *           the same negative word.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateCameraOutsideOverlay(
     void) {
@@ -82,9 +49,7 @@ void stateCameraOutsideOverlay(
 
       d = (s32)((u32)sharedPositionXState -
           ((((u32)FIELD_REF(s16, work, 0x36) + 1u) << 16) | 0x8000u));
-      if (d < 0) {
-        d = (s32)(0u - (u32)d);
-      }
+      d = __builtin_abs(d);
       d = d > limit;
       if (d) {
         goto advance;

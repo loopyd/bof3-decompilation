@@ -20,11 +20,9 @@ extern s32 GetGraphType(void);
  * lines in draw-mode packets selecting 0xA5 then 0x25 for graph types 1 or 2,
  * or 0x35 then 0x15 otherwise. Queues mode packets with (3, 0xC) and lines
  * with (3, 0x10).
- * @status partial
- * @match 97.86
- * @residual 137/140 instructions at the original 560-byte size. The raw
- * phase shift is scheduled before the sign-extended argument at both sample
- * sites; the second phase store uses a1 instead of v0.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGreyCircleLines(void) {
   u8 *work;
@@ -56,11 +54,13 @@ void renderGreyCircleLines(void) {
     primitive = g_PrimCursor;
     func_8017AA80(primitive);
     SetSemiTrans(primitive, 1);
-    step = mathSineFixed(*phase = i << 7);
+    *phase = i << 7;
+    step = mathSineFixed(*phase);
     FIELD_REF(u16, primitive, 8) = ((u16 *)phase)[-4] + ((step * phase[-2]) >> 12);
     step = mathCosineFixed(*phase);
     FIELD_REF(u16, primitive, 0xA) = ((u16 *)phase)[-3] + ((step * phase[-2]) >> 12);
-    step = mathSineFixed(*phase = (i + 1) << 7);
+    *phase = (i + 1) << 7;
+    step = mathSineFixed(*phase);
     FIELD_REF(u16, primitive, 0xC) = ((u16 *)phase)[-4] + ((step * phase[-2]) >> 12);
     step = mathCosineFixed(*phase);
     FIELD_REF(u16, primitive, 0xE) = ((u16 *)phase)[-3] + ((step * phase[-2]) >> 12);

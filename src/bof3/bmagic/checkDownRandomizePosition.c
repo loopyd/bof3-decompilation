@@ -20,10 +20,9 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           groups. The entry is table word 0x801F08C4 with no direct in-payload
  *           call; it takes no arguments and returns nothing. Helper and field
  *           roles remain address- or offset-anchored.
- * @status partial
- * @match 93.81
- * @residual Seven register substitutions in the second angular-result update;
- *           106 of 113 instructions match at the original 452-byte size.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void checkDownRandomizePosition(void) {
   u8 *record;
@@ -47,10 +46,9 @@ void checkDownRandomizePosition(void) {
     sample = mathSineFixed(angle << 9);
     *(s32 *)(g_battle_work + 0x34) += (sample * *radius) >> 3;
     sample = mathCosineFixed(scratchpadCentreXState);
-    work = g_battle_work;
-    *(s32 *)(work + 0x38) += (sample * *radius) >> 3;
-    if (work[0xB] & 1) {
-      selector = (work[0xB] >> 1) % 3;
+    *(s32 *)(g_battle_work + 0x38) += (sample * *radius) >> 3;
+    if (g_battle_work[0xB] & 1) {
+      selector = (g_battle_work[0xB] >> 1) % 3;
       switch (selector) {
         case 0:
           request = 0x101;

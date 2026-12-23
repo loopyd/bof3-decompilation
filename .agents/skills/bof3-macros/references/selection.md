@@ -14,7 +14,7 @@ Whole functions require matching reviewed/analyzer bounds and hashes, at least t
 
 Use `ordinal_stems` to compare numbered source siblings with unnumbered peers. Digits may encode constants. Check `initUiBundleSlot2`/`initUiBundleSlot4`, non-ordinal transforms and EMI dispatchers against unrelated lookalikes. Measure misses and false positives around 90%. Names neither change the cutoff nor prove equivalence or license ordinals.
 
-A stale index blocks extraction. Only the parent refreshes snapshots and index at a safe serial checkpoint. For invocation-only handoff follow [stale evidence rules](existing-abstractions.md#lane-handoff). Never mutate caches or apply an unverified match.
+`macros list` and `check` refresh stale analysis automatically and retry once. Failed recovery blocks extraction. Follow [handoff rules](existing-abstractions.md#lane-handoff); never edit caches directly or apply an unverified match.
 
 ## Eligibility
 

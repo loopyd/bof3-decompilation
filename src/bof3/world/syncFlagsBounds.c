@@ -10,7 +10,7 @@ extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind data */
 extern u8 D_80146254; /* @source 0x80146254 @kind unknown */
 extern u16 D_80146258; /* @source 0x80146258 @kind unknown */
 extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
-extern u8 D_801F5C0C[]; /* @source 0x801F5C0C @kind table */
+extern u8 D_801F5C0C[][6]; /* @source 0x801F5C0C @kind table */
 extern u8 D_801F5C0D[]; /* @source 0x801F5C0D @kind table */
 
 s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
@@ -54,13 +54,9 @@ u8 queryPositionBounds(u8 index);
  *           guard clears bit 0x2000 again when D_80143BB0 holds 5. Takes no
  *           arguments and returns nothing.
  * @status partial
- * @match 87.60
- * @residual The frame matches the original 0x28 bytes. The bounds table base
- *           is hoisted into s4 rather than folded into each indexed load, and
- *           the flag bank occupies s3 instead of s4. Both mask sites load a
- *           literal 1 rather than sharing the original loop-invariant s3.
- *           The build is one instruction shorter; branch targets and delay
- *           slots differ. Calls and memory operations retain their order.
+ * @match 95.87
+ * @residual The flag bank uses s3 instead of s4 and the mask seed uses s4
+ *           instead of s3. Only those register operands differ.
  */
 void syncFlagsBounds(void) {
   u8* saved;
@@ -71,6 +67,7 @@ void syncFlagsBounds(void) {
   u32 index;
   u8 bounds;
   u8 kind;
+  u32 maskSeed;
 
   if (D_80143BB0 == 5 && D_80143F00 != selectionContextSeedState) {
     transitionSharedFlags();
@@ -78,9 +75,10 @@ void syncFlagsBounds(void) {
   }
   D_80146258 &= 0xDFFF;
   saved = D_1F800044;
-  bank = D_80144ED0;
   i = 0;
   if (D_80146254 != 0) {
+    bank = D_80144ED0;
+    maskSeed = 1;
     do {
     index = i & 0xFF;
     record = &partyWorkRecordTable[index * 0x140];
@@ -91,8 +89,8 @@ void syncFlagsBounds(void) {
         (bounds = queryPositionBounds(
              (u8)index)) == 0xFF) {
       if (((saved[0xB] >> index) & 1) != 0) {
-        saved[0xB] &= ~(1 << index);
-        D_8014625A &= ~(1 << index);
+        saved[0xB] &= ~(maskSeed << index);
+        D_8014625A &= ~(maskSeed << index);
       }
       goto next_record;
     }
@@ -102,9 +100,9 @@ void syncFlagsBounds(void) {
       }
       publishedWorkRecordState[0x11C] = 2;
       D_1F800044[9] = 0;
-      saved[0xB] |= 1 << index;
-      D_8014625A |= 1 << index;
-      D_1F800044[8] = D_801F5C0C[bounds * 6];
+      saved[0xB] |= maskSeed << index;
+      D_8014625A |= maskSeed << index;
+      D_1F800044[8] = D_801F5C0C[bounds][0];
       if (testSharedFlagBit((u32)(bank + 0x58), D_801F5C0D[bounds * 6]) != 0) {
         D_1F800044[8] ^= 4;
       }
@@ -117,7 +115,7 @@ void syncFlagsBounds(void) {
         scaleEntityView();
       }
     } else {
-      kind = D_801F5C0C[bounds * 6];
+      kind = D_801F5C0C[bounds][0];
       if (testSharedFlagBit((u32)(bank + 0x58), D_801F5C0D[bounds * 6]) != 0) {
         kind ^= 4;
       }

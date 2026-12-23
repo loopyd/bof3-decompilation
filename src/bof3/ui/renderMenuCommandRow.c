@@ -68,54 +68,48 @@ s32 func_8016628C(s32 table, s32 code, s32 mode);
  *           D_801D9CE8 at each test because the calls can reach it, the
  *           0x50-byte frame keeps $ra and the eight saved registers, and the
  *           callers' fifth stack word is never read here.
- * @status partial
- * @match 93.15
- * @residual Both in-loop count loads use the original symbol-plus-index
- *           address form and the body has the original 0x248-byte size.
- *           The record pointer and selection use s6 and s5 respectively,
- *           rather than s5 and s6, and their preheader initialization order
- *           differs. Three record-index additions reverse their commutative
- *           operands, and the text inset's addiu by 6 follows the x addition
- *           rather than preceding it. The shop span at 0x801DA77C differs
- *           only in seven words binding four payload-local data addresses,
- *           each shifted by the same 0xBCD8 delta.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderMenuCommandRow(u16 x, u16 y, u8 group, u8 selected)
+void renderMenuCommandRow(u16 x, u16 y, u8 group, u8 selection)
 {
     const char *label;
     u32 offset;
     u8 shade;
     u8 i;
+    u32 selected;
 
     offset = group * 5;
     i = 0;
     if (((u8 *)D_801D9CE8)[offset] == 0) {
         return;
     }
+    selected = selection;
     do {
         u8 *record;
 
-        record = &((u8 *)D_801D9CE8)[offset];
+        record = D_801D9CE8[group];
         drawFramedTexturedPanel((u16)(x + i * 0x30), (u16)y, 0x2D, 0x14, 0, clutBank);
         shade = 0;
         if (selected < D_801D9CE8[group][0]) {
             shade = (i != selected) ? 7 : 0;
         }
-        if (record[i + 1] == 0x12) {
+        if ((i + record)[1] == 0x12) {
             if ((D_80143F02 & 1) == 0) {
                 shade = 7;
             }
         }
-        if (record[i + 1] == 8) {
+        if ((i + record)[1] == 8) {
             if ((u8)querySharedSelector(0xF) == 0) {
                 if ((u16)func_8016628C(0, 0x58, 0) == 0) {
                     shade = 7;
                 }
             }
         }
-        label = D_801D9C8C[record[i + 1]];
+        label = D_801D9C8C[(i + record)[1]];
         drawEncodedTextAt((s16)(x + i * 0x30 +
-                           (4 - (u8)func_801AF20C(label)) * 4 + 6),
+                           (s16)((4 - (u8)func_801AF20C(label)) * 4 + 6)),
                       (s16)(y + 3), shade, 0x10, (u32)label);
         drawSpriteRecordTable((s16)(x + i * 0x30), (s16)y,
                       (i != selected) ? D_801D9904 : D_801D991C, 0);

@@ -47,11 +47,11 @@ extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
  * record, applies its saved-state gate, and advances the entity count.
  * @source 0x801A7330
  * @status partial
- * @match 99.59
- * @residual Native comparison: 244/245 instructions at the original 980 bytes.
- * The late packed-word OR swaps its two source operands at +0x2C0. The spawn
- * record remains volatile to preserve repeated byte samples, including spawn[0],
- * spawn[3] and spawn[0xC].
+ * @match 89.39
+ * @residual 219/245 instructions, 972 of 980 bytes. The first branch targets
+ * the shorter epilogue path at 0x801A76E0 instead of 0x801A76E8. The compiler
+ * loads spawn[5] before setting flags_00 and schedules the packed entry store
+ * after the field_05 store, eliminating two load-delay nops.
  */
 void spawnEntityFromRecord(const volatile u8* spawn) {
   struct SpawnScratchState {
@@ -97,10 +97,8 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
 
   g_game_work->flags_00 = 1;
 
-  do {
-    coord_x = (s32)spawn[5] << 16;
-    x_offset = (u32)ENTITY_COUNT_S16 * ENTITY_SLOT_SIZE;
-  } while (0);
+  coord_x = (s32)spawn[5] << 16;
+  x_offset = (u32)ENTITY_COUNT_S16 * ENTITY_SLOT_SIZE;
   x_fraction = spawn[4];
   work = g_game_work;
   if (x_fraction != 0) {
@@ -109,11 +107,9 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
   work->coord_x_34 = coord_x;
   PSX_REF(s32, (u8*)D_80146908 + x_offset) = coord_x;
 
-  do {
-    coord_y = (s32)spawn[7] << 16;
-    y_offset = (u32)ENTITY_COUNT_S16 * ENTITY_SLOT_SIZE;
-    y_fraction = spawn[6];
-  } while (0);
+  coord_y = (s32)spawn[7] << 16;
+  y_offset = (u32)ENTITY_COUNT_S16 * ENTITY_SLOT_SIZE;
+  y_fraction = spawn[6];
   if (y_fraction != 0) {
     coord_y |= 0x8000;
   }
@@ -133,9 +129,7 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
     initialized_work->unk_01 = state;
     flags_work = g_game_work;
     initialized_work->counter_3E = dist;
-    do {
-      flags_work->flags_02 = 0;
-    } while (0);
+    flags_work->flags_02 = 0;
   }
   route_byte = spawn[0];
   g_game_work->route_index_08 = route_byte & 0xF;
@@ -160,12 +154,10 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
   field_work = g_game_work;
   PSX_REF(u16, (u8*)D_80146904 +
                    (u32)field_slot * ENTITY_SLOT_SIZE) = 0;
-  do {
-    packed_entry = spawn[9];
-    packed_entry <<= 8;
-    packed_entry |= spawn[0xA];
-    field_work->unk_18 = (s32)packed_entry;
-  } while (0);
+  packed_entry = spawn[9];
+  packed_entry <<= 8;
+  packed_entry |= spawn[0xA];
+  field_work->unk_18 = (s32)packed_entry;
   field_work->field_05 = spawn[8];
   g_game_work->field_0B = spawn[0xC];
   g_game_work->unk_2A = (u8)((g_game_work->unk_07 >> 4) & 1);

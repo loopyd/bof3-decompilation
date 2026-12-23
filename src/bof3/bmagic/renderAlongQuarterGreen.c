@@ -26,9 +26,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * plus the offset) and then forms ONE base register at 0x1F80000C for the loop,
  * which makes the cells below it negative displacements: the radius at -0xC, the
  * angle at -0xA, the turned angle at -0x8, the current point pair at -0x4 and
- * -0x2 and the prior point pair at 0x0 and 0x2. The loop re-reads the radius
- * cell 0x1F800000 from the separate base the radius store formed, so the cells
- * are declared one by one rather than as one record. The widths are the widths
+ * -0x2 and the prior point pair at 0x0 and 0x2. The loop reads the shade
+ * at +0x6 from the base the radius store formed. The widths are the widths
  * the original picks: the radius with lh for the scale products, the angle with
  * lhu for the quarter turn, the turned angle with lh as the rotator argument,
  * the shade with lhu for the colour bytes and the four point cells with lhu for
@@ -36,7 +35,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * explicit (s16) cast at the heading. Cell 0x1F800002 holds the heading of the
  * current record step, 0x1F800004 the same heading a quarter turn further on,
  * and 0x1F800006 the shade the two colour runs of one quad read back. */
-extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable[8]; /* @source 0x1F800000 @kind data */
 extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
@@ -92,26 +91,20 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           the original shows: corners 0 and 2 take 0x61 - 12 (i - 1) and
  *           corners 1 and 3 take 0x61 - 12 i as their red and green, every blue
  *           byte is the fixed 1 and each quad is marked semi-transparent. Every
- *           vertex and colour write goes through a fresh g_PrimCursor POLY_G4
- *           load and each loop step ends by linking a 0x24-byte primitive. The
+ *           quad uses the current g_PrimCursor and each loop step ends by
+ *           linking a 0x24-byte primitive. The
  *           body closes by selecting the draw-mode page 0x25 for graphic type 1
  *           or 2 and 0x15 otherwise and linking a 0xC-byte draw-mode packet at
  *           g_PrimCursor. The row selector and the loop bound are re-read after
  *           each link. The 0x40-byte frame holds $ra and all eight $s registers.
- * @status partial
- * @match 97.94
- * @residual The live comparison measured 332 of 339 instructions (97.94%) and
- *           1356 bytes against 1352. The first difference is at +0x1EC: the
- *           preheader copies i = i + 1 before the point-cell store rather than
- *           after the bound load, leaving an extra nop. The first shade scale
- *           shift also follows the entry branch instead of filling its delay
- *           slot. The band base and shade ramp now use the original registers;
- *           the loop body matches apart from relocated branch destinations.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderAlongQuarterGreen(
-    void) {
+void renderAlongQuarterGreen(void) {
   POLY_G4 *primitive;
   u16 *band;
+  u16 *shadeBase;
   u16 *cell;
   s32 i;
   s32 graph;
@@ -128,11 +121,8 @@ void renderAlongQuarterGreen(
   while ((s16)D_801F09B0[g_battle_work[4]][i].unk_00 == -1) {
     i++;
   }
-  do {
-    band = &scratchpadTypeFlagsTable;
-  } while (0);
+  band = scratchpadTypeFlagsTable;
   *band = 2;
-  cell = band + 6;
   scratchpadCentreYState = D_801F09B0[g_battle_work[4]][i].unk_00;
   D_1F80000E = D_801F09B0[g_battle_work[4]][i].unk_02;
   scratchpadWidthState = D_801F09B0[g_battle_work[4]][i + 1].unk_00;
@@ -142,55 +132,60 @@ void renderAlongQuarterGreen(
   scratchpadWidthState = D_801F09B0[g_battle_work[4]][i].unk_00;
   scratchpadCentreXState = D_801F09B0[g_battle_work[4]][i].unk_02;
 
-  for (i = i + 1; i < g_battle_work[0xA]; i++) {
-    cell[0] = cell[-2];
-    cell[1] = cell[-1];
-    cell[-2] = D_801F09B0[g_battle_work[4]][i].unk_00;
-    cell[-1] = D_801F09B0[g_battle_work[4]][i].unk_02;
-    primitive = (POLY_G4 *)g_PrimCursor;
-    SetPolyG4(primitive);
-    SetSemiTrans(primitive, 1);
+  i++;
+  if (i < g_battle_work[0xA]) {
+    cell = band + 6;
+    shadeBase = band;
+    do {
+      cell[0] = cell[-2];
+      cell[1] = cell[-1];
+      cell[-2] = D_801F09B0[g_battle_work[4]][i].unk_00;
+      cell[-1] = D_801F09B0[g_battle_work[4]][i].unk_02;
+      primitive = (POLY_G4 *)g_PrimCursor;
+      SetPolyG4(primitive);
+      SetSemiTrans(primitive, 1);
 
-    ((s16 *)cell)[-4] = (cell[-5] + 0x400) & 0xFFF;
-    primitive->x0 =
-        cell[0] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
-    primitive->y0 =
-        cell[1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
-    ((s16 *)cell)[-4] = (cell[-5] - 0x400) & 0xFFF;
-    primitive->x2 =
-        cell[0] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
-    primitive->y2 =
-        cell[1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+      ((s16 *)cell)[-4] = (cell[-5] + 0x400) & 0xFFF;
+      primitive->x0 =
+          cell[0] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+      primitive->y0 =
+          cell[1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+      ((s16 *)cell)[-4] = (cell[-5] - 0x400) & 0xFFF;
+      primitive->x2 =
+          cell[0] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+      primitive->y2 =
+          cell[1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
 
-    cell[-5] = func_8017A138(((s16 *)cell)[-2] - ((s16 *)cell)[0],
-                             ((s16 *)cell)[-1] - ((s16 *)cell)[1]);
-    ((s16 *)cell)[-4] = (cell[-5] + 0x400) & 0xFFF;
-    primitive->x1 =
-        cell[-2] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
-    primitive->y1 =
-        cell[-1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
-    ((s16 *)cell)[-4] = (cell[-5] - 0x400) & 0xFFF;
-    primitive->x3 =
-        cell[-2] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
-    primitive->y3 =
-        cell[-1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+      cell[-5] = func_8017A138(((s16 *)cell)[-2] - ((s16 *)cell)[0],
+                               ((s16 *)cell)[-1] - ((s16 *)cell)[1]);
+      ((s16 *)cell)[-4] = (cell[-5] + 0x400) & 0xFFF;
+      primitive->x1 =
+          cell[-2] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+      primitive->y1 =
+          cell[-1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
+      ((s16 *)cell)[-4] = (cell[-5] - 0x400) & 0xFFF;
+      primitive->x3 =
+          cell[-2] + ((mathSineFixed(cell[-4]) * ((s16 *)cell)[-6]) >> 12);
+      primitive->y3 =
+          cell[-1] + ((mathCosineFixed(((s16 *)cell)[-4]) * ((s16 *)cell)[-6]) >> 12);
 
-    ((s16 *)band)[3] = 0x61 - 12 * (i - 1);
-    primitive->r0 = band[3];
-    primitive->g0 = band[3];
-    primitive->b0 = 1;
-    primitive->r2 = band[3];
-    primitive->g2 = band[3];
-    primitive->b2 = 1;
-    ((s16 *)band)[3] = 0x61 - 12 * i;
-    primitive->r1 = band[3];
-    primitive->g1 = band[3];
-    primitive->b1 = 1;
-    primitive->r3 = band[3];
-    primitive->g3 = band[3];
-    primitive->b3 = 1;
+      shadeBase[3] = 0x61 - 12 * (i - 1);
+      primitive->r0 = shadeBase[3];
+      primitive->g0 = shadeBase[3];
+      primitive->b0 = 1;
+      primitive->r2 = shadeBase[3];
+      primitive->g2 = shadeBase[3];
+      primitive->b2 = 1;
+      shadeBase[3] = 0x61 - 12 * i;
+      primitive->r1 = shadeBase[3];
+      primitive->g1 = shadeBase[3];
+      primitive->b1 = 1;
+      primitive->r3 = shadeBase[3];
+      primitive->g3 = shadeBase[3];
+      primitive->b3 = 1;
 
-    GpuAppendPrim(3, 0x24);
+      GpuAppendPrim(3, 0x24);
+    } while (++i < g_battle_work[0xA]);
   }
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {

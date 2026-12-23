@@ -6,6 +6,7 @@
  * sub-palette row and the table holds the 15-bit colour entries of that row. */
 extern u8 clutBank; /* @source 0x80144952 @kind data */
 extern u16 clutPaletteTable[]; /* @source 0x80033A08 @kind table */
+#define CLUT_PALETTE_TABLE PSX_PTR(u8, 0x80033A08)
 
 /* Shared primitive helpers of the main executable. drawQuadTemplateColor emits one
  * flat four-point quadrangle from the template row its third argument selects,
@@ -43,16 +44,19 @@ extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x801
  *   origin, the window width 0x118 and a byte height. The 0x48-byte frame
  *   keeps $ra, $fp and $s0-$s7 and holds the three stacked colour arguments of
  *   the line calls at 0x10/0x14/0x18($sp); the epilogue returns no value.
- * @status partial
- * @match 93.06
- * @residual First difference at +0x88: tile field stores lack three copies.
- *   The red-channel read narrows to a byte, palette address addition operands
- *   are reversed, and the height increment is scheduled earlier.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPanelFrame(s32 x, s32 y, s32 width, s32 height) {
   TILE* tile;
   s32 paletteOffset;
   u16 color;
+  s16 tileX;
+  s16 tileWidth;
+  s16 tileHeight;
+  u32 tileRed;
+  u16 bottom;
   u32 r;
   u32 g;
   u32 b;
@@ -61,23 +65,27 @@ void renderPanelFrame(s32 x, s32 y, s32 width, s32 height) {
   GpuAppendPrim(1, 0xC);
 
   tile = (TILE*)g_PrimCursor;
+  tileX = x;
+  tileWidth = width;
+  tileHeight = height;
   SetTile(tile);
-  tile->x0 = x;
-  tile->w = width;
+  tile->x0 = tileX;
   tile->y0 = y + 2;
-  tile->h = height;
+  tile->w = tileWidth;
+  tile->h = tileHeight;
 
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  tile->r0 = (*(u16*)((u8*)clutPaletteTable + paletteOffset) & 0x1F) << 3;
+  tileRed = (*(u16*)(CLUT_PALETTE_TABLE + paletteOffset) & 0x1F) << 3;
+  tile->r0 = tileRed;
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  tile->g0 = (*(u16*)((u8*)clutPaletteTable + paletteOffset) >> 2) & 0xF8;
+  tile->g0 = (*(u16*)(CLUT_PALETTE_TABLE + paletteOffset) >> 2) & 0xF8;
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  tile->b0 = (*(u16*)((u8*)clutPaletteTable + paletteOffset) >> 7) & 0xF8;
+  tile->b0 = (*(u16*)(CLUT_PALETTE_TABLE + paletteOffset) >> 7) & 0xF8;
   SetSemiTrans(tile, 1);
   GpuAppendPrim(1, 0x10);
 
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  color = *(u16*)((u8*)clutPaletteTable + paletteOffset);
+  color = *(u16*)(CLUT_PALETTE_TABLE + paletteOffset);
   r = (color & 0x1F) << 3;
   g = (color >> 2) & 0xF8;
   b = (color >> 7) & 0xF8;
@@ -85,8 +93,7 @@ void renderPanelFrame(s32 x, s32 y, s32 width, s32 height) {
   drawQuadTemplateColor(x, y, 8, 1);
   drawQuadTemplateColor(x, y + height + 2, 9, 1);
   func_801DA5A8(x + 2, y + 2, x + width - 3, y + 2, r, g, b);
-  height += 1;
-  func_801DA5A8(x + 2, y + 3, x + 2, y + height, r, g, b);
-  func_801DA4B4(x + width - 3, y + 2, x + width - 3, y + height, r, g, b);
-  func_801DA4B4(x + 2, y + height, x + width - 3, y + height, r, g, b);
+  func_801DA5A8(x + 2, y + 3, x + 2, bottom = y + (height + 1), r, g, b);
+  func_801DA4B4(x + width - 3, y + 2, x + width - 3, bottom, r, g, b);
+  func_801DA4B4(x + 2, bottom, x + width - 3, bottom, r, g, b);
 }

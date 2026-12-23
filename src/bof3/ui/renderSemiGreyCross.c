@@ -23,24 +23,20 @@ extern void func_8017AA80(void *primitive);
  *           this span is in renderMasterListPanel, which passes its own x argument plus
  *           0x94 and its row y. Its 0x28-byte frame keeps $s0 to $s3 and $ra
  *           across the four calls.
- * @status partial
- * @match 98.25
- * @residual one scheduling slot: the pre-reload scheduler hoists the shared
- *           x + 5 addiu two instructions above its position in the original, so
- *           56 of 57 instructions match at the original 228-byte size
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderSemiGreyCross(s16 x, s16 y)
 {
     LINE_F2 *primitive;
-    s16 stroke_x;
 
     primitive = (LINE_F2 *)g_PrimCursor;
     func_8017AA80(primitive);
     SetSemiTrans(primitive, 1);
-    stroke_x = x + 5;
+    primitive->x0 = x + 5;
     primitive->y0 = y;
-    primitive->x0 = stroke_x;
-    primitive->x1 = stroke_x;
+    primitive->x1 = x + 5;
     primitive->y1 = y + 10;
     primitive->r0 = primitive->g0 = primitive->b0 = 0x80;
     appendRenderPrim(1, 0x10);

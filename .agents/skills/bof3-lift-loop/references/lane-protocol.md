@@ -14,44 +14,44 @@ ref that only ever measured partial, so a closed dead end stops taking a lane.
 
 A lane with a supplied selector does not re-select: it starts from that ref.
 
+For admission, save the full `lift status` envelope and capture the harness exit
+before filtering. A nonzero exit is not a clean baseline. Reconcile invalid rows
+separately and retain quarantine evidence. Reuse the frozen baseline for queue
+membership, not acceptance. Recheck changed targets and affected consumers;
+reserve full status for baseline and final reconciliation. For handoffs record
+selector, report key, exact paths and input hashes. Reuse inspections only on
+matching inputs. Missing or changed inputs require fresh evidence; mandatory
+final gates always run.
+
 ## Launch
 
 Use [workflow file](../../../../.pi/workflows/bof3-lift-lanes.js), never a session-built
-lane loop. Aim for ten lanes per batch; each invocation runs one wave of at most
-eight stages, so the remainder arrives on the next wave. Lift, review,
-repair, naming and harvest continue across waves with per-lane failure isolation.
+lane loop. Queue any number of uniquely keyed function items. Ten workers take
+the earliest available item, skipping busy targets. Each runs its own stages;
+reviewers default to medium thinking. No Git branches. Reserve one extra child slot
+for the independent, serialized knowledge farmer.
 
 ```js
-subagent({
-  workflow: ".pi/workflows/bof3-lift-lanes.js",
-  async: true,
-  args: { lanes: [
+subagent_workflow({
+  file: ".pi/workflows/bof3-lift-lanes.js",
+  async: false,
+  args: { harvestEvery: 10, lanes: [
     { key: "l1", target: "<TARGET>", refs: ["<DISC_ID>#<INDEX>@0xADDRESS"] },
     { key: "l2", target: "<TARGET>", kind: "partial",
       refs: ["<DISC_ID>#<INDEX>@0xADDRESS"] }
   ] },
-  options: { globalConcurrencyLimit: 8 }
+  options: { globalConcurrencyLimit: 11, control: { activeNoticeAfterMs: 3600000 } }
 })
 ```
 
-Retain the exact argument object used for the first invocation. After each
-completion notice, reuse that stored object without reconstructing notes or
-selectors, and set `options.missionId` to the first receipt's `details.missionId`.
-Before replay, compare the complete submitted `args` object with the retained
-original `args`, not just its selector set. The recorded `options.missionId` is
-added separately and is not part of that argument equality check. Argument mismatch stops recovery; changing prose does not create a
-new continuation of the same batch. Continue until
-`pending:false`, then perform parent acceptance. Never overlap waves or reuse a
-mission for a different batch. Keep concurrency at eight. Mission state retains
-settled reports; completed stages are replayed for routing, not relaunched. A
-failed stage stays failed. A stage left `running` after interruption requires
-parent reconciliation before further launches. `mission:false` is unsupported.
-
-Each wave launches its children before waiting for their results. Successor stages
-run only in the next invocation, avoiding goal post-stop refusal of background
-`subagent_launch` calls. Do not retry a refusal in the stopped turn or bypass its
-permission checks. Keep the parent turn active until the wave's planned children
-have started; the initial async receipt alone does not prove launch approval.
+Keep the parent turn active through the foreground workflow so successor launches
+remain authorized. Never bypass or retry a post-stop refusal in the stopped turn.
+Retain the original `args`. On `pending:true` or recovery, compare and reuse the complete
+object unchanged, adding the first receipt's `details.missionId` separately as
+`options.missionId`. Never overlap invocations or reuse a mission for another
+batch. Completed stages replay for routing only; failures stay failed. Reconcile
+any interrupted `running` child before continuing. `mission:false` is unsupported.
+Require `pending:false` before parent acceptance.
 
 Raise the open-tool notice threshold on every batch: pass
 `options: { control: { activeNoticeAfterMs: 3600000 } }`. The default is four
@@ -96,6 +96,12 @@ the gate fails on a body nobody edited, so the lane reports it blocked for a lif
 Verify once per lane - one naming check and, only if something was edited, one gate
 covering every selector - because a gate on a large target builds the whole target.
 
+Edit `WORKFLOW_MODELS` in `.pi/workflows/bof3-lift-lanes.js` or override via
+`args.stageModels` and item `stageModels` (item wins). Every selector accepts
+`provider/model:thinking` or `{provider, model, thinking}`. `lift` also accepts
+a ladder in JS. Other keys: `review`, `macroReview`, `repair`, `macro`, `naming`,
+`namingDebt`, `undefinedSymbols`, and batch-only `harvest` and `performance`. Keep settings on resume.
+
 The default ladder contains `{provider:"ninerouter",model:"ds-combo",thinking:"medium"}`
 then `{provider:"ninerouter",model:"gpt-combo",thinking:"medium"}`. `args.models` replaces
 that list; `args.model` selects one entry. A lane's `models` replaces its ladder.
@@ -108,21 +114,21 @@ lists and malformed entries fail before launch. Dispatch uses Pi Subagents'
 
 A fresh lane starts on the first rung. A lane marked `kind: "partial"` starts on the
 strongest rung because the cheap rung already produced its residual. Each later rung
-receives the previous rung's report and attacks the named residual. A 100% gate PASS ends the lift rung. Follow the parent’s stage order. A non-exact ladder needs review and repair on the strongest rung. Independent review requirements still apply to exact work. Each rung returns a compact `ledger` of the
+receives the previous rung's report and attacks the named residual. A 100% gate PASS ends the lift rung. Follow the parent’s stage order. Pass every prior attempt report directly to the next lifter. Before retry, save the retained source and report under the supplied attempt-specific paths. Return `match_percent`, `source_path`, `source_sha256`, `snapshot_path`, `residual` and `next_fix` per partial. Verify the best snapshot and live source against the hash before editing. Stop on drift or missing evidence; never overwrite intervening work. Count at most five attempts per item, using `repair` after the configured rungs. Review once at exhaustion: five nonmatches, no supported probe (`next_fix: null`), or the same proposal on unchanged source without `changed_evidence`. Send unresolved repairs to the parent. Invalid or blocked reports go directly to the parent. Independent review requirements still apply to exact work. Each rung returns a compact `ledger` of the
 shapes it measured, and the next rung, review and repair all inherit it. The ledger is
 knowledge, not a spent budget: every shape on it is closed, and the receiving rung has
-its own attempt allowance for shapes that are not. That is what stops an elevated
-partial from re-running experiments the cheap rung already burned, while still letting
-the stronger model try the one thing the earlier ledger left open. After every lane closes, one harvest child
-improves the `bof3-re` references from that batch's exact lanes only - any exact, whether
-a first seed, a partial closed on a later rung, a repaired exact, or an exact lift whose
-naming stage was blocked. A partial lane that closes on the strong rung is the most
-useful lesson: it records which lever closed which residual class.
+no fixed probe quota. Continue from each improved candidate. On a plateau, identify
+the first divergent pass and require a distinct hypothesis before another sweep. Every `harvestEvery`
+finished items (default 10), queue one harvest of verified exact lessons. Flush the
+last short group at drain. Never delay lane refill for harvest. Report unresolved
+bindings in `undefined_symbols`; the namer must establish ownership, scope and
+reuse, then check consumers. Unresolved debt stays with the parent.
 
 One disjoint target per lane. Lane writes target-owned `src/bof3/**`, owning header,
 target `splat.yaml`/`symbols.txt`/`target.toml`, and shared config when boundary,
-residency, compiler-flag, or naming-gap evidence requires it. Parent owns shared headers, index,
-caches, naming baseline and Git. Report every shared-config change. No lane,
+residency, compiler-flag, or naming-gap evidence requires it. Naming and macro lanes may edit relevant `include/` headers. Coordinate shared
+writers with the parent and verify all consumers. The harness serializes index
+refresh; the parent owns the naming baseline and Git. Report every shared-config change. No lane,
 reviewer, namer or harvest child runs `git add`,
 `git commit` or `git push`; the parent commits the batch after re-gating every
 selector. Preserve unrelated dirty work. Worst-first targets
@@ -209,6 +215,25 @@ At a stall, follow [compiler and runtime evidence](../../bof3-re/references/matc
 [$bof3-harness `lift permute`](../../bof3-harness/references/lift.md#permute) still requires parent authorization. No lane `just check`,
 `just check-all` or `just check-unit`. Retain best coherent partial and owned facts
 for review; revert regressions. Parent owns final restoration.
+
+## Performance checkpoint
+
+Queue one function per lift item. Supply the parent session JSONL as `parentSession`.
+Across missions carry `finishedFunctions` as `priorFinished` and the last cleared
+`assessedThrough` plus the returned `priorConfirmations` object unchanged. Every 50 finished lift items, including unresolved outcomes,
+stop admission and run `bof3-performance` over the parent and child histories.
+Retries and naming-only items do not advance the count. On `performanceBlocked`,
+inspect the report, fix every issue and verify each test before resuming the same
+mission with `performanceConfirmation: {checkpoint: 50, confirmed: true, fixes:
+[{id, change, test, evidence, passed: true}]}` using the actual checkpoint and
+reported IDs. Never confirm missing evidence or failed checks. This confirmation
+is separate from immutable queue inputs. A missing or invalid assessment blocks.
+
+Foreground children must return `parent_decision` instead of waiting for a supervisor.
+Resolve those decisions before readmission. In concurrent runs use `defer_refresh:true`
+for macro checks. The parent runs one `analysis index` at a stable batch boundary,
+then rechecks deferred consumers. Never loop on stale checks. Request `generation:true`
+with `json:true` on `lift gate`; keep member fingerprints and native evidence.
 
 ## Serial batch close
 

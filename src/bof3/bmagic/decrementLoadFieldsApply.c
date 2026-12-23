@@ -76,25 +76,9 @@ extern int rand(void);
  *           extracted payloads under out/binaries, verbatim and with the
  *           data-symbol immediates masked, found no twin, so no sibling is a
  *           clone source.
- * @status partial
- * @match 94.53
- * @residual 121 of 128 instructions and all 512 bytes match. The countdown
- *           guard, the shared-record reload, both randomized motion arms, the
- *           record byte 7/5/6/2 rearm group and the motion field copies are
- *           instruction-identical. The one differing group is the record
- *           halfword copy from 0x20 into 0x8: the original re-materialises the
- *           pointer cell at 0x801F21F0 after the randomized pair store to 0x22
- *           and emits the copy behind it, filling the delay slot of the next
- *           rand call, while this candidate emits that copy one call earlier.
- *           Measured alternatives: the two statements in the original order
- *           (116 of 128, 12 bytes short, the copy hoisted into the pair group
- *           and sharing its cell load), the motion pair offset held in a local
- *           (107 of 128), and a jitter local, the expanded assignment, swapped
- *           addition operands, pointer-arithmetic spelling and a copy local,
- *           all at 121 of 128 or unchanged. The same body in the bmagic 162
- *           payload is partial at 94.53 on the same seven instructions under
- *           its own schedule, so the residual is a scheduling choice of this
- *           compiler rather than a spelling gap.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void decrementLoadFieldsApply(
     void) {
@@ -111,9 +95,13 @@ void decrementLoadFieldsApply(
       ((u16 *)D_801F21F0)[0x10] +=
           (u16)tableMotionDeltaPairs[((u8 *)D_801F21F0)[7] & 0x1F].dx + (rand() & 7);
     }
-    ((u16 *)D_801F21F0)[4] = ((u16 *)D_801F21F0)[0x10];
-    ((u16 *)D_801F21F0)[0x11] -=
+    *(u16 *)(D_801F21F0 + 0x22) -=
         tableMotionDeltaPairs[((u8 *)D_801F21F0)[7] & 0x1F].dy + (rand() & 7);
+    {
+      u8 **cell = &D_801F21F0;
+      u16 *work = (u16 *)*cell;
+      work[4] = work[0x10];
+    }
     ((u16 *)D_801F21F0)[5] = rand() & 1;
     ((u16 *)D_801F21F0)[6] = rand();
     ((u8 *)D_801F21F0)[7] = D_801F0664[((u8 *)D_801F21F0)[4]] + (rand() & 6);

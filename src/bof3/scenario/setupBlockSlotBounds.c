@@ -7,7 +7,7 @@ typedef struct ScenarioScena0700ScreenPair {
 
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 func_801786E8(void);
+s32 func_801786E8(s32 dot);
 void func_80178818(void* arg0, void* arg1);
 s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
@@ -20,7 +20,7 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  * the block at 0x80-unit angles: each row forms the row frame's sine and cosine
  * mixtures from the block halfword at 0x510, dots them with the 0x514..0x51C
  * triple, and writes a shade byte at 0x410 + row - 0x70 when the dot product is
- * zero or negative, otherwise the scaled func_801786E8 angle clamped to 0xFFF
+ * zero or negative, otherwise the func_801786E8(dot) result clamped to 0xFFF
  * and packed into ((angle & 0xF00) >> 5) + 7. It adds the frame-transformed row
  * offsets to the block words at 0, 4 and 8, projects the point through
  * func_801AFF04 into the row's screen pair at 0x10 + row * 4, and copies that
@@ -28,9 +28,9 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  * (row + j * 0x20 byte cells). It returns a leftover register (ignored by its
  * callers) and keeps a 0x68-byte frame for $ra, $s0-$s4, the scratch, the point
  * triple and three saved products.
- * @status partial
- * @match 97.20
- * @residual Dot product lands in $v0 instead of $a0, and the pair/byte destination base additions order the block and constant additions differently from the original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void setupBlockSlotBounds(u8* block) {
   s32 d[3];
@@ -60,7 +60,7 @@ void setupBlockSlotBounds(u8* block) {
     if (dot <= 0) {
       *(block + row + 0x410) = 0x70;
     } else {
-      shade = func_801786E8();
+      shade = func_801786E8(dot);
       if (shade >= 0x1000) {
         shade = 0xFFF;
       }
@@ -72,11 +72,11 @@ void setupBlockSlotBounds(u8* block) {
     point[2] = *(s32*)(block + 8) + (d[2] << 13);
     func_801AFF04(point, block + (row4 + 0x10));
     for (j = 1; j < 8; j++) {
-      s32 pairOffset = j * 0x80 + 0x10;
-      s32 byteOffset = j * 0x20 + 0x410;
-      *(ScenarioScena0700ScreenPair*)(row4 + pairOffset + block) =
+      u32 pairBase = j * 0x80 + (u32)block + 0x10;
+      u32 shadeBase = j * 0x20 + (u32)block + 0x410;
+      *(ScenarioScena0700ScreenPair*)(row4 + pairBase) =
           *(ScenarioScena0700ScreenPair*)(block + (row4 + 0x10));
-      *(block + byteOffset + row) = *(block + row + 0x410);
+      *(u8*)(shadeBase + row) = *(block + row + 0x410);
     }
     row++;
     angle += 0x80;

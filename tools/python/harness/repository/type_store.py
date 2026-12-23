@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from harness.repository.sqlite_reader import open_reader
 from harness.repository.models import (
@@ -305,11 +305,7 @@ class TypeRepositoryMixin:
         type_name: str,
         evidence: str,
     ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-
-        from harness.repository.schemas import validate_record
-
-        validated = validate_record(
+        validated = self.validated(
             TypeUsage,
             {
                 "target_id": target,
@@ -323,8 +319,15 @@ class TypeRepositoryMixin:
                 "evidence": evidence,
             },
         )
-        statement = sqlite_insert(TypeUsage).values(**validated)
-        self.write(statement.on_conflict_do_nothing())
+        self.write(
+            text(
+                "INSERT INTO type_usages (target_id, source_path, subject, function_id, "
+                "type_name, use_kind, storage_kind, provenance, evidence) "
+                "VALUES (:target_id, :source_path, :subject, :function_id, :type_name, "
+                ":use_kind, :storage_kind, :provenance, :evidence) ON CONFLICT DO NOTHING"
+            ),
+            validated,
+        )
 
     # Type indexing writes ----------------------------------------------
 
@@ -608,8 +611,6 @@ class TypeRepositoryMixin:
         evidence: str,
         blocker: str,
     ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-
         validated = self.validated(
             TypeCandidate,
             {
@@ -628,25 +629,19 @@ class TypeRepositoryMixin:
                 "blocker": blocker,
             },
         )
-        statement = sqlite_insert(TypeCandidate).values(**validated)
         self.write(
-            statement.on_conflict_do_update(
-                index_elements=["id"],
-                set_={
-                    "target_id": statement.excluded.target_id,
-                    "address": statement.excluded.address,
-                    "end": statement.excluded.end,
-                    "kind": statement.excluded.kind,
-                    "evidence_class": statement.excluded.evidence_class,
-                    "width": statement.excluded.width,
-                    "signedness": statement.excluded.signedness,
-                    "status": statement.excluded.status,
-                    "representation_status": statement.excluded.representation_status,
-                    "semantic_status": statement.excluded.semantic_status,
-                    "evidence": statement.excluded.evidence,
-                    "blocker": statement.excluded.blocker,
-                },
-            )
+            text(
+                "INSERT INTO type_candidates (id, target_id, address, end, kind, evidence_class, "
+                "width, signedness, status, representation_status, semantic_status, evidence, blocker) "
+                "VALUES (:id, :target_id, :address, :end, :kind, :evidence_class, :width, :signedness, "
+                ":status, :representation_status, :semantic_status, :evidence, :blocker) "
+                "ON CONFLICT(id) DO UPDATE SET target_id=excluded.target_id, address=excluded.address, "
+                "end=excluded.end, kind=excluded.kind, evidence_class=excluded.evidence_class, "
+                "width=excluded.width, signedness=excluded.signedness, status=excluded.status, "
+                "representation_status=excluded.representation_status, semantic_status=excluded.semantic_status, "
+                "evidence=excluded.evidence, blocker=excluded.blocker"
+            ),
+            validated,
         )
 
     def access_rows(self, target: str) -> list[tuple[Any, ...]]:

@@ -56,36 +56,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           down by one and, when it reaches zero, advances work byte +0x1 by
  *           one; it stores no scenario progress. Every field and the cursor are
  *           reloaded after the two calls because those stores may alias them,
- *           and the count halfword is read again for each pass.
- * @status partial
- * @match 91.67
- * @residual The per-record update block of the work-byte-6-clear arm, 11 of the
- *           132 checked instructions. The original hoists its five loads (the
- *           velocity bytes 8 and 9, the life byte 1, the position halfwords 4
- *           and 6) above every arithmetic instruction and leaves the three
- *           stores to the end, which also fixes the register assignment it uses
- *           for them. This candidate measures the same fifteen instructions in
- *           statement order: it hoists the first three loads, then extends, adds
- *           and stores the first position before loading the second position and
- *           the life byte. Eight of the seventeen clean-C variants measured
- *           reproduced this build exactly, 528 bytes with the first difference at
- *           +0x0090 (velocity values bound to locals, position values bound to
- *           locals with the stores last, compound assignment, a comma-grouped
- *           update statement, a halfword-pair view, a byte view derived from that
- *           pair, and typed record members). The other nine changed it: every
- *           variant that put the decrement first or between the two positions, or
- *           bound the new position values to locals, measured 480 to 524 bytes
- *           with the first difference at +0x0044, and the byte operand written
- *           first stayed at 528 bytes but lost nine matched instructions. The
- *           residual is the post-reload scheduling and allocation of one
- *           straight-line block, not a statement order this source has yet to
- *           reproduce.
- *
- * Matching note: the walk over one record base is spelled as one pointer advanced
- * by ten, which reproduced the original split at 0x800EA200 and 0x800EA202 with
- * the -1, 0, 2, 4, 6 and 7 offsets and the 0x28 frame in this candidate's live
- * measurement; the 0x801D34F0 lift above measured that same split with the same
- * spelling. */
+ *           and the count halfword is read again for each pass. */
 void renderBlinkingBeforeLife(void) {
   u8* record;
   u8* prim;
@@ -99,7 +70,7 @@ void renderBlinkingBeforeLife(void) {
         if (record[1] != 0) {
           *(u16*)(record + 4) = *(u16*)(record + 4) + (s8)record[8];
           *(u16*)(record + 6) = *(u16*)(record + 6) + (s8)record[9];
-          record[1] = record[1] - 1;
+          --record[1];
         }
       } else if (record[1] != 0) {
         record[1] = record[1] - 1;

@@ -33,13 +33,9 @@
  *           sub-step byte with that value incremented by one. While it instead
  *           shares a bit with the cancel mask padCancelMaskState it plays the cancel
  *           cue 0x106 and arms the sub-step byte with 0xB.
- * @status partial
- * @match 89.80
- * @residual Increment-arm register allocation and store scheduling differ at
- *           the original 588-byte size. Reusing the consumed direction result
- *           for the byte-truncated row restores the early truncation, but the
- *           cursor store still follows the capacity/count loads and stores the
- *           truncated value rather than the original's untruncated sum.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderSaveAcceptCancel(void) {
   s32 direction;
@@ -68,8 +64,10 @@ void renderSaveAcceptCancel(void) {
       saveSlotCursorState = saveRecordCountState + extra - 1;
     }
   } else if (direction & 0x4000) {
-    direction = (u8)(cursor + 1);
-    saveSlotCursorState = direction;
+    s32 row;
+
+    saveSlotCursorState = cursor + 1;
+    row = saveSlotCursorState;
     /* The original reads the entry count once for both the capacity widening
      * and the bound test of this arm, so it stays a local here. */
     last = saveRecordCountState;
@@ -77,7 +75,7 @@ void renderSaveAcceptCancel(void) {
     if (saveListCapacityState != 0) {
       widen = last != 3;
     }
-    if (last + widen - 1 < direction) {
+    if (last + widen - 1 < row) {
       saveSlotCursorState = 0;
     }
   }

@@ -24,11 +24,9 @@ extern void requestResourceSelector(u16 value); /* @source 0x8015D71C */
  *           the current work pointer at word 0x74. Invoke 0x8015D71C(0x100),
  *           set work byte 9 to 8, clear byte B and advance byte 1. The
  *           helper roles and slot-field meanings remain address/offset anchored.
- * @status partial
- * @match 74.59
- * @residual 91/122 instructions at 488/488 bytes. First difference +0x94:
- *           the allocator result is masked into v0 rather than v1. Scaled
- *           slot offsets and the loop store scheduling also differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void setupPoseActionSlots(void) {
     u8 *record;
@@ -36,7 +34,10 @@ void setupPoseActionSlots(void) {
     u8 *first;
     u8 *band1;
     u8 *band2;
-    u32 offset;
+    u32 slot;
+    u32 firstOffset;
+    u32 band1Offset;
+    u32 band2Offset;
     u32 i;
 
     record = battleSourceRecordState;
@@ -47,24 +48,27 @@ void setupPoseActionSlots(void) {
     ((u32 *)work)[0xF] = ((u32 *)record)[0xF];
     submitBattleRecord(record);
     g_battle_work[0xA] = submitPositionEffect(record, 0, 0, 0, 1);
-    offset = (u8)claimFreeActionSlot(1, 12) * 0x78u;
+    slot = claimFreeActionSlot(1, 12) & 0xff;
+    firstOffset = slot * 0x78;
     first = g_battle_work;
-    D_801EC331[offset] = 0;
-    *(u8 **)(actionSlotPointerTable + offset) = first;
+    D_801EC331[firstOffset] = 0;
+    *(u8 **)(actionSlotPointerTable + firstOffset) = first;
     for (i = 0; i < 4u; i++) {
-        offset = (u8)claimFreeActionSlot(1, 12) * 0x78u;
+        slot = claimFreeActionSlot(1, 12) & 0xff;
+        band1Offset = slot * 0x78;
         band1 = g_battle_work;
-        D_801EC333[offset] = i;
-        D_801EC331[offset] = 1;
-        actionSlotSelectorTable[offset] = i * 4;
-        *(u8 **)(actionSlotPointerTable + offset) = band1;
+        D_801EC333[band1Offset] = i;
+        D_801EC331[band1Offset] = 1;
+        actionSlotSelectorTable[band1Offset] = i * 4;
+        *(u8 **)(actionSlotPointerTable + band1Offset) = band1;
     }
     for (i = 0; i < 4u; i++) {
-        offset = (u8)claimFreeActionSlot(1, 12) * 0x78u;
+        slot = claimFreeActionSlot(1, 12) & 0xff;
+        band2Offset = slot * 0x78;
         band2 = g_battle_work;
-        D_801EC333[offset] = i;
-        D_801EC331[offset] = 2;
-        *(u8 **)(actionSlotPointerTable + offset) = band2;
+        D_801EC333[band2Offset] = i;
+        D_801EC331[band2Offset] = 2;
+        *(u8 **)(actionSlotPointerTable + band2Offset) = band2;
     }
     requestResourceSelector(0x100);
     g_battle_work[9] = 8;

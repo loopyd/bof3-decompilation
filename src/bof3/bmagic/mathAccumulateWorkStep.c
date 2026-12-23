@@ -33,20 +33,17 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           out/binaries found no byte-identical copy of this 0x64-byte span;
  *           the span carries no jal word and no external data word, so no
  *           masked re-scan is owed.
- * @status partial
- * @match 92.00
- * @residual The byte-9 load precedes the word-20 load, and its decrement
- *           precedes the step addition. The original has those two pairs
- *           in the opposite order. All other instructions, registers,
- *           memory events and the 0x64-byte size match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void mathAccumulateWorkStep(void) {
   s32 *words = (s32 *)g_battle_work;
   s32 step;
 
   step = words[8] + g_battle_work[0xA];
-  g_battle_work[9] -= 2;
   words[8] = step;
+  g_battle_work[9] -= 2;
   words[5] += step;
   if (g_battle_work[9] == 0x10) {
     g_battle_work[1]++;

@@ -24,40 +24,35 @@ extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
  *           work byte B. Submit eight 28-byte packets with their depth keys
  *           through helper 0x800AF0F8 at record 0x801EB4E0 words 34 and 38,
  *           then PopMatrix. Takes no arguments and returns no value.
- * @status partial
- * @match 70.45
- * @residual 62/88 instructions; 344 original bytes versus 352 current.
- *           Work and scaled-index registers differ at the loop entry;
- *           two call-argument copies and tail scheduling remain unresolved.
  */
 void renderEdgeTriangleRing(void) {
   s32 keys[8];
   u32 index;
   u32 edge;
   u8 *packets;
-  s32 work;
+  u32 x;
+  u32 y;
 
   setupWorkViewMatrix();
   index = 0;
   packets = g_PrimCursor;
   do {
     edge = index & 3;
-    work = (s32)g_battle_work;
-    FIELD_REF(s32, work, 0xCu) = edgeEndpoints[edge].unk_00 * FIELD_REF(u8, work, 0xAu);
-    FIELD_REF(s32, work, 0x10u) = edgeEndpoints[edge].unk_04 * FIELD_REF(u8, work, 0xAu);
-    func_801DD350(work);
-    work = (s32)g_battle_work;
-    FIELD_REF(s32, work, 0x34u) = FIELD_REF(s32, work, 0xCu);
-    FIELD_REF(s32, work, 0x38u) = FIELD_REF(s32, work, 0x10u);
+    FIELD_REF(s32, g_battle_work, 0xCu) = edgeEndpoints[edge].unk_00 * FIELD_REF(u8, g_battle_work, 0xAu);
+    FIELD_REF(s32, g_battle_work, 0x10u) = edgeEndpoints[edge].unk_04 * FIELD_REF(u8, g_battle_work, 0xAu);
+    func_801DD350((s32)g_battle_work);
+    FIELD_REF(s32, g_battle_work, 0x34u) = FIELD_REF(s32, g_battle_work, 0xCu);
+    FIELD_REF(s32, g_battle_work, 0x38u) = FIELD_REF(s32, g_battle_work, 0x10u);
     edge++;
-    FIELD_REF(s32, work, 0xCu) = edgeEndpoints[edge].unk_00 * FIELD_REF(u8, work, 0xAu);
-    FIELD_REF(s32, work, 0x10u) = edgeEndpoints[edge].unk_04 * FIELD_REF(u8, work, 0xAu);
-    func_801DD350(work);
+    FIELD_REF(s32, g_battle_work, 0xCu) = edgeEndpoints[edge].unk_00 * FIELD_REF(u8, g_battle_work, 0xAu);
+    FIELD_REF(s32, g_battle_work, 0x10u) = edgeEndpoints[edge].unk_04 * FIELD_REF(u8, g_battle_work, 0xAu);
+    func_801DD350((s32)g_battle_work);
     g_battle_work[0xB] = index;
     renderUvTrianglePacket(keys);
     index++;
   } while (index < 8);
-  renderLinkCellPackets(FIELD_REF(u32, battleCurrentLocalWork, 0x34u),
-                FIELD_REF(u32, battleCurrentLocalWork, 0x38u), keys, packets, 8, 0x1C, 2);
+  x = FIELD_REF(u32, battleCurrentLocalWork, 0x34u);
+  y = FIELD_REF(u32, battleCurrentLocalWork, 0x38u);
+  renderLinkCellPackets(x, y, keys, packets, 8, 0x1C, 2);
   PopMatrix();
 }

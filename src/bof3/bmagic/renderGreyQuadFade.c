@@ -28,9 +28,10 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
  *           97-counter*6. Project the vectors into a POLY_FT4 and append its
  *           40 bytes to output list 3. Takes no arguments and returns nothing.
  * @status partial
- * @match 93.51
- * @residual UV constant 8 is hoisted into s7, adding its save/restore and
- *           growing the frame from 0x50 to 0x58 and the body by eight bytes.
+ * @match 98.36
+ * @residual The left U coordinate (8) loads into v0 after the CLUT store
+ *           instead of a1 before it. Both left U stores precede the top V
+ *           stores rather than alternating with the right U stores.
  */
 void renderGreyQuadFade(void) {
   s32 i = 0;
@@ -67,10 +68,10 @@ void renderGreyQuadFade(void) {
       prim->tpage = GetTPage(0, 1, 0x340, 0x100);
       prim->clut = GetClut(0x20, 0x1FA);
       prim->u0 = 8;
+      prim->u2 = 8;
       prim->v0 = 0x40;
       prim->u1 = 0x28;
       prim->v1 = 0x40;
-      prim->u2 = 8;
       prim->v2 = 0x60;
       prim->u3 = 0x28;
       prim->v3 = 0x60;

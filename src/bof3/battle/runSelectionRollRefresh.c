@@ -12,19 +12,20 @@ void func_800AAC88(s16 arg0, u8 arg1); /* @source 0x800AAC88 */
  *   below three, or at 0x801EB734 (stride 0x118) rebased by -3 otherwise, and
  *   then calls func_800A9BD8 with the selected battler byte. Both paths finish
  *   with the selection refresh pass stateRefreshFlagStatus.
- * @status partial
- * @match 93.65
- * @residual The byte-store arm allocates the stored constant to v1 and the
- *   record base it loads from 0x801463A0 to v0; the original holds the
- *   constant in v0 (`addiu v0,zero,1`) and the base in v1. Four instructions
- *   inside that one block differ, size is already equal, and the flag arm,
- *   both calls and the shared tail match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void runSelectionRollRefresh(void)
 {
   u32 index;
+  union {
+    s32 roll;
+    s16 *record;
+  } selection;
 
-  if ((u8)querySelectionChance(actingBattlerWorkIndex, damageTargetIndexState) == 0) {
+  selection.roll = querySelectionChance(actingBattlerWorkIndex, damageTargetIndexState);
+  if ((u8)selection.roll == 0) {
     /* Non-volatile view: the roll call above already read the cell and
      * widening the volatile u8 costs an extra `andi` on the load, the same
      * remedy stateValueRollRejected uses. */
@@ -36,7 +37,8 @@ void runSelectionRollRefresh(void)
     }
     func_800A9BD8(damageTargetIndexState);
   } else {
-    ((u8 *)selectionRecordPointerState.record)[8] = 1;
+    selection.record = selectionRecordPointerState.record;
+    ((u8 *)selection.record)[8] = 1;
     func_800AAC88(0, damageTargetIndexState);
   }
   stateRefreshFlagStatus();

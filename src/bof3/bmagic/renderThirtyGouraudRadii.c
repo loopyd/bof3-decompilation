@@ -25,9 +25,9 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
  *           Links packets of sizes 0xC and 0x28 through 0x80155A08. Takes
  *           no arguments and returns nothing; other work-field roles remain
  *           unknown.
- * @status partial
- * @match 96.64
- * @residual Initial work-pointer register and loop constant scheduling differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderThirtyGouraudRadii(void) {
   u8 *work;
@@ -40,6 +40,7 @@ void renderThirtyGouraudRadii(void) {
   POLY_G4 *prim;
   s32 phase;
   s32 step;
+  s32 one;
   s32 x;
   s32 y;
   s32 tpage;
@@ -65,6 +66,7 @@ void renderThirtyGouraudRadii(void) {
   step = 1;
   next = mid + 4;
   outer = radius + 1;
+  one = 1;
   shape = (SVECTOR *)mid;
   tint = radius + 5;
   SPAD_REF(s16, 0x30u) = 0;
@@ -80,10 +82,9 @@ void renderThirtyGouraudRadii(void) {
     next[9] = (u16)next[5];
     next[4] = (mathSineFixed(phase) * outer[-1]) >> 12;
     next[5] = (mathCosineFixed(phase) * outer[-1]) >> 12;
-    work = g_battle_work;
-    x = (next[4] << 9) + *(s32 *)(work + 0x34);
-    y = (next[5] << 9) + *(s32 *)(work + 0x38);
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    x = (next[4] << 9) + *(s32 *)(g_battle_work + 0x34);
+    y = (next[5] << 9) + *(s32 *)(g_battle_work + 0x38);
+    if (GetGraphType() == one || GetGraphType() == 2) {
       tpage = 0xA5;
     } else {
       tpage = 0x35;
@@ -96,12 +97,12 @@ void renderThirtyGouraudRadii(void) {
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                  (long *)&prim->x0, (long *)&prim->x1,
                  (long *)&prim->x2, (long *)&prim->x3, &depth, &flag);
-    prim->r0 = 1;
-    prim->g0 = 1;
-    prim->b0 = 1;
-    prim->r1 = 1;
-    prim->g1 = 1;
-    prim->b1 = 1;
+    prim->r0 = one;
+    prim->g0 = one;
+    prim->b0 = one;
+    prim->r1 = one;
+    prim->g1 = one;
+    prim->b1 = one;
     prim->r2 = (u16)tint[0];
     prim->g2 = (u16)tint[1];
     prim->b2 = (u16)tint[2];

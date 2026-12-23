@@ -56,7 +56,7 @@ extern s32 sharedPositionDepthState; /* @source 0x80145ECC @kind data */
  * src/bof3/world/area08513DispatchTables.c. All four addresses are reached
  * through the generated undefined_syms_auto.txt rows. */
 extern u8 D_801F3D4C[]; /* @source 0x801F3D4C @kind data */
-extern u8 D_801F3D70[]; /* @source 0x801F3D70 @kind data */
+extern u8 D_801F3D70[][3]; /* @source 0x801F3D70 @kind data */
 extern u8 D_801F3D71[]; /* @source 0x801F3D71 @kind data */
 extern u8 D_801F3D72[]; /* @source 0x801F3D72 @kind data */
 
@@ -122,16 +122,12 @@ void submitPositionEffect(u8* record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /
  *           base are each materialised once into a saved register; and the two
  *           submitPositionEffect calls share that base register across the first call.
  * @status partial
- * @match 93.77
- * @residual The current build matches 286 of 305 compared instructions;
- *           the original is 1216 bytes and this build is 1220 bytes. The frame
- *           and saved-register offsets agree. The search counter survives the
- *           first table-row call in $s0, then becomes the three-byte row offset.
- *           Remaining differences include key-table base materialisation and
- *           comparison operand order, and scheduling around the slot halfword,
- *           copied words, flag bytes and cleared bytes. The scalar template
- *           word is loaded directly from 0x80145ECC, without dereferencing its
- *           value.
+ * @match 98.36
+ * @residual Both bodies are 1216 bytes; 299 of 304 instructions match.
+ *           The first slot load precedes scratchpad base setup, and the
+ *           table base fills the load delay after reading work byte 0xB.
+ *           The first slot index for the depth copy loads after the second
+ *           slot's store rather than during its offset calculation.
  */
 void claimWorkSlotPair(
     void) {
@@ -145,6 +141,7 @@ void claimWorkSlotPair(
   u8 value;
   u8* cursor;
   u8* pair;
+  u32 firstOffset;
   u16* slot;
   u8 key;
   u32 i;
@@ -171,7 +168,7 @@ void claimWorkSlotPair(
     key = D_80146A03;
   }
   for (i = 0; (u8)i < 5; i++) {
-    if (D_801F3D70[(u8)i * 3] == key) {
+    if (key == D_801F3D70[(u8)i][0]) {
       break;
     }
   }
@@ -220,9 +217,9 @@ void claimWorkSlotPair(
 
   pair = D_1F800044;
   offset = pair[4] * 0x98;
+  firstOffset = pair[3] * 0x98;
   D_801468E4[offset] = 0;
-  offset = pair[3] * 0x98;
-  D_801468E4[offset] = 0;
+  D_801468E4[firstOffset] = 0;
 
   submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
   submitPositionEffect(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);

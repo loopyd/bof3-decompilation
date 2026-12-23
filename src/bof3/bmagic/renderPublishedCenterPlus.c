@@ -98,36 +98,19 @@ s32 GetGraphType(void);
  *           The body keeps a 0x30-byte frame for $ra and four saved registers,
  *           writes no state outside the scratchpad cells and the primitives it
  *           emits, and is not called by any other payload span.
- * @status partial
- * @match 87.56
- * @residual 176 of 201 instructions match and the build is 804 bytes, equal to
- *           the original's 804. The draw-mode arm, the whole scratchpad prelude
- *           and the eight-iteration body match instruction for instruction,
- *           and so does the 0x30-byte frame: the colour table carries a
- *           declared entry shape because a flat byte view of the same bytes
- *           left a 16-byte unused local slot that grew the frame to 0x40.
- *           What remains is one allocation class. The original keeps the loop
- *           counter in $s2 and the centre base in $s3, while this build swaps
- *           the pair, so every differing instruction is that same register
- *           name and no instruction, store, constant or call differs. Probes
- *           that changed only allocation shape left the swap standing: both
- *           declaration orders of the locals, the counter initialised at the
- *           top of the body and just above the loop, the counter typed u16, u8,
- *           s16 and u32, the phase local typed u32, the exit comparison written
- *           reversed, the centre base built from the literal scratchpad cell
- *           instead of the radius pointer, and the record pointer spelled
- *           inline. The u16, u8 and s16 counters do not swap the pair either;
- *           they add a fifth saved register and four instructions. Body shape
- *           is therefore closed and the residual is the register pair alone.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderPublishedCenterPlus(
-    void) {
+void renderPublishedCenterPlus(void) {
   u8 *record;
   u8 *primitive;
   u16 *cell;
   u16 *center;
   s32 tpage;
   s32 phase;
+  s32 nextPhase;
+  s32 next;
   s32 i;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -138,7 +121,7 @@ void renderPublishedCenterPlus(
 
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
-                0xC);
+                    0xC);
 
   i = 0;
 
@@ -165,12 +148,12 @@ void renderPublishedCenterPlus(
         center[0] + ((mathSineFixed(phase) * *(s16 *)(center + 2)) >> 12);
     *(u16 *)(primitive + 0x12) =
         center[1] + ((mathCosineFixed(phase) * *(s16 *)(center + 2)) >> 12);
-    i++;
-    phase = i << 9;
+    next = i + 1;
+    nextPhase = next << 9;
     *(u16 *)(primitive + 0x18) =
-        center[0] + ((mathSineFixed(phase) * *(s16 *)(center + 2)) >> 12);
+        center[0] + ((mathSineFixed(nextPhase) * *(s16 *)(center + 2)) >> 12);
     *(u16 *)(primitive + 0x1A) =
-        center[1] + ((mathCosineFixed(phase) * *(s16 *)(center + 2)) >> 12);
+        center[1] + ((mathCosineFixed(nextPhase) * *(s16 *)(center + 2)) >> 12);
 
     primitive[4] = center[4];
     primitive[5] = center[5];
@@ -183,6 +166,7 @@ void renderPublishedCenterPlus(
     primitive[0x16] = center[7];
 
     linkGridPrimitive(*(s32 *)(D_801F21F0 + 0x14), *(s32 *)(D_801F21F0 + 0x18), 2,
-                  0x1C);
+                      0x1C);
+    i = next;
   } while (i < 8);
 }

@@ -105,29 +105,25 @@ void func_8017AA80(void *primitive);
  *           six $s registers and $fp with the three outgoing argument words,
  *           and the body writes nothing outside the scratchpad and the
  *           primitives it emits.
- * @status partial
- * @match 93.12
- * @residual 230 of 247 original instructions match at the original byte size.
- *           The original keeps the raw second argument in $fp from function
- *           entry and re-masks it at both uses, while this source keeps a
- *           masked copy in $s3 and re-copies it into $fp in the loop preheader.
- *           That shifts the prologue register-save order and drops the second
- *           `andi` of the warped angle. The original also loads the work-object
- *           pointer before storing the jitter halfword, while this source
- *           loads it afterward and needs a load-delay `nop`.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderJitteredSteppingCounted(
-    u8 shade, u8 page) {
+    u8 shade, s16 page) {
   SVECTOR *shape;
   s16 *pass;
   SVECTOR *mid;
   LINE_F2 *prim;
   s32 page_angle;
+  u16 *seed;
   s32 tint;
   u16 *tint_cell;
   s32 angle;
   u16 phase;
   s32 sample;
+  u8 *work;
+  s32 jitter;
   s32 tpage;
   s32 x;
   s32 y;
@@ -135,11 +131,11 @@ void renderJitteredSteppingCounted(
   long projected;
   long depth;
 
-  page_angle = page << 4;
-  pass = (s16 *)&scratchpadCentreXState;
+  page_angle = (u8)page << 4;
   tint = (s8)g_battle_work[0x5D] * 12;
   scratchpadTypeFlagsTable = 0x200;
-  *pass = tint;
+  seed = &scratchpadCentreXState;
+  *seed = tint;
   scratchpadParamState = (mathSineFixed(page_angle) * scratchpadTypeFlagsTable) >> 12;
   mid = (SVECTOR *)&D_1F80001C;
   mid->vx = (mathSineFixed(shade << 4) * scratchpadParamState) >> 12;
@@ -149,17 +145,20 @@ void renderJitteredSteppingCounted(
   if (g_battle_work[0xA] != 0) {
     i = 0;
     shape = mid - 1;
-    pass -= 3;
+    pass = (s16 *)seed - 3;
     do {
       shape[0].vx = shape[1].vx;
       shape[0].vy = shape[1].vy;
       shape[0].vz = shape[1].vz;
 
-      pass[0] = (rand() & 3) + 4;
-      phase = (FIELD_REF(s32, g_battle_work, 0xC) + i) & 0x1F;
+      jitter = rand() & 3;
+      work = g_battle_work;
+      pass[0] = jitter + 4;
+      phase = FIELD_REF(s32, work, 0xC);
+      phase = (phase + i) & 0x1F;
       pass[5] = phase << 7;
       sample = mathSineFixed(phase << 7);
-      angle = page + ((sample * pass[0]) >> 12);
+      angle = (page & 255) + ((sample * pass[0]) >> 12);
       pass[5] = angle << 4;
       pass[-1] = (mathSineFixed((s16)(angle << 4)) * pass[-2]) >> 12;
       shape[1].vz = (mathCosineFixed(pass[5]) * pass[-2]) >> 12;

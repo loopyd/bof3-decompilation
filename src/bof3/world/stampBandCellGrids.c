@@ -67,38 +67,23 @@ extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function *
  *           word and distance call, so no clone dry-run was owed. The band
  *           table is one record type so all four fields share a table base,
  *           which is the address form the original emits.
- *           Measured spellings of the second pass: the stored `d / 32` in one
- *           expression with the index as `(base << 2) + row * stride + col`
- *           measured 141 of 162 instructions; splitting the signed division out
- *           of the store statement measured 157; re-associating the store index
- *           to add the column before the row stride measured 158; the retained
- *           form, a separate quotient local and the explicit sign fix, measured
- *           160, and every recorded spelling of the quotient left the same
- *           two-instruction register choice at +0x01e8.
- * @status partial
- * @match 98.77
- * @residual 160 of 162 instructions match at 648 -> 648 bytes. The frame, both
- *           loops, the whole first pass and the signed division-by-32 sequence
- *           agree; the first mismatch is +0x01e8 (instruction 122), where the
- *           original writes the quotient into $a0 with `sra a0,v1,5` and stores
- *           it from $a0, while this build writes the shift in place into the
- *           dividend register $v1 with `sra v1,v1,5` and stores $v1. Both
- *           differences are that one quotient register choice.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stampBandCellGrids(void) {
   s32 col;
   s32 row;
   s32 d;
   s32 dist;
-  s32 q;
-  u8 mask;
+  s32 cellValue;
 
-  mask = (*(s16*)(D_1F800044 + 0x3E) != -0x200) ? 0x21 : 0;
+  cellValue = (*(s16*)(D_1F800044 + 0x3E) != -0x200) ? 0x21 : 0;
   for (col = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstCol;
        col < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
     for (row = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstRow;
          row < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
-      *(u8*)(stampMapBase + row * PSX_PTR(u8, 0x80104000u)[0] + col) = mask;
+      *(u8*)(stampMapBase + row * PSX_PTR(u8, 0x80104000u)[0] + col) = cellValue;
     }
   }
   for (col = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstCol;
@@ -107,9 +92,9 @@ void stampBandCellGrids(void) {
          row < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
       dist = sampleMapHeight(col << 16, row << 16);
       d = -(*(s16*)(D_1F800044 + 0x3E) << 1) - (s16)dist;
-      q = d / 32;
+      cellValue = d / 32;
       PSX_PTR(u8, 0x80104000u)[(D_8010402A << 2) + col +
-                               row * PSX_PTR(u8, 0x80104000u)[0]] = q;
+                               row * PSX_PTR(u8, 0x80104000u)[0]] = cellValue;
     }
   }
 }

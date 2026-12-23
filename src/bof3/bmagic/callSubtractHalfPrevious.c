@@ -8,12 +8,12 @@ extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
  *           (the previous byte 9 minus eight) divided by two, rounded toward
  *           zero, from work halfword 0x30. Advances work byte 2 when the
  *           incremented byte 9 equals 28, re-reading the work pointer cell.
- * @status partial
- * @match 93.75
- * @residual The two original byte-9 loads coalesce into one load and a nop.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void callSubtractHalfPrevious(void) {
-  u8 *work;
+  volatile u8 *work;
   u8 counter;
   s32 delta;
   u16 value;

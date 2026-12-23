@@ -49,10 +49,9 @@ extern int rand(void);
  *           into the record halfwords at 0x20 and 0x22 - and then apply a
  *           randomized motion offset pair. The per-entry pair table at
  *           0x801F00B8 is indexed by the record byte at 0x7 masked with 0x1F;
- *           a negative first halfword of that entry subtracts the random nibble
- *           of rand from the record halfword at 0x20 and a non-negative one
- *           adds it, and the entry second halfword plus that random nibble is
- *           subtracted from the record halfword at 0x22. The accumulated
+ *           the record halfword at 0x20 gains dx minus (rand() & 7) for a
+ *           negative dx or dx plus (rand() & 7) otherwise. Both paths subtract
+ *           dy plus a fresh (rand() & 7) from the halfword at 0x22. The accumulated
  *           halfword at 0x20 is copied into the record halfword at 0x8, fresh
  *           rand results masked with 1 and unmasked seed the halfwords at 0xA
  *           and 0xC, the record byte at 0x7 is reseeded with the byte table at
@@ -61,21 +60,11 @@ extern int rand(void);
  *           byte at 0x6 is cleared and the stage byte at 0x2 is advanced. It
  *           takes no arguments, returns nothing and keeps a 0x18-byte frame
  *           only for $ra.
- * @status partial
- * @match 94.53
- * @residual Frame, size, guard, field-copy and randomized-pair groups are
- *           instruction-identical. The record halfword copy from 0x20 into
- *           0x8 and the halfword at 0x22 update are emitted in the opposite
- *           order and share one record-pointer cell load: the original
- *           re-loads the cell at 0x801F17B0 between those two stores, while
- *           this candidate keeps the first load live because the halfword
- *           store is not treated as clobbering the cell. Every probe that
- *           forces a second cell read (volatile cell, an explicit record local
- *           per statement, reordered statements) measured worse, so the shape
- *           is retained for review.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void mathRecordMotionStep(
-    void) {
+void mathRecordMotionStep(void) {
   if (--D_801F17B0[5] == 0) {
     ((u32 *)D_801F17B0)[5] = ((u32 *)battleCurrentLocalWork)[0xD];
     ((u32 *)D_801F17B0)[6] = ((u32 *)battleCurrentLocalWork)[0xE];
@@ -85,13 +74,15 @@ void mathRecordMotionStep(
     if (motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dx < 0) {
       ((u16 *)D_801F17B0)[0x10] +=
           (u16)motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dx - (rand() & 7);
+      ((u16 *)D_801F17B0)[0x11] -=
+          motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dy + (rand() & 7);
     } else {
       ((u16 *)D_801F17B0)[0x10] +=
           (u16)motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dx + (rand() & 7);
+      ((u16 *)D_801F17B0)[0x11] -=
+          motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dy + (rand() & 7);
     }
     ((u16 *)D_801F17B0)[4] = ((u16 *)D_801F17B0)[0x10];
-    ((u16 *)D_801F17B0)[0x11] -=
-        motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dy + (rand() & 7);
     ((u16 *)D_801F17B0)[5] = rand() & 1;
     ((u16 *)D_801F17B0)[6] = rand();
     ((u8 *)D_801F17B0)[7] =

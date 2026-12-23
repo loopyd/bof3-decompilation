@@ -196,6 +196,36 @@ def _run_with_output(args: argparse.Namespace) -> int:
 
 
 def run_operation(args: ActionInput) -> int:
+    if args.action in {"rename", "batch"}:
+        from harness.domain.coordination import target_slots
+
+        rows = read_plan(args.plan) if args.action == "batch" else None
+        group = None
+        if rows is None:
+            targets = [
+                args.target,
+                *(pair.partition("=")[0] for pair in args.with_target),
+            ]
+            if args.with_target:
+                group = args.new
+        else:
+            targets = [
+                member["target"]
+                for row in rows
+                if isinstance(row, dict)
+                for member in (
+                    row.get("members")
+                    if isinstance(row.get("members"), list)
+                    else [row]
+                )
+                if isinstance(member, dict) and isinstance(member.get("target"), str)
+            ]
+        with target_slots(args.root.resolve(), targets, group=group):
+            return _execute_operation(args, rows)
+    return _execute_operation(args, None)
+
+
+def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
     if args.action == "list" and getattr(args, "selectors", None):
         from harness.domain.ids import normalize_target_id
         from harness.familiars.symbols import symbol_batch
@@ -232,7 +262,6 @@ def run_operation(args: ActionInput) -> int:
             raise SystemExit("--capture-pre is only valid for a dry run")
         if getattr(args, "preview", None) and not args.apply:
             raise SystemExit("--preview is only valid with --apply")
-        rows = read_plan(args.plan)
         started = time.monotonic()
         result = plan_batch(args.root, rows)
         stage("batch_plan", started)

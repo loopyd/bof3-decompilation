@@ -11,8 +11,9 @@ void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
  * any other byte returns without a call; every calling path sets the mode byte
  * at offset `0x01` to `2`.
  * @status partial
- * @match 64.10
- * @residual Seed-search block placement, scratch reloads and index allocation differ; current body is 296 bytes versus 312 original.
+ * @match 58.97
+ * @residual The seed search lacks the index copy, the mode reload is folded,
+ * and both paths share the scratch stores. The body is 268 of 312 bytes.
  */
 void selectCellWorkSequence(void) {
   World00Area016Scratch* scratch;
@@ -20,17 +21,15 @@ void selectCellWorkSequence(void) {
   World00Area016Scratch* reload;
   u32                     state;
   u32                     value;
+  u32                     offset;
+  u32                     seed;
+  u32                     flag;
 
   scratch = scratchpadWorkPointer;
   scratch->unk_04[3] = scratch->unk_0b;
-
   reload = scratchpadWorkPointer;
   value = reload->unk_0b;
   if (value == 1) {
-    u32 offset;
-    u32 seed;
-    u32 flag;
-
     seed = selectionContextSeedState;
     offset = 0;
   search_seed:
@@ -39,43 +38,44 @@ void selectCellWorkSequence(void) {
     }
     offset += 4;
     goto search_seed;
-  seed_found:
-    target = scratchpadWorkPointer;
-    state = 2;
-    target->unk_18 = seed;
-    target->unk_40 = 0;
-    target->unk_44 = 0x10000;
-    target->unk_48 = state;
-    scratchpadWorkPointer->unk_04[5] = 8;
-    do {
-      flag = FIELD_REF(const u8, seedResourceTable, offset + 2);
-    } while (0);
-    selectActiveWorkSequence(flag);
-  } else {
-    World00Area016Scratch* mode;
-    u32                     state_byte;
-    u32                     flag;
-
-    mode = scratchpadWorkPointer;
-    state_byte = mode->unk_0b;
-    if (state_byte == 2) {
-      flag = 3;
-    } else if (state_byte == 3) {
-      flag = 0;
-    } else if (state_byte == 4) {
-      flag = 1;
-    } else {
-      return;
-    }
-
-    target = scratchpadWorkPointer;
-    state = 2;
-    target->unk_40 = 0;
-    target->unk_44 = 0x10000;
-    target->unk_48 = state;
-    scratchpadWorkPointer->unk_04[5] = 8;
-    selectActiveWorkSequence(flag);
   }
 
+  reload = scratchpadWorkPointer;
+  value = reload->unk_0b;
+  if (value == 2) {
+    flag = 3;
+    goto setup;
+  }
+  if (value == 3) {
+    flag = 0;
+    goto setup;
+  }
+  goto check_four;
+
+seed_found:
+  target = scratchpadWorkPointer;
+  state = 2;
+  target->unk_18 = seed;
+  target->unk_40 = 0;
+  target->unk_44 = 0x10000;
+  target->unk_48 = state;
+  scratchpadWorkPointer->unk_04[5] = 8;
+  flag = FIELD_REF(const u8, seedResourceTable, offset + 2);
+  goto select;
+
+check_four:
+  if (value != 4) {
+    return;
+  }
+  flag = 1;
+setup:
+  target = scratchpadWorkPointer;
+  state = 2;
+  target->unk_40 = 0;
+  target->unk_44 = 0x10000;
+  target->unk_48 = state;
+  scratchpadWorkPointer->unk_04[5] = 8;
+select:
+  selectActiveWorkSequence(flag);
   scratchpadWorkPointer->mode = state;
 }

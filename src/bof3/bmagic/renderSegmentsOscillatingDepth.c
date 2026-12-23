@@ -27,9 +27,9 @@ extern s32 GetGraphType(void);
  *           vertices with RotTransPers4. Set draw modes before the band, before
  *           coordinate-linked packets, and after the band. Called without
  *           arguments by 0x801EF70C after its transform helper; returns nothing.
- * @status partial
- * @match 99.51
- * @residual Constant-one initializer scheduling and adjacent carried-edge store order differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderSegmentsOscillatingDepth(void) {
   POLY_G4 *prim;
@@ -78,11 +78,11 @@ void renderSegmentsOscillatingDepth(void) {
   shape = edge - 12;
   values = radius;
   outer = values - 1;
-  nextPhase = 0x40;
-  phase = 0;
   D_1F800030 = 0;
 
   for (; step < 0x41; step++) {
+    phase = (step - 1) * 0x40;
+    nextPhase = phase + 0x40;
     if ((step & 7) == selected || (step & 7) == selectedNext || g_battle_work[2] == 0) {
       shape[0] = (mathCosineFixed(phase) * values[0]) >> 12;
       shape[1] = (mathSineFixed(phase) * values[0]) >> 12;
@@ -110,10 +110,10 @@ void renderSegmentsOscillatingDepth(void) {
       oldY = shape[13];
       newX = shape[4];
       newY = shape[5];
-      shape[12] = newX;
-      shape[13] = newY;
       shape[8] = oldX;
       shape[9] = oldY;
+      shape[12] = newX;
+      shape[13] = newY;
       x = ((s16)newX << 9) + *(s32 *)(g_battle_work + 0x34);
       y = ((s16)newY << 9) + *(s32 *)(g_battle_work + 0x38);
       if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -160,8 +160,6 @@ void renderSegmentsOscillatingDepth(void) {
       prim->b3 = 0x20;
       linkGridPrimitive(x, y, 0, 0x24);
     }
-    nextPhase += 0x40;
-    phase += 0x40;
   }
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0x25;

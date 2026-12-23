@@ -573,7 +573,7 @@ void setupBattlerActiveSlots(void);
 void func_800A9BD8(u8 battler_index);
 void clampBattleModifier(s16 delta, s32 index);
 s32  querySelectionRollClamp(u8 index);
-u8   querySelectionClampIndexed(u8 index);
+s32  querySelectionClampIndexed(u8 index);
 u8   resetSelectionApplyInput(s32 input_mask);
 /* @source 0x801DB524 */
 u8   checkBattlerInactiveFlag4000(u8 arg0);

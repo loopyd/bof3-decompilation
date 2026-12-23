@@ -7,17 +7,13 @@
  * symbols, and 0x80148584 receives bit 1 of the active selection slot flag word
  * when bit 1 of that word is set and bit 17 is clear.
  * @source 0x80097EC0
- * @status partial
- * @match 70.27
- * @residual 52/74 instructions at the original 296-byte size. The base is
- *   allocated to $t0 instead of $a3; flag/table loads and the final slot load
- *   also differ in scheduling and allocation. The original branch pair and
- *   its bit-mask delay slot match, and no stack frame remains.
  */
 void initSelectionGridBand(void) {
   BattleSelectionState *state;
   u8  *active;
   u8   slot;
+  u8   cursor;
+  u8   panelSlot;
   u32  flags;
   u32  row_offset;
 
@@ -28,17 +24,18 @@ void initSelectionGridBand(void) {
   selectionStreamState = 2;
   slot = battleMessageSlotState[5];
   active = activeSelectionSlotState;
-  flags = *(u32 *)(active + 0x10);
   selectionGroup = slot;
   /* Name the shared scale so folded table addresses need no orphan slots. */
   row_offset = slot * 3;
   selectionScroll = selectionGridBandTable[row_offset];
   selectionRowSavedState = selectionGridBandTable[row_offset + 1];
+  cursor = selectionGridBandTable[row_offset + 2];
   selectionCursorSentinelState = 0xFF;
   selectionBandPhaseState = 2;
   selectionBandOffsetState = 0;
-  selectionStateCursor = selectionGridBandTable[row_offset + 2];
+  selectionStateCursor = cursor;
 
+  flags = *(u32 *)(active + 0x10);
   if ((flags & 0x20002u) != 2u) {
     selectionSlotFlagState = 0;
   } else {
@@ -47,8 +44,9 @@ void initSelectionGridBand(void) {
 
   state->unk_04 = 0x140;
   state->unk_06 = 0x3F;
+  panelSlot = battleMessageSlotState[5];
   panelClearFlagState = 0;
   selectionRowLimitState = 8;
   selectionPanelModeState = 0;
-  shopWorkBlockState = battleMessageSlotState[5];
+  shopWorkBlockState = panelSlot;
 }

@@ -31,19 +31,9 @@ u32 queryRowLevelEntry(u32 arg0, u32 arg1,
  * access masks the summed index with 0xFF, and the masked index is shared by
  * the two closing table reads. The pending-wait result is truncated to 16 bits
  * at the call, which is the function's own return width.
- * @status partial
- * @match 71.28
- * @residual 67 of 94 instructions and 368 of 376 bytes. The whole body shape
- * and every access, constant, branch and call is accounted for; the single
- * remaining difference is the row base. The original keeps the row base
- * row*9 in its own callee-saved register 0x3814-s4, copies it into the working
- * index 0x3820 and reads the copy back for the fixed 7 and 8 offsets at
- * 0x38A8 and 0x38C4, so its frame saves six registers. Every clean-C shape
- * tried here makes this compiler fold the copy, delete the separate row base
- * and save five, which also moves the loop counter out of that register and
- * shifts the prologue. Fourteen variant shapes (loop form, declaration order,
- * named versus inline product, separate result local, signed and narrower
- * types, mixed accumulation) all measured 67 of 94.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u16 queryRowCodeCounter(u32 arg0) {
   u8 *bank;
@@ -52,7 +42,6 @@ u16 queryRowCodeCounter(u32 arg0) {
   u8 level;
   u8 rec;
   u32 base;
-  u32 index;
 
   code = arg0 & 0xFF;
   row = 0;
@@ -65,7 +54,7 @@ u16 queryRowCodeCounter(u32 arg0) {
   bank = &D_80144F56;
   level = *bank;
   base = row * 9;
-  index = base;
+  row = base;
   if (level > 8) {
     level = 8;
   }
@@ -73,19 +62,19 @@ u16 queryRowCodeCounter(u32 arg0) {
   rec = D_80144982[fieldRecordIndexTable[code] * 164];
   if (testSharedFlagBit((u32)bank, 0x0A) != 0) {
     return (u16)queryRowLevelEntry(
-        index & 0xFF, code, level, rec);
+        row & 0xFF, code, level, rec);
   }
   if (rec < 8) {
-    if (rec < 5 || level >= 7) {
-      index += D_801F4250[level];
+    if (rec >= 5 && level < 7) {
+      row = base + 7;
     } else {
-      index = base + 7;
+      row += D_801F4250[level];
     }
   } else {
-    index = base + 8;
+    row = base + 8;
   }
   if (testSharedFlagBit(D_8014686C, 2) != 0) {
-    return D_801F4218[index & 0xFF];
+    return D_801F4218[row & 0xFF];
   }
-  return D_801F41E8[index & 0xFF];
+  return D_801F41E8[row & 0xFF];
 }

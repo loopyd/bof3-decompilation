@@ -18,9 +18,9 @@ extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C @kind f
  *           byte 0xA; at zero, calls 0x8015D71C with 0x101 or 0x102 if byte 3
  *           has no high-nibble bits, resets words 0x10, 0x14 and 0x20 to 8,
  *           and advances byte 2. Takes no arguments and returns nothing.
- * @status partial
- * @match 87.13
- * @residual Middle rate-update block has a different pointer/value register web.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRandomizedRateFinish(void) {
   u8 *work;
@@ -37,15 +37,13 @@ void renderRandomizedRateFinish(void) {
   renderWorkObjectMatrix();
   func_801F050C();
   PopMatrix();
-  work = D_1F800044;
-  if (*(s32 *)(work + 0xC) < 4) {
-    *(s32 *)(work + 0x10) += 1;
-    if ((*(s32 *)(work + 0x10) & 7) == 0) {
-      *(s32 *)(work + 0xC) += 1;
+  if (*(s32 *)(D_1F800044 + 0xC) < 4) {
+    *(s32 *)(D_1F800044 + 0x10) += 1;
+    if ((*(s32 *)(D_1F800044 + 0x10) & 7) == 0) {
+      *(s32 *)(D_1F800044 + 0xC) += 1;
     }
-    work = D_1F800044;
   }
-  work[9] += *(s32 *)(work + 0xC);
+  D_1F800044[9] += *(s32 *)(D_1F800044 + 0xC);
   work = D_1F800044;
   if (*(s32 *)(work + 0xC) == 4) {
     work[0xA]--;

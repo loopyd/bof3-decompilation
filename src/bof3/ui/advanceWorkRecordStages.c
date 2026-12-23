@@ -14,16 +14,16 @@
  * at 0x0B reads 2.
  * @source 0x801BF11C
  * @status partial
- * @match 84.24
- * @residual Seed uses additional locals and explicit base variables.
+ * @match 99.51
+ * @residual Stage constant loads after the palette bases instead of before them.
  */
 u8 advanceWorkRecordStages(void) {
-  u8* src_base;
-  u8* dst_base;
+  u8* sourcePalette;
+  u8* destinationPalette;
   u8  slot;
-  u16 value;
   s32 index;
   s32 offset;
+  s32 checkOffset;
   s32 i;
 
   if ((D_80146325 & 4) != 0) {
@@ -31,10 +31,10 @@ u8 advanceWorkRecordStages(void) {
   }
   workPositionXState = renderPairXState + ((s32)D_801CD458[D_801462EC * 2] << 16);
   workPositionYState = D_8014930C + ((s32)D_801CD459[D_801462EC * 2] << 16);
-  offset = 0;
   for (index = 0; index < D_80146254; index++) {
-    src_base = (u8*)0x80035600u;
-    dst_base = (u8*)0x80039600u;
+    offset = index * 0x140;
+    destinationPalette = (u8*)0x80039600u;
+    sourcePalette = (u8*)0x80035600u;
     publishedWorkRecordState = &partyWorkRecordTable[offset];
     g_game_work = (struct GameWorkArea*)&partyWorkRecordTable[offset];
     if (g_game_work->field_0B == 0) {
@@ -55,11 +55,11 @@ u8 advanceWorkRecordStages(void) {
       }
     } else if (g_game_work->field_0B == 1) {
       if ((u8)raiseWorkTintChannels(8) != 0) {
+        struct GameWorkArea* work = g_game_work;
         for (i = 0; i < 0x20; i++) {
-          value = *(u16*)(src_base + 0xC0 + ((u32)g_game_work->field_05 << 6) +
-                          (i << 1));
-          *(u16*)(dst_base + ((u32)g_game_work->field_05 << 6) + (i << 1)) =
-              value;
+          ((u16 (*)[32])destinationPalette)[work->field_05][i] =
+              *(u16*)(sourcePalette + 0xC0 + ((u32)work->field_05 << 6) +
+                      (i << 1));
         }
         paletteStageSerial = 1;
         g_game_work->flags_00 &= 0xDF;
@@ -72,14 +72,12 @@ u8 advanceWorkRecordStages(void) {
       }
     }
     advanceFrontWorkSequence();
-    offset += 0x140;
   }
-  offset = 0;
   for (index = 0; index < D_80146254; index++) {
-    if (D_80145E9B[offset] != 2) {
+    checkOffset = index * 0x140;
+    if (D_80145E9B[checkOffset] != 2) {
       return 0;
     }
-    offset += 0x140;
   }
   return 1;
 }

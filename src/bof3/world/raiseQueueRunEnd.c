@@ -20,12 +20,7 @@ s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 /* Shared flag setter of the same bank, the setter half of the family above. */
 void setSharedFlagBit(void* bank, u8 bit_index); /* @source 0x8015B580 */
 
-/* Shared record gate of the main executable: the plchar and world lifts of this
- * repository call it with a record family byte and a record id to ask whether
- * that record is available, and report the answer as a byte. The byte width is
- * the width those lifts declare; the original tests the answer as a whole word,
- * which is the residual noted below. */
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
+s32 addGroupedEntryQuantity(u8 group, u8 entry, u8 quantity, u8 unused); /* @source 0x801650B4 */
 
 /* Shared main-executable resource request helper; the sibling lifts pass a
  * resource id and drop the result. */
@@ -51,47 +46,44 @@ void func_801BE1B0(u32 step); /* @source 0x801BE1B0 */
  *           for the whole body and writes it back at the end, so the sequence
  *           runs against the caller's work record. It first asks the shared
  *           flag tester testSharedFlagBit whether flag 0x79 of the main-RAM flag
- *           bank exeFlagBank is set and, only while that flag is clear, asks the
- *           shared record gate addGroupedEntryQuantity whether record 0x4B of family 1 is
- *           reported. When flag 0x79 is clear and that record is reported it
- *           takes the long arm: sets flag 0x79 through setSharedFlagBit, requests
+ *           bank exeFlagBank is set. If set, it plays cue 1. Otherwise it asks
+ *           addGroupedEntryQuantity to add one of entry 0x4B in group 1.
+ *           Failure plays cue 3. Success sets flag 0x79 through setSharedFlagBit, requests
  *           resource 1 through selectActiveWorkSequence, requests front-end entry action
  *           0x22 through startFrontendAction and queues sound cue 0x106 through
- *           queueFrontendCue. Every other case falls to the short arm, which hands
- *           cue id 3 to the main-executable cue dispatcher playMainCue. Both
- *           arms then join: the shared front-end helper func_801BE1B0 runs the
+ *           queueFrontendCue. All paths join: the shared front-end helper func_801BE1B0 runs the
  *           step selector 0xD, the front-end phase byte D_80143BB0 is set to 2,
  *           and the saved scratchpad work pointer is written back. Takes no
  *           arguments and returns nothing; the 0x20-byte frame keeps $s0, $s1
  *           and $ra.
- * @status partial
- * @match 95.56
- * @residual Two words of the 0xB4-byte span differ. The record gate above is
- *           declared with the byte width the other lifts of that call give it,
- *           so testing its answer costs one `andi v0,v0,0xff` the original does
- *           not carry. The original also materialises the short arm's argument
- *           constant in the `beqz` delay slot and leaves the `jal
- *           playMainCue` delay slot a nop, while this spelling fills that
- *           delay slot with the long arm's first argument and folds the
- *           constant into the call, which leaves the body one instruction short
- *           at the same 0xB4-byte size. Every other instruction matches, and the
- *           frame, the saved registers and the four arm calls are identical.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void raiseQueueRunEnd(
     void) {
   u8* bank;
   u8* saved;
+  s32 result;
+  u32 cue;
 
   bank = &exeFlagBank;
   saved = SPAD_PTR_SLOT(u8, 0x44u);
-  if (testSharedFlagBit((u32)bank, 0x79) == 0 &&
-      addGroupedEntryQuantity(1, 0x4B, 1, 0) != 0) {
+  result = testSharedFlagBit((u32)bank, 0x79);
+  cue = 1;
+  if (result != 0) {
+    goto playCue;
+  }
+  result = addGroupedEntryQuantity(1, 0x4B, 1, 0);
+  cue = 3;
+  if (result != 0) {
     setSharedFlagBit(bank, 0x79);
     selectActiveWorkSequence(1);
     startFrontendAction(0x22);
     queueFrontendCue(0x106);
   } else {
-    playMainCue(3);
+  playCue:
+    playMainCue(cue);
   }
   func_801BE1B0(0xD);
   D_80143BB0 = 2;

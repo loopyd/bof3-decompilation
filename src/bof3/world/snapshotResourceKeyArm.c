@@ -39,41 +39,32 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  *           stores the state 2 to record byte 0x01. Takes no arguments, uses no
  *           result and saves only the return address and one callee-saved
  *           register.
- * @status partial
- * @match 82.28
- * @residual 65 of 79 aligned instructions match and the body is 316 bytes
- *           versus the original 312. The first difference is the seed-search
- *           cursor initialization. Advancing offset before the key test keeps
- *           the current row alive separately, but the build exchanges their
- *           registers, moves the row copy to the back edge and increments on
- *           the successful iteration too. The original increments only after
- *           an unequal key. The 0x10000 resource constant and state 2 also
- *           differ in placement around the search exit and initialization
- *           blocks. The third work-record read keeps the literal-address
- *           pointer slot rather than the named cell because the named cell
- *           is commoned with the mode test, dropping four instructions.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void snapshotResourceKeyArm(
     void) {
   u8* work;
-  u32 offset;
-  u32 row;
+  u32 rowIndex;
+  u32 keyOffset;
   u32 value;
   u32 state;
+  u32 initialWord;
 
   work = scratchpadWorkRecord;
   work[0x07] = work[0x0B];
 
   if (scratchpadWorkRecord[0x0B] == 1) {
     value = selectionContextSeedState;
-    offset = 0;
-  search:
-    row = offset;
-    offset = row + 4;
-    if (value == FIELD_REF(u16, D_801F5900, row)) {
-      goto found;
+    rowIndex = 0;
+    for (;;) {
+      keyOffset = rowIndex * 4;
+      if (value == FIELD_REF(u16, D_801F5900, keyOffset)) {
+        goto found;
+      }
+      rowIndex++;
     }
-    goto search;
   } else {
     work = SPAD_PTR_SLOT(u8, 0x44);
     value = work[0x0B];
@@ -89,13 +80,14 @@ void snapshotResourceKeyArm(
   }
 found:
   work = scratchpadWorkRecord;
+  initialWord = 0x10000;
   state = 2;
   FIELD_REF(u32, work, 0x18) = value;
   FIELD_REF(u32, work, 0x40) = 0;
-  FIELD_REF(u32, work, 0x44) = 0x10000;
+  FIELD_REF(u32, work, 0x44) = initialWord;
   work[0x48] = state;
   scratchpadWorkRecord[0x09] = 8;
-  value = FIELD_REF(u8, D_801F5902, row);
+  value = FIELD_REF(u8, D_801F5902, rowIndex * 4);
   goto request;
 mode_four:
   if (value != 4) {
@@ -103,9 +95,10 @@ mode_four:
   }
   value = 1;
 arm:
+  initialWord = 0x10000;
   state = 2;
   FIELD_REF(u32, work, 0x40) = 0;
-  FIELD_REF(u32, work, 0x44) = 0x10000;
+  FIELD_REF(u32, work, 0x44) = initialWord;
   work[0x48] = state;
   scratchpadWorkRecord[0x09] = 8;
 request:

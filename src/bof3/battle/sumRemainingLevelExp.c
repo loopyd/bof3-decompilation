@@ -37,18 +37,13 @@ extern u8 func_801DD7AC(s32 arg0);
  *   sum is the larger, and zero otherwise. The sum loop runs its body before
  *   the first test, so a zero level byte still sums entry 0. The 0x18-byte
  *   frame keeps $ra and $s0 across the func_801DD7AC call.
- * @status partial
- * @match 77.59
- * @residual 45/58 instructions, 232->232 bytes. Separate loop and post-loop
- *   row lifetimes retain the per-iteration index calculation and fresh tail
- *   offset calculation. The first mismatch is at +0x34: the current code
- *   narrows the lookup result before copying it, then narrows the loop row
- *   again inside the loop. Row/index allocation and increment scheduling also
- *   differ. The inclusive backedge and the post-loop saturation match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 sumRemainingLevelExp(u8 battler) {
   u8 i;
-  s32 selected;
+  u8 selected;
   s32 total;
   u32 experience;
 
@@ -56,15 +51,19 @@ s32 sumRemainingLevelExp(u8 battler) {
   selected = func_801DD7AC(workRecordField79Table[battler * 320]);
   i = 0;
   {
-    u8 row = selected;
+    s32 row = selected;
 again:
-    total += characterLevelGrowthTable[row * 99 + i].exp;
-    i += 1;
-    if (i <= partyLevelTable[row * 164]) {
-      goto again;
+    {
+      s32 index = i;
+      u8 levelRow = row;
+      i += 1;
+      total += characterLevelGrowthTable[row * 99 + index].exp;
+      if (i <= partyLevelTable[levelRow * 164]) {
+        goto again;
+      }
     }
   }
-  experience = *(u32 *)(D_80144970 + (u8)selected * 164);
+  experience = *(u32 *)(D_80144970 + selected * 164);
   if ((u32)total < experience) {
     return 0;
   }

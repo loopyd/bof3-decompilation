@@ -117,25 +117,11 @@ typedef struct BateAttributeBlock {
  *   caption and format addresses, the three jal target words and the forward
  *   jump word - while every lui half stayed equal; both copies are still asm
  *   rows there.
- * @status partial
- * @match 96.60
- * @residual the row origin of the experience rows. These 0x3A0 bytes are
- *   byte-exact through the level load and its 0x63 test, and the three extra
- *   instructions sit below that test: the original fills the row origin with
- *   one plain register copy (move s0,s8) in the beqz delay slot and computes
- *   the capped row origin for free by reusing the y+0x30 word the preceding
- *   value row already holds, while this body declares the two coordinates s16
- *   and the row origin s32, so the mode pass sign-extends y at the copy and
- *   rebuilds the +0x30 on the capped arm, three instructions the original does
- *   not carry. Declaring y full width removes all three and restores the 928
- *   original bytes, but the two coordinate copies at 0x801D3A0C..0x801D3A1C
- *   then swap the $s0 and $s1 saved registers, and that swap held through the
- *   same copy with the assignment order or the branch polarity changed and
- *   through a full-width row origin local, which additionally cost a tenth
- *   saved register.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderPartyAttributeExp(s16 x, s16 y,
-                                                         u8 index, u8 flag) {
+void renderPartyAttributeExp(s16 x, s32 y, u8 index, u8 flag) {
   BateAttributeBlock* record;
   u8 align;
   u8 level;
@@ -167,13 +153,12 @@ void renderPartyAttributeExp(s16 x, s16 y,
   renderTpageGraphType((u16)(x + 0x36),
                                                   (u16)(y + 0x39), 5, flag);
   level = partyLevelTable[index * 164];
+  rowY = y;
   if (level < 0x63) {
     sprintf((char*)D_80145AD4, D_801D0C44,
             sumLevelExp(index, (u8)(level + 1)));
-    rowY = y;
   } else {
     sprintf((char*)D_80145AD4, D_801D0C48);
-    rowY = y + 0x30;
   }
   drawGlyphString((s16)(x + 0x4E), (s16)(rowY + 0x39), align, D_80145AD4);
 }

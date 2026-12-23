@@ -16,27 +16,26 @@ extern u8 D_801F510F[]; /* @source 0x801F510F @kind data */
  *           The records have stride 0x140 from 0x80145E90. The selected
  *           four-byte row at 0x801F510C supplies the two origins and extents.
  *           Returns 0 when the count is zero or no record matches.
- * @status partial
- * @match 78.85
- * @residual Entry allocation differs: the index uses a1 instead of a0 and
- *           the scaled mode offset uses a0 instead of a1; count-copy and
- *           mode-scale scheduling also differ. The 208-byte size agrees.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u8 anyPositionModeBounds(void) {
   u8 i;
   s32 mode;
+  s32 row;
   s32 offset;
 
   i = 0;
   mode = fairyProgress != 0;
   if (D_80146254 != 0) {
-    mode *= 4;
+    row = mode * 4;
     do {
       offset = i * 0x140;
-      if ((u16)(*(u16 *)(sharedScrollXState + offset) - D_801F510C[mode]) <
-              D_801F510E[mode] &&
-          (u16)(*(u16 *)(sharedScrollYState + offset) - D_801F510D[mode]) <
-              D_801F510F[mode]) {
+      if ((u16)(*(u16 *)(sharedScrollXState + offset) - D_801F510C[row]) <
+              D_801F510E[row] &&
+          (u16)(*(u16 *)(sharedScrollYState + offset) - D_801F510D[row]) <
+              D_801F510F[row]) {
         return 1;
       }
       i++;

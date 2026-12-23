@@ -37,25 +37,15 @@ extern u8 D_801DA028[]; /* @source 0x801DA028 @kind data */
  *           panelExtentXState/panelExtentYState, the per-panel mode bytes at listPanelModeState,
  *           notePanelModeState and D_8014839C, and the remaining cursor/mask bytes of
  *           the shared UI work block, then publishes the four-byte handle table
- *           D_801DA028 as the block's record pointer D_801483BC. The offset and
- *           mask bytes are written through one reused s16 local, which is the
- *           form that gives both literals the original's a1 register.
- * @status partial
- * @match 91.43
- * @residual One contiguous six-instruction block is scheduled at the block head
- *           instead of in source position: the s16 local's -100 definition plus
- *           the listPanelYState/notePanelYState stores and its 0xFF redefinition occupy
- *           offsets 0x00-0x14, while the original places the -100 definition at
- *           0x0C, the two stores at 0x28/0x34 and the 0xFF definition at 0x38.
- *           The local's definition and its dependent stores schedule as one
- *           chain whenever they come from one quantity; spelling the same
- *           literals inline keeps them in place but then the allocator uses v0
- *           for both and the 0x80148383/0x801483A6 stores pull up with their
- *           definition, which measured 60/70.
+ *           D_801DA028 as the block's record pointer D_801483BC.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initializeUiRecordState(void)
 {
-    s16 value;
+    s16 panelY;
+    s16 mask;
 
     uiWorkHeadState = 0;
     uiWorkCursorState = 1;
@@ -64,27 +54,27 @@ void initializeUiRecordState(void)
     panelBaseXState = 0;
     panelBaseYState = 0;
     listPanelXState = 0x14;
-    notePanelXState = 0x70;
-    value = -100;
-    listPanelYState = value;
-    notePanelYState = value;
-    value = 0xFF;
-    selectedNoteEntryState = 8;
-    noteDetailParamState = 3;
-    panelExtentXState = -0x78;
-    panelExtentYState = 0x3F;
+    panelY = -100;
+    listPanelYState = panelY;
     listPanelModeState = 1;
     listPanelKindState = 1;
     listPanelParamState = 1;
     listPanelStepState = 2;
+    notePanelXState = 0x70;
     notePanelModeState = 1;
     notePanelKindState = 1;
     notePanelParamState = 2;
     notePanelRunState = 2;
-    D_80148383 = value;
+    selectedNoteEntryState = 8;
+    notePanelYState = panelY;
+    mask = 0xFF;
+    D_80148383 = mask;
+    noteDetailParamState = 3;
+    panelExtentXState = -0x78;
+    panelExtentYState = 0x3F;
     D_8014839C = 1;
     noteDetailKindState = 1;
     bateUiState = 2;
-    D_801483A6 = value;
+    D_801483A6 = mask;
     D_801483BC = D_801DA028;
 }

@@ -116,14 +116,9 @@ s32 GetGraphType(void);
  *           0x54 and the tint at 0x18, and the body writes no state outside the
  *           scratchpad cells, the cursor and the primitives it emits; the work
  *           record offsets and the cell roles stay address-anchored.
- * @status partial
- * @match 97.25
- * @residual Texel-coordinate scheduling in the first and third quads. The build
- *           matches 459 instructions against the original 471 and emits 472
- *           instructions, or 1888 bytes against 1884. The first quad retains
- *           the original second tint reload and repeated -128 materialisation,
- *           but advances the second row calculation and constant-u stores.
- *           The third quad advances its v stores and leaves a load-delay nop.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPerSteppingTexels(
     void) {
@@ -188,16 +183,16 @@ void renderPerSteppingTexels(
     primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
     vrow = (i - 3) * 6 + 0x20;
     vrow2 = (i - 4) * 6 + 0x20;
-    primitive->u1 = 0x80;
     ub = -0x80 - *(u8 *)cells;
-    primitive->v0 = vrow + tint;
-    primitive->v1 = vrow + tint;
     primitive->u0 = ub;
-    primitive->u3 = 0x80;
+    primitive->v0 = vrow + tint;
+    primitive->u1 = 0x80;
+    primitive->v1 = vrow + tint;
     ub = -0x80 - *(u8 *)(cells + 1);
-    primitive->v2 = vrow2 + tint;
-    primitive->v3 = vrow2 + tint;
     primitive->u2 = ub;
+    primitive->v2 = vrow2 + tint;
+    primitive->u3 = 0x80;
+    primitive->v3 = vrow2 + tint;
     linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0x34);
 
@@ -262,18 +257,18 @@ void renderPerSteppingTexels(
     primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
     vrow += tint * 2;
     vrow2 += tint * 2;
-    primitive->v0 = vrow;
     ub = -0x80 - *(u8 *)(sample + 6);
     primitive->u0 = ub;
-    primitive->v1 = vrow;
+    primitive->v0 = vrow;
     ub = -0x80 - *(u8 *)cells;
     primitive->u1 = ub;
-    primitive->v2 = vrow2;
+    primitive->v1 = vrow;
     ub = -0x80 - *(u8 *)(sample + 7);
     primitive->u2 = ub;
-    primitive->v3 = vrow2;
+    primitive->v2 = vrow2;
     ub = -0x80 - *(u8 *)(cells + 1);
     primitive->u3 = ub;
+    primitive->v3 = vrow2;
     linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                   2, 0x34);
 

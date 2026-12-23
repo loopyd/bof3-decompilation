@@ -19,6 +19,7 @@ from .common import (
 
 
 _DUTIES = {
+    "bof3-performance": "Assess parent and child harness history read-only. Report scoped fixes, timings, missing evidence and verification steps.",
     "bof3-lifter": "Lift the assigned selector only. Check original instructions, ABI, metadata and live bytes.",
     "bof3-reviewer": "Independently review the supplied evidence, source, consumers and live gates. Do not edit.",
     "bof3-cleaner": "Follow the assigned cleanup route. Verify all members, compiler profiles and consumer coverage.",
@@ -145,6 +146,15 @@ def cleaner_context(request: ContextRequest) -> list[ContextSection]:
     ),
 )
 def macro_context(request: ContextRequest) -> list[ContextSection]:
+    return roster_sections(request.root)
+
+
+@PROFILES.register(
+    "bof3-performance",
+    paths=("AGENTS.md", ".agents/skills/bof3-harness/SKILL.md"),
+    stable_paths=(".agents/skills/bof3-re/references/tooling-contract.md",),
+)
+def performance_context(request: ContextRequest) -> list[ContextSection]:
     return roster_sections(request.root)
 
 

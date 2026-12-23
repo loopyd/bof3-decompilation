@@ -43,11 +43,8 @@ extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 /* Scratchpad phase cell at 0x1F800008, the twelve-bit turn the body writes
  * before each rotated vertex. The first product of a vertex takes the stored
  * register, the second re-loads the cell with `lh`, so it stays unqualified for
- * the same reason as the radius cell. The redundant store this body makes into
- * the same halfword before the first quad's tip vertex is issued through a
- * volatile lvalue, which is the only form that keeps it: as a plain store the
- * compiler discards it, and as a volatile access through this symbol the
- * overall allocation of the body changes. */
+ * the same reason as the radius cell. The first tip's 0x400 offset is stored
+ * here before the masked phase replaces it. */
 extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared 12-bit angular helpers: mathSineFixed supplies the x term of a
@@ -99,9 +96,9 @@ s32 GetGraphType(void);
  *           turn and masked to twelve bits.
  *           The first quad uses radius 0x40 at phase word plus 0x200, radius
  *           0x38 at plus 0x230, the bare centre as its third vertex, and the
- *           tip radius 8 at plus 0x400. Its third vertex phase is preceded by a
- *           store of the constant 0x400 into the phase cell, which the later
- *           masked store of the same vertex overwrites before any read.
+ *           tip radius 8 at plus 0x400. Its tip phase is preceded by a
+ *           store of the constant 0x400 into the phase cell. The masked sum
+ *           uses that offset without reloading the cell.
  *           The second quad uses radius 0x40 at plus 0x200, radius 0x38 at plus
  *           0x1D0, the bare centre, and the tip radius 8 at the unshifted phase
  *           word, so its two side edges mirror the first quad's about the half
@@ -120,23 +117,22 @@ s32 GetGraphType(void);
  *           established, so they stay offset-anchored, and the scratchpad cells
  *           are named by address for the same reason.
  * @status partial
- * @match 94.70
- * @residual Live measurement 304 of 321 instructions against the original 318;
- *           the body is one instruction longer than the original and differs
- *           only in scheduling. The redundant 0x400 phase store is issued as
- *           `lui` plus `ori` plus `sh` where the original forms it as `lui $at`
- *           plus `sh`, and the remaining differences are the placement of the
- *           hoisted 0x40, 0x60 and 0x30 constants, of the work-pointer loads at
- *           the second and third vertices, and two load-delay `nop`s. No
- *           spelling tried reaches the original's $at form for that store
- *           without changing the rest of the body.
+ * @match 98.75
+ * @residual 315 of 319 instructions match the original 318. The first SetPolyG4
+ *           argument moves before the centre Y store, leaving the 0x40 radius
+ *           in its call delay slot. The second cosine call has a nop instead
+ *           of the 0x30 blue component, which is loaded later.
  */
 void renderGradedDarkBlue(
     void) {
   u8 *primitive;
   s16 *tip;
   u8 *work;
+  u8 *firstTipWork;
+  u8 *secondEdgeWork;
+  u8 *secondTipWork;
   s32 graph;
+  s32 cosine;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     graph = 0xA5;
@@ -170,11 +166,12 @@ void renderGradedDarkBlue(
   *(u16 *)(primitive + 0x12) =
       scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
 
+  firstTipWork = g_battle_work;
   *(u16 *)(primitive + 0x18) = scratchpadTypeFlagsTable;
   *(u16 *)(primitive + 0x1A) = scratchpadParamState;
 
-  SPAD_REF(volatile u16, 0x08) = 0x400;
-  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x400) & 0xFFF;
+  scratchpadWidthState = 0x400;
+  scratchpadWidthState = (*(u32 *)(firstTipWork + 0x14) + scratchpadWidthState) & 0xFFF;
   *(u16 *)(primitive + 0x20) =
       scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * *tip) >> 12);
   *(u16 *)(primitive + 0x22) =
@@ -203,20 +200,22 @@ void renderGradedDarkBlue(
   scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
   *(u16 *)(primitive + 0x08) =
       scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
-  *(u16 *)(primitive + 0x0A) =
-      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
+  cosine = mathCosineFixed(scratchpadWidthState);
+  secondEdgeWork = g_battle_work;
+  *(u16 *)(primitive + 0x0A) = scratchpadParamState + ((cosine * scratchpadExtentState) >> 12);
 
   scratchpadExtentState = 0x38;
-  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x1D0) & 0xFFF;
+  scratchpadWidthState = (*(u32 *)(secondEdgeWork + 0x14) + 0x1D0) & 0xFFF;
   *(u16 *)(primitive + 0x10) =
       scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
   *(u16 *)(primitive + 0x12) =
       scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
 
+  secondTipWork = g_battle_work;
   *(u16 *)(primitive + 0x18) = scratchpadTypeFlagsTable;
   *(u16 *)(primitive + 0x1A) = scratchpadParamState;
 
-  scratchpadWidthState = *(u32 *)(g_battle_work + 0x14) & 0xFFF;
+  scratchpadWidthState = *(u32 *)(secondTipWork + 0x14) & 0xFFF;
   *(u16 *)(primitive + 0x20) =
       scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * *tip) >> 12);
   *(u16 *)(primitive + 0x22) =

@@ -19,9 +19,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * signed load, the angle is stored as a halfword and read back with a signed
  * load for the second rotator argument of each corner, and the centre pair and
  * the shade are read with unsigned loads, so the member widths below are the
- * load widths the original picks. The angle is published with the assignment
- * inside each rotator argument, which is the shape that leaves the stores in
- * the two call delay slots. */
+ * load widths the original picks. The angle stores occupy the two sine call
+ * delay slots. */
 typedef struct BmagicMagic06903RingScratch {
   s16 radius;   /* 0x0000 */
   u16 unk_02;   /* 0x0002 */
@@ -84,34 +83,17 @@ s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  *    the loop latch, while the second rotator argument of each corner re-reads
  *    the published halfword with a signed load. Each of the three colour bytes is
  *    a fresh read of the grey-level cell.
- * @status partial
- * @match 99.19
- * @residual 123/124 instructions at the original 496-byte image, 496 bytes
- *   emitted, so the only difference is the position of one instruction. The
- *   original initialises the next-angle accumulator (li $s3, 0x40) after the
- *   scratchpad base is formed in the loop preheader, which is where a loop-created
- *   induction variable's initial value would land, while this candidate keeps
- *   that accumulator as a source variable and so emits its initialisation one
- *   statement earlier, before the phase index and the base. Every instruction of
- *   the seed publishes, the arc test, both corners of the primitive, the three
- *   colour bytes, the queue call, the register assignment ($s0..$s4 in the
- *   original's roles) and the loop latch match. Source shapes measured for that
- *   one placement: the accumulator initialised in the for-init list, before the
- *   phase index, from a declaration initialiser, through a comma expression, with
- *   the index initialised before the loop, and with the store value instead
- *   spelled as the phase expression (i * 0x40, (i + 1) * 0x40, i * 0x40 + 0x40,
- *   with and without (u16)/(s16) casts and with the store inside the rotator
- *   argument) — the expression spellings either drop the accumulator to 107-118
- *   of 124 with a smaller frame or move the value off $s3, so the source-variable
- *   spelling above is the retained one.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderDashedCircleArcs(
-    void) {
+void renderDashedCircleArcs(void) {
   LINE_F2 *primitive;
   u8 *work;
   s32 i;
   s32 phase;
-  s32 next;
+  u8 *angleBase;
+  s32 nextAngle;
   s32 step;
   u16 shade;
 
@@ -126,28 +108,30 @@ void renderDashedCircleArcs(
   }
   SPAD_REF(u16, 0x06) = shade;
   phase = 0;
-  next = 0x40;
-  for (i = 0; i < 0x40; i++) {
+  i = 0;
+  angleBase = (u8 *)&scratchpadTypeFlagsTable + 4;
+  nextAngle = 0x40;
+  for (; i < 0x40; i++) {
     if ((phase & 0xC) == 4 || (phase & 0xC) == 8) {
       primitive = (LINE_F2 *)g_PrimCursor;
       func_8017AA80(primitive);
       SetSemiTrans(primitive, 1);
-      scratchpadTypeFlagsTable.angle = i * 0x40;
+      FIELD_REF(s16, angleBase, 0) = i * 0x40;
       step = mathSineFixed((s16)(i * 0x40));
-      primitive->x0 = scratchpadTypeFlagsTable.centreX + ((step * scratchpadTypeFlagsTable.radius) >> 12);
-      step = mathCosineFixed(scratchpadTypeFlagsTable.angle);
-      primitive->y0 = scratchpadTypeFlagsTable.centreY + ((step * scratchpadTypeFlagsTable.radius) >> 12);
-      scratchpadTypeFlagsTable.angle = next;
+      primitive->x0 = FIELD_REF(u16, angleBase, 8) + ((step * FIELD_REF(s16, angleBase, -4)) >> 12);
+      step = mathCosineFixed(FIELD_REF(s16, angleBase, 0));
+      primitive->y0 = FIELD_REF(u16, angleBase, 0xA) + ((step * FIELD_REF(s16, angleBase, -4)) >> 12);
+      FIELD_REF(s16, angleBase, 0) = nextAngle;
       step = mathSineFixed((s16)((i + 1) * 0x40));
-      primitive->x1 = scratchpadTypeFlagsTable.centreX + ((step * scratchpadTypeFlagsTable.radius) >> 12);
-      step = mathCosineFixed(scratchpadTypeFlagsTable.angle);
-      primitive->y1 = scratchpadTypeFlagsTable.centreY + ((step * scratchpadTypeFlagsTable.radius) >> 12);
-      FIELD_REF(u8, primitive, 4) = scratchpadTypeFlagsTable.shade;
-      FIELD_REF(u8, primitive, 5) = scratchpadTypeFlagsTable.shade;
-      FIELD_REF(u8, primitive, 6) = scratchpadTypeFlagsTable.shade;
+      primitive->x1 = FIELD_REF(u16, angleBase, 8) + ((step * FIELD_REF(s16, angleBase, -4)) >> 12);
+      step = mathCosineFixed(FIELD_REF(s16, angleBase, 0));
+      primitive->y1 = FIELD_REF(u16, angleBase, 0xA) + ((step * FIELD_REF(s16, angleBase, -4)) >> 12);
+      FIELD_REF(u8, primitive, 4) = FIELD_REF(u16, angleBase, 2);
+      FIELD_REF(u8, primitive, 5) = FIELD_REF(u16, angleBase, 2);
+      FIELD_REF(u8, primitive, 6) = FIELD_REF(u16, angleBase, 2);
       GpuAppendPrim(3, 0x10);
     }
-    next += 0x40;
+    nextAngle += 0x40;
     phase++;
   }
 }

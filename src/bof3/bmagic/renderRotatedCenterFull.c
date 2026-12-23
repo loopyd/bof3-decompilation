@@ -83,31 +83,9 @@ s32 GetGraphType(void);
  *           returns nothing, keeps a 0x40-byte frame for $ra, all eight saved
  *           registers and the fifth draw-mode argument at 0x10, and writes no
  *           state outside the scratchpad cells and the primitives it emits.
- * @status partial
- * @match 87.35
- * @residual 145 of 166 instructions match; the build is 656 bytes against 664
- *           original bytes. The loop body, the draw-mode arm and the tint
- *           publication match instruction for instruction. Three classes
- *           remain. The entry loads the work-record cell into $v0 and the
- *           halfword value into $v1, while the original holds the cell in $v1
- *           and the loaded value in $v0; the pair is the same shape and only
- *           the register pair differs. The original keeps the raw first
- *           argument in $s7 and recomputes (arg0 & 0xFFFF) + 0x20 inside the
- *           loop's exit test as `andi` plus `addiu` plus `slt`, and its folded
- *           pre-test reads `li $v0,1` plus `beqz`; this build's loop pass moves
- *           that invariant instead, so the exit test is one `slt` against
- *           $s7 and the pre-test compares $s2 with the hoisted bound, which
- *           also hands the tint base to $s7 and the raw argument to $s0. The
- *           cc1 `-da` dumps show the owning profile's loop pass reporting
- *           `savings 2` for the `andi` and `cond forces` `savings 1` for the
- *           `addiu` and moving them for every clean-C spelling measured here
- *           (while, do-while, for, if plus do-while, while/break, u16 first
- *           argument), so the recomputation is unreachable from the source
- *           shape alone. Finally the tint base, the centre and phase bases and
- *           the masked scale are scheduled into the preheader in a different
- *           order than the original's, which follows the same hoist. The
- *           exact-shape sibling 0x801EF810 in this overlay plateaus in the
- *           same allocation class at 89.36 percent.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRotatedCenterFull(
     s32 arg0, s32 arg1) {
@@ -117,14 +95,11 @@ void renderRotatedCenterFull(
   u8 *primitive;
   s32 scale;
   s32 half;
-  u16 value;
   s32 tpage;
   s32 i;
 
-  value = ((u16 *)D_801F17B4)[0x10];
-  *(u16 *)0x1F800000 = value;
-  value = ((u16 *)D_801F17B4)[0x11];
-  *(u16 *)0x1F800002 = value;
+  *(u16 *)0x1F800000 = *(u16 *)(D_801F17B4 + 0x20);
+  *(u16 *)0x1F800002 = *(u16 *)(D_801F17B4 + 0x22);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
@@ -140,40 +115,42 @@ void renderRotatedCenterFull(
   *(u16 *)0x1F80000A = ((u8 *)D_801F17B4)[5] * 6;
   *(u16 *)0x1F80000C = ((u8 *)D_801F17B4)[5] * 6;
 
-  center = tint - 4;
-  phase = (s16 *)tint - 1;
-  scale = arg1 & 0xFFFF;
-  half = (u32)(arg1 & 0xFFFF) >> 1;
   i = arg0 & 0xFFFF;
-  while (i < (arg0 & 0xFFFF) + 0x20) {
-    primitive = g_PrimCursor;
-    func_8017AAC8(primitive);
-    SetSemiTrans(primitive, 1);
+  if (i < (arg0 & 0xFFFF) + 0x20) {
+    phase = (s16 *)tint - 1;
+    center = tint - 4;
+    do {
+      scale = arg1 & 0xFFFF;
+      half = (u32)(arg1 & 0xFFFF) >> 1;
+      primitive = g_PrimCursor;
+      func_8017AAC8(primitive);
+      SetSemiTrans(primitive, 1);
 
-    *phase = (i & 0x1F) << 7;
-    *(u16 *)(primitive + 8) = ((u16 *)phase)[-3];
-    *(u16 *)(primitive + 0xA) = ((u16 *)phase)[-2];
-    *(u16 *)(primitive + 0x10) =
-        ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * half) >> 12);
-    *(u16 *)(primitive + 0x12) =
-        ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * half) >> 12);
-    *(u16 *)(primitive + 0x18) =
-        ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * scale) >> 12);
-    *(u16 *)(primitive + 0x1A) =
-        ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * scale) >> 12);
+      *phase = (i & 0x1F) << 7;
+      *(u16 *)(primitive + 8) = ((u16 *)phase)[-3];
+      *(u16 *)(primitive + 0xA) = ((u16 *)phase)[-2];
+      *(u16 *)(primitive + 0x10) =
+          ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * half) >> 12);
+      *(u16 *)(primitive + 0x12) =
+          ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * half) >> 12);
+      *(u16 *)(primitive + 0x18) =
+          ((u16 *)phase)[-3] + ((mathCosineFixed(*phase) * scale) >> 12);
+      *(u16 *)(primitive + 0x1A) =
+          ((u16 *)phase)[-2] + ((mathSineFixed(*phase) * scale) >> 12);
 
-    primitive[4] = 1;
-    primitive[5] = 1;
-    primitive[6] = 1;
-    primitive[0xC] = center[4];
-    primitive[0xD] = center[5];
-    primitive[0xE] = center[6];
-    primitive[0x14] = 1;
-    primitive[0x15] = 1;
-    primitive[0x16] = 1;
+      primitive[4] = 1;
+      primitive[5] = 1;
+      primitive[6] = 1;
+      primitive[0xC] = center[4];
+      primitive[0xD] = center[5];
+      primitive[0xE] = center[6];
+      primitive[0x14] = 1;
+      primitive[0x15] = 1;
+      primitive[0x16] = 1;
 
-    linkGridPrimitive(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
-                  0x20);
-    i += 8;
+      linkGridPrimitive(*(s32 *)(D_801F17B4 + 0x14),
+                        *(s32 *)(D_801F17B4 + 0x18), 2, 0x20);
+      i += 8;
+    } while (i < (arg0 & 0xFFFF) + 0x20);
   }
 }

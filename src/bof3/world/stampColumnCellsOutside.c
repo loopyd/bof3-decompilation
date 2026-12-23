@@ -11,11 +11,7 @@ void renderCellOrientedQuad(s32 arg0);
 extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
 extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
-/* Resident map base pointer and map row stride byte of the main executable,
- * the same pair func_801F4610 stamps through. Both outside this overlay's
- * payload and bound by their D_<ADDRESS> names. */
 extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
-extern u8 stampRowStride;  /* @source 0x80104000 @kind unknown */
 
 /* Shared overlay state byte of the main executable. This step only reads it. */
 extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
@@ -45,17 +41,15 @@ extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
  *           arguments and returns nothing; the 0x18-byte frame only keeps $ra
  *           at 0x10 across that call.
  * @status partial
- * @match 74.68
- * @residual The body is 316 bytes like the original. The first camera load
- *           and cell-centre arithmetic use different registers, but the first
- *           difference result now uses the original register. The marker,
- *           second record reload and state-byte reload still differ in
- *           allocation. The stride address is rematerialized for each load
- *           rather than retained as a full address across both stamps.
+ * @match 88.61
+ * @residual Six instructions allocate the camera X and cell centre differently.
+ *           The final scratchpad reload and state store use a0 instead of v1.
+ *           Both bodies are 316 bytes.
  */
 void stampColumnCellsOutside(
     void) {
   u8* work;
+  u8* stride;
   s32 limit;
   s32 col;
   u8* record;
@@ -100,10 +94,10 @@ void stampColumnCellsOutside(
       d = d > limit;
       if (d) {
 stamp:
-        *(u8*)(stampMapBase + FIELD_REF(s16, work, 0x3A) * stampRowStride + col) = 0x52;
-        record = SPAD_ADDR(u8, 0x44u);
-        record = *(u8**)record;
-        *(u8*)(stampMapBase + (FIELD_REF(s16, record, 0x3A) + 1) * stampRowStride +
+        stride = PSX_PTR(u8, 0x80104000u);
+        *(u8*)(stampMapBase + FIELD_REF(s16, work, 0x3A) * stride[0] + col) = 0x52;
+        record = *(u8**)SPAD_ADDR(u8, 0x44u);
+        *(u8*)(stampMapBase + (FIELD_REF(s16, record, 0x3A) + 1) * stride[0] +
                FIELD_REF(s16, record, 0x36)) = 0x52;
         work = SPAD_ADDR(u8, 0x44u);
         work = *(u8**)work;

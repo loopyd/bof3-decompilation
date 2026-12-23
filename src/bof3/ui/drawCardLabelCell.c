@@ -44,14 +44,9 @@ extern u8 D_801DAC54[][4]; /* @source 0x801DAC54 @kind table */
  *           and 2 mask 3 while only glyph 2 passes colour 7. Any other glyph
  *           draws nothing beyond the backing rectangle and draw mode. Nothing
  *           is returned.
- * @status partial
- * @match 87.23
- * @residual 123 of 141 instructions match at 540 of 564 bytes. The backing
- *           rectangle, draw mode, sprite blit and common text call agree; each
- *           of the three glyph arms is two instructions short because the
- *           label offset ternary is if-converted into a conditional add where
- *           the original keeps a two-armed plus-6 or plus-10 branch with two
- *           separate sign-extension shifts and a shared arithmetic shift.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawCardLabelCell(s16 x, s16 y, u8 label, u8 glyph) {
   s32 page;
@@ -71,17 +66,17 @@ void drawCardLabelCell(s16 x, s16 y, u8 label, u8 glyph) {
   switch (glyph) {
   case 0:
     renderOpaqueSpriteSheet((s16)x, (s16)y, 0xA);
-    drawEncodedTextAt((s16)((s16)x + (label == 0 ? 6 : 10)), (s16)(y + 3), 0, 4,
+    drawEncodedTextAt((s16)(x + 6 + (label ? 4 : 0)), (s16)(y + 3), 0, 4,
                   (u32)D_801DAC54[label]);
     break;
   case 1:
     renderOpaqueSpriteSheet((s16)x, (s16)y, 9);
-    drawEncodedTextAt((s16)((s16)x + (label == 0 ? 6 : 10)), (s16)(y + 3), 0, 3,
+    drawEncodedTextAt((s16)(x + 6 + (label ? 4 : 0)), (s16)(y + 3), 0, 3,
                   (u32)D_801DAC54[label]);
     break;
   case 2:
     renderOpaqueSpriteSheet((s16)x, (s16)y, 0xA);
-    drawEncodedTextAt((s16)((s16)x + (label == 0 ? 6 : 10)), (s16)(y + 3), 7, 3,
+    drawEncodedTextAt((s16)(x + 6 + (label ? 4 : 0)), (s16)(y + 3), 7, 3,
                   (u32)D_801DAC54[label]);
     break;
   }

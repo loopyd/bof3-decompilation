@@ -15,9 +15,7 @@ extern int rand(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared engine primitive stamper at 0x8017A97C, called on the fresh cursor
- * primitive of every iteration before this body writes its fields. The payload
- * names that address only from this span, so the declaration keeps the raw name
- * and the generated undefined_funcs_auto.txt row for it. */
+ * primitive of every iteration before this body writes its fields. */
 void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared primitive linker: it takes the work record projection pair, the
@@ -38,13 +36,8 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
 
-/* Scratchpad halfword at 0x1F800000, the signed radius every sampled offset of
- * the fan is scaled by and the base the tint cell at 0x1F80000E is reached
- * from. The original publishes it through the address of this cell, so the cell
- * is declared here and the generated undefined_syms_auto.txt row for
- * 0x1F800000 binds it. The tint cell itself is written at its own constant
- * address and read back at this base plus 0x0E. */
-extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+/* The fan uses scratchpad halfword 0 for radius and halfword 7 for tint. */
+extern s16 scratchpadTypeFlagsTable[8]; /* @source 0x1F800000 @kind data */
 
 /* Naming and shape evidence: the 668-byte span has no byte-identical twin - a
  * whole-span comparison against the 396 payloads under out/binaries finds it
@@ -99,45 +92,35 @@ extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
  *           writes no state outside the two scratchpad halfwords, the cursor and
  *           the primitives it emits; the two cells and the work record offsets
  *           stay address-anchored.
- * @status partial
- * @match 95.81
- * @residual one instruction: the original materialises the radius cell address
- *           through v1 and then copies it into the loop base (lui v1,%hi /
- *           addiu v1,v1,%lo / addu s3,v1,zero, which is why the store at
- *           0x801F0508 and every later read use s3 while v1 is reused for the
- *           work-record cell), whereas this source's direct pointer assignment
- *           materialises the same address straight into the base register
- *           (lui s3,%hi / addiu s3,s3,%lo). Every other instruction agrees, the
- *           six target words that differ are the branch and jump targets that
- *           shift with that one missing word, and the build is four bytes
- *           short. Every other spelling tried for that address - a raw constant,
- *           a symbol with and without an array declarator, byte and halfword
- *           pointer types with casts at the use sites, one-step and two-step
- *           pointer copies, integer intermediates, an explicit zero offset and
- *           a register declaration - produced the same two-word form.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderJitteredScreenFan(
-    void) {
+void renderJitteredScreenFan(void) {
   POLY_G3 *primitive;
   s16 *radius;
   s32 phase;
   s32 tpage;
   s32 i;
+  s32 jitter;
+  s32 one;
 
-  radius = &scratchpadTypeFlagsTable;
-  *radius = (rand() & 0xF) + 0x40;
-  *(u16 *)0x1F80000E = g_battle_work[9] * 10;
+  jitter = rand();
   i = 0;
+  one = 1;
+  scratchpadTypeFlagsTable[i] = (jitter & 0xF) + 0x40;
+  radius = scratchpadTypeFlagsTable;
+  *(u16 *)0x1F80000E = g_battle_work[9] * 10;
 
   do {
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    if (GetGraphType() == one || GetGraphType() == 2) {
       tpage = 0xA5;
     } else {
       tpage = 0x35;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
-                  FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
+                      FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
     primitive = (POLY_G3 *)g_PrimCursor;
     seedTrianglePrimitive(primitive);
@@ -163,14 +146,14 @@ void renderJitteredScreenFan(
     primitive->r0 = ((u16 *)radius)[7];
     primitive->g0 = (s16)((u16 *)radius)[7] / 5;
     primitive->b0 = (s16)((u16 *)radius)[7] / 5;
-    primitive->r1 = 1;
-    primitive->g1 = 1;
-    primitive->b1 = 1;
-    primitive->r2 = 1;
-    primitive->g2 = 1;
-    primitive->b2 = 1;
+    primitive->r1 = one;
+    primitive->g1 = one;
+    primitive->b1 = one;
+    primitive->r2 = one;
+    primitive->g2 = one;
+    primitive->b2 = one;
 
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
-                  FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x1C);
+                      FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x1C);
   } while (i < 8);
 }

@@ -32,13 +32,11 @@ void startFrontendSession(void);
  *           0x801448EC untouched. Takes no arguments and returns 0.
  * @status partial
  * @match 51.28
- * @residual Same 156 bytes, same 39-instruction multiset and the same memory
- *           events as the original; 19 instructions differ, all of them by
- *           register naming (the original keeps the three reloaded record
- *           pointers and the chain temporaries in v0/v1/a0/a1 and the shared 4
- *           in a2, this build folds them into v0/v1 plus a0) except the last
- *           two shared-state stores, which the original emits as 0x801448EB then
- *           0x801448ED and this build emits in the opposite order.
+ * @residual 20/39 instructions match at 156 bytes. The shared 4 uses a1
+ *           instead of a2. The final pointer uses a0 instead of a1, the
+ *           halfword clear moves past the index calculation, and the last
+ *           two state stores are reversed. The logical instead of arithmetic
+ *           shift leaves the published low byte unchanged.
  *
  * The index store is the original's element difference between two 0x98-byte
  * record pointers, so the stride division appears as the multiply, negate and
@@ -49,29 +47,17 @@ void startFrontendSession(void);
  * emi/world02/area098/13 at 0x801F5EBC, the same 156 bytes with 0 into byte 0x77
  * and 9 into 0x801448ED, which is still unlifted (its own Splat row is `asm`), so
  * this body is seeded here rather than cloned.
- *
- * Residual class: allocation and scheduling, not representation. The record
- * pointer cell is re-read per access because a record store may alias it, the
- * pointer difference precedes the halfword clear in source, letting the compiler
- * fold their cell reads into one load and emit the clear before the subtraction,
- * and the pointer difference has to stay a pointer difference to keep the exact
- * division. The single-execution scope around the difference and clear keeps
- * those operations together. Under the owning GCC 2.7.2 profile its loop notes
- * change arithmetic reference weights and allocation without adding instructions.
- * The arithmetic shift remains signed; narrowing the index would lose it.
  */
 s32 stateRecordPublishIndex(
     void) {
-  s32 index;
+  u8 index;
 
   startFrontendSession();
   ((u8 *)workRecordPointerState)[1] = 4;
   ((u8 *)workRecordPointerState)[0x77] = 5;
-  do {
-    index = workRecordPointerState - workRecordTable;
-    *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
-  } while (0);
-  D_80146867 = (u8)index;
+  index = workRecordPointerState - workRecordTable;
+  *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
+  D_80146867 = index;
   uiMode = 4;
   fairySlotIndexState = 3;
   return 0;

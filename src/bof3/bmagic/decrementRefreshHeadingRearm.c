@@ -88,25 +88,16 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           0x2E, 0x30, 0x34, 0x38 and 0x3C are not established beyond what this
  *           body does to them, so they stay offset-anchored and the step-pair
  *           constants are written as the literals they are.
- * @status partial
- * @match 91.37
- * @residual The position-pair update: the original re-reads work halfwords 0x2E
- *           and 0x30 from memory after the in-place add (lhu v0,46($v1) at
- *           0x801EF094 and lhu a1,48($v1) at 0x801EF0B8) and then sign-extends
- *           those reloads with sll/sra. Every tested clean-C spelling of the
- *           same statements either lets cse forward the value just stored into
- *           the halfword, so the reload disappears, or folds the read pair to a
- *           signed lh. Retained candidate: 127 of 139 instructions, 552 bytes
- *           against the original 556, first byte difference at +0x24 because the
- *           shortened body shifts the forward branch targets; the residual is
- *           inside the single position-update block, the whole rest of the body
- *           matches instruction for instruction.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void decrementRefreshHeadingRearm(void) {
   u8 *record;
   u8 *work;
   u8 *step;
   u8 *motion;
+  u8 *rearm;
   u16 newX;
   u16 newY;
   s32 heading;
@@ -126,7 +117,7 @@ void decrementRefreshHeadingRearm(void) {
     if (actingBattlerIndexState < 3) {
       func_800B0118();
     } else {
-    step = g_battle_work;
+      step = g_battle_work;
       switch (step[8]) {
       case 0:
         *(s32 *)(step + 0xC) = 0x29;
@@ -148,16 +139,16 @@ void decrementRefreshHeadingRearm(void) {
     }
     motion = g_battle_work;
     *(u16 *)(motion + 0x2E) += *(s32 *)(motion + 0xC);
+    *(u16 *)(motion + 0x30) += *(s32 *)(motion + 0x10);
     newX = *(u16 *)(motion + 0x2E);
     *(u16 *)0x1F800008 = newX;
-    *(u16 *)(motion + 0x30) += *(s32 *)(motion + 0x10);
     newY = *(u16 *)(motion + 0x30);
     *(u16 *)0x1F80000A = newY;
     heading = func_8017A138(*(s16 *)0x1F80000C - (s16)newX,
                             *(s16 *)0x1F80000E - (s16)newY);
-    motion = g_battle_work;
-    *(s32 *)(motion + 0x14) = heading;
-    motion[4] = 0x10;
+    rearm = g_battle_work;
+    *(s32 *)(rearm + 0x14) = heading;
+    rearm[4] = 0x10;
     g_battle_work[0xB] = 0x11;
     g_battle_work[9] = 0;
     g_battle_work[0xA] = 1;

@@ -199,29 +199,13 @@ extern int sprintf(char* buffer, const char* format, ...);
  *   (jtbl_801D0D68, the two filter lists, the caption table, the counter format
  *   and the two sprite streams), so the three are one body and those rows are
  *   shape evidence, not a clone source.
- * @status partial
- * @match 97.62
- * @residual 11 of 462 instructions differ at the original 1848-byte size.
- *   First mismatch at instruction 95: the original zeroes the row-walk counter
- *   into $s1 and this candidate into $s4, and the same swap exchanges $s1 and
- *   $s4 between that counter and the filtered mark-list pointer through the row
- *   loop, with the three later border loops' counter reset landing two
- *   instructions earlier here. Frame, size, jump table, filter walk, both inset
- *   groups, caption, counter format, stream and border emissions and the tail
- *   call are equal. The counter as its own variable rather than a reuse of the
- *   filter index (`rowIdx`) is what moved the task pointer from $s1 to the
- *   original's $s2, a signed 16-bit row base (`s16 rowY`) is what removed the
- *   shifted row-coordinate induction variable the original re-derives per call,
- *   and the held address of the shared CLUT-bank byte for the two later insets
- *   (`clutp`) is what restored the original's one-time address materialisation;
- *   the same body with a shared filter/row counter measured 359, with an
- *   unsigned 32-bit row base 422 and with a 32-bit row counter 428 of 462.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderEquipCategoryPanel(
     BateEquipCategoryListTask* task) {
-  u8* src;
-  u8* dst;
-  u8* rows;
+  u8* ids;
   u8* marks;
   u8 offset;
   u8 i;
@@ -253,21 +237,21 @@ void renderEquipCategoryPanel(
   i = 0;
   count = 0;
   n = 0;
-  src = equipmentCategoryIdsTable[task->category];
-  dst = equipmentCategoryMarksTable[task->category];
+  ids = equipmentCategoryIdsTable[task->category];
+  marks = equipmentCategoryMarksTable[task->category];
   do {
     if ((u8)func_801AF494(4, fieldRecordIndexTable[D_80144F5A[task->unk_0C]],
-                          task->category, *src) != 0) {
+                          task->category, *ids) != 0) {
       if (task->category != 2 ||
-          task->state - 1 == (u8)func_80165E04(2, *src) - 2) {
+          task->state - 1 == (u8)func_80165E04(2, *ids) - 2) {
         count++;
-        D_801D8F48[i] = *src;
-        D_801D8FC8[i] = *dst;
+        D_801D8F48[i] = *ids;
+        D_801D8FC8[i] = *marks;
         i++;
       }
     }
-    src++;
-    dst++;
+    ids++;
+    marks++;
     n++;
   } while (n < 0x80);
 
@@ -281,23 +265,23 @@ void renderEquipCategoryPanel(
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A, 0,
                 clutBank);
   offset = (u8)func_801AFD10(&task->unk_0A, &row, &rowCount, &task->unk_10);
-  rows = D_801D8F48 + offset;
+  ids = D_801D8F48 + offset;
   marks = D_801D8FC8 + offset;
   rowY = task->y + (s8)row;
   rowIdx = 0;
   while ((u8)rowIdx < rowCount + 9) {
-    if (*rows != 0) {
+    if (*ids != 0) {
       if (task->unk_0A + rowIdx == task->unk_0B) {
         func_801AF800((s16)(task->x + 7), (s16)(rowY + 0x1A), 7,
-                      task->category, *rows, *marks, 1);
+                      task->category, *ids, *marks, 1);
         func_801AF800((s16)(task->x + 7), (s16)(rowY + 0x18), 0,
-                      task->category, *rows, *marks, 0);
+                      task->category, *ids, *marks, 0);
       } else {
         func_801AF800((s16)(task->x + 7), (s16)(rowY + 0x1A), 0,
-                      task->category, *rows, *marks, 0);
+                      task->category, *ids, *marks, 0);
       }
     }
-    rows++;
+    ids++;
     marks++;
     rowY += 0xD;
     rowIdx++;
@@ -329,23 +313,23 @@ void renderEquipCategoryPanel(
     i++;
   } while (i < 0xF);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + 0x18), 0x16, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + (i + 5) * 8), 0x17, 1);
     i++;
   } while (i < 0xC);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + 0x88), 0x18, 1);
   func_801AF2A0((s16)task->x, (s16)(task->y + 0x90), 0x19, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + (i + 1) * 8), (s16)(task->y + 0x90), 0x1A, 1);
     i++;
   } while (i < 9);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x50), (s16)(task->y + 0x90), 0x1B, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + (i + 0xB) * 8), (s16)(task->y + 0x90), 0x1C,
                   1);

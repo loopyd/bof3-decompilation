@@ -94,41 +94,9 @@ typedef struct BmagicMagic13703QueuedRecordHead {
  *           stamped slot bytes, of the allocator's mode 0x4B and of the tested
  *           byte 0x29 stay unestablished, so they keep their literals and
  *           address anchors.
- * @status partial
- * @match 94.38
- * @residual Allocation and scheduling: 151/160 instructions at 0x280 bytes.
- *           The first difference is +0x144: the enemy selector used by the
- *           guard occupies $a0 rather than $v1. After the third allocation,
- *           the slot-stride calculation follows the selector load instead of
- *           preceding it. Memory accesses, calls and branch topology agree.
- *
- * Separate locals for the two published-pointer samples improved 121/160 to
- * 151/160 without changing size or memory events. GCC 2.7.2 local-alloc.c
- * admits single-block pseudos that die once, which motivated separating
- * these real samples; their exact RTL allocation path remains untraced. Splitting the tested enemy
- * selector from the post-call sample fixed the guard but regressed the tail
- * (148/160, 640 bytes), so it was not retained. Composing that split with an
- * early third-claim offset used only for the copy destination regressed to
- * 110/160 at 640 bytes and was also reverted.
- *
- * Representation notes from the shape probes measured on this span: with a
- * `u8 slot` local and a named `offset` reused at all three claim sites the
- * product stayed live across the copy loop and lost the original's three
- * instruction re-derivation of `slot * 0x78` (89/160, 640 bytes); taking the
- * enemy selector into a local before the 0x801462EA test instead of inside its
- * arm moved the -3 out of the symbol displacement (91/160, 640); a `u16 index`
- * re-masks the copy counter the original keeps mask-free (124/160, 656);
- * reading the record cell after the published store kept a load-delay nop the
- * original fills with that store (115/161); `u32 slot` with `(u8)` at the call
- * plus `slot * 0x78u` re-derived at the closing claim's copy destination and
- * its six stamps reproduced that re-derivation and reached this candidate's
- * size (121/160, 640); and the direct `(u32)g_battle_work` stores (116/160,
- * 632), a single shared work-pointer local (116/160, 632) and cursor locals
- * over the two halfword tables (124/160, 632) each dropped a memory event of
- * the original, so none stayed. A statement order that loads the second slot's
- * published pointer after its 0x801EC331 store measured 123/160 at 640 bytes
- * but emits that load where the original does not, so this candidate keeps the
- * load before the store, which is the order the original's own schedule shows.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateSlotsActingHead(
     void) {
@@ -168,13 +136,15 @@ void stateSlotsActingHead(
   paletteStageSerialState = 1;
 
   if (battleModeState != 0) {
-    enemy = actingBattlerIndexState;
-    enemy -= 3;
-    if (panelClassCodeTable[enemy * 0x118] == 0x29) {
+    s32 testedEnemy = actingBattlerIndexState;
+    testedEnemy -= 3;
+    if (panelClassCodeTable[testedEnemy * 0x118] == 0x29) {
+      u32 destinationOffset;
+
       slot = (u8)claimFreeActionSlot(1u, 0x4Bu);
-      enemy = actingBattlerIndexState;
-      enemy -= 3;
-      *(BmagicMagic13703QueuedRecordHead *)(queuedSlotStoreTable + slot * 0x78u) =
+      destinationOffset = slot * 0x78u;
+      enemy = actingBattlerIndexState - 3;
+      *(BmagicMagic13703QueuedRecordHead *)(queuedSlotStoreTable + destinationOffset) =
           *(BmagicMagic13703QueuedRecordHead *)(enemyReserveRecordsTable +
                                                 enemy * 0x118);
       D_801EC331[slot * 0x78u] = 2;

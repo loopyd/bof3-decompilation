@@ -20,17 +20,18 @@ extern u8  D_801462E4;   /* @source 0x801462E4 @kind unknown */
  *   record -- active meaning bit 0x4000 of its +0x80 halfword (partyStatusFlagsTable), with
  *   the field record selected by byte +0x13C (characterIndexTable). Initializing sets
  *   halfword +0x14 and byte +0x18 to 1, advances the +0x1A counter while it
- *   stays below 5, clears bit 0x4000 of halfword +0x0C and bit 0x02 of byte
+ *   stays below 5, clears bit 0x4000 of halfword +0x0C and bit 0x04 of byte
  *   +0x07, and rebuilds the record through rebuildFieldRecord. After the loop it
  *   copies the templates into the local work records (copyLocalTemplates),
  *   clears the pending bytes 0x80146329 and 0x801462E0..0x801462E4, and
  *   advances the shared sub-state word 0x80143B92 -- the same six clears that
  *   precede the frontPhaseIndexState advance in emi/etc/game/00 completeFrontRouteOperation.
  * @status partial
- * @match 95.92
- * @residual 94/98 instructions at 392 versus 388 bytes. The final record-address
- *   addition precedes the flag updates instead of filling the rebuildFieldRecord
- *   delay slot, leaving one extra nop and shifting two branch targets.
+ * @match 90.91
+ * @residual 90/99 instructions at 396 versus 388 bytes. The index zeroing fills
+ *   the count branch delay slot instead of the resetAllQueuedSlots call slot.
+ *   The record-address addition precedes the flag updates instead of filling
+ *   the rebuildFieldRecord call slot.
  */
 void setupBattlerFieldRecords(void) {
   u16* substate;
@@ -38,11 +39,7 @@ void setupBattlerFieldRecords(void) {
   u8   index;
 
   clearBattleRecordPrefix();
-  /* Keep this initialization in its own operation scope so it remains before
-   * the queued-slot reset during scheduling. */
-  do {
-    index = 0;
-  } while (0);
+  index = 0;
   resetAllQueuedSlots();
   if (localBattlerCount != 0) {
     do {

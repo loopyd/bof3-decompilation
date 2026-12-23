@@ -40,28 +40,12 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
  *           their zero-route arm: the same statement order, abs() expansion,
  *           cell-centre operand form and offset-local spelling, with this
  *           span's own halfword offsets and no dispatch or tail call.
- * @status partial
- * @match 95.12
- * @residual One 2-word scheduling difference: the original materializes the
- *           0x20000 window constant (lui $a2, 0x2) in the entry block, where
- *           it fills the load-delay slot of the work-record pointer load (word
- *           3 of 41) and leaves a nop in the abs() bgez slot (word 12); this
- *           build sinks the same constant to its first use and commits it to
- *           that bgez slot instead, leaving the pointer load's slot a nop. Every
- *           other word, the 0xA4 size and all three abs()/slt chains agree.
- *           The inherited limit/order/control-flow probes and the modular
- *           arithmetic forms left this pair unresolved. Compiler RTL at the
- *           owning profile retains the constant near the pointer load through
- *           sched2; delay-branch reorganization moves it into the first bgez
- *           sequence. A guarded builtin abs form added branches and regressed.
- *           No compiler or flag change was used; the scheduling residual remains
- *           review-pending, not proven unreachable in clean C.
- *
- *           Unsigned shifts, subtraction and negation preserve the original
- *           modulo-32-bit arithmetic for negative cell indices and overflowing
- *           differences. Conversion back to s32 uses this target compiler's
- *           two's-complement interpretation, including the original negative
- *           result when negating 0x80000000.
+ *           The first magnitude widens before negation so INT_MIN cannot
+ *           overflow. Narrowing to s32 preserves the target's negative result
+ *           for 0x80000000, as do the unsigned negations in the tail.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void advanceRecordCoordinateWindow(
     void) {
@@ -81,9 +65,7 @@ void advanceRecordCoordinateWindow(
 
     d = (s32)((u32)sharedPositionXState -
               ((((u32)FIELD_REF(s16, work, 0x36) + 1u) << 16) | 0x8000u));
-    if (d < 0) {
-      d = (s32)(0u - (u32)d);
-    }
+    d = (s32)(d < 0 ? -(s64)d : (s64)d);
     d = d > limit;
     if (d) {
       goto advance;

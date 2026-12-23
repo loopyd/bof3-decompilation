@@ -42,8 +42,12 @@ def open_parent_chain(
             except FileNotFoundError:
                 if not create:
                     raise
-                os.mkdir(part, dir_fd=descriptors[-1])
-                os.fsync(descriptors[-1])
+                try:
+                    os.mkdir(part, dir_fd=descriptors[-1])
+                except FileExistsError:
+                    pass
+                else:
+                    os.fsync(descriptors[-1])
                 child = os.open(
                     part,
                     os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,

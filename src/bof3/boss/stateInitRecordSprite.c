@@ -49,29 +49,18 @@ extern void renderRecordSprite(u16 arg0); /* @source 0x800C1C08 */
  *   its argument roles stay structural. The function returns nothing and writes
  *   no other state.
  * @status partial
- * @match 86.05
- * @residual Six instructions of the work-record seeding block remain a
- *   scheduling and register-allocation residual: the original keeps the flags
- *   load in $v1 and places the staged 0x30 halfword load (lh a0,48(v0)) before
- *   the word 0x20 clear and the byte 0x24 OR store, while this build emits the
- *   flags byte in $a0, the 0x32 constant in $v1 and schedules lh a0,48(v0)
- *   after the byte 0x24 store; the first mismatch is index 20, original
- *   lbu v1,36(v0) against build lbu a0,36(v0), with 37 of 43 instructions
- *   matching at the original 172 bytes.
- *
- * Measurement notes: clean-C probes were measured through the shape sweeper.
- * Statement orders, swapped anchor-load order, declared anchor widths (s16,
- * u32), unsigned constants and casts, pointer-index and struct-record views,
- * split mask locals, block scopes, single-use scopes, local constant copies,
- * three pointer-cell locals, inline anchor stores and alternate cell spellings
- * all returned the same 37/43 instruction class at 172 bytes or regressed.
+ * @match 90.70
+ * @residual 39 of 43 instructions match at 172 bytes. After renderRecordSprite,
+ *   the pointer reload at index 36 uses $a1 instead of $v1 and the step uses
+ *   $a2 instead of $v0, changing the lui, lw, li and sb operands.
  */
 void stateInitRecordSprite(void) {
   u16 *flags;
   u8 *work;
   u8 *record;
-  s32 anchorX;
-  s32 anchorY;
+  s32 xOrStep;
+  s32 positionOrCounter;
+  u8 spriteFlags;
 
   flags = (u16 *)&battleFlagsState;
   *flags |= 0x400;
@@ -79,15 +68,21 @@ void stateInitRecordSprite(void) {
   clearRenderRect(0x340, 0x100, 0x80, 0x100);
   requestResourceSelector(0x601);
   work = D_1F800044;
-  anchorX = *(s16 *)(work + 0x2E);
-  *(s16 *)(work + 0x2E) = 0x32;
-  anchorY = *(s16 *)(work + 0x30);
+  xOrStep = *(s16 *)(work + 0x2E);
+  spriteFlags = work[0x24];
+  positionOrCounter = 0x32;
+  *(s16 *)(work + 0x2E) = positionOrCounter;
+  positionOrCounter = *(s16 *)(work + 0x30);
   *(u32 *)(work + 0x20) = 0;
-  work[0x24] |= 0x88;
+  spriteFlags |= 0x88;
+  work[0x24] = spriteFlags;
   record = D_1F800044;
   *(s16 *)(work + 0x30) = 0x41;
-  *(u32 *)(work + 0x18) = anchorX;
-  *(u32 *)(work + 0x1C) = anchorY;
-  renderRecordSprite(*(u16 *)(record + 0x20));
-  D_1F800044[3] = 2;
+  *(u32 *)(work + 0x18) = xOrStep;
+  *(u32 *)(work + 0x1C) = positionOrCounter;
+  positionOrCounter = *(u16 *)(record + 0x20);
+  renderRecordSprite(positionOrCounter);
+  xOrStep = 2;
+  record = D_1F800044;
+  record[3] = xOrStep;
 }

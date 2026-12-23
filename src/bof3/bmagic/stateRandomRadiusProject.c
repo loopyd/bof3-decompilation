@@ -17,9 +17,9 @@ extern s32 mathCosineFixed(s32 angle);
  *           Re-read the work pointer between access groups. The entry occurs
  *           at table word 0x801F08B4 with no direct in-payload call; it takes
  *           no arguments and returns nothing. Field roles remain offset-based.
- * @status partial
- * @match 98.73
- * @residual Extra unsigned-byte mask after the angle mask; four bytes over.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRandomRadiusProject(void) {
   u8 *initial;
@@ -33,7 +33,8 @@ void stateRandomRadiusProject(void) {
   initial = g_battle_work;
   radius = &scratchpadTypeFlagsTable;
   *radius = 0xC0 - initial[0xA];
-  angle = initial[4] & 7;
+  angle = initial[4];
+  angle &= 7;
   scratchpadCentreXState = angle << 9;
   sample = mathSineFixed(angle << 9);
   *(s32 *)(g_battle_work + 0x34) =

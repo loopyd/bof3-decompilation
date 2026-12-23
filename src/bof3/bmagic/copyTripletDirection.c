@@ -55,22 +55,15 @@ extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
  *           0xB, 9, 0xA and 2 and of work word 0xC are not established beyond
  *           what this body does to them, so they stay offset-anchored, and the
  *           0x800000 bias is written as the literal constant it is.
- * @status partial
- * @match 86.96
- * @residual Allocation residual, measured live on this source whose statement order,
- *           call order, constants and size agree with the original at 184 bytes
- *           (40 of 46 instructions match). The first difference sits at +0x60,
- *           where the post-call work-cell reads allocate the first pointer to
- *           $a1 and the second to $v1 where the original keeps them in $v1 and
- *           $a0. Live shape variants at the same size: a dedicated post-call
- *           cleared local (40/46), a reused cleared local for the final byte
- *           advance (35/46), reassigned record/work locals (40/46, first
- *           difference +0x70) and a fresh second pointer (39/46).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void copyTripletDirection(void) {
   u8 *record;
   u8 *work;
   u8 *aim;
+  u8 *motion;
   u8 *cleared;
   s32 direction;
 
@@ -82,10 +75,10 @@ void copyTripletDirection(void) {
   aim = battleSourceRecordState;
   direction = func_8017A138(*(s32 *)(aim + 0x34) - *(s32 *)(work + 0x34),
                             *(s32 *)(aim + 0x38) - *(s32 *)(work + 0x38));
-  work = g_battle_work;
-  work[0xB] = 0;
+  motion = g_battle_work;
+  motion[0xB] = 0;
   cleared = g_battle_work;
-  *(s32 *)(work + 0xC) = direction;
+  *(s32 *)(motion + 0xC) = direction;
   cleared[9] = 0;
   g_battle_work[0xA] = 0;
   g_battle_work[2]++;

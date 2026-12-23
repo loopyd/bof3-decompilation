@@ -10,10 +10,10 @@
  * 0x80181AC4 shifted up by four, the step byte at 0x0A with 0x0E, and clears
  * 0x0B before advancing the work substate byte at 0x01.
  * @status partial
- * @match 91.53
- * @residual 54/58 original instructions match, with 236 current bytes versus
- * 232 original. The coordinate pointer-load delay and coordinate load/store
- * scheduling still differ, including an extra NOP. Byte comparison differs.
+ * @match 75.86
+ * @residual 44/58 instructions match at 232 bytes. A NOP follows the work
+ * pointer reload instead of the X base load. The coordinate and counter
+ * accesses are scheduled differently.
  */
 void setupRouteWorkRecord(void)
 {
@@ -26,24 +26,16 @@ void setupRouteWorkRecord(void)
 
     g_game_work->route_index_08 = recordGameModeTable[0].field_00;
     work = g_game_work;
-    do {
-        work->coord_x_34 = sharedPositionXState + routeOffsetXTable[work->route_index_08 * 2];
-        work->coord_y_38 = sharedPositionYState + routeOffsetYTable[work->route_index_08 * 2];
-    } while (0);
+    work->coord_x_34 = sharedPositionXState + routeOffsetXTable[work->route_index_08 * 2];
+    work->coord_y_38 = sharedPositionYState + routeOffsetYTable[work->route_index_08 * 2];
     counter_value = sharedPositionDistanceState + 0xC0;
     movement_source = &routeStepXTable[work->route_index_08 * 2];
-    do {
-        work->counter_3E = counter_value;
-    } while (0);
+    work->counter_3E = counter_value;
     movement_x = *movement_source << 4;
     movement_source = &routeStepYTable[work->route_index_08 * 2];
-    do {
-        work->field_0C = movement_x;
-    } while (0);
+    work->field_0C = movement_x;
     movement_y = *movement_source;
-    do {
-        work->pad_09[1] = 0xE;
-    } while (0);
+    work->pad_09[1] = 0xE;
     tail = g_game_work;
     work->field_10 = movement_y << 4;
     tail->field_0B = 0;

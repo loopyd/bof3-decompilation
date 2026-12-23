@@ -20,8 +20,14 @@ typedef struct Area12114WorkRecord {
 /* @source 0x1F800044 @kind unknown */
 extern Area12114WorkRecord* scratchpadWorkRecord;
 
-extern u8  seedResourceTable[];
-extern u16 selectionContextSeedState;
+typedef struct SeedResourceRow {
+  u16 seed;
+  u8  resource;
+  u8  unk_03;
+} SeedResourceRow;
+
+extern SeedResourceRow seedResourceTable[];
+extern u16             selectionContextSeedState;
 
 void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
@@ -40,32 +46,24 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  * selected resource is then requested through the shared resident helper at
  * 0x8014D6B8 and the mode byte at 0x01 is set to 2. Takes no arguments and
  * returns nothing.
- * @status partial
- * @match 82.05
- * @residual The build matches 64 of 78 compared instructions and occupies
- * 308 bytes versus the original's 312. The search lacks the original offset
- * copy, reverses the equality operands, and schedules the mode constant in
- * place of the word-0x44 constant. The common arm also reverses those constant
- * loads. Compiler-source evidence is unavailable; the ladder is not exhausted.
  */
 void requestResourceInteraction(void) {
   Area12114WorkRecord* work;
   u32                  value;
-  u32                  offset;
+  u32                  rowIndex;
   u32                  next;
+  u32                  initialWord44;
 
   work = scratchpadWorkRecord;
   work->unk_07 = work->state;
 
   if (scratchpadWorkRecord->state == 1) {
     value = selectionContextSeedState;
-    offset = 0;
-  search:
-    if (FIELD_REF(u16, seedResourceTable, offset) == value) {
-      goto seed_found;
+    for (rowIndex = 0; ; rowIndex++) {
+      if (value == seedResourceTable[rowIndex].seed) {
+        goto seed_found;
+      }
     }
-    offset += 4;
-    goto search;
   } else {
     work = SPAD_PTR_SLOT(Area12114WorkRecord, 0x44);
     value = work->state;
@@ -81,13 +79,14 @@ void requestResourceInteraction(void) {
   }
 seed_found:
   work = scratchpadWorkRecord;
+  initialWord44 = 0x10000;
   next = 2;
   work->unk_18 = value;
   work->unk_40 = 0;
-  work->unk_44 = 0x10000;
+  work->unk_44 = initialWord44;
   work->unk_48 = next;
   scratchpadWorkRecord->unk_09 = 8;
-  value = FIELD_REF(u8, seedResourceTable, offset + 2);
+  value = seedResourceTable[rowIndex].resource;
   goto request;
 
 interaction_four:
@@ -96,9 +95,10 @@ interaction_four:
   }
   value = 1;
 arm:
+  initialWord44 = 0x10000;
   next = 2;
   work->unk_40 = 0;
-  work->unk_44 = 0x10000;
+  work->unk_44 = initialWord44;
   work->unk_48 = next;
   scratchpadWorkRecord->unk_09 = 8;
 

@@ -29,19 +29,18 @@ s8 func_8014DE78(void);
  *           words at 0xC/0x10/0x14 then take the armed slot's three words, its
  *           byte at 0x9 becomes 0x20 and its bytes at 1 and 2 become 1.
  * @status partial
- * @match 77.78
- * @residual 105 of 135 instructions match at the original 540 bytes. The
- *           residual is register allocation and scheduling: the entry 0x98
- *           stride is built in a1 rather than v1 across the entry v0/v1
- *           exchange, the gate-byte store to D_80147A61 is scheduled before
- *           the record stores, and the copy block computes its armed-slot
- *           stride in a1 rather than v0. The candidate is review-pending.
+ * @match 88.15
+ * @residual 119 of 135 instructions match at the original 540 bytes. The
+ *           final entry stride shift precedes the index mask, the gate byte
+ *           is stored before the X load, and the last copied word is stored
+ *           before the scratchpad pointer reload rather than in its load delay.
  */
 void armTaskRecordVariant(u8 index, u8 level) {
   s8 slot;
   u8 i;
   u8 *record;
   s32 off;
+  s32 copyOff;
 
   off = level * 0x98;
   *(s32*)(D_80147A64 + off) = routeOffsetXTable[index * 2] >> 2;
@@ -58,11 +57,11 @@ void armTaskRecordVariant(u8 index, u8 level) {
         *(s32*)(record + 0x38) += *(s32*)(record + 0x10) * record[9];
         *(s32*)(record + 0x3C) += *(s32*)(record + 0x14) * record[9];
       }
-      off = slot * 0x98;
+      copyOff = slot * 0x98;
       record = D_1F800044;
-      *(s32*)(record + 0xC) = *(s32*)(D_80147A64 + off);
-      *(s32*)(record + 0x10) = *(s32*)(D_80147A68 + off);
-      *(s32*)(record + 0x14) = *(s32*)(D_80147A6C + off);
+      *(s32*)(record + 0xC) = *(s32*)(D_80147A64 + copyOff);
+      *(s32*)(record + 0x10) = *(s32*)(D_80147A68 + copyOff);
+      *(s32*)(record + 0x14) = *(s32*)(D_80147A6C + copyOff);
       record[9] = 0x20;
       D_1F800044[1] = 1;
       D_1F800044[2] = 1;

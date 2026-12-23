@@ -53,26 +53,16 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @
  *           it. Takes no arguments and returns nothing; the 0x20-byte frame
  *           keeps $ra at 0x1C and $s0 at 0x18.
  * @status partial
- * @match 88.89
- * @residual GCC 2.7.2 block scheduling of independent constant materialisations.
- *           The body is the full 72 instructions and the full 0x120 bytes, and
- *           every statement, operand, constant and store offset is the original
- *           one. What still differs is which of two independent `addiu`
- *           definitions the scheduler emits first, and the register that follows
- *           it: the original reads addiu a0,320 then addiu v0,48 where this
- *           source reads the 0x30 green pair first, which moves the
- *           0x1F800044 pointer cell from v1 to a0, and the original sets the
- *           second append's ordering class addiu a0,3 before the 0x801F3F88
- *           lookup while this source sets li a1,0x18 there. Reordering the two
- *           colour stores, the corner stores, a work-byte variable, a pointer
- *           variable, a width variable and POLY_F4 field stores in place of the
- *           casts all measured the same 64/72, and reading the work record after
- *           the corners instead of before costs the 72nd instruction that the
- *           pointer load has to fill.
+ * @match 97.22
+ * @residual The original loads width 320 into a0 before loading green 48
+ *           into v0 and storing red then green. GCC uses a0 for green and
+ *           stores it before loading width and storing red. The remaining
+ *           instructions match, including both width stores and the append.
  */
 void renderScreenTintFrame(
     void) {
   s32 page;
+  s16 component;
   u32 prim;
   u8 *work;
 
@@ -87,15 +77,17 @@ void renderScreenTintFrame(
   func_8017A9A4(prim);
   SetSemiTrans((void *)prim, 1);
   *(u8 *)(prim + 4) = 0;
-  *(u8 *)(prim + 5) = 0x30;
+  component = 0x30;
+  *(u8 *)(prim + 5) = component;
   work = scratchpadWorkPointer;
+  component = 0x140;
   *(s16 *)(prim + 8) = 0;
   *(s16 *)(prim + 10) = 0;
-  *(s16 *)(prim + 12) = 0x140;
+  *(s16 *)(prim + 12) = component;
   *(s16 *)(prim + 14) = 0;
   *(s16 *)(prim + 16) = 0;
   *(s16 *)(prim + 18) = 0xF0;
-  *(s16 *)(prim + 20) = 0x140;
+  *(s16 *)(prim + 20) = component;
   *(s16 *)(prim + 22) = 0xF0;
   *(u8 *)(prim + 6) = quadBlueLevels[work[2]] << 3;
   GpuAppendPrim(3, 0x18);

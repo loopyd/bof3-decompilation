@@ -127,8 +127,7 @@ u8 lookupParticipantCountdown(void);
  *           the byte-9 seed and the increment appear in each, and only the final
  *           byte-2 store is shared, entered by a jump from either increment and
  *           by the fall out of the non-zero answer; the work pointer each of the
- *           three stores writes through is loaded by its own arm, so one pointer
- *           local carries the read, the increment and the store. The 0x28-byte
+ *           three stores writes through is loaded by its own arm. The 0x28-byte
  *           frame keeps $ra at 0x24 and $s0 at 0x20, $s0 holding the address of
  *           the shared battle byte across the helper call; nothing is returned.
  *           The span is not byte-identical to any other: the unlifted entry at
@@ -139,26 +138,14 @@ u8 lookupParticipantCountdown(void);
  *           cloned. Roles of the helper's byte answer, of the record byte these
  *           two tables are read for and of the three cleared arrays are not
  *           established, so those stay address-anchored.
- * @status partial
- * @match 84.28
- * @residual The two selector arms duplicate the whole tail in the original and
- *           this body repeats them too, but the owning compiler merged the two
- *           identical arm bodies when the arms were written as a plain if/else
- *           (that variant measured 0x1B8 bytes against 0x274), so the arms are
- *           separated here by the selector re-test the original does not carry:
- *           that test costs the two surplus instructions. An unused 16-byte
- *           local reconstructs the original's untouched frame reservation;
- *           its size is evidenced by the frame and save offsets, not by a
- *           recovered source declaration. The non-zero answer materializes
- *           0xFF in the original branch delay slot where this body materializes
- *           6, and the retained selector also changes register allocation.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void callNonQueuedScript(void) {
   u8 frameReservation[0x10];
-  u8 *work;
   u8 *battle;
   u32 selector;
-  u8 next;
   u8 slot;
 
   battle = &D_80146384;
@@ -179,11 +166,10 @@ void callNonQueuedScript(void) {
         statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       g_battle_work[9] = lookupParticipantCountdown();
-      work = g_battle_work;
-      next = work[2] + 1;
-    }
-    if (selector >= 3) {
-      if (D_801EB631[(selector - 3) * 0x118] == 6) {
+      g_battle_work[2]++;
+    } else {
+      selector -= 3;
+      if (D_801EB631[selector * 0x118] == 6) {
         return;
       }
       if (actingBattlerIndexState < 3) {
@@ -197,13 +183,10 @@ void callNonQueuedScript(void) {
         statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       g_battle_work[9] = lookupParticipantCountdown();
-      work = g_battle_work;
-      next = work[2] + 1;
+      g_battle_work[2]++;
     }
   } else {
     battleCurrentLocalWork[0xB] = 0xFF;
-    work = g_battle_work;
-    next = 6;
+    g_battle_work[2] = 6;
   }
-  work[2] = next;
 }

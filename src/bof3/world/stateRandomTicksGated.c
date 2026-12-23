@@ -56,38 +56,20 @@ extern s32 sampleMapHeight(s32 x, s32 y);
  *           0x400, in the signed halfword at row offset 0x3E. Takes no
  *           arguments, saves $s0-$s5 and $ra in its 0x38-byte frame and
  *           returns nothing.
- * @status partial
- * @match 75.00
- * @residual The 0x801F4D1C span is byte-identical to the spans carried by
- *           emi/world01/area065/13 0x801F41F4, emi/world04/area152/13
- *           0x801F407C and the area016/13 body 0x801F41BC except one absolute
- *           jump word, and all three carriers stall on the same point, so the
- *           statement order, operand forms and literals here are taken from
- *           that probe and not from a spelling coincidence. What still differs
- *           is allocation only: the built body saves a seventh callee-saved
- *           register because loop-invariant motion hoists the 0xFF allocator
- *           sentinel out of the loop, while the original re-materialises
- *           `addiu $v0,$zero,0xFF` inside the loop, keeps the widened index in
- *           $v1 instead of $v0, and reaches the loop entry test with `blez`
- *           plus a preheader copy of the bound instead of `beqz` on the bound's
- *           home register. About 35 clean-C spellings across 13 probe batches
- *           (bound as a variable, inline and masked in place, signed and
- *           unsigned, byte and word; index as s32/u32/u8 and masked at the
- *           call; sentinel as return, break and explicit mask; cursor as a
- *           hoisted pointer and inline; guard-plus-do/while forms) measured
- *           this same size, so the size and the six saved registers this
- *           candidate keeps for the prologue, latching compare and stores are
- *           the only reachable shape found.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void stateRandomTicksGated(
-    void) {
+void stateRandomTicksGated(void) {
   u32 value;
-  s32 count;
-  s32 nibble;
+  u32 facingBits;
+  s32 facing;
   s32 slot;
+  u8 count;
   s32 offset;
   s32 i;
-  s32* source;
+  s32 active;
+  s32* position;
 
   if ((sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
@@ -98,22 +80,26 @@ void stateRandomTicksGated(
   }
 
   value = (u32)rand();
-  nibble = (s32)((value & 0x33) >> 4);
-  count = (s32)(value & 3);
-  source = sharedPositionXState;
-
-  for (i = 0; i < count; i++) {
-    slot = findFreeRecord();
-    if (slot == 0xFF) {
-      return;
-    }
-    offset = slot * 0x74;
-    recordTable[offset] = 1;
-    frontEntryHandlerState[offset] = 0x16;
-    entryStateTable[offset] = 1;
-    D_80143FCE[offset] = i;
-    D_80143FD0[offset] = nibble;
-    *(u16 *)(entryHeightThresholdTable + offset) =
-        (u16)(sampleMapHeight(source[0], source[1]) + 0x400);
+  facingBits = value & 0x33;
+  i = 0;
+  if (i < (s32)(value & 3)) {
+    active = 1;
+    facing = (s32)(facingBits >> 4);
+    position = sharedPositionXState;
+    do {
+      count = (u8)(value & 3);
+      slot = findFreeRecord();
+      if (slot == 0xFF) {
+        return;
+      }
+      offset = slot * 0x74;
+      recordTable[offset] = active;
+      frontEntryHandlerState[offset] = 0x16;
+      entryStateTable[offset] = active;
+      D_80143FCE[offset] = i;
+      D_80143FD0[offset] = facing;
+      *(u16 *)(entryHeightThresholdTable + offset) =
+          (u16)(sampleMapHeight(position[0], position[1]) + 0x400);
+    } while (++i < count);
   }
 }

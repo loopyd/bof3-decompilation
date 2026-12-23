@@ -13,8 +13,8 @@ extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
  * into a register instead of the literal address form the two surrounding
  * publications use, because the walk reads it with displacements: minus six
  * halfwords is the signed radius published at 0x1F800000 and minus three the
- * phase halfword at 0x1F800006. This body publishes the pair through one local
- * and then copies that base into the walk's own local. */
+ * phase halfword at 0x1F800006. The walk keeps the first halfword's address
+ * as its base for both coordinates. */
 extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* PsyQ random generator: only the low two bits of each result reach the fan,
@@ -60,23 +60,9 @@ extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           frame for $ra and six saved registers and writes nothing outside the
  *           scratchpad and the primitives it emits. Record bytes 0x1, 0x5 and
  *           0x6 keep offset-based roles.
- * @status partial
- * @match 95.49
- * @residual 127 of 133 original instructions match at the original 532-byte
- *           size. The one remaining site is the centre-publication block: the
- *           payload forms &scratchpadCentreYState in a caller-saved register, copies it
- *           into the callee-saved loop base and publishes the screen pair
- *           through that copy, while this body publishes through the temporary
- *           base and copies it into the loop base after the store group, which
- *           also moves the rim constant one statement later. Probes that kept
- *           the publication through the loop base itself removed the copy and
- *           the four bytes it occupies (123 of 133), the copy written before
- *           the stores propagated away (123), a byte-typed base cast to the
- *           halfword view dropped it as well (123), and a duplicated counter
- *           initialization in both arms put the zeroing move in the untaken
- *           branch's delay slot instead of the call's (120 at the original
- *           size). Swapping the two pointer declarations and the literal
- *           scratchpad spellings left this measurement unchanged.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderShadedTriangleFan(
     void) {
@@ -99,9 +85,9 @@ void renderShadedTriangleFan(
   i = 0;
   cells = &scratchpadCentreYState;
   cells[0] = *(u16 *)(stateActiveRecordPointer + 0x20);
+  cell = cells;
   *(u16 *)0x1F80000E = *(u16 *)(stateActiveRecordPointer + 0x22);
   rim = 1;
-  cell = cells;
 
   for (; i < 8; i++) {
     prim = (POLY_G3 *)g_PrimCursor;

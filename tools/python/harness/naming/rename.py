@@ -26,7 +26,7 @@ from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
 from harness.common.git import read_git
 from harness.common.inputs import InputBatch, observed_text
 from harness.repository.memory import InMemoryCache
-from harness.common.lease import acquire_writer
+from harness.common.lease import acquire_writer, wait_for_writer
 from harness.common.lexicon import c_identifiers, mask_c_text
 from harness.common.paths import (
     TARGETS_ROOT,
@@ -1869,7 +1869,7 @@ def _apply_local_transaction(
     measured = []
     proofs = {}
     final_records = []
-    with acquire_writer(root):
+    with wait_for_writer(timeout=900), acquire_writer(root):
         try:
             plans = resolve()
             if not plans or dropped or not all(plan.passed for plan in plans):
@@ -3374,7 +3374,7 @@ def _apply_foreign_transaction(
     published = None
 
     try:
-        with acquire_writer(root):
+        with wait_for_writer(timeout=900), acquire_writer(root):
             plans = resolve()
             ready = [_payload(root, plan, attempted=False) for plan in plans]
             if group_start is not None:

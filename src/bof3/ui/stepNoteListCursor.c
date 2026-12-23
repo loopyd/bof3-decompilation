@@ -34,26 +34,13 @@
  *           plays cue 0x106 and, with no slot recorded, sets commandSelectorFlagState to 0xFF
  *           and steps the UI sub-step byte D_80148652 down by one, or otherwise
  *           just clears the pending byte.
- * @status partial
- * @match 93.30
- * @residual the confirm arm of the pad dispatch and the three pending-slot
- *           stores. The original reaches D_801483CC as the second byte of the
- *           cursor cell in that arm (`lbu`/`sb` at offset 1 of the register
- *           holding &D_801483CB, one instruction per access) and stores to it
- *           on each of its own paths, so each path ends `j` plus a store in
- *           the delay slot. Every clean-C spelling of that offset measured
- *           here folds the pointer addition into the constant address
- *           D_801483CB+1 and emits the absolute `lui`/`lbu` pair instead, which
- *           also lets the compiler cross-jump the three pending stores into one
- *           shared block: 209 of 224 instructions, 892 -> 896 bytes, first
- *           difference at 0x0240. Spelling probes that measured this way:
- *           cursor[1], `*(u8*)((u32)cursor + 1)`, a two-field struct view taken
- *           inline and through its own pointer, a `u8(*)[2]` cast, a second
- *           pointer assigned `&D_801483CC`, a `cursor + 1` pointer statement,
- *           and a volatile pointee cast. The 0x8 direction arm reaches the
- *           original's add-then-subtract order and its raw/masked register
- *           split only through the dedicated `last` local below; sharing the
- *           0x4 arm's `column` local folded that sum (202 of 224).
+ *           The confirm arm uses the pending byte at cursor + 1, while cancel
+ *           addresses it directly. A shared scroll guard with the paired view
+ *           matched 209/223 instructions (916 bytes); checking after the cue
+ *           and separately on the unchanged path preserves the cursor base.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stepNoteListCursor(void) {
   s32 direction;
@@ -62,7 +49,11 @@ void stepNoteListCursor(void) {
   u8  column;
   u8  value;
   u8  pending;
-  u8* cursor;
+  typedef struct {
+    u8 index;
+    u8 pending;
+  } NoteCursor;
+  NoteCursor* cursor;
   u8* subStep;
   s32 base;
 
@@ -114,30 +105,32 @@ void stepNoteListCursor(void) {
     }
   }
 
-  cursor = &D_801483CB;
-  if (start != *cursor) {
+  cursor = (NoteCursor*)&D_801483CB;
+  if (start != cursor->index) {
     queueFrontendCue(0x100);
-  }
-  if (D_801483CD != 0) {
+    if (D_801483CD != 0) {
+      return;
+    }
+  } else if (D_801483CD != 0) {
     return;
   }
 
   if (GAME_FRONT_PAD_STATE & confirmPadMaskState) {
-    if (D_801483CC == 0xFF) {
-      value = skillNotesBankTable[*cursor];
+    if (cursor->pending == 0xFF) {
+      value = skillNotesBankTable[cursor->index];
       if (value != 0) {
         queueFrontendCue(0x103);
-        D_801483CC = *cursor;
+        cursor->pending = cursor->index;
       } else {
         queueFrontendCue(0x107);
       }
     } else {
       queueFrontendCue(0x103);
-      value = skillNotesBankTable[*cursor];
-      pending = skillNotesBankTable[D_801483CC];
-      skillNotesBankTable[D_801483CC] = value;
-      skillNotesBankTable[*cursor] = pending;
-      D_801483CC = 0xFF;
+      value = skillNotesBankTable[cursor->index];
+      pending = skillNotesBankTable[cursor->pending];
+      skillNotesBankTable[cursor->pending] = value;
+      skillNotesBankTable[cursor->index] = pending;
+      cursor->pending = 0xFF;
     }
   } else if (GAME_FRONT_PAD_STATE & padCancelMaskState) {
     queueFrontendCue(0x106);

@@ -378,7 +378,7 @@ extern const u8                     D_80181EBA[];
 extern const u8                     D_80181EBB[];
 extern u8                           commandStripGateState; /* @source 0x80144955 @kind unknown */
 extern const u8                     modeEventIdsTable[]; /* @source 0x801D0C98 @kind unknown */
-extern volatile u32                 battleTurnCounterState; /* @source 0x801463D0 @kind unknown */
+extern u32                          battleTurnCounterState; /* @source 0x801463D0 @kind unknown */
 extern u8                           remainingBattlerCountState; /* @source 0x801462F3 @kind unknown */
 extern u8                           battleTargetCode; /* @source 0x80146384 @kind unknown */
 /* Two-bit entry pack indexed by record byte +0x7E; the original reaches it
@@ -897,7 +897,7 @@ extern Battle03RankEntry rankingEntries[];
 extern const s8 enemyRankBonuses[];
 void drawQuadTemplateColor(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
 void drawTableTilePrim(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
-void drawColorTilePrim(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4);
+void drawColorTilePrim(s16 x, s16 y, u8 tileIndex, s32 packedColor, u8 semiTrans);
 void renderBattlerStatusGauge(s16 arg0, s16 arg1, u16 arg2, u16 arg3,
                                u8 arg4);
 void emitBattlerStatusAccent(u16 arg0, u16 arg1, u8 arg2);

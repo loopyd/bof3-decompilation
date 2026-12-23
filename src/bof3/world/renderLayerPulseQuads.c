@@ -60,7 +60,7 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @
  * @match 99.50
  * @residual Live comparison: 200/201 instructions, 804 bytes against the
  * 804-byte original. The single differing instruction is the pre-loop
- * constant load li s7,2816: the original places it at +0x1C8 after the
+ * constant load li s7,2816: the original places it at +0x1C4 after the
  * vertices address setup lui s1/addiu s1, while the current build places it
  * at +0x1BC before that pair. The loop, every store order, every register and
  * the other 200 instructions match.

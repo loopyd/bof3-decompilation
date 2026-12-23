@@ -78,18 +78,14 @@ void func_801AC768(u16* record, s32 mode, u8 slot, u8 argument, s32 command);
  *           compiler's exact pointer-quotient form: because the operands are
  *           row pointers, the quotient is the exact division the original
  *           emits, not a general signed divide.
- * @status partial
- * @match 86.02
- * @residual 80/93 instructions, 372 of 372 bytes; first difference at
- *           0x801F3640 (index 19). A byte row quotient with branch-local
- *           unsigned halving reproduces the row copy, both row masks and
- *           shifts, branch targets and body size. The column mask destination
- *           and the base/column address scheduling still differ in both arms.
- *           The request and publication tail remains byte-identical.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void publishCodeScrollOrdinal(
     void) {
-  const u8* cell;
+  u32 mapBase;
+  u32 cellAddress;
   u8 col;
   u8 row;
   u8 code;
@@ -100,11 +96,19 @@ void publishCodeScrollOrdinal(
   col = (sharedScrollYState - 0xB1) / 2;
   row = (sharedScrollXState[0] - 0xB) / 2;
   if (row & 1) {
-    cell = (const u8*)D_801F5C18 + (col & 0xFF) * 4;
-    code = cell[row >> 1] & 0xF;
+    cellAddress = col;
+    mapBase = (u32)D_801F5C18;
+    cellAddress <<= 2;
+    cellAddress += mapBase;
+    cellAddress += row >> 1;
+    code = *(const u8*)cellAddress & 0xF;
   } else {
-    cell = (const u8*)D_801F5C18 + (col & 0xFF) * 4;
-    code = cell[row >> 1] >> 4;
+    cellAddress = col;
+    mapBase = (u32)D_801F5C18;
+    cellAddress <<= 2;
+    cellAddress += mapBase;
+    cellAddress += row >> 1;
+    code = *(const u8*)cellAddress >> 4;
   }
   slot = code - 1;
   if (slot != 0xFF) {

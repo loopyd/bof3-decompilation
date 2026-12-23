@@ -44,28 +44,9 @@ s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /*
  * through submitPositionEffect with the 0xF mask and mode 1, and finally sets cursor
  * byte 9 to 4 and cursor byte 1 to 1. It takes no arguments and returns
  * nothing.
- * @status partial
- * @match 96.61
- * @residual This lane's gate measured 228 of 235 instructions and 944 against
- * 940 bytes, and the frame, both record selections, the activation pair, the
- * mirrored accumulator spread, both flag stores, both 0x5C clears, both
- * submissions and the closing cursor stores agree. The first difference is the
- * `beq` of the first 0xFF test, whose absolute target sits one instruction
- * later only because this build's tail carries one `nop` the original fills;
- * the whole residual is that tail block, where the original hoists `li a1,15`
- * into the load-delay slot of the second record selector and this build leaves
- * that slot empty and places the same constant, `move a2,zero`, `move a3,zero`
- * and `li s2,1` one opportunity later, so those slots are transposed and the
- * second `D_801468E4` clear is reordered around the pair[3] load. The eight-byte
- * local above is the frame lever alone: without it the build's 0x30 frame makes
- * the prologue the first difference at 216 of 235, and sixteen bytes overshoot
- * to 0x40. Measured and rejected this lane at 177 of 236 each: the `|=` form,
- * the single-expression `value | 0x20` form, the re-read form and two separate
- * value locals, so the reused loaded-value local is required. The residual class
- * is scheduler placement inside one basic block, not a statement order this
- * source leaves open, and the nearest sibling
- * claimBothSpreadAccumulators
- * recorded the same tail placement as its own residual.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void claimActivateBothTemplate(void) {
   u32 offset;
@@ -75,6 +56,7 @@ void claimActivateBothTemplate(void) {
   u8 *entry;
   u16 *slot;
   u8 *pair;
+  u32 firstSlotIndex;
   /* Unreferenced 8-byte local required by the original frame extent: this body
    * alone builds a 0x30 frame whose first difference is the prologue, while
    * one declared aggregate of these eight bytes restores the original 0x38. The
@@ -139,8 +121,9 @@ void claimActivateBothTemplate(void) {
 
   pair = scratchpadWorkPointer;
   offset = pair[4] * 0x98;
+  firstSlotIndex = pair[3];
   D_801468E4[offset] = 0;
-  offset = pair[3] * 0x98;
+  offset = firstSlotIndex * 0x98;
   D_801468E4[offset] = 0;
 
   submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);

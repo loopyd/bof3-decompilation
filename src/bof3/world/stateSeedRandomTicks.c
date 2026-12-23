@@ -38,18 +38,15 @@ extern int rand(void);
  * at offset 6, and random bits 4-5 at offset 8. Stores the signed result of
  * 0x8015477C on the shared word pair 0x80145EC4/0x80145EC8 plus 0x400 in
  * the halfword at offset 0x3E. Takes no arguments and returns nothing.
- * @status partial
- * @match 75.00
- * @residual Allocator sentinel hoisting, cursor-base allocation and loop-entry shape differ; 80 instructions versus 79 original.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateSeedRandomTicks(void) {
   u8 index;
   s32 i;
   u32 value;
-  u32 masked;
-  u32 shaped;
-  s32 count;
-  s32* source;
+  u8 spawnBits;
 
   if ((sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
@@ -59,11 +56,8 @@ void stateSeedRandomTicks(void) {
     return;
   }
   value = (u32)rand();
-  masked = value & 0x33;
-  count = (s32)(value & 3);
-  shaped = masked >> 4;
-  source = sharedPositionXState;
-  for (i = 0; i < count; i++) {
+  spawnBits = value & 0x33;
+  for (i = 0; i < (s32)(spawnBits & 3); i++) {
     index = findFreeRecord();
     if (index == 0xFF) {
       return;
@@ -72,7 +66,8 @@ void stateSeedRandomTicks(void) {
     recordTable[index].unk_05 = 0x16;
     recordTable[index].unk_01 = 1;
     recordTable[index].unk_06 = i;
-    recordTable[index].unk_08 = shaped;
-    recordTable[index].unk_3E = sampleMapHeight(source[0], source[1]) + 0x400;
+    recordTable[index].unk_08 = spawnBits >> 4;
+    recordTable[index].unk_3E =
+        sampleMapHeight(sharedPositionXState[0], sharedPositionXState[1]) + 0x400;
   }
 }

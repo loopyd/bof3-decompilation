@@ -32,9 +32,9 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * ineligible because 0x801F97CC is one declared row ending at the next
  * declared entry 0x801F9A20; the clone lever is ineligible because no
  * byte-identical twin exists.
- * @status exact
- * @match 100.00
- * @residual none
+ * @status partial
+ * @match 98.66
+ * @residual The blue clear and the link kind zero setup exchange load-delay slots at +0x1EC and +0x210.
  */
 void renderCrossedTintedQuad(u8* arg0, u8* arg1) {
   VECTOR point;

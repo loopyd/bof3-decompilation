@@ -4,20 +4,20 @@
  * @behavior Raises the panel update flag, then advances the panel state: when the
  * state halfword at +0x6 is 0x12 it increments byte +0x3, otherwise it adds 8 to
  * the state; finally it redispatches the panel handler.
- * @status partial
- * @match 75.00
- * @residual Halfword-state and flag-constant register allocation differ at unchanged 96-byte size.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void advancePanelFlaggedDraw(void) {
-    u8* panel = (u8*)battlePanelRoot;
+    PanelTask* panel = battlePanelRoot;
     s16 state;
 
     panelRingGuardState = 1;
-    state = FIELD_REF(s16, panel, 6);
+    state = (s16)panel->field_06;
     if (state == 0x12) {
-        FIELD_REF(u8, panel, 3)++;
+        panel->state++;
     } else {
-        FIELD_REF(s16, panel, 6) = state + 8;
+        panel->field_06 = state + 8;
     }
     drawPanelRingPrim();
 }

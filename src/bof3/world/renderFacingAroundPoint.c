@@ -57,52 +57,38 @@ extern void initFlatTrianglePacket(void* prim);
  * under out/binaries, and the whole span occurs only there too, so no
  * byte-identical twin of the range exists anywhere in the tree.
  *
- * Ring counter evidence: the original truncates the ring index through an
- * explicit 8-bit cast in exactly two places, the index scaled by four and the
- * loop test, and it frames both as `andi` followed by the scaled shift and by
- * `sltiu`; the increment itself adds one to the untruncated register, which an
- * 8-bit counter cannot carry. A 32-bit counter with those two casts therefore
- * reproduces the loop head, the wrap and the unsigned test, and a u8-typed
- * counter measured 71/84 because it forces the mask in front of the
- * increment.
- * @status partial
- * @match 91.67
- * @residual 77/84 instructions, 336 -> 332 bytes. Two residual classes, both
- *           measured and stable across the swept shapes. First, two address
- *           builds from the scaled ring offset print their commutative `addu`
- *           operands base-second where the original prints the record base
- *           first; index-first, base-first, pointer-local, halfword-view,
- *           struct-view and integer-domain spellings of those two addresses
- *           all measured the same operand order. Second, the original keeps
- *           the ring counter in a caller-saved register and copies the
- *           incremented value into a callee-saved register in the
- *           cross-product call delay slot, while this build increments
- *           straight into the callee-saved register and so is one instruction
- *           shorter.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFacingAroundPoint(
     u8* record) {
   POLY_F3* prim;
-  s32 i;
+  u8 i;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
   appendRenderPrim(1, 0xC);
   i = 0;
   do {
-    if (func_801AFF90(record + 0x24, record + 0x2C + (u8)i * 4,
-                      record + 0x2C + ((i + 1) & 0xF) * 4) > 0) {
+    s32 currentOffset = i * 4;
+    s32 nextOffset;
+    u8 nextIndex = i + 1;
+    nextOffset = (nextIndex & 0xF) * 4;
+
+    if (func_801AFF90(record + 0x24, record + 0x2C + currentOffset,
+                      record + 0x2C + nextOffset) > 0) {
       prim = (POLY_F3*)g_PrimCursor;
       initFlatTrianglePacket(prim);
       SetSemiTrans(prim, 1);
       prim->x0 = *(u16*)(record + 0x24);
       prim->y0 = *(u16*)(record + 0x26);
-      prim->x1 = *(u16*)(record + (u8)i * 4 + 0x2C);
-      prim->y1 = *(u16*)(record + (u8)i * 4 + 0x2E);
-      prim->x2 = *(u16*)(record + ((i + 1) & 0xF) * 4 + 0x2C);
-      prim->y2 = *(u16*)(record + ((i + 1) & 0xF) * 4 + 0x2E);
+      prim->x1 = *(u16*)(record + currentOffset + 0x2C);
+      prim->y1 = *(u16*)(record + currentOffset + 0x2E);
+      prim->x2 = *(u16*)(record + nextOffset + 0x2C);
+      prim->y2 = *(u16*)(record + nextOffset + 0x2E);
       prim->r0 = prim->g0 = prim->b0 = record[0x22];
       appendRenderPrim(1, 0x14);
     }
-    i++;
-  } while ((u8)i < 0x10u);
+    i = nextIndex;
+  } while (i < 0x10u);
 }

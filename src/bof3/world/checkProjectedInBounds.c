@@ -43,18 +43,10 @@ extern u16 workScreenY; /* @source 0x1F800036 @kind data */
  *           the 0x20-byte frame keeps $ra at 0x1C, $s0 at 0x18 and the
  *           projector's two output words at 0x10 and 0x14.
  * @status partial
- * @match 71.15
- * @residual Live comparison is 37 of 52 instructions with the original 208-byte
- *           size and total instruction count on both sides. Every instruction
- *           of the projection setup appears on both sides; the residual is one
- *           fifteen-instruction block of the setup reordered, where the original
- *           reads the record's 0x3E halfword first, halves it, then forms the x
- *           lane and only afterwards loads the 0x3A halfword, while this body
- *           loads all three record halfwords at the top, forms the x span ahead
- *           of the halving and stores the vy lane ahead of the vz lane. Measured
- *           neutral: the halving kept in a named edge local, its expression
- *           written inline, both span locals, the y span computed after the vz
- *           store, and a reordered local declaration list.
+ * @match 82.69
+ * @residual 43 of 52 instructions match at 208 bytes. The projection setup
+ *           now has the original instruction order, but uses a1 for the x span
+ *           and v1 for the negated half-depth instead of v1 and a1 respectively.
  */
 u8 checkProjectedInBounds(void) {
   SVECTOR* vec;
@@ -72,9 +64,9 @@ u8 checkProjectedInBounds(void) {
   xSpan = (*(s16*)(work + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(work + 0x3A) - 0x80) << 7;
   vec = scratchpadVectors;
-  vec[0].vx = xSpan;
   scratchpadEdgeZState = -(depth / 2);
   scratchpadEdgeYState = ySpan;
+  vec[0].vx = xSpan;
   sxy = (long*)&projectedScreenPairState;
   RotTransPers(vec, sxy, &p, &flag);
   blocked = 0u;

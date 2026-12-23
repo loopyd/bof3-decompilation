@@ -49,7 +49,7 @@ extern u8 D_80146254;
  * and type are a reconstruction choice constrained only by the slot size. Same
  * recorded shape as the frame slots in
  * noopWorld03Area13913_801F3A7C and func_801F7670. Flagged for independent
- * review; removing the declaration leaves only the frame-size residual.
+ * review.
  */
 /* @source 0x801F34F8
  * @behavior Scans the byte record count at 0x80146254 entries of the
@@ -65,15 +65,9 @@ extern u8 D_80146254;
  *           when the count is zero or no record matches. The arguments are read
  *           as narrow values, no call is made, and the frame holds only a
  *           reconstruction slot no instruction touches.
- * @status partial
- * @match 59.70
- * @residual The frame and byte count agree, but the entry register assignment
- *           first differs at instruction 5 (0x801F350C): the original clears
- *           the index in $t0, while this build uses $t2. The fixed-point first
- *           argument remains in $a0 instead of $t2, and the loop bound is in
- *           $t3 instead of $t1. Both products now precede the first compare,
- *           but record loads, magnitude tests and multiply-result reads still
- *           schedule differently.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s8 queryLiveRecordIndex(s16 x, s16 y) {
   u32 unusedFrameSlot[2];
@@ -85,10 +79,13 @@ s8 queryLiveRecordIndex(s16 x, s16 y) {
   s32 fy;
   s32 scale;
   s32 radius;
-  s32 sx;
-  s32 oy;
-  s32 ox;
-  s32 d;
+  s32 scaledX;
+  s32 scaledY;
+  s32 centerY;
+  s32 baseY;
+  s32 centerX;
+  s32 dx;
+  s32 dy;
 
   (void)unusedFrameSlot;
   count = D_80146254;
@@ -101,23 +98,17 @@ s8 queryLiveRecordIndex(s16 x, s16 y) {
     do {
       if (partyWorkRecordTable[offset] != 0) {
         scale = workRecordScaleState[offset];
-        sx = *(s32 *)(scaledPositionXState + offset) * scale;
-        /* Both products consume the same scale byte. Its value is dead after
-         * the second multiply, so keep that product in the same local. */
-        scale = *(s32 *)(scaledPositionYState + offset) * scale;
-        oy = *(s32 *)(sharedPositionYState + offset);
-        ox = *(s32 *)(sharedPositionXState + offset);
+        scaledX = *(s32 *)(scaledPositionXState + offset) * scale;
+        scaledY = *(s32 *)(scaledPositionYState + offset) * scale;
+        baseY = *(s32 *)(sharedPositionYState + offset);
+        centerX = *(s32 *)(sharedPositionXState + offset);
+        centerX += scaledX;
+        centerY = baseY + scaledY;
         radius = (recordRadiusTable[offset] + 2) << 15;
-        d = ox + sx - fx;
-        if (d < 0) {
-          d = -d;
-        }
-        if (d < radius) {
-          d = oy + scale - fy;
-          if (d < 0) {
-            d = -d;
-          }
-          if (d < radius) {
+        dx = centerX - fx;
+        if ((dx >= 0 ? dx : -dx) < radius) {
+          dy = centerY - fy;
+          if ((dy >= 0 ? dy : -dy) < radius) {
             return i;
           }
         }

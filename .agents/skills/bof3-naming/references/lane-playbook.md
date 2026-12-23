@@ -62,8 +62,8 @@ evidence that repository files are damaged and does not call for directory probe
    validation, changed evidence files and gaps. It applies no identities.
 
 Use [$bof3-harness `analysis query`](../../bof3-harness/references/analysis.md#query) only for a named evidence gap with fresh inputs.
-Refresh an index only when authorized; a stale recipe is a blocker, not an implicit
-refresh request.
+Use automatic refresh for stale analysis outside pinned transactions. If readiness
+reports staleness, run `analysis index` and recheck. Failed recovery blocks reliance.
 
 ## Apply an already-exact lane
 
@@ -324,7 +324,7 @@ readiness/analysis query consumes that target. Report stale recipes explicitly.
 3. Run [$bof3-harness `build`](../../bof3-harness/references/build.md#build). Verify the regenerated graph omits old paths and
    includes every manifest source. Run symbol checks, Splat and fresh asm-diff/
    byte-match for every touched selector, then obtain independent review.
-4. Run [$bof3-harness `analysis readiness`](../../bof3-harness/references/analysis.md#readiness); if stale, run one authorized
+4. Run [$bof3-harness `analysis readiness`](../../bof3-harness/references/analysis.md#readiness); if stale, automatically run one
    [$bof3-harness `analysis index`](../../bof3-harness/references/analysis.md#index) and require fresh readiness. Refresh per batch,
    not per file. Remove obsolete paths only after all consumers migrate; prune
    confirmed empty, unclaimed directories, not unrelated ownership.

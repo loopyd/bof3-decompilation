@@ -22,27 +22,12 @@
  *           partyMoney is below the row amount or that mask byte is nonzero and
  *           otherwise 7 or 0 as the caller's flag byte is nonzero or zero. Rows
  *           step 13 pixels down the panel and all eight slots always draw.
- * @status partial
- * @match 97.16
- * @residual instruction and byte counts match (141 instructions, 564 bytes)
- *           and 137 instructions are identical. The original recomputes the
- *           loop counter's andi 0xFF zero-extension in the icon arm's branch
- *           delay slot for the resolveTextHandle argument, so its shift and its
- *           selected-row test keep the first copy in t1 while the argument
- *           takes a second one in a0; the build reuses one copy for all three
- *           uses, which leaves a nop in that delay slot and moves the shift's
- *           mask into a0. A second counter local, explicit (i & 0xFF) masks,
- *           a hand-nested arm shape and a shared handle local each measured
- *           the same 137 of 141.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-/* The loop counter is a byte, which is why every use of it is zero-extended
- * with andi 0xFF and why the loop test is an unsigned sltiu against 8. The
- * field-record offset is a loop-local because the original recomputes the
- * 164-byte stride product from the record byte in the loop preheader and then
- * indexes the mask table through that value, forming the table base with
- * lui/addu per access instead of keeping a pointer. */
 void renderShopPriceList(u8 arg0, u16 arg1, u16 arg2, u8 arg3, u8 arg4) {
-  u8 i;
+  u32 i;
   u8 record;
   u16 amount;
   u16 y;
@@ -58,16 +43,16 @@ void renderShopPriceList(u8 arg0, u16 arg1, u16 arg2, u8 arg3, u8 arg4) {
   } else {
     shade = arg3 ? 7 : 0;
   }
-  for (i = 0; i < 8; i++) {
+  for (i = 0; (u8)i < 8; i++) {
     s32 offset;
 
     offset = record * 164;
-    if (((fieldSlotMaskTable[offset] >> i) & 1) || i == arg4) {
+    if (((fieldSlotMaskTable[offset] >> (u8)i) & 1) || (u8)i == arg4) {
       drawEncodedTextAt((s16)(arg1 + 8), (s16)y, 2, 0xFF,
-                    resolveTextHandle(i + 0xDE));
+                        resolveTextHandle((i & 0xFF) + 0xDE));
     } else {
       drawEncodedTextAt((s16)(arg1 + 8), (s16)y, shade, 0xFF,
-                    resolveTextHandle(i + 0xDE));
+                        resolveTextHandle((i & 0xFF) + 0xDE));
     }
     sprintf((char*)D_80145AD4, slotPriceFormatStrings, amount);
     D_80145AD4[3] = 0x60;

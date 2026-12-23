@@ -25,26 +25,25 @@ extern s32 GetGraphType(void);
  *           0xC-byte and 0x1C-byte packets through 0x80155A08 with work words
  *           0x34 and 0x38, kind 2. The dispatcher at 0x801EEC10 calls this at
  *           0x801EEC9C without arguments and consumes no return value.
- * @status partial
- * @match 82.98
- * @residual 117/141 instructions; 560/564 bytes. Entry work-cell load is
- *           hoisted before the frame, counter and constant-one registers differ,
- *           and the radius base is formed directly rather than copied.
  */
 void renderGouraudFanRing(void)
 {
   POLY_G3 *primitive;
   s16 *radius;
+  s16 *ringRadius;
   s32 phase;
   s32 tpage;
   s32 i;
   s32 tint;
+  u8 one;
 
   i = 0;
+  one = 1;
   radius = &scratchpadTypeFlagsTable;
   *radius = D_1F800044[9] * 2 + 32;
+  ringRadius = radius;
   do {
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    if (GetGraphType() == one || GetGraphType() == 2) {
       tpage = 0xA5;
     } else {
       tpage = 0x35;
@@ -59,26 +58,25 @@ void renderGouraudFanRing(void)
     primitive->y0 = FIELD_REF(u16, D_1F800044, 0x30u);
     phase = i << 9;
     primitive->x1 = FIELD_REF(u16, D_1F800044, 0x2Eu) +
-        ((mathSineFixed(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *ringRadius) >> 12);
     primitive->y1 = FIELD_REF(u16, D_1F800044, 0x30u) +
-        ((mathCosineFixed(phase) * *radius) >> 12);
-    i++;
-    phase = i << 9;
+        ((mathCosineFixed(phase) * *ringRadius) >> 12);
+    phase = (i + 1) * 512;
     primitive->x2 = FIELD_REF(u16, D_1F800044, 0x2Eu) +
-        ((mathSineFixed(phase) * *radius) >> 12);
+        ((mathSineFixed(phase) * *ringRadius) >> 12);
     primitive->y2 = FIELD_REF(u16, D_1F800044, 0x30u) +
-        ((mathCosineFixed(phase) * *radius) >> 12);
+        ((mathCosineFixed(phase) * *ringRadius) >> 12);
     tint = D_1F800044[9];
-    primitive->g0 = 1;
-    primitive->b0 = 1;
-    primitive->r1 = 1;
-    primitive->g1 = 1;
-    primitive->b1 = 1;
-    primitive->r2 = 1;
-    primitive->g2 = 1;
-    primitive->b2 = 1;
+    primitive->g0 = one;
+    primitive->b0 = one;
+    primitive->r1 = one;
+    primitive->g1 = one;
+    primitive->b1 = one;
+    primitive->r2 = one;
+    primitive->g2 = one;
+    primitive->b2 = one;
     primitive->r0 = tint * 10;
     linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
                   FIELD_REF(s32, D_1F800044, 0x38u), 2, 0x1C);
-  } while (i < 8);
+  } while (++i < 8);
 }

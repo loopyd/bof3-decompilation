@@ -17,14 +17,14 @@ extern u8* scratchpadWorkRecord;
  * selects half-rate decay, with its odd remainder applied on odd values of
  * word 0x80143E6C. Finally clamps the signed byte to 0..64. The work pointer
  * is scratchpad slot 0x44. Takes no arguments and returns nothing.
- * @status partial
- * @match 72.92
- * @residual Missing 8-byte frame; decay-mask scheduling, clamp registers and
- * branches differ; clamp zero store is split rather than shared.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateMaskChargeDecay(void) {
   u32 decay;
   s32 value;
+  u8 result;
   s8* work;
 
   if (scratchpadWorkRecord[0x0A] != 0) {
@@ -57,6 +57,15 @@ void stateMaskChargeDecay(void) {
     }
     work = (s8*)scratchpadWorkRecord;
     value = work[0x0B];
-    work[0x0B] = value >= 0 ? (value < 65 ? value : 64) : 0;
+    if (value >= 0) {
+      if (value < 65) {
+        result = (u8)work[0x0B];
+      } else {
+        result = 64;
+      }
+    } else {
+      result = 0;
+    }
+    work[0x0B] = result;
   }
 }

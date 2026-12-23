@@ -57,49 +57,46 @@ s32 claimEndPointPair(
  *           stage code once it does not, so the walker keeps this stage until it
  *           expires. The 0x20-byte frame keeps $ra, $s0 and $s1.
  * @status partial
- * @match 65.43
- * @residual 53 of 81 instructions match; the build is 316 of 324 bytes.
- *           The first difference at offset 0x34 is a nop instead of the
- *           original first-argument copy to $a2. Selector allocation, table-arm
- *           delay slots, clamp conversions and product/load scheduling differ.
- *           Both coordinate products retain separate full-width clamp joins
- *           followed by conversion to u16. The candidate is review-pending;
- *           compiler-pass diagnosis and authorized permutation remain open.
+ * @match 66.67
+ * @residual 54 of 81 instructions match; the build is 316 of 324 bytes.
+ *           At offset 0x48 the build shifts the selector in the branch delay
+ *           slot instead of shifting it separately in each table arm. Clamp
+ *           conversions, register allocation and the order of the coordinate
+ *           loads and products also differ.
  */
-u8 renderExtentReturnNext(s32 arg0,
-                                                                          s32 arg1) {
+u8 renderExtentReturnNext(s32 elapsed, s32 stageCode) {
   StageEntry* stage;
   s32 sel;
   u16 t;
-  s32 m;
+  s32 mx;
+  s32 my;
   s32 off;
   s32 dx;
   s32 dy;
-  s32 elapsed;
   s32 x;
   s32 y;
 
-  sel = (*(s32*)((u8*)&D_80147AC4 + (arg1 & 0xFF) * 0x98) >> 9) & 3;
-  if ((arg1 & 0xFF) != 1) {
+  sel = (*(s32*)((u8*)&D_80147AC4 + (stageCode & 0xFF) * 0x98) >> 9) & 3;
+  if ((stageCode & 0xFF) != 1) {
     stage = D_801F5D1C + sel;
   } else {
     stage = D_801F5D0C + sel;
   }
-  elapsed = arg0 - 0xA;
+  elapsed -= 0xA;
   t = (u16)elapsed;
-  off = (arg1 & 0xFF) * 0x98;
+  off = (stageCode & 0xFF) * 0x98;
   dx = walkStepXTable[stage->route * 2] << 16;
-  m = elapsed;
+  mx = elapsed;
   if (stage->length < t) {
-    m = stage->length;
+    mx = stage->length;
   }
-  x = dx * (u16)m;
+  x = dx * (u16)mx;
   dy = walkStepYTable[stage->route * 2] << 16;
-  m = elapsed;
+  my = elapsed;
   if (stage->length < t) {
-    m = stage->length;
+    my = stage->length;
   }
-  y = dy * (u16)m;
+  y = dy * (u16)my;
   claimEndPointPair(
       *(s32*)((u8*)&D_80147A8C + off), *(s32*)((u8*)&D_80147A90 + off),
       *(s32*)((u8*)&D_80147A8C + off) + x,

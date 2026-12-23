@@ -72,22 +72,15 @@ extern int rand(void);
  *           scale. Takes no arguments, returns nothing and keeps a 0x18-byte
  *           frame for $ra and $s0, which holds the scaled slot index across the
  *           four calls.
- * @status partial
- * @match 98.92
- * @residual 92 of 93 instructions match and the image is the original 372
- *           bytes. The one difference is the record halfword 0x2E load: the
- *           original sign extends it (lh) and this profile emits lhu for every
- *           spelling tried, listed in the lane ledger - signed record field,
- *           s16 temporary, signed destination, volatile field, s16-typed cell,
- *           and swapped or cast addends. The three cell reloads at 0x8014638C
- *           are reproduced by the volatile qualification on that cell; the
- *           work pointer read is carried in a local so the byte-9 load stays
- *           after the 0x801EC362 store, as the original schedules it.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void decrementJitterPointerExpiry(
     void) {
   u8 *work;
   u32 slot;
+  s32 jitteredValue;
 
   if (g_battle_work->unk_0A-- == 0) {
     slot = (u8)claimFreeActionSlot(1, 0x50) * 0x78;
@@ -95,7 +88,8 @@ void decrementJitterPointerExpiry(
     D_801EC331[slot] = 0;
     D_801EC332[slot] = 0;
     rand();
-    *(u16 *)&D_801EC35E[slot] = *(s16 *)(battleSourceRecordState + 0x2E) + (rand() & 0xF);
+    jitteredValue = *(s16 *)(battleSourceRecordState + 0x2E) + (rand() & 0xF);
+    *(u16 *)&D_801EC35E[slot] = jitteredValue;
     *(u16 *)&D_801EC360[slot] = *(u16 *)(battleSourceRecordState + 0x30) - (rand() & 0x1F);
     /* The work pointer for the byte-9 copy is read before the halfword store
      * so the byte load itself stays after it, as the original schedules it. */
