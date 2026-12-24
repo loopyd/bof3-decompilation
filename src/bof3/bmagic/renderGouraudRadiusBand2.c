@@ -38,9 +38,6 @@ extern RingPhaseTint scratchpadAngleState; /* @source 0x1F800004 @kind data */
 s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
-/* Shared graphic-type query feeding the draw-mode texture page argument. */
-s32 GetGraphType(void);
-
 static inline s32 projectX(u16 centre, s16 phase, s16 *radius) {
   return centre + ((mathSineFixed(phase) * *radius) >> 12);
 }
@@ -48,6 +45,9 @@ static inline s32 projectX(u16 centre, s16 phase, s16 *radius) {
 static inline s32 projectY(u16 centre, s16 phase, s16 *radius) {
   return centre + ((mathCosineFixed(phase) * *radius) >> 12);
 }
+
+/* Shared graphic-type query feeding the draw-mode texture page argument. */
+s32 GetGraphType(void);
 
 /* @source 0x801EFA2C
  * @behavior Overlay draw step of this payload. The overlay render body at
