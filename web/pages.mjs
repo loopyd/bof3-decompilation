@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const revision = git('rev-parse', 'HEAD');
 const site = resolve('out/pages/site');
-const files = ['.nojekyll', 'api.json', 'bof3-logo.webp', 'index.html', 'status.json'];
+  const files = ['.nojekyll', 'api.json', 'bof3-logo.webp', 'calls.json', 'index.html', 'status.json'];
 const assets = [];
 const sha = data => createHash('sha256').update(data).digest('hex');
 const read = name => readFileSync(`${site}/${name}`);
@@ -49,6 +49,11 @@ function verify() {
   assert.equal(api.schema, 'bof3.api/v1');
   assert.equal(api.revision, revision);
   assert.equal(api.functions.length, status.counts.total);
+  const calls = JSON.parse(read('calls.json'));
+  assert.equal(calls.schema, 'bof3.calls/v1');
+  assert.equal(calls.revision, revision);
+  assert(Array.isArray(calls.edges) && calls.edges.length > 0);
+  assert(Array.isArray(calls.unresolved) && calls.unresolved.length > 0);
   const seen = new Set();
   const totals = new Map(status.targets.map(t => [t.id, t.total]));
   for (const fn of api.functions) {
@@ -61,6 +66,23 @@ function verify() {
     totals.set(fn.target, totals.get(fn.target) - 1);
   }
   validateSnapshot(status);
+  const functionIds = new Set(api.functions.map(fn => `${fn.target}@${fn.address.toString(16).padStart(8, '0')}`));
+  const edgeIds = new Set();
+  for (const edge of calls.edges) {
+    assert.deepEqual(Object.keys(edge).sort(), ['callee', 'caller', 'callsite']);
+    assert(functionIds.has(edge.caller) && functionIds.has(edge.callee), `${edge.caller} -> ${edge.callee}`);
+    assert(Number.isSafeInteger(edge.callsite) && edge.callsite > 0);
+    assert(!edgeIds.has(`${edge.caller}->${edge.callee}@${edge.callsite}`), 'Duplicate call edge');
+    edgeIds.add(`${edge.caller}->${edge.callee}@${edge.callsite}`);
+  }
+  const unresolvedIds = new Set();
+  for (const row of calls.unresolved) {
+    assert.deepEqual(Object.keys(row).sort(), ['address', 'caller']);
+    assert(functionIds.has(row.caller), row.caller);
+    assert(Number.isSafeInteger(row.address) && row.address >= 0 && row.address <= 0xffffffff);
+    assert(!unresolvedIds.has(`${row.caller}@${row.address}`), 'Duplicate unresolved call');
+    unresolvedIds.add(`${row.caller}@${row.address}`);
+  }
   const manifests = git('ls-tree', '-r', '--name-only', revision, '--', 'config/targets').split('\n')
     .filter(path => path.endsWith('/target.toml')).map(path => path.slice(15, -12));
   assert.deepEqual(status.targets.map(t => t.id).sort(), manifests.sort());

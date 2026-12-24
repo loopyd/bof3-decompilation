@@ -962,6 +962,15 @@ class ReverseIndexRepository(
             "ORDER BY f.target_id, f.address"
         )
 
+    def export_call_edges(self) -> list[dict[str, Any]]:
+        return self.rows("SELECT caller, callee, callsite FROM calls ORDER BY caller, callsite")
+
+    def export_unresolved_calls(self) -> list[dict[str, Any]]:
+        return self.rows(
+            "SELECT caller, target_address, callsite, kind FROM unresolved_calls "
+            "ORDER BY caller, callsite"
+        )
+
     def export_function_spans(self, target: str) -> list[tuple[Any, ...]]:
         rows = self.rows(
             "SELECT address, size, reviewed_size, lift_status, source FROM functions "

@@ -98,9 +98,16 @@ def build_site(
             or len(api["functions"]) != snapshot["counts"]["total"]
         ):
             raise ValueError("API catalog does not match the public snapshot")
+        calls = payload["calls"]
+        if calls["schema"] != "bof3.calls/v1" or calls["revision"] != snapshot["revision"]:
+            raise ValueError("Call catalog does not match the public snapshot")
         api["revision"] = revision
+        calls["revision"] = revision
         (output / "api.json").write_text(
             json.dumps(api, separators=(",", ":")) + "\n", encoding="utf-8"
+        )
+        (output / "calls.json").write_text(
+            json.dumps(calls, separators=(",", ":")) + "\n", encoding="utf-8"
         )
         snapshot["revision"] = revision
         (output / "status.json").write_text(

@@ -137,6 +137,23 @@ def target_binary(root: Path, manifest, connection, catalogs: AssetCatalogs) -> 
     }
 
 
+def collect_call_graph(connection) -> dict:
+    """Project resolved and unresolved familiars call relationships for the site."""
+    edges = [
+        {"caller": row["caller"], "callee": row["callee"], "callsite": row["callsite"]}
+        for row in connection.export_call_edges()
+    ]
+    unresolved: dict[tuple[str, int], None] = {}
+    for row in connection.export_unresolved_calls():
+        unresolved.setdefault((row["caller"], row["target_address"]), None)
+    return {
+        "edges": edges,
+        "unresolved": [
+            {"caller": caller, "address": address} for caller, address in unresolved
+        ],
+    }
+
+
 def write_snapshot(
     root: Path, output: Path, revision: str, media_root: Path | None = None
 ) -> dict:
@@ -145,6 +162,7 @@ def write_snapshot(
     with closing(connect_status(root)) as connection:
         targets = collect_targets(root, connection)
         functions = connection.export_api_functions()
+        graph = collect_call_graph(connection)
         for target in targets:
             target["binary"] = target_binary(
                 root, manifests[target["id"]], connection, catalogs
@@ -171,6 +189,10 @@ def write_snapshot(
     api = {"schema": "bof3.api/v1", "revision": revision, "functions": functions}
     output.with_name("api.json").write_text(
         json.dumps(api, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
+    calls = {"schema": "bof3.calls/v1", "revision": revision, **graph}
+    output.with_name("calls.json").write_text(
+        json.dumps(calls, separators=(",", ":")) + "\n", encoding="utf-8"
     )
     output.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
     return snapshot
