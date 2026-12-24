@@ -14,6 +14,7 @@ from harness.domain.functions import parse_function_records
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
 from harness.domain.psx import binary_offset_for, payload_for, validate_psx_header
+from harness.familiars.indexed import unresolved_call_sites
 from harness.naming.debt import classify_raw_symbol
 from harness.pages.assets import AssetCatalogs
 from harness.pages.binary_map import CATEGORIES, IndexedFunction, Span, partition
@@ -138,18 +139,24 @@ def target_binary(root: Path, manifest, connection, catalogs: AssetCatalogs) -> 
 
 
 def collect_call_graph(connection) -> dict:
-    """Project resolved and unresolved familiars call relationships for the site."""
+    """Project resolved and unresolved familiars call relationships for the site.
+
+    External-target attribution for unresolved call sites is owned by the
+    familiars relationship layer; this only shapes the public catalog.
+    """
     edges = [
         {"caller": row["caller"], "callee": row["callee"], "callsite": row["callsite"]}
         for row in connection.export_call_edges()
     ]
-    unresolved: dict[tuple[str, int], None] = {}
-    for row in connection.export_unresolved_calls():
-        unresolved.setdefault((row["caller"], row["target_address"]), None)
     return {
         "edges": edges,
         "unresolved": [
-            {"caller": caller, "address": address} for caller, address in unresolved
+            {
+                "caller": site.caller,
+                "address": site.address,
+                **({"external": site.external} if site.external else {}),
+            }
+            for site in unresolved_call_sites(connection)
         ],
     }
 

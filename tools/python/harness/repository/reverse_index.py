@@ -971,6 +971,17 @@ class ReverseIndexRepository(
             "ORDER BY caller, callsite"
         )
 
+    def export_function_address_ranges(self) -> list[tuple[str, int, int]]:
+        """Per-target min/max indexed function address, used to attribute
+        unresolved call sites to the target whose payload range contains them."""
+        return [
+            (row["target_id"], row["lo"], row["hi"])
+            for row in self.rows(
+                "SELECT target_id, MIN(address) AS lo, MAX(address) AS hi "
+                "FROM functions GROUP BY target_id"
+            )
+        ]
+
     def export_function_spans(self, target: str) -> list[tuple[Any, ...]]:
         rows = self.rows(
             "SELECT address, size, reviewed_size, lift_status, source FROM functions "

@@ -75,11 +75,18 @@ function verify() {
     assert(!edgeIds.has(`${edge.caller}->${edge.callee}@${edge.callsite}`), 'Duplicate call edge');
     edgeIds.add(`${edge.caller}->${edge.callee}@${edge.callsite}`);
   }
+  const targetIds = new Set(status.targets.map(t => t.id));
   const unresolvedIds = new Set();
   for (const row of calls.unresolved) {
-    assert.deepEqual(Object.keys(row).sort(), ['address', 'caller']);
+    const keys = Object.keys(row).sort();
+    assert(keys.length === 2 || (keys.length === 3 && keys[2] === 'external'), `Unexpected unresolved keys: ${keys}`);
+    assert(keys[0] === 'address' && keys[1] === 'caller', `Unexpected unresolved keys: ${keys}`);
     assert(functionIds.has(row.caller), row.caller);
     assert(Number.isSafeInteger(row.address) && row.address >= 0 && row.address <= 0xffffffff);
+    if ('external' in row) {
+      assert(targetIds.has(row.external), `Unknown external target ${row.external}`);
+      assert(row.external !== row.caller.slice(0, row.caller.indexOf('@')), 'External target equals caller target');
+    }
     assert(!unresolvedIds.has(`${row.caller}@${row.address}`), 'Duplicate unresolved call');
     unresolvedIds.add(`${row.caller}@${row.address}`);
   }
