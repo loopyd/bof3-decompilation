@@ -51,7 +51,7 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @sourc
  *           scratchpad vector at 0x1F800014 with the x span, the y span and the
  *           edge depth minus the band minus eight times the accumulator,
  *           projects it with RotTransPers into the screen pair at 0x1F800034,
- *           spreads the four quad corners by band/16 + 4 + (fourth band ? half
+ *           spreads the four quad corners by band/16 + 4 + (i < 4 ? half
  *           the accumulator : twice the level) around that pair, hands the
  *           primitive to 0x80155560 packed with 0xBA009124 and the band slice
  *           shifted up seventeen divided by (8 - level) masked to 0xF80000, and
@@ -59,22 +59,6 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @sourc
  *           kind 1 and size 0x28. The accumulator rises by the level per band.
  *           Takes the signed level as its only argument and returns nothing; the
  *           0x50-byte frame holds $ra and $s0 through $s7 and $fp.
- * @status partial
- * @match 60.93
- * @residual Live comparison is 92 of 151 instructions on this side against the
- *           original 148 instructions and 592-byte span, with 604 bytes built
- *           here. The division carries its trap expansion under the object's
- *           -Wa,--expand-div profile. The residual is one loop-invariant value
- *           that this body hoists out of the loop and keeps in a callee-saved
- *           register, the divisor 8 - level, where the original recomputes it
- *           inside the loop from the level register and instead keeps the
- *           negated half depth in the last callee-saved register; that
- *           exchange also leaves the frame eight bytes larger and swaps the
- *           loop counter and accumulator registers. Measured neutral: the
- *           band slice as one statement and as two, the slice computed before
- *           the corner stores, a named divisor local, a named product local,
- *           the projection call taking the pointer local against the fixed
- *           cell address, and the projection repeated through the same symbol.
  */
 void renderLevelBandQuads(s32 level) {
   SVECTOR* vec;
@@ -88,6 +72,7 @@ void renderLevelBandQuads(s32 level) {
   s32 band;
   s32 acc;
   s32 i;
+  s32 radius;
   s32 off;
   s32 slice;
   long p;
@@ -99,27 +84,29 @@ void renderLevelBandQuads(s32 level) {
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
   edge = (s16)(-((s16)*(u16*)(record + 0x3E) / 2));
+  i = 0;
   vec = scratchpadVectors;
   sxy = (long*)&projectedScreenPairState;
-  acc = 0;
-  for (i = 0; i < 8; i++) {
+  for (acc = 0; i < 8; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    vec[0].vx = xSpan;
+    *(s16*)vec = xSpan;
     scratchpadEdgeZState = edge - band - acc * 8;
     scratchpadEdgeYState = ySpan;
     RotTransPers(vec, (long*)&projectedScreenPairState, &p, &flag);
-    off = band / 16 + 4 + (i < 4 ? acc / 2 : level * 2);
-    prim->x0 = prim->x2 = *(u16*)sxy - off;
-    prim->x1 = prim->x3 = *(u16*)sxy + off;
-    prim->y0 = prim->y1 = *(u16*)((u8*)sxy + 2) - off;
-    prim->y2 = prim->y3 = *(u16*)((u8*)sxy + 2) + off;
+    off = band / 16;
+    radius = off + 4 + (i < 4 ? acc / 2 : level * 2);
+    prim->x0 = prim->x2 = *(u16*)sxy - radius;
+    prim->x1 = prim->x3 = *(u16*)sxy + radius;
+    prim->y0 = prim->y1 = *(u16*)((u8*)sxy + 2) - radius;
+    prim->y2 = prim->y3 = *(u16*)((u8*)sxy + 2) + radius;
     slice = (7 - i) * 8 + 7;
     slice -= phase;
-    func_80155560(0xBA009124 | (((slice << 17) / (8 - level)) & 0xF80000), prim, 1);
-    record = D_1F800044;
+    slice <<= 17;
+    off = 8 - level;
+    func_80155560(0xBA009124 | ((slice / off) & 0xF80000), prim, 1);
     acc += level;
-    linkGridPrimitive(*(s32*)(record + 0x34), *(s32*)(record + 0x38), 1, 0x28);
+    linkGridPrimitive(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 1, 0x28);
   }
 }

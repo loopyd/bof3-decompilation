@@ -15,8 +15,21 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x1F80000A and 0x1F80000C are reached from a base one cell below the phase,
  * so the radius pair stays two live named rows and the loop works through
  * them. */
-extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
-extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+typedef struct {
+  s16 inner;
+  s16 outer;
+} RingRadii;
+
+typedef struct {
+  s16 phase;
+  u16 padding;
+  u16 red;
+  u16 green;
+  u16 blue;
+} RingPhaseTint;
+
+extern RingRadii scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern RingPhaseTint scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared phase samplers of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
@@ -27,6 +40,14 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
+
+static inline s32 projectX(u16 centre, s16 phase, s16 *radius) {
+  return centre + ((mathSineFixed(phase) * *radius) >> 12);
+}
+
+static inline s32 projectY(u16 centre, s16 phase, s16 *radius) {
+  return centre + ((mathCosineFixed(phase) * *radius) >> 12);
+}
 
 /* @source 0x801EFA2C
  * @behavior Overlay draw step of this payload. The overlay render body at
@@ -51,29 +72,9 @@ s32 GetGraphType(void);
  *           work byte 9, work byte 9 and fourteen times that byte from the
  *           three cells; the outer pair, vertices 2 and 3, is the constant 1 in
  *           every channel.
- * @status partial
- * @match 73.37
- * @residual One residual, measured live on this source, whose statement order,
- *           call order, constants, stores and loop bounds match the original.
- *           The six constant-1 channel stores at primitive bytes 0x14, 0x15,
- *           0x16, 0x1C, 0x1D and 0x1E are the only loop-invariant value the
- *           pass loop materialises. This compiler moves that value out of the
- *           loop, which the original does not: the loop optimizer moves a
- *           movable when threshold (25 with a call in the loop) times savings
- *           (one set) times lifetime (six instructions of live range) reaches
- *           the 137-instruction loop body, so 150 against 137 moves it. The
- *           moved value then holds the callee-saved register $s6 for the whole
- *           pass and pushes the phase pointer, the cell base and the counter
- *           from the original's $s2, $s3 and $s1 to $s1, $s2 and $s3, which is
- *           why the body measures 135 of 182 instructions. Measured 728 to 736
- *           bytes; the eight extra bytes are the $s6 save and restore pair.
- *           Variants measured and rejected: a signed 16-bit counter, an
- *           unsigned counter, the counter chained and initialised earlier,
- *           chained and single-statement channel stores, a channel value held
- *           in a local, a shared sampled-phase local, and one or two vertex
- *           temporaries per corner. The last of those drops the loop below the
- *           move threshold only by adding sixteen hidden copies, which no
- *           evidenced statement justifies, and it measures four bytes short.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGouraudRadiusBand(
     void) {
@@ -81,6 +82,8 @@ void renderGouraudRadiusBand(
   POLY_G4 *prim;
   u16 *cells;
   s16 *phase;
+  RingPhaseTint *angle;
+  RingRadii *radii;
   u16 centreX;
   u16 centreY;
   s32 graph;
@@ -96,11 +99,12 @@ void renderGouraudRadiusBand(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  phase = (s16 *)&scratchpadAngleState;
+  angle = &scratchpadAngleState;
   work = g_battle_work;
-  *phase = 0;
-  SPAD_REF(u16, 0x00) = 0x10;
-  SPAD_REF(u16, 0x02) = 0x18;
+  angle->phase = 0;
+  radii = &scratchpadTypeFlagsTable;
+  radii->inner = 0x10;
+  radii->outer = 0x18;
   SPAD_REF(u16, 0x08) = work[9];
   SPAD_REF(u16, 0x0A) = work[9];
   SPAD_REF(u16, 0x0C) = work[9] * 14;
@@ -108,22 +112,22 @@ void renderGouraudRadiusBand(
   centreY = *(u16 *)(work + 0x30);
 
   i = 0;
+  phase = &angle->phase;
   cells = (u16 *)(phase - 2);
   do {
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    i++;
-    prim->x0 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
-    prim->y0 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
-    prim->x2 = centreX + ((mathSineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
-    prim->y2 = centreY + ((mathCosineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
-    *phase = i << 8;
-    prim->x1 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
-    prim->y1 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
-    prim->x3 = centreX + ((mathSineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
-    prim->y3 = centreY + ((mathCosineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
+    prim->x0 = projectX(centreX, *phase, &phase[-2]);
+    prim->y0 = projectY(centreY, *phase, &phase[-2]);
+    prim->x2 = projectX(centreX, *phase, &((s16 *)cells)[1]);
+    prim->y2 = projectY(centreY, *phase, &((s16 *)cells)[1]);
+    *phase = (i + 1) << 8;
+    prim->x1 = projectX(centreX, *phase, &phase[-2]);
+    prim->y1 = projectY(centreY, *phase, &phase[-2]);
+    prim->x3 = projectX(centreX, *phase, &((s16 *)cells)[1]);
+    prim->y3 = projectY(centreY, *phase, &((s16 *)cells)[1]);
 
     prim->r0 = cells[4];
     prim->g0 = cells[5];
@@ -139,5 +143,6 @@ void renderGouraudRadiusBand(
     prim->b3 = 1;
 
     GpuAppendPrim(3, 0x24);
+    i++;
   } while (i < 0x10);
 }

@@ -19,7 +19,7 @@ extern World02Area11113WorkRecord selectedWorkRecordTable[]; /* @source 0x80147A
  * column * 4 + row / 2. This body rewrites the span, and each rewritten byte is
  * read twice - once for the nibble comparison and again for the stored value -
  * so the span is bound volatile. */
-extern volatile u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
+extern volatile u8 packedRouteCellMap[]; /* @source 0x801F5C18 @kind data */
 
 /* Overlay cell draw: queues the four shared UI elements around the grid point
  * of a cell through the exe-resident queue at 0x801A4BC0. */
@@ -67,24 +67,18 @@ void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
  *           body's signed shift, the nibble walk matches the map indexing the
  *           siblings at 0x801F35F4/0x801F39E0 use, and the tail follows the
  *           same odd-row/low-nibble convention.
- * @status partial
- * @match 55.08
- * @residual 65 of 118 instructions, 468 of 472 bytes; first difference at
- *           0x801F3808 (index 0). The build hoists the scratchpad record read
- *           and the halved row above the record-index chain, so the leading
- *           eleven instructions are ordered differently even though the index
- *           chain itself, the 7x7 nibble walk and the cue tail reproduce. The
- *           two map rewrites also keep one address register where the original
- *           recomputes the base plus the halved row inside each arm.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateStampPublishedPacked(
     void) {
   u8* work;
   volatile u8* map;
-  s32 rowHalf;
-  s32 colHalf;
+  s16 rowHalf;
+  s16 colHalf;
   s32 index;
-  u32 code;
+  u8 code;
   u8 col;
   u8 row;
   u8 nibbles;
@@ -96,20 +90,27 @@ void stateStampPublishedPacked(
   colHalf = (*(s16*)(work + 0x3A) - 0xB1) / 2;
   queueCellBlock(rowHalf, colHalf, 0);
   for (col = 0; col < 7; col++) {
-    map = D_801F5C18 + (col & 0xFF) * 4;
-    for (row = 0; row < 7; row++) {
-      nibbles = D_801F5C18[(col & 0xFF) * 4 + (row >> 1)];
+    row = 0;
+    map = packedRouteCellMap + (col & 0xFF) * 4;
+    for (; row < 7; row++) {
+      nibbles = map[row >> 1];
       if ((nibbles & 0xF) == (u8)code) {
-        map[row >> 1] = map[row >> 1] & 0xF0;
+        map[row / 2] &= 0xF0;
       } else if ((nibbles >> 4) == (u8)code) {
-        map[row >> 1] = map[row >> 1] & 0xF;
+        map[row / 2] &= 0xF;
       }
     }
   }
   if (rowHalf & 1) {
-    D_801F5C18[(s16)colHalf * 4 + (s16)rowHalf / 2] |= code;
+    s32 colIndex = colHalf;
+    volatile u8* cells = packedRouteCellMap;
+    volatile u8* column = cells + colIndex * 4;
+    column[rowHalf / 2] |= code;
   } else {
-    D_801F5C18[(s16)colHalf * 4 + (s16)rowHalf / 2] |= code << 4;
+    s32 colIndex = colHalf;
+    volatile u8* cells = packedRouteCellMap;
+    volatile u8* column = cells + colIndex * 4;
+    column[rowHalf / 2] |= code << 4;
   }
   queueFrontendCue(0x204);
 }

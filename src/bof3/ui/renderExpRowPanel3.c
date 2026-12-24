@@ -77,25 +77,24 @@ typedef struct ShopExpRowRecord {
  *           +0x158 and +0x1A0 (the two captions, the two format strings and the
  *           stream), while the lui halves stay equal - so this is one body with
  *           this overlay's own bindings and no byte-identical copy exists.
- * @status partial
- * @match 95.73
- * @residual The original copies x to $s5 before scaling the index, sign-extends
- *           x in $s1 and adds 38 in the mode branch delay slot. This build uses
- *           $v0 for the extension and copies x in the delay slot instead. It
- *           adds 0x16 to the scaled index rather than the base in $s0.
+ * @status exact
+ * @match 100
+ * @residual none
  */
 void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   u8* base;
   ShopExpRowRecord* record;
-  s32 value;
+  s32 captionX;
   s32 nextX;
+  s32 value;
   u8 frame_reserve[0x18]; /* size-only frame reservation, see the note above */
 
   base = &clutBank;
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
-  record = (ShopExpRowRecord*)(base + 0x16) + index;
-  nextX = x + 0x26;
-  drawEncodedTextAt((s16)(mode == 0 ? x + 0x2C : nextX), (s16)(y + 7), 0, 0xFF,
+  record = (ShopExpRowRecord*)(&clutBank + 0x16) + index;
+  captionX = x;
+  nextX = captionX + 0x26;
+  drawEncodedTextAt((s16)(mode == 0 ? captionX + 0x2C : nextX), (s16)(y + 7), 0, 0xFF,
                     mode == 0 ? (u32)D_801E5844 : (u32)D_801E5848);
   if (mode == 0) {
     value = record->exp;

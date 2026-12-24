@@ -15,9 +15,6 @@ extern u8 D_8014832E;
 /* The four scratchpad vectors at 0x1F800014 this pass fills before projecting
  * them into the textured quad corners. */
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
-extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
-extern SVECTOR D_1F800024; /* @source 0x1F800024 @kind data */
-extern SVECTOR scratchpadFarXState; /* @source 0x1F80002C @kind data */
 
 /* The scratchpad screen pair at 0x1F800034/0x1F800036 the pass offsets into the
  * four quad corners. */
@@ -68,10 +65,8 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           linkGridPrimitive with the same selector. Takes the pass selector as
  *           its only argument and returns nothing.
  * @status partial
- * @match 90.26
- * @residual The vector base is loaded earlier and uses s4 instead of s3;
- *           the table offset uses s3 instead of s4. The texture byte loads
- *           into v0 instead of a0 and the selector uses a3 instead of v0.
+ * @match 99.68
+ * @residual The packed texture OR has reversed operands.
  *           Both bodies have 308 instructions.
  */
 void renderIndexedQuadPass(
@@ -79,10 +74,13 @@ void renderIndexedQuadPass(
   POLY_FT4* prim;
   s32 i;
   s16 distance;
+  s16 left;
+  s16 top;
   long depth;
   long flag;
   u32 tpage;
   u32 texture;
+  u32 selector;
   u8 flip;
   u8* row;
 
@@ -105,9 +103,11 @@ void renderIndexedQuadPass(
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    scratchpadVectors[0].vx = projectedScreenPairState[0] + ((i & 3) << 7) - 0x40;
-    scratchpadVectors[0].vy = projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40;
-    distance = sampleMapHeight(((s16)(projectedScreenPairState[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
+    left = projectedScreenPairState[0] + ((i & 3) << 7) - 0x40;
+    top = projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40;
+    scratchpadVectors[0].vx = left;
+    scratchpadVectors[0].vy = top;
+    distance = sampleMapHeight((left + 0x4000) << 9, (top + 0x4000) << 9);
     scratchpadVectors[0].vz = -distance / 2 - ((D_801F5994[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
     scratchpadVectors[1].vx = projectedScreenPairState[0] + ((i & 3) << 7) + 0x40;
     scratchpadVectors[1].vy = projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40;
@@ -122,24 +122,26 @@ void renderIndexedQuadPass(
     distance = sampleMapHeight(((s16)(projectedScreenPairState[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(projectedScreenPairState[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
     scratchpadVectors[3].vz = -distance / 2 - ((D_801F5997[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
     if (D_801F5998[i << 3] != 0) {
-      RotTransPers4(&scratchpadVectors[0], &D_1F80001C,
-                    &D_1F800024, &scratchpadFarXState,
+      RotTransPers4(&scratchpadVectors[0], &scratchpadVectors[1],
+                    &scratchpadVectors[2], &scratchpadVectors[3],
                     (long*)&prim->x1, (long*)&prim->x0,
                     (long*)&prim->x3, (long*)&prim->x2, &depth, &flag);
     } else {
-      RotTransPers4(&scratchpadVectors[0], &D_1F80001C,
-                    &D_1F800024, &scratchpadFarXState,
+      RotTransPers4(&scratchpadVectors[0], &scratchpadVectors[1],
+                    &scratchpadVectors[2], &scratchpadVectors[3],
                     (long*)&prim->x0, (long*)&prim->x1,
                     (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     }
-    flip = D_801F5998[i << 3];
     row = D_801F5994 + (i << 3);
     texture = (row + pass)[5];
-    tpage = flip | 0x2580;
+    flip = D_801F5998[i << 3];
+    selector = flip | 0x2580;
     if (pass == 0) {
-      tpage = flip | 0x2180;
+      selector = flip | 0x2180;
     }
-    func_80155560(texture | (tpage << 16), prim, 1);
+    selector <<= 16;
+    texture |= selector;
+    func_80155560(texture, prim, 1);
     linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34),
                   *(s32*)(scratchpadWorkPointer + 0x38),
                   (s8)((i >> 2) + (i & 3) - 1), 0x28);

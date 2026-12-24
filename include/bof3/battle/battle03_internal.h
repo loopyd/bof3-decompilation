@@ -832,7 +832,7 @@ void renderBattlePanelMessage(s32 arg0, s32 arg1);
 void drawBattleCommandStrip(u32 arg0);
 void renderShadowedBattlerStatus(s32 arg0, s32 arg1, s32 arg2);
 void drawBattlerStatusPanel(s32 arg0, s32 arg1, s32 arg2);
-void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2);
+void renderShadowedBattlerHp(s32 arg0, s32 arg1, u8 arg2);
 u8   markBattlersMeetingOpposing(void);
 /* arg1 and arg3 are the coordinates/data the run consumes: both call sites in
  * the original sign-extend arg1 (`sll`/`sra` pair) and pass arg3 either as a
@@ -991,7 +991,7 @@ u8   pickRandomUnblockedId(u8 arg0);
 u8   selectEnemyResult(u8 arg0);
 u8   pickLowestEnemyId(void);
 u8   pickTargetByMode(u8 arg0);
-u8   pickLowestLocalSlot(void);
+u8   pickLowestLocalSlot(u8 enemyIndex);
 u8   enemyReadyOrHelper1(void);
 u8   pickTargetOrFf(u8 arg0);
 void dispatchFrontScriptTable(void);

@@ -83,19 +83,20 @@ def wait_for_writer(*, timeout: float | None = None) -> Iterator[None]:
         WAIT_FOR_LEASE.reset(token)
 
 
-def _take_lease(descriptor: int) -> None:
+def _take_lease(descriptor: int, *, shared: bool = False) -> None:
     """Take the lease fail-fast, or bounded-wait when the caller queued for it."""
+    mode = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
     timeout = WAIT_FOR_LEASE.get()
     if timeout is None:
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(descriptor, mode | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise RuntimeError(BUSY_MESSAGE) from error
         return
     deadline = time.monotonic() + timeout
     while True:
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(descriptor, mode | fcntl.LOCK_NB)
             return
         except BlockingIOError:
             if time.monotonic() >= deadline:
@@ -127,7 +128,9 @@ def _open_lease(root: Path, path: str) -> int:
 
 
 @contextmanager
-def acquire_lease(root: Path, path: str) -> Iterator[WriterLease]:
+def acquire_lease(
+    root: Path, path: str, *, shared: bool = False
+) -> Iterator[WriterLease]:
     """Hold a verified lock inode without granting source publication rights."""
     root_descriptor = root_fd(root)
     try:
@@ -141,7 +144,7 @@ def acquire_lease(root: Path, path: str) -> Iterator[WriterLease]:
                 os.getpid(),
             )
             _verify_lease(lease, root, path)
-            _take_lease(descriptor)
+            _take_lease(descriptor, shared=shared)
             _verify_lease(lease, root, path)
             yield lease
             _verify_lease(lease, root, path)

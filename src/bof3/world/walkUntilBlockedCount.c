@@ -10,7 +10,9 @@ extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
  * column * 4 + row / 2. */
-extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
+extern const u8 packedRouteCellMap[]; /* @source 0x801F5C18 @kind data */
+
+extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 /* Record published through the global pointer cell at 0x80148210: this body
  * stores its step byte at +7 and sets bit 0x40 in its flags byte at +0. */
@@ -20,9 +22,7 @@ extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
  * at +0x14, the same pair the reset step at 0x801F564C clears. */
 extern u16 viewDeltaState; /* @source 0x80149330 @kind data */
 
-/* Shared helper taking the published record's route byte. The owning main
- * executable target still carries this range as raw assembly, so the address
- * keeps its address-anchored name. */
+/* Shared helper taking the published record's route byte. */
 void updateViewForMode(u8 route);
 
 /* @source 0x801F3BC0
@@ -62,47 +62,45 @@ void updateViewForMode(u8 route);
  *           loop and halves both coordinates with the unsigned shift rather
  *           than the signed `/ 2` its neighbours use, so the body is seeded
  *           from the original bytes.
- * @status partial
- * @match 36.84
- * @residual 35 matching instructions of 95 original; 376 of 380 bytes.
- *           First difference at 0x801F3BC4: the build saves $s0 to keep the
- *           scratchpad cell address across the helper call, while the original
- *           rematerializes it. The explicit back edge avoids the duplicated
- *           row update, but the map base remains inside the lookup arms and
- *           register allocation and byte-test forms still differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void walkUntilBlockedCount(
     void) {
   u8* record;
-  const u8* cell;
+  u32 nextRow;
+  u32 columnCursor;
   u32 row;
   u32 col;
-  s32 half;
-  u8 route;
-  u8 code;
-  u8 steps;
+  u32 mapBase;
+  u32 route;
+  s8 code;
+  s8 steps;
 
   steps = 0;
-  record = SPAD_PTR_TABLE(u8)[0x11];
+  record = workRecordSlot;
+  mapBase = (u32)packedRouteCellMap;
   row = (u32)(*(s16*)(record + 0x36) - 0xB) >> 1;
   col = (u32)(*(s16*)(record + 0x3A) - 0xB1) >> 1;
-  route = record[8] & 7;
+  route = (record[8] & 7) * 2;
 route_step:
-  row += walkStepXTable[route * 2];
-  if ((u8)row >= 7) {
+  nextRow = row + walkStepXTable[route];
+  row = nextRow;
+  if ((u8)nextRow >= 7) {
     goto route_done;
   }
-  col += walkStepYTable[route * 2];
-  if ((u8)col >= 7) {
+  columnCursor = col + walkStepYTable[route];
+  col = columnCursor;
+  if ((u8)columnCursor >= 7) {
     goto route_done;
   }
-  half = (s8)row / 2;
-  if (row & 1) {
-    cell = D_801F5C18 + (s8)col * 4;
-    code = cell[half] & 0xF;
+  if (nextRow & 1) {
+    columnCursor = (s8)columnCursor * 4 + mapBase + (s8)nextRow / 2;
+    code = *(const u8*)columnCursor & 0xF;
   } else {
-    cell = D_801F5C18 + (s8)col * 4;
-    code = cell[half] >> 4;
+    columnCursor = (s8)columnCursor * 4 + mapBase + (s8)nextRow / 2;
+    code = *(const u8*)columnCursor >> 4;
   }
   if (code == 0xF) {
     goto route_done;
@@ -111,12 +109,14 @@ route_step:
   goto route_step;
 route_done:
   if (steps) {
+    u8* currentRecord;
+
     workCounterRecordState[7] = steps + 1;
-    updateViewForMode(SPAD_PTR_TABLE(u8)[0x11][8]);
-    workCounterRecordState[0] |= 0x40;
+    updateViewForMode(workRecordSlot[8]);
     viewDeltaState = 0;
-    record = SPAD_PTR_TABLE(u8)[0x11];
-    *(u32*)(record + 0x14) = 0;
-    *(u16*)(record + 0x3E) = -0x500;
+    workCounterRecordState[0] |= 0x40;
+    currentRecord = workRecordSlot;
+    *(u32*)(currentRecord + 0x14) = 0;
+    *(s16*)(currentRecord + 0x3E) = -0x500;
   }
 }

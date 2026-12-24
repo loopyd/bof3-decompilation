@@ -118,17 +118,13 @@ s32 GetGraphType(void);
  *           re-read before every primitive link because the calls may publish a
  *           new record. Takes the signed mode argument and returns nothing.
  * @status partial
- * @match 89.58
- * @residual The native comparison matches 473 of 520 original instructions at
- *           528 built instructions and 2112 bytes against 2080 original. The
- *           first difference is at +0x004 (prologue scheduling). The two unused
- *           stack reservations restore the original 0x88 frame size and place
- *           both angle slots at +0x50/+0x58, but leave the p/flag and mode/i
- *           slots 16 bytes above the original offsets; the built body emits
- *           eight instructions more than the original, including repeated
- *           constant reloads in the two panel UV field groups because the
- *           register allocation differs. All calls, control flow, memory
- *           accesses, division traps and second-loop arithmetic agree.
+ * @match 92.63
+ * @residual The native comparison matches 490 of 520 original instructions at
+ *           529 built instructions and 2116 bytes against 2080 original. The
+ *           first difference is at +0x004 (prologue scheduling). Projection,
+ *           mode and layer slots match. The build copies the two accumulated
+ *           phases from +0x40/+0x48 into +0x50/+0x58 each layer and reloads
+ *           the U constants in both panel texture-coordinate groups.
  */
 void renderRotatedPanelGrid(s32 mode) {
   SVECTOR* v;
@@ -138,15 +134,13 @@ void renderRotatedPanelGrid(s32 mode) {
   s32 j;
   s32 angle1;
   s32 angle2;
+  s32 panelAngle1;
+  s32 panelAngle2;
   s32 tpage;
   s32 size;
   s32 value;
   long p;
   long flag;
-  /* Unused stack reservations carried to match the original frame size; the
-   * remaining residual keeps the p/flag and mode/i slots 16 bytes high. */
-  s32 pad1[2];
-  s32 pad2[2];
 
   v = scratchpadVectors;
   projectedScreenPairState[0] = (u16)((FIELD_REF(s32, D_1F800044, 0x34) >> 9) - 0x4000);
@@ -155,40 +149,41 @@ void renderRotatedPanelGrid(s32 mode) {
   angle2 = 0x100;
   i = 0;
   do {
+    panelAngle1 = angle1;
+    panelAngle2 = angle2;
     for (j = 7; j >= 0; j--) {
       prim = (POLY_GT4*)g_PrimCursor;
       func_8017A9E0(prim);
       SetSemiTrans(prim, 1);
       v[0].vx = (s16)(projectedScreenPairState[0] +
-                      (s16)((mathSineFixed(angle1) >> 8) * D_801F4150[j]));
+                      (s16)((mathSineFixed(panelAngle1) >> 8) * D_801F4150[j]));
       v[0].vy = (s16)(projectedScreenPairState[1] +
-                      (s16)((mathCosineFixed(angle1) >> 8) * D_801F4150[j]));
+                      (s16)((mathCosineFixed(panelAngle1) >> 8) * D_801F4150[j]));
       v[0].vz = (s16)(-(D_801F415C[j] << 5));
       v[1].vx = (s16)(projectedScreenPairState[0] +
-                      (s16)((mathSineFixed(angle2) >> 8) * D_801F4150[j]));
+                      (s16)((mathSineFixed(panelAngle2) >> 8) * D_801F4150[j]));
       v[1].vy = (s16)(projectedScreenPairState[1] +
-                      (s16)((mathCosineFixed(angle2) >> 8) * D_801F4150[j]));
+                      (s16)((mathCosineFixed(panelAngle2) >> 8) * D_801F4150[j]));
       v[1].vz = (s16)(-(D_801F415C[j] << 5));
       v[2].vx = (s16)(projectedScreenPairState[0] +
-                      (s16)((mathSineFixed(angle1) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathSineFixed(panelAngle1) >> 8) * D_801F4150[j + 1]));
       v[2].vy = (s16)(projectedScreenPairState[1] +
-                      (s16)((mathCosineFixed(angle1) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathCosineFixed(panelAngle1) >> 8) * D_801F4150[j + 1]));
       v[2].vz = (s16)(-(D_801F415C[j + 1] << 5));
       v[3].vx = (s16)(projectedScreenPairState[0] +
-                      (s16)((mathSineFixed(angle2) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathSineFixed(panelAngle2) >> 8) * D_801F4150[j + 1]));
       v[3].vy = (s16)(projectedScreenPairState[1] +
-                      (s16)((mathCosineFixed(angle2) >> 8) * D_801F4150[j + 1]));
+                      (s16)((mathCosineFixed(panelAngle2) >> 8) * D_801F4150[j + 1]));
       v[3].vz = (s16)(-(D_801F415C[j + 1] << 5));
       RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0,
                     (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p,
                     &flag);
       prim->u0 = 0xB0;
       prim->v0 = 0x20;
-      prim->u1 = 0xCF;
       prim->v1 = 0x20;
+      prim->u1 = prim->u3 = 0xCF;
       prim->u2 = 0xB0;
       prim->v2 = 0x3F;
-      prim->u3 = 0xCF;
       prim->v3 = 0x3F;
       if (GetGraphType() == 1 || GetGraphType() == 2) {
         tpage = 0x325;
@@ -222,8 +217,8 @@ void renderRotatedPanelGrid(s32 mode) {
       *(u32*)((u8*)next + 0x2C) = *(u32*)((u8*)prim + 0x2C);
       next->u0 = 0xB0;
       next->v0 = 0x20;
-      next->u1 = 0xCF;
       next->v1 = 0x20;
+      next->u1 = 0xCF;
       next->u2 = 0xB0;
       next->v2 = 0x3F;
       next->u3 = 0xCF;
@@ -252,7 +247,7 @@ void renderRotatedPanelGrid(s32 mode) {
                     (s8)D_801F4168[i], 0x34);
     }
     for (j = 0; j < 2; j++) {
-      value = angle1;
+      value = panelAngle1;
       value += j << 7;
       D_1F800024.vx =
           (s16)(projectedScreenPairState[0] +

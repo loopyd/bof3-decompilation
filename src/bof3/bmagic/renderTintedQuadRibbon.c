@@ -89,27 +89,14 @@ s32 GetGraphType(void);
  *           0x08, 0x10, 0x18 and 0x20 and two frame words as its depth and flag
  *           results, then linked as its own POLY_G4 packet with kind 2. The pass
  *           closes by lowering the band top by twice the thickness. Frame 0x60
- *           keeps $ra, $fp, all six $s registers and the six outgoing stack words
+ *           keeps $ra, $fp, $s0 through $s7 and the six outgoing stack words
  *           of RotTransPers4 with its two results.
  * @status partial
- * @match 72.41
- * @residual The first difference is the frame: this build reserves 0x68 where
- *           the original reserves 0x60. The body matches instruction for
- *           instruction apart from one allocator class: the compiler homes the
- *           jitter argument to the stack instead of keeping it in $fp and
- *           rematerialises the constant 1 per colour store instead of holding
- *           it in a saved register, while it keeps the two frame words whose
- *           addresses RotTransPers4 returns its depth and flag in in saved
- *           registers instead of rebuilding them per call. Measured clean-C
- *           levers that did not change that choice: hoisting the frame words
- *           out of the pass loop, declaring one pair per projection, the array
- *           form `&spare[0]`/`&spare[1]`, `s32` and `volatile` views, an
- *           explicit constant-one local, a jitter local, deriving the leading
- *           vertex and the whole band from their literal addresses, removing
- *           the tint-pair pointer, and reordering the preheader to the original
- *           instruction order. */
+ * @match 99.79
+ * @residual The leading vertex X clear uses 6($s3) instead of -16($s6),
+ *           both at 0x1F800014. */
 void renderTintedQuadRibbon(
-    s32 arg0, u16 arg1, s32 arg2) {
+    s16 arg0, u16 arg1, u16 arg2) {
   s16 *offset;
   u16 *edge;
   u16 *band;
@@ -118,17 +105,18 @@ void renderTintedQuadRibbon(
   POLY_G4 *prim;
   s32 tpage;
   s32 shade;
+  u8 phase;
   u16 prev_y;
   u16 prev_z;
   s32 i;
 
   offset = &scratchpadTypeFlagsTable;
   *offset = (s16)arg1 / 2;
-  shade = (g_battle_work[0xB] & 0xF) << 8;
-  D_1F80000E = shade;
+  phase = g_battle_work[0xB] & 0xF;
+  D_1F80000E = phase << 8;
   scratchpadCentreXState = g_battle_work[0xA] * 15;
   scratchpadCentreYState = g_battle_work[0xA] * 13;
-  scratchpadEdgeYState = (u16)((mathSineFixed(shade) * *offset) >> 12);
+  scratchpadEdgeYState = (u16)((mathSineFixed(phase << 8) * *offset) >> 12);
   scratchpadEdgeZState = 0;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -138,40 +126,41 @@ void renderTintedQuadRibbon(
   }
 
   edge = &D_1F80000E;
-  band = (u16 *)&D_1F800024;
-  vertices = (SVECTOR *)(band - 8);
-  i = 1;
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
-  rim = edge - 1;
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
 
   for (i = 1; i < 0x12; i++) {
     long depth;
     long flag;
+    u8 green = 1;
+    s32 first = 1;
 
+    band = (u16 *)&D_1F800024;
+    vertices = (SVECTOR *)(band - 8);
+    rim = edge - 1;
     shade = ((g_battle_work[0xB] + i) & 0xF) << 8;
     edge[0] = shade;
     if (rand() & 1) {
-      edge[-7] = arg1 + (rand() & arg2);
+      edge[-7] = arg1 + (arg2 & rand());
     } else {
-      edge[-7] = arg1 - (rand() & arg2);
+      edge[-7] = arg1 - (arg2 & rand());
     }
 
     prev_y = band[-7];
     prev_z = band[-6];
     band[0] = 0;
     band[4] = 0;
-    band[-8] = 0;
+    edge[3] = 0;
     band[1] = prev_y;
     band[2] = prev_z;
     band[5] = prev_y - arg0;
     band[6] = prev_z;
+    shade = (mathSineFixed(*(s16 *)edge) * *(s16 *)(edge - 7)) >> 12;
     band[-4] = 0;
     band[-6] = (u16)(-(i << 6));
     band[-2] = (u16)(-(i << 6));
-    band[-7] =
-        (u16)((mathSineFixed(*(s16 *)edge) * *(s16 *)(edge - 7)) >> 12);
+    band[-7] = shade;
     band[-3] = band[-7] - arg0;
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -181,9 +170,9 @@ void renderTintedQuadRibbon(
     prim->g0 = edge[-2];
     prim->b0 = edge[-2];
     prim->r1 = edge[-1];
-    prim->g1 = 1;
+    prim->g1 = green;
     prim->b1 = edge[-1];
-    if (i == 1) {
+    if (i == first) {
       prim->r2 = i;
       prim->g2 = i;
       prim->b2 = i;
@@ -195,7 +184,7 @@ void renderTintedQuadRibbon(
       prim->g2 = edge[-2];
       prim->b2 = edge[-2];
       prim->r3 = edge[-1];
-      prim->g3 = 1;
+      prim->g3 = green;
       prim->b3 = edge[-1];
     }
 

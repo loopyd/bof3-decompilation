@@ -10,26 +10,24 @@
  * signed delta from the 0x3E counter divided by the step is stored at 0x14.
  * @source 0x801C2538
  * @status partial
- * @match 59.48
- * @residual First seed uses reloaded work pointer and loses the original
- * division expansion pending the owning --expand-div profile entry.
+ * @match 87.93
+ * @residual Both divisions lack the original trap checks, shortening the
+ * branch spans across the missing instructions.
  */
 void advanceWorkProjection(void) {
+  struct GameWorkArea* projected;
   struct GameWorkArea* work;
   u8 divisor;
-  u32 step;
   s32 x;
   s32 y;
-  s32 result;
+  s16 result;
 
   divisor = workHandlerFactorTable[publishedWorkRecordState[0x11C]];
-  work = g_game_work;
-  if (work->route_index_08 == 2 || work->route_index_08 == 6) {
-    step = 0x20;
+  if (g_game_work->route_index_08 == 2 || g_game_work->route_index_08 == 6) {
+    g_game_work->pad_09[0] = 0x20;
   } else {
-    step = 0x10;
+    g_game_work->pad_09[0] = 0x10;
   }
-  work->pad_09[0] = (u8)step;
   g_game_work->pad_09[0] = (u8)((u32)g_game_work->pad_09[0] / (u32)divisor);
   if ((D_80146258 & 0x1000) != 0) {
     g_game_work->pad_09[0] = (u8)(g_game_work->pad_09[0] << 1);
@@ -43,6 +41,6 @@ void advanceWorkProjection(void) {
   if (scratchpadTypeFlagsTable[0] != 0) {
     result = func_80154F28(x, y);
   }
-  work = g_game_work;
-  work->unk_14 = ((s16)result - *(s16*)&work->counter_3E) / (s32)work->pad_09[0];
+  projected = g_game_work;
+  projected->unk_14 = ((s16)result - *(s16*)&projected->counter_3E) / (s32)projected->pad_09[0];
 }

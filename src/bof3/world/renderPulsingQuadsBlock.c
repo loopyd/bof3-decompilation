@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern int abs(int value);
+
 /* Shared map-cell queries and primitive linker of the main executable. */
 /* @source 0x80166CB0 */
 extern u8 readMapCellCode(s16 x, s16 y); /* @source 0x80166CB0 */
@@ -32,11 +34,9 @@ extern u8 D_8012D8A2[]; /* @source 0x8012D8A2 @kind table */
  *           31 times abs(((shared frame counter >> 1) & 15) - 8), then links
  *           the primitive at the cell's packed coordinates with kind 0 and
  *           size 0x18. Takes no arguments and returns nothing.
- * @status partial
- * @match 51.08
- * @residual 71 of 139 instructions match; 552 bytes against 556 original.
- *           The first mismatch is the saved row-counter register. Row setup,
- *           stride lifetime and primitive-register allocation also differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPulsingQuadsBlock(void) {
   u8 y;
@@ -44,71 +44,87 @@ void renderPulsingQuadsBlock(void) {
   s32 record;
   POLY_F4* primitive;
   s32 pulse;
-  s32 packedY;
-  s32 offset;
   u8 buffer;
   s32 cellX;
-  s32 cellY;
 
   for (y = 0; y < 4; y++) {
-    packedY = (y + 0x20) << 16;
-    cellY = y + 0x20;
     for (x = 0; x < 4; x++) {
-      if ((u8)readMapCellCode(x + 0x94, packedY >> 16) == 0x50) {
+      if ((u8)readMapCellCode(x + 0x94, y + 0x20) == 0x50) {
         cellX = x + 0x94;
-        record = func_801558F0(cellX, cellY);
+        record = func_801558F0(cellX, y + 0x20);
         if (record != 0) {
           primitive = (POLY_F4*)g_PrimCursor;
           func_8017A9A4(primitive);
           SetSemiTrans(primitive, 1);
-          record *= 0x50;
           buffer = framePageIndexState;
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->x0 = *(u16*)(D_8012D888 + offset);
           }
-          primitive->x0 = *(u16*)(D_8012D888 + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->y0 = *(u16*)(D_8012D88A + offset);
           }
-          primitive->y0 = *(u16*)(D_8012D88A + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->x1 = *(u16*)(D_8012D890 + offset);
           }
-          primitive->x1 = *(u16*)(D_8012D890 + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->y1 = *(u16*)(D_8012D892 + offset);
           }
-          primitive->y1 = *(u16*)(D_8012D892 + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->x2 = *(u16*)(D_8012D898 + offset);
           }
-          primitive->x2 = *(u16*)(D_8012D898 + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->y2 = *(u16*)(D_8012D89A + offset);
           }
-          primitive->y2 = *(u16*)(D_8012D89A + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->x3 = *(u16*)(D_8012D8A0 + offset);
           }
-          primitive->x3 = *(u16*)(D_8012D8A0 + offset);
-          offset = record;
-          if (!buffer) {
-            offset += 0x28;
+          {
+            s32 offset;
+            offset = record * 0x50;
+            if (!buffer) {
+              offset += 0x28;
+            }
+            primitive->y3 = *(u16*)(D_8012D8A2 + offset);
           }
-          primitive->y3 = *(u16*)(D_8012D8A2 + offset);
           pulse = ((D_80143E6C >> 1) & 15) - 8;
-          if (pulse < 0) {
-            pulse = -pulse;
-          }
+          pulse = abs(pulse);
           primitive->r0 = primitive->g0 = primitive->b0 = pulse * 31;
-          linkGridPrimitive(cellX << 16, cellY << 16, 0, 0x18);
+          linkGridPrimitive(cellX << 16, (y + 0x20) << 16, 0, 0x18);
         }
       }
     }

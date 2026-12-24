@@ -100,8 +100,8 @@ segments:
     - '@behavior: Increments work byte 9 and decrements byte 0xA, then decrements shared record byte B and calls helper 801E5988 when byte 0xA is zero.'
   - - 4444
     - c
-    - renderTexturedHalfHeight
-    - '@source: src/bof3/bmagic/renderTexturedHalfHeight.c'
+    - renderTexturedBandPair
+    - '@source: src/bof3/bmagic/renderTexturedBandPair.c'
     - '@behavior: Draws two translucent textured quad bands at the work screen pair with half-width 40 and upper height from work byte 9.'
   - - 5568
     - c

@@ -205,19 +205,9 @@ extern void func_801AFA1C(const u8 *arg0, u8 arg1, s16 arg2, s16 arg3,
  *   stream and caption sequence is the one the sibling
  *   renderEquipCategoryList writes with its own stream
  *   choice and corner guard.
- * @status partial
- * @match 62.08
- * @residual 293 of 472 instructions at the original 1888-byte size. First
- *   mismatch at instruction 0: this candidate keeps the task pointer in $s0 and
- *   the walk index in $s1 where the original keeps the index in $s0 and the
- *   task in $s1, so every instruction that names either register differs while
- *   the surrounding code is equal. The frame is 0x58 instead of 0x50 because
- *   this candidate reserves 16 bytes of frame locals where the original
- *   reserves 8, although only the two row-window bytes at 0x20($sp) and
- *   0x21($sp) occupy either area. The inset paints, the row-window query, the
- *   two stack bytes, the outgoing argument slots, the availability test, the
- *   double-emission arm, the caption draw, the counter format, both sprite
- *   streams with the +0x10 step-down and the whole border sequence match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderEquipCategoryAvailability(
     ShisuEquipCategoryAvailabilityTask *task) {
@@ -228,11 +218,13 @@ void renderEquipCategoryAvailability(
   u32 rowY;
   u8 offset;
   u8 i;
-  u32 flag;
-  u8 grey;
+  u8 flag;
+  u32 grey;
   u8 shade;
   u8 sel;
   u8 pair;
+  u8 *bank;
+  const u8 **caption;
   u32 len;
   u32 rowTop;
 
@@ -241,20 +233,18 @@ void renderEquipCategoryAvailability(
   offset = (u8)func_801AFD10(&task->unk_0B, &row, &rowCount, &task->unk_12);
   rows = equipmentCategoryIdsTable[task->unk_0A] + offset;
   marks = equipmentCategoryMarksTable[task->unk_0A] + offset;
-  rowY = task->y + (s8)row;
+  rowY = task->y + (s8)*(volatile u8 *)&row;
   i = 0;
   while ((u8)i < rowCount + 9) {
     if (*rows != 0) {
-      flag = 1;
-      if (task->unk_09 == 0) {
-        flag = 0;
-        if ((u8)func_801AF494(task->unk_08,
-                              fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState]],
-                              task->unk_0A, *rows) == 0) {
-          flag = 1;
-        }
+      flag = 0;
+      if (task->unk_09 != 0 ||
+          (u8)func_801AF494(task->unk_08,
+                            fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState]],
+                            task->unk_0A, *rows) == 0) {
+        flag = 1;
       }
-      grey = flag;
+      grey = (u8)flag;
       shade = (0 - grey) & 7;
       sel = ((s16)task->unk_12 >> 4) == 0xF ? 0 : rowCount;
       if (task->unk_0B + (u8)i == task->unk_0D + (u8)sel) {
@@ -283,18 +273,20 @@ void renderEquipCategoryAvailability(
     i++;
   }
 
+  bank = &clutBank;
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x14,
-                task->unk_09, clutBank);
+                task->unk_09, *bank);
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 0x92), 0x99, 8,
-                task->unk_09, clutBank);
+                task->unk_09, *bank);
 
-  len = (u8)func_801AF20C(D_801D9E70[task->unk_0A]);
+  caption = &D_801D9E70[task->unk_0A];
+  len = (u8)func_801AF20C(*caption);
   drawEncodedTextAt((s16)(task->x - (len * 4 - 0x4E)), (s16)(task->y + 7),
                 (task->unk_09 != 0) ? 7 : 0, 0x10,
-                (u32)D_801D9E70[task->unk_0A]);
+                (u32)*caption);
   sprintf((char *)D_80145AD4, D_801D0D40,
           (u8)func_80166438(task->unk_0A),
-          task->unk_0A == 4 ? 0x20 : 0x80);
+          task->unk_0A != 4 ? 0x80 : 0x20);
   drawGlyphString((s16)(task->x + 0x55), (s16)(task->y + 0x92),
                 (task->unk_09 != 0) ? 7 : 0, D_80145AD4);
 
@@ -303,10 +295,10 @@ void renderEquipCategoryAvailability(
   drawSpriteRecordTable((s16)task->x, (s16)task->y,
                 (task->unk_10 & 1) ? D_801D9984 : D_801D996C, 1);
 
-  if (task->unk_10 & 0xF0) {
-    task->unk_10 = task->unk_10 - 0x10;
-  } else {
+  if (!(task->unk_10 & 0xF0)) {
     task->unk_10 = 0;
+  } else {
+    task->unk_10 -= 0x10;
   }
 
   i = 0;
@@ -321,16 +313,16 @@ void renderEquipCategoryAvailability(
     i++;
   } while (i < 0xF);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + 0x18), 0x16, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + (i + 5) * 8), 0x17,
                   1);
     i++;
   } while (i < 0xC);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + 0x88), 0x18, 1);
+  i = 0;
   func_801AF2A0((s16)task->x, (s16)(task->y + 0x90), 0x19, 1);
   do {
     func_801AF2A0((s16)(task->x + (i + 1) * 8), (s16)(task->y + 0x90), 0x1A,
@@ -338,8 +330,8 @@ void renderEquipCategoryAvailability(
     i++;
   } while (i < 9);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x50), (s16)(task->y + 0x90), 0x1B, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + (i + 0xB) * 8), (s16)(task->y + 0x90), 0x1C,
                   1);
@@ -353,5 +345,5 @@ void renderEquipCategoryAvailability(
 
   func_801AFA1C(equipmentCategoryIdsTable[task->unk_0A], task->unk_0B,
                 (s16)(task->x + 0x90), (s16)(task->y + 0x18), 9,
-                task->unk_0A == 4 ? 0x20 : 0x80, 0x74);
+                task->unk_0A != 4 ? 0x80 : 0x20, 0x74);
 }

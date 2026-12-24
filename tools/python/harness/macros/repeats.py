@@ -5,6 +5,33 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 
+def member_intervals(
+    words: list[int], minimum: int, selected: set[int]
+) -> Iterator[tuple[int, int, list[int]]]:
+    prefixes = {tuple(words[i : i + minimum]): [] for i in selected}
+    for i in range(len(words) - minimum + 1):
+        group = prefixes.get(tuple(words[i : i + minimum]))
+        if group is not None:
+            group.append(i)
+    pending = [(minimum - 1, group) for group in prefixes.values() if len(group) >= 4]
+    while pending:
+        parent, starts = pending.pop()
+        size = parent + 1
+        while True:
+            children: dict[int, list[int]] = {}
+            for start in starts:
+                children.setdefault(words[start + size], []).append(start)
+            if len(children) > 1:
+                break
+            size += 1
+        yield size, parent, starts
+        pending.extend(
+            (size, group)
+            for group in children.values()
+            if len(group) >= 4 and not selected.isdisjoint(group)
+        )
+
+
 def repeated_intervals(
     words: list[int], minimum: int
 ) -> Iterator[tuple[int, int, list[int]]]:

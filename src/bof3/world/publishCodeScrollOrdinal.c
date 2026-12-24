@@ -18,7 +18,7 @@ extern s16 sharedScrollYState; /* @source 0x80145ECA @kind data */
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
  * column * 4 + row / 2. */
-extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
+extern const u8 packedRouteCellMap[]; /* @source 0x801F5C18 @kind data */
 
 /* Base of the shared 0x140-byte front-end record table and the pointer cell
  * that publishes the record the front end currently works on. */
@@ -97,14 +97,14 @@ void publishCodeScrollOrdinal(
   row = (sharedScrollXState[0] - 0xB) / 2;
   if (row & 1) {
     cellAddress = col;
-    mapBase = (u32)D_801F5C18;
+    mapBase = (u32)packedRouteCellMap;
     cellAddress <<= 2;
     cellAddress += mapBase;
     cellAddress += row >> 1;
     code = *(const u8*)cellAddress & 0xF;
   } else {
     cellAddress = col;
-    mapBase = (u32)D_801F5C18;
+    mapBase = (u32)packedRouteCellMap;
     cellAddress <<= 2;
     cellAddress += mapBase;
     cellAddress += row >> 1;

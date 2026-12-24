@@ -22,73 +22,43 @@
  * two-thickness shift of the first sampled vertex; on the first band the two
  * previous-sample vertices of every quad are painted white.
  * @status partial
- * @match 85.46
- * @residual the frame size now matches the original (0x70) and the first
- * difference is +0x0018: the original homes the halfwidth parameter with
- * `sh a1,48(sp)` and then reloads the hoisted thickness promotion from a stack
- * slot inside both arms, while this build loads the scratch pointer into $a0
- * (the original uses $a1) and leaves the halfwidth un-homed, so the prologue
- * inset order and the arm addends still differ. The rest is the allocator
- * class: the work pointer lands in $a0 rather than $a1, so the angular phase
- * reaches the mathSineFixed argument through an extra move, and one band-setup
- * store group is ordered differently. Clean-C levers measured and rejected: the
- * raw 0x1F8000xx halfword macros (they hoist a base register instead of folding
- * per access -> 52.57%), volatile views of the same cells (53.02%), a promoted
- * halfwidth local for the parameter arms (no change), scratchpad-local copies
- * of the sampled pair (52.57% before the folded addressing was restored, 81.74%
- * after), moving the band-setup store group after the rotation call (78.84%), a
- * block-local jitter re-materialisation at the loop head or per arm (371/450,
- * frame 0x74), a hoisted non-volatile pointer to the jitter home (359/448), a
- * `(s16)` cast on the jitter operand (367/449, unchanged) and volatile home
- * reads of both parameters (341/450). The retained lever is the volatile home
- * read of the jitter alone: it stops the loop optimiser from keeping the
- * parameter's sign-extension live in a register across the loop, restoring the
- * original's per-arm `lhu` of the parameter home (367/449 -> 382/447).
- * Wave-16 repair measured the same evidence again from the slot layout. The
- * original frame holds five word objects: the two RotTransPers4 out-params at
- * 0x28/0x2C, the two `sh`+`lhu` parameter truncation slots at 0x30/0x38 and the
- * promoted halfwidth at 0x40. Only the addressable-parameter home here lands at
- * 0x28, which pushes that pair to 0x2C/0x30, so the four call sites address
- * `sp+0x2C`/`sp+0x30` instead of the original `sp+0x28`/`sp+0x2C`; the rest of
- * the loop body already carries the original's per-arm `lhu` of the jitter and
- * `lw` of the promoted halfwidth. Shapes without an addressable parameter move
- * the truncation slots to the original 0x30/0x38 and free 0x28/0x2C for the
- * out-params, but the loop optimiser then hoists both promotions into two extra
- * word slots: plain `arg1`/`arg2` operands reach 367/447 at frame 0x78 and 1796
- * bytes, the same shape with explicit promoted locals reaches 367/447, and
- * promoting both parameters through plain `s32` locals reaches the original
- * frame 0x70 and the exact 1788-byte size at 363/447. `volatile s16` locals
- * instead draw two-byte slots at 0x28/0x2A and a 0x68 frame (341/448). The
- * retained deficit is therefore reload's choice between a HImode spill that is
- * reloaded per arm and an SImode promotion for the jitter parameter, which no
- * clean-C spelling reached without losing the per-arm `lhu`.
+ * @match 96.87
+ * @residual At +0x0c this build materializes the work cell address in v0
+ * before saving s0. It uses a3 instead of a1 for the work pointer, fills two
+ * load delays with the parameter stores and masks the last colour byte.
+ * The first-band constant and stage/colour pointer setup are scheduled
+ * differently around SetDrawMode.
  */
 void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
-  s32*     size;
+  volatile s32* size;
   s32*     stage;
   s32*     color;
   u16*     band;
   SVECTOR* vertices;
-  u8*      scratch;
+  ScenarioSce10effScratch* volatile* workCell;
+  volatile u8* scratch;
   POLY_G4* prim;
   s32      graph_value;
   s32      phase;
   s32      shade;
+  s32      sample;
   u16      prev_y;
   u16      prev_z;
   s32      i;
   long     depth;
   long     flag;
 
-  scratch = (u8*)scratchpadWorkPointer;
-  size = (s32*)&scratchpadTypeFlagsTable;
+  workCell = &scratchpadWorkPointer;
+  scratch = (u8*)*workCell;
+  size = &scratchpadTypeFlagsTable;
   *size = 0x10;
   phase = (s32)(((scratch[0x0b] & 0x0fu) << 8));
   scratchpadAngleState = phase;
   scratchpadWidthState = scratch[0x0a] * 7;
   shade = scratch[0x0a] * 13;
+  sample = mathSineFixed(phase);
   scratchpadVectors.vz = 0;
-  scratchpadVectors.vy = (mathSineFixed(phase) * *size) >> 12;
+  scratchpadVectors.vy = (sample * *size) >> 12;
 
   if (GetGraphType() == 1) {
     graph_value = 0xa5;
@@ -98,23 +68,20 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
     graph_value = 0x35;
   }
 
-  band = (u16*)&scratchpadVectors + 8;
-  vertices = (SVECTOR*)(band - 8);
-  stage = (s32*)&scratchpadAngleState;
-  i = 1;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
   appendRenderPrim(2, 12);
-  color = stage + 1;
 
+  stage = (s32*)&scratchpadAngleState;
   for (i = 1; i < 0x12; i++) {
-    scratch = (u8*)scratchpadWorkPointer;
-    phase = (s32)(((scratch[0x0b] + i) & 0x0fu) << 8);
-    stage[0] = phase;
+    band = (u16*)&scratchpadVectors + 8;
+    vertices = (SVECTOR*)(band - 8);
+    color = stage + 1;
+    stage[0] = ((((u8*)scratchpadWorkPointer)[0x0b] + i) & 0x0f) << 8;
 
     if (rand() & 1) {
-      stage[-1] = arg1 + (rand() & *(volatile s16*)&arg2);
+      stage[-1] = arg1 + (rand() & arg2);
     } else {
-      stage[-1] = arg1 - (rand() & *(volatile s16*)&arg2);
+      stage[-1] = arg1 - (rand() & arg2);
     }
 
     prev_y = band[-7];
@@ -126,10 +93,11 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
     band[2] = prev_z;
     band[5] = prev_y - arg0;
     band[6] = prev_z;
+    sample = (mathSineFixed(stage[0]) * stage[-1]) >> 12;
     band[-4] = 0;
     band[-6] = (u16)(-(i << 6));
     band[-2] = (u16)(-(i << 6));
-    band[-7] = (u16)((mathSineFixed(stage[0]) * stage[-1]) >> 12);
+    band[-7] = (u16)sample;
     band[-3] = band[-7] - arg0;
 
     prim = (POLY_G4*)g_PrimCursor;

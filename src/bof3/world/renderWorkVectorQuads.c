@@ -48,14 +48,9 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @
  *           and returns nothing; its 0x80-byte frame keeps $ra and $s0-$s5
  *           above the source vector, rotation vector, matrix and projection
  *           scratch.
- * @status partial
- * @match 77.39
- * @residual 219/283 instructions and 1132->1096 bytes. The first difference at
- *           +0x50 is the vector base register materialised before the draw-mode
- *           arguments. The remaining residuals are phase-mask and colour-store
- *           instruction order, the angle-six increment schedule, and the pure
- *           trigonometric call that the original performs on the zero-index
- *           corner and the candidate keeps inside the nonzero arm.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderWorkVectorQuads(
     void) {
@@ -73,6 +68,13 @@ void renderWorkVectorQuads(
   s32 i;
   s32 c;
   s32 c3;
+  s32 next;
+  u32 row;
+  s16 height;
+  s16 left;
+  s16 right;
+  u8 shade;
+  s32 intensity;
   s32 phase0;
   s32 phase1;
 
@@ -82,11 +84,8 @@ void renderWorkVectorQuads(
   } else {
     tpage = 0x95;
   }
-  v = scratchpadVectors;
-  y0 = (s16*)&v[0].vy;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(4, 0xC);
-  y1 = (s16*)&v[1].vy;
   work = scratchpadWorkPointer;
   rotation.vy = 0;
   rotation.vx = 0;
@@ -101,6 +100,9 @@ void renderWorkVectorQuads(
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
   for (i = 0; i < 16; i++) {
+    v = scratchpadVectors;
+    y0 = (s16*)&v[0].vy;
+    y1 = (s16*)&v[1].vy;
     prim = (POLY_GT4*)g_PrimCursor;
     func_8017A9E0(prim);
     SetShadeTex(prim, 0);
@@ -115,47 +117,48 @@ void renderWorkVectorQuads(
     prim->v3 = 0xD8;
     prim->clut = 0x78CF;
     phase0 = D_80143E6C << 9;
-    if (i != 0) {
-      phase0 += (i - 1) << 9;
-    }
-    c = mathCosineFixed(phase0 & 0xFFF);
+    c = mathCosineFixed(i == 0 ? phase0 & 0xFFF :
+                        (phase0 + ((i - 1) << 9)) & 0xFFF);
     if (i == 0) {
-      c = 0x80;
+      prim->b0 = 0x80;
     } else {
-      c = ((c * (i - 1)) >> 11) + 0x80;
+      intensity = ((c * (i - 1)) >> 11) + 0x80;
+      prim->b0 = intensity;
     }
-    prim->b0 = c;
-    prim->g0 = prim->b0;
-    prim->r0 = prim->b0;
-    c = ((mathCosineFixed(((D_80143E6C + i) << 9) & 0xE00) * i) >> 11) - 0x80;
-    prim->b2 = c;
-    prim->g2 = c;
-    prim->r2 = c;
-    prim->b1 = c;
-    prim->g1 = c;
-    prim->r1 = c;
-    c3 = ((mathCosineFixed(((D_80143E6C + i + 1) << 9) & 0xE00) * (i + 1)) >>
-          11) - 0x80;
+    c = prim->b0;
+    prim->r0 = prim->g0 = prim->b0 = c;
+    c = ((mathCosineFixed(((i + D_80143E6C) << 9) & 0xE00) * i) >> 11) - 0x80;
+    shade = c;
+    prim->b2 = shade;
+    prim->g2 = shade;
+    prim->r2 = shade;
+    prim->b1 = shade;
+    prim->g1 = shade;
+    prim->r1 = shade;
+    next = i + 1;
+    c3 = ((mathCosineFixed(((next + D_80143E6C) << 9) & 0xE00) * next) >> 11) - 0x80;
     prim->b3 = c3;
     prim->g3 = c3;
     prim->r3 = c3;
-    v[2].vx = -12 * i;
-    v[0].vx = -12 * i;
-    v[3].vx = -12 * (i + 1);
-    v[1].vx = -12 * (i + 1);
+    left = -i * 12;
+    right = -next * 12;
+    v[2].vx = left;
+    v[0].vx = left;
+    v[3].vx = right;
+    v[1].vx = right;
+    phase1 = D_80143E6C << 9;
+    c = mathSineFixed(i == 0 ? phase1 & 0xFFF :
+                      (phase1 - ((i - 1) << 9)) & 0xFFF);
     if (i == 0) {
       *y0 = 0;
     } else {
-      *y0 =
-          (mathSineFixed(((D_80143E6C << 9) - ((i - 1) << 9)) & 0xFFF) *
-              (i - 1)) >> 13;
+      *y0 = (c * (i - 1)) >> 13;
     }
-    c = (mathSineFixed(((D_80143E6C - i) << 9) & 0xE00) * i);
-    y1[4] = (u32)c >> 13;
-    y1[0] = (u32)c >> 13;
-    y1[8] =
-        (mathSineFixed(((D_80143E6C - (i + 1)) << 9) & 0xE00) * (i + 1)) >>
-        13;
+    height = (u32)(mathSineFixed(((D_80143E6C - i) << 9) & 0xE00) * i) >> 13;
+    y1[4] = height;
+    y1[0] = height;
+    row = i + 1;
+    y1[8] = (mathSineFixed(((D_80143E6C - row) << 9) & 0xE00) * (s32)row) >> 13;
     y1[1] = -0x90;
     y1[-3] = -0x90;
     y1[9] = 0;

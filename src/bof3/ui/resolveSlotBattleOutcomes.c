@@ -70,109 +70,101 @@ extern u16 accessoryRecordValueTable[];
  *           kind 3 and its record index to the pending queue at
  *           0x80145E60/0x80145E61 and advances the queue append byte at
  *           0x80145E5D.
- * @status partial
- * @match 74.10
- * @residual The frame and saved-register set agree. The first mismatch is
- *           the outer slot-skip branch target at +0x38 because the body is
- *           32 bytes short. Record-state indexing adds halfword masks, the
- *           inner-loop setup and latch updates have different order, and
- *           outcome-store tails merge. The chance clamp and random-roll
- *           calculations also differ in branch polarity and value lifetimes.
- *           Complete function bytes do not match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void resolveSlotBattleOutcomes(void) {
-  u8* cell;
-  u32 elapsed;
+  u8* cyanChannel;
+  u32 elapsedBattles;
   s32 roll;
-  s32 chance;
+  s16 chance;
+  s32 secondRollThreshold;
   s32 band;
   s32 slot;
-  s32 slot_off;
+  s32 slotOffset;
   s32 record;
   u16 value;
-  u16 need;
+  u16 requiredBattles;
   u16 weight;
   u8 flags;
-  u8 state;
-  s32 off;
+  u8 tableIndex;
+  u8 outcomeState;
+  s32 tableKind;
+  s32 recordOffset;
 
   slot = 0;
-  slot_off = 0;
-  for (; slot < 8; slot++, slot_off += 8) {
-    if (localSlotKindTable[slot_off] != 0xD) {
+  slotOffset = 0;
+  for (; slot < 8; slot++, slotOffset += 8) {
+    if (localSlotKindTable[slotOffset] != 0xD) {
       continue;
     }
     record = 0;
-    off = 0;
-    cell = slotCyanChannelTable;
-    for (; record < 60; record++, off += 8, cell += 9) {
-      if (((volatile u8*)fairyRecords)[off] == 0) {
+    cyanChannel = slotCyanChannelTable;
+    recordOffset = 0;
+    for (; record < 60; cyanChannel += 9, record++, recordOffset += 8) {
+      if (((volatile u8*)fairyRecords)[recordOffset] == 0) {
         continue;
       }
-      if (fairyRecordKindTable[off] != slot + 1) {
+      if (fairyRecordKindTable[recordOffset] != slot + 1) {
         continue;
       }
-      state = D_801455CB[off];
-      if ((state & 0xF0) != 0x10) {
+      outcomeState = ((u8 *)fairyRecords)[recordOffset + 3];
+      if ((outcomeState & 0xF0) != 0x10) {
         continue;
       }
-      /* off is 0..472 here (480 after the final increment), so the
-       * halfword index preserves its value without retyping shared storage. */
-      switch (state & 0xF) {
+      switch (outcomeState & 0xF) {
       case 0:
-        value = itemRecordValueTable[fairyRecordStateTable[(u16)off] * 9];
-        flags = D_801C8970[fairyRecordStateTable[(u16)off] * 18];
+        tableIndex = ((volatile u8 *)fairyRecords)[recordOffset + 2];
+        value = itemRecordValueTable[tableIndex * 9];
+        flags = D_801C8970[tableIndex * 18];
         break;
       case 1:
-        value = weaponRecordValueTable[fairyRecordStateTable[(u16)off] * 12];
-        flags = D_801C90E9[fairyRecordStateTable[(u16)off] * 24];
+        tableIndex = ((volatile u8 *)fairyRecords)[recordOffset + 2];
+        value = weaponRecordValueTable[tableIndex * 12];
+        flags = D_801C90E9[tableIndex * 24];
         break;
       case 2:
-        value = armorRecordValueTable[fairyRecordStateTable[(u16)off] * 11];
-        flags = D_801C98B1[fairyRecordStateTable[(u16)off] * 22];
+        tableIndex = fairyRecordStateTable[recordOffset];
+        value = armorRecordValueTable[tableIndex * 11];
+        flags = D_801C98B1[tableIndex * 22];
         break;
       default:
-        value = accessoryRecordValueTable[fairyRecordStateTable[(u16)off] * 10];
-        flags = D_801C9E89[fairyRecordStateTable[(u16)off] * 20];
+        tableIndex = ((volatile u8 *)fairyRecords)[recordOffset + 2];
+        value = accessoryRecordValueTable[tableIndex * 10];
+        flags = D_801C9E89[tableIndex * 20];
         break;
       }
       band = 0;
       while (band < 8 && D_801F2530[band].threshold < (u32)value) {
         band += 1;
       }
-      need = D_801F2530[band].requirement;
-      elapsed = D_8014502C - *(u32 *)((u8 *)fairyRecords + off + 4);
-      if (elapsed < need) {
+      requiredBattles = D_801F2530[band].requirement;
+      elapsedBattles = D_8014502C - *(u32 *)((u8 *)fairyRecords + recordOffset + 4);
+      if (elapsedBattles < requiredBattles) {
         continue;
       }
-      D_801455CB[off] &= 0xF;
+      tableKind = D_801455CB[recordOffset] & 0xF;
+      D_801455CB[recordOffset] = tableKind;
       if ((flags & 8) != 0) {
-        D_801455CB[off] |= 0x30;
+        D_801455CB[recordOffset] = tableKind | 0x30;
       } else {
         weight = D_801F2530[band].weight;
-        chance = weight + weight * *cell / 20;
-        if ((s16)chance < 0) {
-          chance = 0;
-        } else if ((s16)chance > 100) {
-          chance = 100;
-        }
+        chance = weight + weight * *cyanChannel / 20;
+        chance = (s16)chance < 0 ? 0 : ((s16)chance > 100 ? 100 : chance);
         roll = rand() & 0x7F;
-        if (roll > 100) {
-          roll -= 0x1C;
-        }
-        if ((s16)roll < (s16)chance) {
-          D_801455CB[off] |= 0x20;
+        roll = roll > 100 ? roll - 0x1C : roll;
+        if ((s16)chance > (s16)roll) {
+          D_801455CB[recordOffset] |= 0x20;
         } else {
-          chance = 30 - *cell * 2;
+          secondRollThreshold = 30 - *cyanChannel * 2;
           roll = rand() & 0x7F;
-          if (roll > 100) {
-            roll -= 0x1C;
-          }
-          if ((s16)roll < chance) {
-            D_801455CB[off] = 0x40;
-            fairyRecordStateTable[(u16)off] = 0x37;
+          roll = roll > 100 ? roll - 0x1C : roll;
+          if ((s16)roll >= secondRollThreshold) {
+            D_801455CB[recordOffset] |= 0x30;
           } else {
-            D_801455CB[off] |= 0x30;
+            D_801455CB[recordOffset] = 0x40;
+            fairyRecordStateTable[recordOffset] = 0x37;
           }
         }
       }

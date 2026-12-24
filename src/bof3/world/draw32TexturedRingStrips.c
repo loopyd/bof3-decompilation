@@ -22,12 +22,11 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
  * 0x801F4320. Links each 0x28-byte packet using the current work object's
  * words at offsets 0x34 and 0x38. The third argument selects the texture pair
  * and page; the page encoding depends on GetGraphType.
- * @status partial
- * @match 54.86
- * @residual Frame, scratchpad load widths, page-expression placement and register allocation differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void draw32TexturedRingStrips(s32 inner, s32 outer,
-                                                    s32 texture) {
+void draw32TexturedRingStrips(s32 inner, s32 outer, s32 texture) {
   s32 step;
   s32 i;
   s32 offset;
@@ -39,19 +38,20 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
   s32 flag;
 
   step = 0;
+  projectedScreenPairState[0] = -0x3A40;
   center = projectedScreenPairState;
   pair = texture * 2;
-  center[0] = -0x3A40;
   workScreenY = -0x2F40;
   D_1F800038 = -0x3C0;
-  i = 0;
   do {
+    i = 0;
     quad = (POLY_FT4 *)g_PrimCursor;
     offset = 0;
     SetPolyFT4(quad);
     SetShadeTex(quad, 0);
     do {
-      angle = (step + i) << 7;
+      angle = step + i;
+      angle <<= 7;
       *(u16 *)((u8 *)scratchpadVectors + offset) = center[0];
       *(u16 *)((u8 *)scratchpadEdgeYState + offset) = center[1] -
           ((mathSineFixed(angle) * inner) >> 13);
@@ -63,7 +63,8 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     i = 0;
     offset = 0x10;
     do {
-      angle = (step + i) << 7;
+      angle = step + i;
+      angle <<= 7;
       *(u16 *)((u8 *)scratchpadVectors + offset) = center[0];
       *(u16 *)((u8 *)scratchpadEdgeYState + offset) = center[1] -
           ((mathSineFixed(angle) * outer) >> 13);
@@ -79,10 +80,16 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     SetSemiTrans(quad, 0);
     quad->r0 = quad->g0 = quad->b0 = 0x50;
     quad->clut = 0x7940;
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
-      quad->tpage = (((texture * 128 + 0x140) & 0x3FF) >> 6) | 0x220;
-    } else {
-      quad->tpage = (((texture * 128 + 0x140) & 0x3FF) >> 6) | 0x90;
+    {
+      s32 page;
+      if (GetGraphType() == 1 || GetGraphType() == 2) {
+        page = texture * 128 + 0x140;
+        page = ((page & 0x3FF) >> 6) | 0x220;
+      } else {
+        page = texture * 128 + 0x140;
+        page = ((page & 0x3FF) >> 6) | 0x90;
+      }
+      quad->tpage = page;
     }
     angle = step << 7;
     quad->u0 = D_801F4320[pair] + ((mathSineFixed(angle) * inner) >> 16);
@@ -98,6 +105,5 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     step = i;
     linkGridPrimitive(FIELD_REF(s32, scratchpadWorkRecord, 0x34u),
                  FIELD_REF(s32, scratchpadWorkRecord, 0x38u), 0, 0x28);
-    i = 0;
   } while (step < 0x20);
 }

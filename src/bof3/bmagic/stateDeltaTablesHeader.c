@@ -26,9 +26,8 @@ extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Party record block of the shared main executable, addressed with a
  * 0x140-byte stride. This body reads the halfwords at stride offsets 0x2E and
- * 0x30 and materialises each base separately (its own lui %hi / addu / load %lo
- * triple), so each is declared and addressed at its own address. The field
- * roles at those offsets are not established, so they stay offset-anchored. */
+ * 0x30. The first arm reads Y as the halfword following X; the second
+ * addresses Y directly. Both forms resolve to the same address. */
 extern u8 recordPosXTable[]; /* @source 0x80145EBE @kind unknown */
 extern u8 recordPosYTable[]; /* @source 0x80145EC0 @kind unknown */
 
@@ -99,37 +98,12 @@ extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind 
  *           the declaration style and the header-seeding idiom, and its own
  *           body stores the same work-header bytes in a different order and with
  *           different literals.
- *           Measured state: the 0x354-byte original is reproduced except for
- *           the duplication of the first arm of the acting-battler-below-3
- *           branch. The late jump pass cross-jumps that arm's identical tail
- *           into the second arm's copy, so the candidate emits 0x314 bytes
- *           against 0x354 and matches 168 of 213 instructions. Everything else,
- *           including the shared tail of the second branch with its own
- *           single copy, is instruction identical.
- * @status partial
- * @match 78.87
- * @residual The late jump pass merges the two arms of the acting-battler-below-3
- *           branch into one tail copy, 64 bytes and 16 instructions below the
- *           original, which keeps both copies. Statement order, per-arm locals,
- *           a coalescing result copy, an inline second index, a two-case switch
- *           and swapped load order in one arm were all measured and none
- *           inhibits the merge; the merged tail is otherwise byte identical.
- *
- *           Representation notes from the measured probes: writing the scaled
- *           difference as `* 16 / 8` in one expression folds to a single left
- *           shift by one (143 of 213, 0x2E4 bytes), and taking the subtracted
- *           amount inline makes the compiler fold the sum as table + K - halfword
- *           instead of the original's halfword - K (165 of 213, 0x2E4 bytes).
- *           Splitting the load of the record-word halfword minus the amount into
- *           its own local and leaving the scaled difference inline as a shift of
- *           four then a division by eight reaches the original's in-place
- *           rounding sequence and scores 168 of 213 at 0x314 bytes, the retained
- *           form.
  */
 void stateDeltaTablesHeader(
     void) {
   u8 *work;
-  u8 *pair;
+  u8 *clearWork;
+  u8 *resetWork;
   s32 index;
   s32 target;
   s32 off;
@@ -141,7 +115,7 @@ void stateDeltaTablesHeader(
       off = *(s16 *)(work + 0x2E) - 0x28;
       *(s32 *)(work + 0xC) = ((*(s16 *)(recordPosXTable + index) - off) << 4) / 8;
       index = actingBattlerIndexState[0] * 0x140;
-      target = *(s16 *)(recordPosYTable + index);
+      target = ((s16 *)(recordPosXTable + index))[1];
     } else {
       index = actingBattlerIndexState[0] * 0x140;
       work = g_battle_work;
@@ -173,8 +147,9 @@ void stateDeltaTablesHeader(
   work = g_battle_work;
   work[0x25] = 0x1E;
   *(s32 *)(work + 0x18) = *(s16 *)(work + 0x2E) << 4;
+  clearWork = g_battle_work;
   *(s32 *)(work + 0x1C) = *(s16 *)(work + 0x30) << 4;
-  g_battle_work[0x26] = 0;
+  clearWork[0x26] = 0;
   g_battle_work[0x48] = 1;
   g_battle_work[0x27] = 0xA0;
   g_battle_work[0x28] = 0;
@@ -185,9 +160,9 @@ void stateDeltaTablesHeader(
   g_battle_work[0x5C] = 0;
   g_battle_work[0x2A] = 0;
   g_battle_work[0x29] = 3;
-  pair = g_battle_work;
-  *(u16 *)(pair + 0x2C) = 0;
-  pair[0x2B] = 0;
+  resetWork = g_battle_work;
+  *(u16 *)(resetWork + 0x2C) = 0;
+  resetWork[0x2B] = 0;
   selectActiveWorkSequence((D_80146384 - 3) & 1);
   g_battle_work[9] = 3;
   g_battle_work[2]++;

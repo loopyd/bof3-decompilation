@@ -100,6 +100,8 @@ program control flow. This rule overrides all historical scope examples below.
 | First difference is one `addu` building an indexed entry address with its operand roles swapped | Give that entry address its own pointer local and compare through the dereference (`entry = records + index + 2; if (g < *entry)`). This is a lifetime edit, not a representation one: casts on the index and a reversed comparison each re-folded the address and stayed short, while the pointer local matched. Where that read also carries a constant displacement, the local takes the stride alone and the displacement stays in the subscript (`p = table + i * STRIDE; ... p[K]`): a named scaled-index local kept the swap at 51 of 53, while folding stride and displacement into one fixed-address constant rematerialised the base, lost the load's displacement and measured 45 of 54 with the body four bytes over. An address that stays inline is a different lever: a byte run reached at one constant displacement from a buffer kept the index-first `addu` at all five stores as `buffer + i * 2 + K`, as `2 * i` and as a scaled halfword subview, and only that add written with the explicit shift (`buffer + (i << 1) + K`) emitted original's base-first form and matched, while the same body's other walks, which carry the byte offset in a local, keep `i * 2`. The store-run twin takes a type change: a byte run per row written as a flattened scaled subscript or through an array-typedef element and its inline cast kept the swapped roles at 79 of 81 with count and size otherwise equal, a named `s32` row offset lost nine instructions, and the row's own pointer local lost five at eight bytes under (76 of 81), while an element declared as a struct whose single member is that byte run matched at `rows[slot].member[i]`. A sum that adds a loop index to a loaded record value is not that address lever and needs no pointer local: writing the index as the left operand (`i + record[0]`) kept the value in the source slot and matched at original size, where the reversed sum sat at 62 of 64 instructions with the two `addu` operands swapped |
 | A field of a second record element read through the first element's base (`v[1].field`, a field-offset macro, or a cast) adds an address instruction at that load | Give the second element its own typed pointer local (`w = v + 1; w->field`), or index the named array directly where one is bound: the offset-on-first-base form rebuilds the element address, while the separate typed pointer matches at the original size and count |
 | Two bit tests on one word collapse into a single combined mask compare | `&&` on two distinct bits lets GCC merge them into `(x & (a\|b)) == a`; write nested `if`s to keep both tests. The merge needs one loaded word: two non-zero tests on different byte fields of a record stay two loads, so keep that conjunction as written |
+| Only the jump target and delay slot differ: `andi` replaces an argument `move`, and later calls share a saved index register | Assign the first index early, then reuse its local for both later indexes after each value’s last use. The stronger rung restored the jump and `move` together; either reuse alone regressed |
+| An indexed bit test fills the delay slot but the word index shares the address pseudo and displaces an argument register | Keep the raw byte index, form the byte displacement directly, reuse the address for the load and put the loaded word first in the AND. This restored the register without losing the slot on the stronger rung |
 | Both arms truncate the same value, then differ only in a constant, and the current build masks once before the branch | Repeat the truncation as its own statement inside each arm (`angle &= 0xFFFF;` then `angle += bias;`). One combined expression lets GCC share the mask across the arms and fill the branch delay slot, which came out two instructions short with identical memory events; the split arms keep a per-arm `andi` and the original's unfilled slot |
 | Both arms are calls and the consumer narrows their shared answer, so one extension sits after the join | Cast once around the whole conditional (`f((s16)(gate == K ? a() : b()))`) and leave each arm its own `sll 16`: the single `sra 16` then lands in the consumer's `jal` delay slot, which is original's shape. A cast inside each arm extends both arms and leaves the join bare. The join's own word decides: a narrowing after both arms takes this cast, while a mask or shift the arms apply for themselves stays inside each arm |
 | A constant selected into a cell beside a real shared field side effect such as a clear or mask store builds an early store with the opposite branch polarity, puts the shared store in the load delay slot, or preloads the negative constant into another register | Write the conditional directly in the destination store and repeat the real side effect inside each arm ahead of that arm's constant. The compiler still merges the side effect into one shared store, and the arm-local placement stops it from hoisting into the load delay slot, so the loaded value keeps its original register and the branch takes the delay-slot store. A separate local for the selected constant preloads it into a saved register, one shared side effect after a common store hoists it ahead of the branch, side effects written after each arm's assignment match the baseline, and overwriting the tested value with the ternary reverses the two loads. Closes a retained partial only on the stronger rung |
@@ -137,6 +139,7 @@ program control flow. This rule overrides all historical scope examples below.
 | A partial shows an extra copied base register before a guard and a pointer load where the original indexes, with the loop backedge shifted | Split the access by use: compute the pointer before the guard for the comparison only, index the later append separately, and keep the companion byte offset block-local. Sharing one pointer or offset across both uses links their address phases and moves the backedge; the split closed a retained partial only on the stronger rung |
 | Second read of one table element scheduled above an intervening store | Write that read as a scalar dereference through its own pointer local (`p = &row[i]; ... return *p;`): a repeated `row[i]` compiles as an array-element reference, which the pre-reload scheduler lifts above the store, moving the store's constant into another register, while the scalar load stays at its statement. One pointer for both uses measured a 48/49 partial with the `addu` operands exchanged, and one value local folded the pair into a single load four bytes short; width, cast and guard respellings held at 46/49 at the original size, so the split of uses is the lever, not another local's width |
 | A scalar clear run written through one record or array view leaves the size exact but order wrong, with a pre-reload load hoisted above the run | Write each clear as a scalar dereference through a pointer local typed for that field, and capture the base pointer the post-run code uses before the run: neither the scalarized run alone nor the early capture on the old store shape closed the order, and the pair matched only on the stronger rung |
+| CSE drops a reload after a clear; recomputing the field address restores the load but shifts registers | Save the store destination, recompute the field address after the clear, then scale the tail index separately and keep the coordinate sum wide until the store. The last two changes together closed a retained partial on the stronger rung; neither alone matched. |
 | Quad or record stores built from a local point array lose a record reload or a recomputed edge term | The array's address escaped to an earlier call, so stores into it may alias the pointer argument and each store through the packet pointer reloads the array: write every record read at its own site (the second read of the record's size halfword after the first point store needs no `volatile`) and leave the repeated edge term (`near - ((s16)w >> 1)` inside the far-edge store) inline, since a scalar local holds it in a register across those stores |
 | An indexed load is issued one slot above the load that produces its base, count and size already equal | Split the chain into two statements, base local first and indexed entry second (`base = T[cell]; entry = base + *(u16 *)(arg + OFF);`): one expression over both reads lets the scheduler hoist the dependent load ahead of the base load. Typed record view, `u16 *` view and a hoisted halfword local all measured identical to the unsplit body, so the split is the lever and the load's type is not |
 | One extern array covers a run of same-size tables and a later table is reached as `base[i + N]` | Bind that table at its own symbolic address and index it with its own element type (`extern s16 D_A[16][2]; extern s16 D_B[16][2];` then `D_B[i][0]`). The offset form gives both tables one base pseudo and one index quantity: one measured seed spelled the second table as `D_A[i + 16][0]` and held 23 of 46 instructions with a swapped index-register pair (`move a0,v0` against `move a1,v0`), while the two symbolic rows matched on the next gate. Both addresses are the payload's own immediates, so this is a binding split, not a layout change |
@@ -170,6 +173,7 @@ program control flow. This rule overrides all historical scope examples below.
 | A straight-line byte initializer's tail store sits at a large offset from the head base and leaves the body one instruction short at the original size | Advance the byte cursor explicitly to the tail offset and store through the advanced pointer (`p += OFF; *p = 0;`) instead of a constant subscript from the head base; the advance reproduces the original address add and keeps the linked store order. When an early shared constant is already CSE'd, move its independent first store earlier and check the linked order. Closed a retained partial only on the stronger rung |
 | A word flag assembled from several narrow status loads, where original masks each load separately, leaves the body short | Mask each status load before it joins the word flag; one mask applied to the joined word lets GCC share the mask and drop the per-load `andi`. Closed a retained partial only on the stronger rung |
 | A record body emits cursor `addiu` updates and places a companion read ahead of preceding word stores | Address each field at its constant offset from one record base instead of advancing a cursor, and place that read after the preceding word stores; the constant offsets remove the cursor updates and the read position matches the load order. Closed a retained partial only on the stronger rung |
+| A pointer load trails a shift and an ordinal byte store, but moving it earlier lets the first coordinate store pass the byte store | Capture the pointer inside each arm before storing the ordinal and read each coordinate triplet at fixed offsets from its record base. Only the pair restored both orders on the stronger rung |
 | A near-exact body trades the registers of two locals that share one trailing conversion | Widen one local so both share that conversion; the changed reference counts move GCC's weighted allocation to the original register pair, then order the two assignments as the original schedules to close the remaining immediate. Closed a retained partial only on the stronger rung |
 | Nested conditionals select one of two constants for the same destination store, or a four-corner record's coordinate stores follow declaration order | Collapse the tests into one short-circuit `||` expression (`g == 1 || g == 2 ? A : B`) so both comparisons feed one selection, then write each corner's coordinate stores in the order its source operands are read, X before Y per vertex. The short-circuit form removes the repeated selection and the source operand order places the stores; both were needed to close a retained partial at the stronger rung |
 | A guarded record field is decremented after two sibling field stores, and the build assigns the field load and a sibling load to the same register | Write the update as a prefix decrement on the field (`--rec->field;`) in its own statement after both stores. Explicit subtraction or a saved old value moved the field load into the wrong register and lost the load schedule, while the prefix decrement keeps the narrow read-modify-write at its original site and restores it. This closed a retained partial at the stronger rung |
@@ -204,6 +208,11 @@ spelling alone is not new evidence. A test's strictness is that same neutrality:
 arm's byte test written `x > K` and the same arm written `x >= K + 1` measured
 identically exact at the original size and count, so spend the variant on the arm
 order or the tested value instead.
+
+If shared UV stores tie coordinate registers across a branch, put all UV stores
+in each arm to split CSE blocks. On the stronger rung, splitting the `GetClut`
+call also removed narrow copies and restored the frame; adding width first
+matched the remaining operand order.
 
 When several range tests reach one shared arm body, a single disjunction keeps the
 bound live across the joins and shifts that arm's allocation; write each window as
@@ -1961,6 +1970,17 @@ as the next record address, as the exact sibling does, removes it.
 
 ## Allocator-sensitive functions
 
+These retained partials closed on the stronger rung:
+
+- If a record cursor and a computed angle trade saved registers, initialize
+  the first record through the advancing cursor to restore their allocation.
+- If the original masks the offset to `0xff` and reloads a selection byte
+  per row, use a `u8` offset to avoid spilling hoisted addresses and test
+  selection per row so the ordinal dies before drawing calls. Neither alone matched.
+- If only the last saved pair spills and reloads in reverse order, try literal
+  `1` instead of a shared unit local **and** name the depth and radius loads.
+  The literal alone regressed; naming the loads alone left the pair reversed.
+
 When two adjusted arguments and a loop index rotate among the same three saved
 registers at equal size, compute both adjusted values into new locals instead
 of updating the arguments. Moving index initialization around the updates did
@@ -2291,6 +2311,9 @@ those spellings lost the same ten instructions at the original size.
    `.rodata` from the owning compiler under the target's canonical flags to tell the
    two causes apart: entries that moved together with a wider frame are that base,
    while entries pointing at an arm's epilogue are the switch label topology.
+   Conversely, if CSE hoists `field_symbol + index` and shifts the backedge,
+   try `descriptor[index + field_offset]` on the proven byte base. On the stronger
+   rung this restored the per-iteration `$at` load sequence after the preceding store.
 4. Two passes need one offset local per pass, whether they walk one table on one
    stride or two tables on different strides. A shared local ties the second pass'
    product to the first pass' quantity, so the scale stops being block-local: one
@@ -2525,6 +2548,12 @@ A copy that survives CSE can move ahead of a comparison during scheduling.
 Local allocation may then replace the raw comparison input with the result.
 Trace both passes, keep the assignment in its real arm and derive guard
 polarity from the original control flow.
+
+If one fade arm uses the wrong clamp register and the other emits a channel
+`sb` early, isolate the first arm's scaled product. The stronger rung fixed
+store order by sharing a byte local across the other arm's clamp and saturated
+channel stores. Keep the final scratchpad read separate: capturing it in that
+byte local narrowed `lw` to `lbu`.
 
 If CSE reverses a definition and its following copy, inspect its adjacent-copy
 optimization. An existing independent initialization between them can preserve
@@ -3494,6 +3523,14 @@ column, shift it, then add the shifted value into that base in place. Folding ba
 mask and scale into one indexed lvalue lets the shift follow the symbol add and
 trades the mask register; pointer locals measured worse. The separated form closed
 a retained partial only after those three changes composed on the stronger rung.
+
+If a shared record stride forces an early argument copy across conditional field
+accesses, recompute `record * stride` inside each field's offset scope. Separate
+scopes alone kept the copy; per-field multiplication removed it on the stronger rung.
+
+If both axis biases and the next call's argument setup differ, check for fresh
+halfword loads between lookup and linking. On the stronger rung, scoping each
+`s16` origin to its axis lookup and using separate link locals restored all three.
 
 1. For entry copies, trace `cse.c::make_regs_eqv` and `canon_reg`, then scheduler
    and allocator output. GCC 2.6.3 can prefer an equivalent pseudo whose lifetime

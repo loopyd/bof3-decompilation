@@ -75,14 +75,11 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           triple read as 0x801F6138/9/A + 3 * work byte 6 with the four far
  *           vertex shades cleared.
  *
- * Spelling evidence: the six vertex inputs are u16 locals, which is what makes
- *           the body store and reload them as halfwords at 8-byte-strided slots
- *           and zero-extend them into the vertex sums; the two amplitudes are
- *           s16 locals, which is what makes each use a shift pair rather than a
- *           halfword reload. The two amplitudes stay separate locals because
- *           the original multiplies the first amplitude into the two spokes of
- *           the first screen pair and the second amplitude into the two spokes
- *           of the second screen pair in both quads.
+ * Spelling evidence: the original reloads the four coordinates and two angles
+ *           as unsigned halfwords from 8-byte-strided slots. It stores the first
+ *           and second angles before SetPolyG4. Both amplitudes are sign-extended
+ *           from 16 bits before multiplication. The caller passes a signed
+ *           halfword as the second amplitude.
  *
  * Shape evidence: no other payload carries these 928 bytes - neither the exact
  *           span nor the same span with every jump and branch immediate masked
@@ -93,44 +90,28 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           call shapes; it emits eight POLY_G3 triangles from one screen pair
  *           over the same record, so it is shape evidence only.
  * @status partial
- * @match 74.79
- * @residual The body is 0x3A8 bytes against the original 0x3A0: the original
- *           keeps both amplitude parameters in the callee-saved registers $s6
- *           and $s7 and spills the second angle local to the 0x38 slot, while
- *           this body keeps the second angle in $s7 and spills the raw third
- *           parameter to a slot at 0x10. That one spilled allocno reserves an
- *           extra 8-byte slot, moves the six vertex slots up by 8 and emits the
- *           store/reload pair, while the frame, the shade run, the copy loop,
- *           all eight rotator calls and both linker calls agree instruction for
- *           instruction. Measured alternatives that leave the same residual
- *           class: both amplitude locals declared before the vertex locals,
- *           the amplitudes assigned at the top of the body, before their first
- *           use, and after the vertex stores, the vertex locals assigned in
- *           reversed pairs, the second angle declared first or last, the vertex
- *           inputs typed as u16 parameters instead of locals (which measures
- *           948 bytes), and a named `angle + 0x800` local per quad (944 and 948
- *           bytes). The two shapes that reach the original instruction count
- *           and 0x3A0 bytes spill the same parameter and mismatch on the
- *           prologue register saves.
+ * @match 99.14
+ * @residual Both bodies are 0x3A0 bytes with a 0x88-byte frame. The move from
+ *           $s7 to $s1 fills the load delay at +0x210 instead of +0x1E8.
  */
 void renderQuadsAroundTriple(
-    s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+    s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 arg6,
     u16 arg7) {
   POLY_G4* prim;
   u16 x0, y0, ang0, x1, y1, ang1;
   s16 amp0, amp1;
 
+  amp1 = arg6;
+  ang0 = arg3;
+  ang1 = arg7;
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
   SetSemiTrans(prim, 1);
   x0 = arg0;
   y0 = arg1;
-  ang0 = arg3;
   x1 = arg4;
   y1 = arg5;
-  ang1 = arg7;
   amp0 = arg2;
-  amp1 = arg6;
   prim->x0 = x0;
   prim->y0 = y0;
   prim->x1 = x1;
@@ -140,11 +121,11 @@ void renderQuadsAroundTriple(
   prim->x3 = x1 + ((amp1 * mathCosineFixed(ang1 + 0x800)) >> 12);
   prim->y3 = y1 + ((amp1 * mathSineFixed(ang1 + 0x800)) >> 12);
   prim->r0 = D_801F6138[D_1F800044[6] * 3];
-  prim->g0 = D_801F6139[D_1F800044[6] * 3];
-  prim->b0 = D_801F613A[D_1F800044[6] * 3];
+  prim->g0 = D_801F6138[D_1F800044[6] * 3 + 1];
+  prim->b0 = D_801F6138[D_1F800044[6] * 3 + 2];
   prim->r1 = D_801F6138[D_1F800044[6] * 3];
   prim->g1 = D_801F6139[D_1F800044[6] * 3];
-  prim->b1 = D_801F613A[D_1F800044[6] * 3];
+  prim->b1 = D_801F6139[D_1F800044[6] * 3 + 1];
   prim->r2 = 0;
   prim->g2 = 0;
   prim->b2 = 0;

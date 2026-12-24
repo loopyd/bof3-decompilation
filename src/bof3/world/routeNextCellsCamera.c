@@ -1,4 +1,5 @@
 #include "bof3/bof3.h"
+#include <stdlib.h>
 
 /* Pose tables of this overlay's own data span at 0x801F511C. Each is an interior
  * word of that reviewed run and a D_<ADDRESS> name, so the generated
@@ -82,40 +83,27 @@ void renderCellOrientedQuad(s32 arg0);
  *           loaded before the frame is created, the 0x18-byte frame keeps $ra at
  *           0x14 and the doubled column index at 0x10 across the distance call,
  *           and the record cell is reloaded once per access group.
- * @status partial
- * @match 61.97
- * @residual Behavior, tables, constants and instruction count class agree, but this
- *           source matches 132 of the original 211 instructions and emits 852
- *           bytes against 844. The first divergence is instruction 13: the
- *           original loads the column halfword into the dying record pointer
- *           register (`lh v1,54(v1)`) while this shape loads it into $a2 and
- *           keeps the following access group's record pointer in $v1. That single
- *           allocation tie pushes the 0x08 store ahead of the 0x3A store load and
- *           costs the two extra instructions. The stamp arms then differ in
- *           register placement only: one rematerialised 0x52/0xA1 register ($t0)
- *           covers both stores where the original reloads the byte per store, the
- *           multiplier result lands in $t1 instead of $a3, the row-stride pointer
- *           stays in $a3 instead of $a1, the neighbour column sum uses $a2
- *           instead of $v1, and the flag-set arm reuses $s0 for the record
- *           pointer. The state-3 window tail materialises 0x8000 in the bgez
- *           delay slot, the same placement the sibling 0x801F3590 records.
- *           Measured and rejected shapes: inline record cell per reference
- *           (126/213), scratchpad pointer-slot macro (92/211), one local
- *           reassigned per access group (107/211), per-arm record pointer locals
- *           (76/214), per-arm stride-byte locals (119/211), per-arm record
- *           pointer variable (99/211), column read after the flag-cursor group
- *           (130/213), column and row declarations reordered (132/213 each).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void routeNextCellsCamera(
     void) {
   u8* work;
   u8* record;
+  u8* heightRecord;
+  u8* cameraRecord;
   u8* stride;
   s32 col;
   s32 dist;
+  u32 cellOffset;
+  u32 nextCol;
+  s32 route;
   s32 row;
+  s32 width;
   s32 value;
   s32 base;
+  s32 limit;
 
   work = scratchpadWorkPointer;
   FIELD_REF(u8, work, 0x0A) = FIELD_REF(u8, work, 0x3A) + 1;
@@ -125,11 +113,14 @@ void routeNextCellsCamera(
   record = scratchpadWorkPointer;
   FIELD_REF(u8, record, 0x0B) = D_801F5138[FIELD_REF(s16, record, 0x3A)];
 
-  FIELD_REF(s16, scratchpadWorkPointer, 0x36) = D_801F515C[col * 2];
-  FIELD_REF(u8, scratchpadWorkPointer, 0x08) = col == 0;
-  FIELD_REF(s16, scratchpadWorkPointer, 0x3A) = D_801F515D[col * 2];
+  record = scratchpadWorkPointer;
+  FIELD_REF(s16, record, 0x36) = D_801F515C[col * 2];
+  value = D_801F515D[col * 2];
+  FIELD_REF(u8, record, 0x08) = col == 0;
+  heightRecord = scratchpadWorkPointer;
+  FIELD_REF(s16, record, 0x3A) = value;
 
-  dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34), FIELD_REF(s32, scratchpadWorkPointer, 0x38));
+  dist = sampleMapHeight(FIELD_REF(s32, heightRecord, 0x34), FIELD_REF(s32, heightRecord, 0x38));
 
   FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - spriteMetricTable[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x32) = spriteMetricTable[col];
@@ -138,79 +129,59 @@ void routeNextCellsCamera(
 
   if (testSharedFlagBit((u32)&D_80144ED0, FIELD_REF(u8, scratchpadWorkPointer, 0x0B)) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
-           FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
+    cellOffset = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
+    *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] + cellOffset) = 0x52;
 
-    col = FIELD_REF(s16, scratchpadWorkPointer, 0x36) + FIELD_REF(u8, scratchpadWorkPointer, 0x08);
+    width = stride[0];
+    cellOffset = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
+    route = FIELD_REF(u8, scratchpadWorkPointer, 0x08);
+    nextCol = cellOffset + route;
     row = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
-    if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) == 0) {
-      row = row + 1;
-    }
-    *(u8*)(stampMapBase + row * stride[0] + col) = 0x52;
+    cellOffset = stampMapBase + (route ? row : row + 1) * width + nextCol;
+    *(u8*)cellOffset = 0x52;
 
     FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 5;
     goto draw;
   }
 
   stride = PSX_PTR(u8, 0x80104000u);
-  *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
-         FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
+  cellOffset = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
+  *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] + cellOffset) = 0xA1;
 
-  col = FIELD_REF(s16, scratchpadWorkPointer, 0x36) + FIELD_REF(u8, scratchpadWorkPointer, 0x08);
+  width = stride[0];
+  cellOffset = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
+  route = FIELD_REF(u8, scratchpadWorkPointer, 0x08);
+  nextCol = cellOffset + route;
   row = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
-  if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) == 0) {
-    row = row + 1;
-  }
-  *(u8*)(stampMapBase + row * stride[0] + col) = 0xA1;
+  cellOffset = stampMapBase + (route ? row : row + 1) * width + nextCol;
+  *(u8*)cellOffset = 0xA1;
 
   ++FIELD_REF(u8, scratchpadWorkPointer, 0x02);
 
-  if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) != 0) {
-    s32 diff;
-
-    diff = sharedPositionYState - (((FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) << 16) | 0x8000);
-    if (diff < 0) {
-      diff = -diff;
-    }
-    if (diff > 0x8000) {
+  cameraRecord = scratchpadWorkPointer;
+  if (FIELD_REF(u8, cameraRecord, 0x08) != 0) {
+    if (abs(sharedPositionYState - (((FIELD_REF(s16, cameraRecord, 0x3A) + 1) << 16) | 0x8000)) > 0x8000) {
       goto draw;
     }
-    value = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
-    base = sharedPositionXState;
+    base = FIELD_REF(s16, cameraRecord, 0x36);
+    value = sharedPositionXState;
+    limit = 0x10000;
   } else {
-    s32 diff;
-
-    diff = sharedPositionXState - (((FIELD_REF(s16, scratchpadWorkPointer, 0x36) + 1) << 16) | 0x8000);
-    if (diff < 0) {
-      diff = -diff;
-    }
-    if (diff > 0x8000) {
+    if (abs(sharedPositionXState - (((FIELD_REF(s16, cameraRecord, 0x36) + 1) << 16) | 0x8000)) > 0x8000) {
       goto draw;
     }
-    value = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
-    base = sharedPositionYState;
+    base = FIELD_REF(s16, cameraRecord, 0x3A);
+    value = sharedPositionYState;
+    limit = 0x10000;
   }
 
-  {
-    s32 diff;
-
-    diff = base - (value << 16);
-    if (diff < 0) {
-      diff = -diff;
-    }
-    if (diff > 0x10000) {
-      diff = base - ((value + 1) << 16);
-      if (diff < 0) {
-        diff = -diff;
-      }
-      if (diff > 0x10000) {
-        goto draw;
-      }
-    }
+  if (abs(value - (base << 16)) > limit &&
+      abs(value - ((base + 1) << 16)) > limit) {
+    goto draw;
   }
 
-  FIELD_REF(s16, scratchpadWorkPointer, 0x30) = -0x100;
-  FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 3;
+  FIELD_REF(s16, cameraRecord, 0x30) = -0x100;
+  FIELD_REF(u8, cameraRecord, 0x02) = 3;
 
 draw:
   renderCellOrientedQuad(0);

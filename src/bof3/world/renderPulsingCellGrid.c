@@ -99,31 +99,6 @@ extern s32 GetGraphType(void);
  *           by (extent * (work u16 at 0x38)) / 0x10000, and queues the cell
  *           through 0x80155A08 with both coordinates shifted left by 16. Takes
  *           no arguments and returns nothing.
- * @status partial
- * @match 83.03
- * @residual Live 323/389 instructions at 1556 bytes, frame and byte count equal
- *           to the original. First difference at +0x008C: the byte at 0x0B is
- *           loaded into $s3 where the original loads it into $v1 and keeps the
- *           layer in $s2, and this build collapses the original's
- *           `addiu s2,v1,-2`, `addiu v0,v0,0x800` and `sll v1,s2,0xa` into
- *           `sll v1,s3,0xa` before sinking the layer definition into the delay
- *           slot after the clamp branch. Two spellings aimed at that fold were
- *           measured in this lane and changed nothing: `- 2u` for the layer
- *           offset and `(s32)((u32)layer << 10)` for the shifted term both
- *           reproduce 323/389 at +0x008C, and putting the shift first with the
- *           0x800 addend last loses three instructions and four bytes
- *           (302/390 at 1556->1560 bytes, first difference +0x0008). The body
- *           is the family one: its 0x614 bytes compare equal to
- *           emi/world03/area151/13 0x801F46D4 apart from sixteen `lbu` %lo
- *           displacements, each the +0xD74 of this payload's three trailing
- *           byte tables, so every other word including each `jal` and branch
- *           encoding is identical; the same body measures 323/389 in that
- *           target, in emi/world00/area033/13, emi/world04/area152/13 and
- *           emi/world00/area016/13. Smallest missing evidence: the original
- *           allocation and schedule of `layer` across the scroll and clamp
- *           block, which this source form cannot reach; the recorded flag
- *           search over 52 profiles in the family is negative and the clean-C
- *           statement class is otherwise closed.
  */
 void renderPulsingCellGrid(
     void) {
@@ -131,14 +106,21 @@ void renderPulsingCellGrid(
   World02Area08813PanelWork* scratch;
   u32 primitive;
   SVECTOR* vertices;
+  SVECTOR* right;
+  SVECTOR* lower;
+  SVECTOR* last;
   void* record;
   s32 layer;
-  s32 span;
+  s32 scroll;
   s32 row;
   s32 column;
   s32 half;
   s32 x;
   s32 y;
+  s32 cellX;
+  s32 cellY;
+  s32 linkX;
+  s32 linkY;
   s32 tpage;
   long depth;
   long flag;
@@ -159,7 +141,8 @@ void renderPulsingCellGrid(
 
   scratch = scratchpadWorkRecord;
   layer = (s32)scratch->unk_0b - 2;
-  scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
+  scroll = scratch->unk_38 + 0x800;
+  scratch->unk_38 = scroll + (layer << 10);
   if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
@@ -175,26 +158,28 @@ void renderPulsingCellGrid(
   SetPolyFT4((POLY_FT4*)primitive);
   SetShadeTex((POLY_FT4*)primitive, 0);
 
-  vertices = scratchpadVectors;
-  SPAD_REF(s16, 0x18u) = -0x300;
-  SPAD_REF(s16, 0x20u) = -0x300;
-  SPAD_REF(s16, 0x28u) = -0x300;
-  SPAD_REF(s16, 0x30u) = -0x300;
-
   half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
   x = (scratchpadWorkRecord->unk_34 >> 9) - 0x3fc0;
   y = (scratchpadWorkRecord->unk_38 >> 9) - 0x3fc0;
+  vertices = scratchpadVectors;
+  right = vertices + 1;
+  lower = vertices + 2;
+  last = vertices + 3;
+  vertices->vz = -0x300;
+  right->vz = -0x300;
+  lower->vz = -0x300;
+  last->vz = -0x300;
 
-  vertices[0].vx = x - half;
+  vertices->vx = x - half;
   SPAD_REF(s16, 0x16u) = y - half;
-  vertices[1].vx = x + half;
+  right->vx = x + half;
   SPAD_REF(s16, 0x1eu) = y - half;
-  vertices[2].vx = x - half;
+  lower->vx = x - half;
   SPAD_REF(s16, 0x26u) = y + half;
-  vertices[3].vx = x + half;
+  last->vx = x + half;
   SPAD_REF(s16, 0x2eu) = y + half;
 
-  RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
+  RotTransPers4(vertices, right, lower, last,
                 (long*)(primitive + 8), (long*)(primitive + 0x10),
                 (long*)(primitive + 0x18), (long*)(primitive + 0x20), &depth,
                 &flag);
@@ -202,15 +187,11 @@ void renderPulsingCellGrid(
   func_80155560(layer | 0xbb509100u, (void*)primitive, 1);
   GpuAppendPrim(4, 0x28);
 
-  span = (2 - layer) * 4;
-  for (row = 0; row <= span; row++) {
-    if (span <= 0) {
-      continue;
-    }
+  for (row = 0; row < (2 - layer) * 4 + 1; row++) {
     for (column = 0; column < (2 - layer) * 4; column++) {
-      record = func_801559AC(
-          FIELD_REF(s16, scratchpadWorkRecord, 0x36u) - 2 + layer + column,
-          FIELD_REF(s16, scratchpadWorkRecord, 0x3au) - 2 + layer + row);
+      cellX = FIELD_REF(s16, scratchpadWorkRecord, 0x36u) - 2;
+      cellY = FIELD_REF(s16, scratchpadWorkRecord, 0x3au) - 2;
+      record = func_801559AC(cellX + layer + column, cellY + layer + row);
       if (record == 0) {
         continue;
       }
@@ -226,13 +207,7 @@ void renderPulsingCellGrid(
       *(u32*)(primitive + 0x20) = *(u32*)((u8*)record + 0x20);
       *(u16*)(primitive + 0x0e) = 0x78cb;
 
-      if (GetGraphType() == 1) {
-        tpage = 0x12b;
-      } else if (GetGraphType() == 2) {
-        tpage = 0x12b;
-      } else {
-        tpage = 0x5b;
-      }
+      tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 0x12b : 0x5b;
       *(u16*)(primitive + 0x16) = tpage;
 
       *(u8*)(primitive + 4) = 0x28;
@@ -262,9 +237,10 @@ void renderPulsingCellGrid(
           (D_801F627C[layer] + row * D_801F6280[layer] -
            (D_801F6280[layer] * FIELD_REF(u16, scratchpadWorkRecord, 0x38u)) / 0x10000);
 
-      linkGridPrimitive(
-          (FIELD_REF(s16, scratchpadWorkRecord, 0x36u) - 2 + layer + column) << 16,
-          (FIELD_REF(s16, scratchpadWorkRecord, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
+      linkX = FIELD_REF(s16, scratchpadWorkRecord, 0x36u) - 2;
+      linkY = FIELD_REF(s16, scratchpadWorkRecord, 0x3au) - 2;
+      linkGridPrimitive((linkX + layer + column) << 16,
+                        (linkY + layer + row) << 16, 1, 0x28);
     }
   }
 }

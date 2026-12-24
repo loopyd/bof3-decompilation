@@ -94,52 +94,29 @@ extern s32 GetGraphType(void);
  *           0x801F5350 and 0x801F5354 at index layer before being queued
  *           through the shared 0x80155A08 with both coordinates shifted left by
  *           16. Takes no arguments and returns nothing.
- * @status partial
- * @match 83.03
- * @residual 323 of 389 instructions at 1556 bytes, frame and byte count equal
- *           to the original. First difference at +0x008C: the original loads
- *           the byte at 0x0B into $v1, forms the layer with `addiu s2,v1,-2`,
- *           adds 0x800 to the word at 0x38 and shifts the layer itself with
- *           `sll v1,s2,0xa`, while this build loads the byte into $s3, shifts
- *           the unadjusted byte and cancels the +0x800 against the -2 that the
- *           signed reassociation of `(layer << 10)` folds into the sum, then
- *           sinks `addiu s2,s3,-2` into the delay slot of the clamp branch.
- *           The layer still lands in $s2, so the rest of the 66 differences are
- *           the schedule and the $t0/$t1/$t2 permutation that follow from that
- *           fold. Seven clean-C shapes were measured in this lane and all came
- *           back at 323/389 or worse: a named `u8` byte temp, a separate shifted
- *           term temp, the multiplication form `layer * 0x400`, and moving
- *           `layer` first among the locals each reproduced 323/389 at +0x008C;
- *           computing `half`, `x` and `y` before the four scratchpad stores was
- *           neutral at the same 323/389, and both the inlined
- *           `((scratch->unk_0b - 2) << 10)` form and the same with `half` moved
- *           ahead of `vertices = scratchpadVectors` regressed to 302/390 at 1560 bytes
- *           with the first difference at +0x0008. This body is the family one:
- *           its 0x614 bytes compare equal to emi/world02/area088/13 0x801F52C8
- *           apart from sixteen `lbu` %lo displacements that name this payload's
- *           own three trailing byte tables 0x801F534C, 0x801F5350 and
- *           0x801F5354, so every other word including each `jal` and branch
- *           encoding is identical; the same body measures 323/389 in that target
- *           and in emi/world00/area016/13, emi/world00/area033/13,
- *           emi/world03/area151/13 and emi/world04/area152/13. Smallest missing
- *           evidence: the original allocation and schedule of `layer` across the
- *           scroll and clamp block, which this source form cannot reach; the
- *           recorded flag search over 52 profiles in the family is negative.
  */
 void renderPulsingPanel(
     void) {
   volatile World01Area06513PanelWork* first_frame;
   World01Area06513PanelWork* scratch;
   u32 primitive;
+  SVECTOR* vertex1;
+  SVECTOR* vertex2;
+  SVECTOR* vertex3;
   SVECTOR* vertices;
   void* record;
   s32 layer;
-  s32 span;
   s32 row;
   s32 column;
   s32 half;
+  s32 scroll;
+  s32 gridX;
+  s32 gridY;
+  s32 cellY;
+  s32 linkY;
   s32 x;
   s32 y;
+  u8 texY;
   s32 tpage;
   long depth;
   long flag;
@@ -160,7 +137,8 @@ void renderPulsingPanel(
 
   scratch = stateWorkCursor;
   layer = (s32)scratch->unk_0b - 2;
-  scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
+  scroll = scratch->unk_38 + 0x800;
+  scratch->unk_38 = scroll + (layer << 10);
   if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
@@ -177,25 +155,27 @@ void renderPulsingPanel(
   SetShadeTex((POLY_FT4*)primitive, 0);
 
   vertices = scratchpadVectors;
-  SPAD_REF(s16, 0x18u) = -0x300;
-  SPAD_REF(s16, 0x20u) = -0x300;
-  SPAD_REF(s16, 0x28u) = -0x300;
-  SPAD_REF(s16, 0x30u) = -0x300;
-
+  vertex1 = vertices + 1;
+  vertex2 = vertices + 2;
+  vertex3 = vertices + 3;
   half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
   x = (stateWorkCursor->unk_34 >> 9) - 0x3fc0;
   y = (stateWorkCursor->unk_38 >> 9) - 0x3fc0;
+  vertices->vz = -0x300;
+  vertex1->vz = -0x300;
+  vertex2->vz = -0x300;
+  vertex3->vz = -0x300;
 
   vertices[0].vx = x - half;
   SPAD_REF(s16, 0x16u) = y - half;
-  vertices[1].vx = x + half;
+  vertex1->vx = x + half;
   SPAD_REF(s16, 0x1eu) = y - half;
-  vertices[2].vx = x - half;
+  vertex2->vx = x - half;
   SPAD_REF(s16, 0x26u) = y + half;
-  vertices[3].vx = x + half;
+  vertex3->vx = x + half;
   SPAD_REF(s16, 0x2eu) = y + half;
 
-  RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
+  RotTransPers4(vertices, vertex1, vertex2, vertex3,
                 (long*)(primitive + 8), (long*)(primitive + 0x10),
                 (long*)(primitive + 0x18), (long*)(primitive + 0x20), &depth,
                 &flag);
@@ -203,15 +183,14 @@ void renderPulsingPanel(
   func_80155560(layer | 0xbb509100u, (void*)primitive, 1);
   GpuAppendPrim(4, 0x28);
 
-  span = (2 - layer) * 4;
-  for (row = 0; row <= span; row++) {
-    if (span <= 0) {
-      continue;
-    }
+  for (row = 0; row < (2 - layer) * 4 + 1; row++) {
     for (column = 0; column < (2 - layer) * 4; column++) {
-      record = func_801559AC(
-          FIELD_REF(s16, stateWorkCursor, 0x36u) - 2 + layer + column,
-          FIELD_REF(s16, stateWorkCursor, 0x3au) - 2 + layer + row);
+      gridX = FIELD_REF(s16, stateWorkCursor, 0x36u);
+      gridX -= 2;
+      gridY = FIELD_REF(s16, stateWorkCursor, 0x3au);
+      gridX = gridX + layer + column;
+      cellY = gridY - 2;
+      record = func_801559AC(gridX, cellY + layer + row);
       if (record == 0) {
         continue;
       }
@@ -227,9 +206,7 @@ void renderPulsingPanel(
       *(u32*)(primitive + 0x20) = *(u32*)((u8*)record + 0x20);
       *(u16*)(primitive + 0x0e) = 0x78cb;
 
-      if (GetGraphType() == 1) {
-        tpage = 0x12b;
-      } else if (GetGraphType() == 2) {
+      if (GetGraphType() == 1 || GetGraphType() == 2) {
         tpage = 0x12b;
       } else {
         tpage = 0x5b;
@@ -261,17 +238,18 @@ void renderPulsingPanel(
       *(u8*)(primitive + 0x24) =
           D_801F5354[layer] +
           (D_801F534C[layer] + column * D_801F5354[layer]);
-      *(u8*)(primitive + 0x25) =
-          D_801F5354[layer] +
-          (D_801F5350[layer] + row * D_801F5354[layer] -
-           (D_801F5354[layer] *
-            FIELD_REF(u16, stateWorkCursor, 0x38u)) / 0x10000);
+      texY = D_801F5354[layer] +
+             (D_801F5350[layer] + row * D_801F5354[layer] -
+              (D_801F5354[layer] *
+               FIELD_REF(u16, stateWorkCursor, 0x38u)) / 0x10000);
+      *(u8*)(primitive + 0x25) = texY;
 
-      linkGridPrimitive(
-          (FIELD_REF(s16, stateWorkCursor, 0x36u) - 2 + layer +
-           column) << 16,
-          (FIELD_REF(s16, stateWorkCursor, 0x3au) - 2 + layer +
-           row) << 16, 1, 0x28);
+      gridX = FIELD_REF(s16, stateWorkCursor, 0x36u);
+      gridX -= 2;
+      gridY = FIELD_REF(s16, stateWorkCursor, 0x3au);
+      gridX = (gridX + layer + column) << 16;
+      linkY = gridY - 2;
+      linkGridPrimitive(gridX, (linkY + layer + row) << 16, 1, 0x28);
     }
   }
 }

@@ -30,11 +30,9 @@ extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
  *           0x25 for graph types 1 and 2, otherwise 0x15. Takes no arguments;
  *           callers at 0x801EFEF4, 0x801EFFE8, 0x801F00DC and 0x801F0260
  *           consume no result. Shared helper roles remain address-anchored.
- * @status partial
- * @match 59.88
- * @residual 288/425 instructions; 1924/1700 bytes. Scalar scratchpad
- *           offsets rematerialize addresses; frame is 136 rather than 144.
- *           Clean-C representation and scheduling remain unresolved.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFansOppositeDepths(void) {
   s32 keys[16];
@@ -42,11 +40,25 @@ void renderFansOppositeDepths(void) {
   long flag;
   POLY_G3 *primitive;
   u8 *packets;
+  u32 x, y;
+  u8 *work;
   s16 *scratch;
   s16 *radius;
-  SVECTOR *shape;
+  SVECTOR *shape, *back;
+  s16 height;
+  s32 backHeight;
+  s32 startAngle;
+  s32 nextAngle;
+  s32 blue;
+  s32 backBlue;
+  s32 horizontal;
+  s32 angle;
+  s32 vertical;
+  s32 sector;
+  s32 delta;
   s32 phase;
-  s32 next_phase;
+  s32 basePhase;
+  s32 nextPhase;
   s32 tpage;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -58,28 +70,44 @@ void renderFansOppositeDepths(void) {
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
   packets = g_PrimCursor;
-  for (phase = g_battle_work[9]; phase < g_battle_work[9] + 32;
-       phase = next_phase) {
+  work = g_battle_work;
+  for (phase = work[9]; phase < work[9] + 32;
+       phase = nextPhase) {
+    height = 80;
     scratch = &scratchpadParamState;
     radius = scratch - 1;
     shape = (SVECTOR *)&scratchpadVectors;
-    scratch[0] = 80;
+    scratch[0] = height;
     scratch[-1] = 48;
-    scratch[6] = (phase - g_battle_work[9]) / 8;
-    scratch[3] = tablePaletteColorRamp[g_battle_work[4] * 12 + scratch[6] * 3];
-    scratch[4] = D_801F0C9D[g_battle_work[4] * 12 + scratch[6] * 3];
-    scratch[5] = D_801F0C9E[g_battle_work[4] * 12 + scratch[6] * 3];
+    delta = phase - work[9];
+    if (delta >= 0) {
+      sector = delta >> 3;
+    } else {
+      sector = (delta + 7) >> 3;
+    }
+    scratch[6] = sector;
+    scratch[3] = tablePaletteColorRamp[work[4] * 12 + (s16)sector * 3];
+    scratch[4] = D_801F0C9D[work[4] * 12 + (s16)sector * 3];
+    blue = D_801F0C9E[work[4] * 12 + (s16)sector * 3];
     shape[0].vx = 0;
     shape[0].vy = 0;
-    shape[0].vz = 80;
+    shape[0].vz = height;
     scratch[1] = (phase & 31) << 7;
-    shape[1].vx = (mathSineFixed(scratch[1]) * *radius) >> 12;
-    shape[1].vy = (mathCosineFixed(scratch[1]) * *radius) >> 12;
-    next_phase = phase + 8;
+    startAngle = scratch[1];
+    scratch[5] = blue;
+    horizontal = (mathSineFixed(startAngle) * *radius) >> 12;
+    angle = scratch[1];
+    shape[1].vx = horizontal;
+    vertical = (mathCosineFixed(angle) * *radius) >> 12;
+    nextPhase = phase + 8;
     shape[1].vz = 0;
-    scratch[1] = (next_phase & 31) << 7;
-    shape[2].vx = (mathSineFixed(scratch[1]) * *radius) >> 12;
-    shape[2].vy = (mathCosineFixed(scratch[1]) * *radius) >> 12;
+    scratch[1] = (nextPhase & 31) << 7;
+    nextAngle = scratch[1];
+    shape[1].vy = vertical;
+    horizontal = (mathSineFixed(nextAngle) * *radius) >> 12;
+    angle = scratch[1];
+    shape[2].vx = horizontal;
+    shape[2].vy = (mathCosineFixed(angle) * *radius) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     shape[2].vz = 0;
     seedTrianglePrimitive(primitive);
@@ -97,35 +125,54 @@ void renderFansOppositeDepths(void) {
     primitive->g2 = (u16)scratch[4];
     primitive->b2 = (u16)scratch[5];
     g_PrimCursor += 0x1C;
+    work = g_battle_work;
   }
-  renderLinkCellPackets(FIELD_REF(u32, g_battle_work, 0x34u),
-                FIELD_REF(u32, g_battle_work, 0x38u), keys, packets, 4, 0x1C, 2);
+  x = FIELD_REF(u32, g_battle_work, 0x34u);
+  y = FIELD_REF(u32, g_battle_work, 0x38u);
+  renderLinkCellPackets(x, y, keys, packets, 4, 0x1C, 2);
   packets = g_PrimCursor;
-  for (phase = g_battle_work[9]; phase < g_battle_work[9] + 32;
-       phase = next_phase) {
+  work = g_battle_work;
+  basePhase = work[9];
+  for (phase = basePhase; phase < basePhase + 32;
+       phase = nextPhase) {
     scratch = &D_1F80000E;
-    shape = (SVECTOR *)&scratchpadVectors;
-    scratch[0] = (phase - g_battle_work[9]) / 8;
-    scratch[-3] = D_801F0CCC[g_battle_work[4] * 12 + scratch[0] * 3];
-    scratch[-2] = D_801F0CCD[g_battle_work[4] * 12 + scratch[0] * 3];
-    scratch[-1] = D_801F0CCE[g_battle_work[4] * 12 + scratch[0] * 3];
-    shape[0].vx = 0;
-    shape[0].vy = 0;
-    shape[0].vz = -(u16)scratch[-6];
+    back = (SVECTOR *)&scratchpadVectors;
+    delta = phase - work[9];
+    if (delta >= 0) {
+      sector = delta >> 3;
+    } else {
+      sector = (delta + 7) >> 3;
+    }
+    scratch[0] = sector;
+    scratch[-3] = D_801F0CCC[work[4] * 12 + (s16)sector * 3];
+    scratch[-2] = D_801F0CCD[work[4] * 12 + (s16)sector * 3];
+    backBlue = D_801F0CCE[work[4] * 12 + (s16)sector * 3];
+    backHeight = (u16)scratch[-6];
+    back[0].vx = 0;
+    back[0].vy = 0;
+    back[0].vz = -backHeight;
     scratch[-5] = (phase & 31) << 7;
-    shape[1].vx = (mathSineFixed(scratch[-5]) * scratch[-7]) >> 12;
-    shape[1].vy = (mathCosineFixed(scratch[-5]) * scratch[-7]) >> 12;
-    next_phase = phase + 8;
-    shape[1].vz = 0;
-    scratch[-5] = (next_phase & 31) << 7;
-    shape[2].vx = (mathSineFixed(scratch[-5]) * scratch[-7]) >> 12;
-    shape[2].vy = (mathCosineFixed(scratch[-5]) * scratch[-7]) >> 12;
+    startAngle = scratch[-5];
+    scratch[-1] = backBlue;
+    horizontal = (mathSineFixed(startAngle) * scratch[-7]) >> 12;
+    angle = scratch[-5];
+    back[1].vx = horizontal;
+    vertical = (mathCosineFixed(angle) * scratch[-7]) >> 12;
+    nextPhase = phase + 8;
+    back[1].vz = 0;
+    scratch[-5] = (nextPhase & 31) << 7;
+    nextAngle = scratch[-5];
+    back[1].vy = vertical;
+    horizontal = (mathSineFixed(nextAngle) * scratch[-7]) >> 12;
+    angle = scratch[-5];
+    back[2].vx = horizontal;
+    back[2].vy = (mathCosineFixed(angle) * scratch[-7]) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
-    shape[2].vz = 0;
+    back[2].vz = 0;
     seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
-        RotAverage3(shape, shape + 1, shape + 2, (long *)&primitive->x0,
+        RotAverage3(back, back + 1, back + 2, (long *)&primitive->x0,
                     (long *)&primitive->x1, (long *)&primitive->x2, &depth, &flag);
     primitive->r0 = (u16)scratch[-3];
     primitive->g0 = (u16)scratch[-2];
@@ -137,7 +184,10 @@ void renderFansOppositeDepths(void) {
     primitive->g2 = (u16)scratch[-2];
     primitive->b2 = (u16)scratch[-1];
     g_PrimCursor += 0x1C;
+    work = g_battle_work;
+    basePhase = work[9];
   }
-  renderLinkCellPackets(FIELD_REF(u32, g_battle_work, 0x34u),
-                FIELD_REF(u32, g_battle_work, 0x38u), keys, packets, 4, 0x1C, 2);
+  x = FIELD_REF(u32, g_battle_work, 0x34u);
+  y = FIELD_REF(u32, g_battle_work, 0x38u);
+  renderLinkCellPackets(x, y, keys, packets, 4, 0x1C, 2);
 }

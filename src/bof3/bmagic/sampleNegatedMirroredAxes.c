@@ -42,22 +42,18 @@ extern u8 D_801F0CBC;
  * halfword, and keeps an eight byte frame whose only slot is the pad array
  * declared below: the original reserves and releases eight bytes of frame while
  * touching none of it, so the unused array reproduces that reservation.
- * @status partial
- * @match 60.00
- * @residual The first 34 instructions match. The remaining difference is
- * register allocation and tail scheduling inside the three two-tap arms: the
- * compiler here keeps the grid base in the opposite register to the original,
- * merges the second tap's load and the sum of two arms into one shared block
- * where the original keeps a copy in each arm, and therefore does not fold the
- * single-tap arm's doubling into the final shift.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s16 sampleNegatedMirroredAxes(
     s32 px,
     s32 py) {
   s32 x;
   s32 y;
-  s32 h;
   s8 pad[8];
+
+  (void)pad;
 
   if (D_801F0CBC & 1) {
     y = ((py + 0x4000) >> 6) - (D_801F0CC8 << 1);
@@ -70,19 +66,19 @@ s16 sampleNegatedMirroredAxes(
     return 0;
   }
   if (((y | x) & 1) == 0) {
-    h = D_801F0DDB[x >> 1][y >> 1] + D_801F0DDB[(x >> 1) - 1][(y >> 1) + 1];
+    return (s32)-((u32)(D_801F0DDB[x >> 1][y >> 1] +
+                        D_801F0DDB[(x >> 1) - 1][(y >> 1) + 1]) << 19) >> 16;
   } else if (y & 1) {
     if (x & 1) {
-      h = D_801F0DDB[x >> 1][(y >> 1) + 1] << 1;
-    } else {
-      h = D_801F0DDB[x >> 1][(y >> 1) + 1] +
-          D_801F0DDB[(x >> 1) - 1][(y >> 1) + 1];
+      goto singleTap;
     }
+    return (s32)-((u32)(D_801F0DDB[x >> 1][(y >> 1) + 1] +
+                        D_801F0DDB[(x >> 1) - 1][(y >> 1) + 1]) << 19) >> 16;
   } else if (x & 1) {
-    h = D_801F0DDB[x >> 1][(y >> 1) + 1] + D_801F0DDB[x >> 1][y >> 1];
+    return (s32)-((u32)(D_801F0DDB[x >> 1][(y >> 1) + 1] +
+                        D_801F0DDB[x >> 1][y >> 1]) << 19) >> 16;
   } else {
-    h = D_801F0DDB[x >> 1][(y >> 1) + 1] << 1;
+singleTap:
+    return (s32)-((u32)D_801F0DDB[x >> 1][(y >> 1) + 1] << 20) >> 16;
   }
-  (void)pad;
-  return (s16)-(h << 3);
 }

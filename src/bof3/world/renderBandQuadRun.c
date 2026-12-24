@@ -34,8 +34,8 @@ extern s8 D_801F3674[]; /* @source 0x801F3674 @kind data */
  * byte 0, the corner offset row in byte 1, the row cell in byte 2 and the
  * column cell in byte 3, and the word at 0x801F36C4 is the record's
  * texture-state word. The record base is taken once as a running pointer for
- * word 0, while the corner offset row and the texture-state word keep their own
- * symbol bases with the running byte offset. */
+ * word 0 and the first corner row lookup. The other two row lookups and the
+ * texture-state word use their own symbol bases with the running byte offset. */
 extern u8 D_801F36C0[]; /* @source 0x801F36C0 @kind data */
 extern u8 D_801F36C1[]; /* @source 0x801F36C1 @kind data */
 extern u8 D_801F36C4[]; /* @source 0x801F36C4 @kind data */
@@ -112,14 +112,12 @@ extern void func_80155560(u32 arg0, void* arg1,
  *           assigned to a word local, which is the form that emits the
  *           original's branchless xor plus sltu pair.
  * @status partial
- * @match 76.63
- * @residual 141 of 184 instructions match at 736 -> 732 bytes. The frame, the
- *           record pointer, the corner loop and the shade lookup agree; the
- *           first mismatch is +0x0040, where the original holds the run index in
- *           $s5 and the record pointer in $s4 while this build holds the index
- *           in $s4 and the record pointer in $s5, and the shade block after the
- *           second call schedules the word load, the colour masks and the
- *           scratchpad reload in a different order.
+ * @match 90.22
+ * @residual 166 of 184 instructions match at 736 -> 728 bytes. At +0x0058
+ *           the exit branch lands eight bytes earlier because the first corner
+ *           row loads from the record pointer instead of the indexed table.
+ *           The scratchpad stores reverse the address operands and the shade
+ *           table base loads before the packed record word.
  */
 void renderBandQuadRun(void) {
   SVECTOR* vec;
@@ -136,8 +134,10 @@ void renderBandQuadRun(void) {
   s32 rowOff;
   s32 voff;
   s32 ox;
+  s32 depthDelta;
   s32 rest;
   s8 shade;
+  s8* shadeRow;
   u32 word;
   long p;
   long flag;
@@ -164,13 +164,16 @@ void renderBandQuadRun(void) {
       cy = y >> 16;
     corner_loop:
       {
-        ox = D_801F3684[D_801F36C1[off] * 12 + rowOff];
+        ox = rec[1] * 12;
+        ox = D_801F3684[rowOff + ox];
         FIELD_REF(s16, SPAD_ADDRESS(0x14u), voff) = cx - (ox << 7);
-        ox = D_801F3685[D_801F36C1[off] * 12 + rowOff];
+        ox = D_801F36C1[off] * 12;
+        ox = D_801F3685[rowOff + ox];
         FIELD_REF(s16, SPAD_ADDRESS(0x16u), voff) = cy - (ox << 7);
-        ox = D_801F3686[D_801F36C1[off] * 12 + rowOff];
+        ox = D_801F36C1[off] * 12;
+        depthDelta = D_801F3686[rowOff + ox] * 128;
         FIELD_REF(s16, SPAD_ADDRESS(0x18u), voff) =
-            *(u16*)(work + 0x3E) + (ox << 7);
+            *(u16*)(work + 0x3E) + depthDelta;
         i++;
         rowOff += 3;
         voff += 8;
@@ -183,11 +186,13 @@ void renderBandQuadRun(void) {
       word = *(u32*)rec;
       x = (word >> 8) & 0xFF0000;
       y = word & 0xFF0000;
+      shadeRow = D_801F3674;
+      shadeRow += (word & 0xFF) * 2;
       rest = (*(s16*)(D_1F800044 + 0x3E) != -0x200);
-      shade = D_801F3674[(word & 0xFF) * 2 + rest];
+      shade = shadeRow[rest];
       linkGridPrimitive(x, y, shade, 0x28);
-      index++;
       off += 8;
+      index++;
       rec += 8;
     }
     if (index < D_801F367D[*(s16*)(D_1F800044 + 0x36) * 2]) goto record_loop;

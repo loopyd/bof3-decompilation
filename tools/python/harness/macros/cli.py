@@ -50,7 +50,6 @@ def run(args: argparse.Namespace) -> int:
             args.root,
             args.target,
             tuple(args.selectors),
-            defer_refresh=args.defer_refresh,
         )
         if args.action == "check"
         else list_report(
@@ -59,7 +58,6 @@ def run(args: argparse.Namespace) -> int:
             kind=args.kind,
             limit=args.limit,
             member=args.member,
-            defer_refresh=args.defer_refresh,
         )
     )
     if work := profiling.active:
@@ -93,11 +91,6 @@ def build_parser() -> argparse.ArgumentParser:
         add_root_argument(action)
         action.add_argument("target", metavar="TARGET")
         action.add_argument("--json", action="store_true")
-        action.add_argument(
-            "--defer-refresh",
-            action="store_true",
-            help="report stale analysis for parent recovery during concurrent edits",
-        )
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="definitions")
             action.add_argument("--limit", type=int)

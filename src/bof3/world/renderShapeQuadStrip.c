@@ -5,6 +5,9 @@
  * @source 0x1F800044 @kind data */
 extern u16 *scratchpadWorkRecord;
 
+/* @source 0x1F800014 @kind data */
+extern SVECTOR D_1F800014[];
+
 /* Shape-corner table of this overlay, twelve signed bytes per index: the
  * three bytes of each corner are the signed x, y and z offsets around the
  * common 0x80 origin. The body reads the three columns at their own symbol
@@ -19,16 +22,15 @@ extern s8 D_801F4802[];
 /* Six-quad descriptor run of this overlay, four bytes per quad: byte 0 is the
  * column offset, byte 1 the row offset, byte 2 the shape-corner index and
  * byte 3 the low byte of the texture command. The arguments 0 and 1 select
- * the two six-entry halves. Each descriptor byte is reloaded at its own use,
- * so the four columns stay volatile bindings.
+ * the two six-entry halves. The four columns have separate symbol bases.
  * @source 0x801F4824 @kind table */
-extern volatile u8 D_801F4824[];
+extern u8 D_801F4824[];
 /* @source 0x801F4825 @kind table */
-extern volatile u8 D_801F4825[];
+extern u8 D_801F4825[];
 /* @source 0x801F4826 @kind table */
-extern volatile u8 D_801F4826[];
+extern u8 D_801F4826[];
 /* @source 0x801F4827 @kind table */
-extern volatile u8 D_801F4827[];
+extern u8 D_801F4827[];
 
 /* Two-entry halfword depth table of this overlay, one entry per descriptor
  * half, loaded as the base depth of every corner.
@@ -37,7 +39,7 @@ extern volatile u16 D_801F4854[];
 
 /* Texture command high-byte table indexed by the descriptor shape byte.
  * @source 0x801F4858 @kind table */
-extern volatile u8 D_801F4858[];
+extern u8 D_801F4858[];
 
 /* Graph-type selector of the main executable: the draw-mode depth is 0x225
  * for graph types 1 and 2 and 0x95 otherwise. */
@@ -69,7 +71,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           the descriptor byte 3 and the high byte of 0x801F4858 indexed by
  *           that shape byte, and links the 0x28-byte packet through
  *           0x80155A08. Takes the descriptor index and depth offset, returns
- *           nothing; the 0x50-byte frame keeps ra and the six saved
+ *           nothing; the 0x50-byte frame keeps ra and the seven saved
  *           registers, and the work pointer is reloaded after the draw calls
  *           before the corner walk.
  *
@@ -78,16 +80,14 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           SetPolyFT4, RotTransPers4 and the texture filler; its shape is
  *           the reviewed renderCellTexturedQuad and renderRecordTexturedQuad
  *           draw form of this overlay family.
- * @status partial
- * @match 58.64
- * @residual Allocated saved-register roles and schedule: the prologue save
- *           group and body roles differ (arg1, depthBase, base, offset), and
- *           the RotTransPers4 deck address still materialises as four literal
- *           lui/ori pairs instead of one symbol base plus offsets.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderShapeQuadStrip(s32 arg0, s32 arg1) {
   POLY_FT4 *prim;
   SVECTOR *v;
+  u16 *origin;
   u16 *work;
   volatile u16 *depthBase;
   s32 tpage;
@@ -96,56 +96,75 @@ void renderShapeQuadStrip(s32 arg0, s32 arg1) {
   s32 colPos;
   s32 rowPos;
   s32 i;
+  s32 vectorOffset;
+  s32 descriptor;
   s32 shapeIndex;
+  s32 corner;
   s32 shapeValue;
-  s32 vertex;
   long depth;
   long flag;
 
-  depthBase = &D_801F4854[arg0];
   base = arg0 * 0x18;
+  depthBase = &D_801F4854[arg0];
   offset = base;
-  do {
-    work = scratchpadWorkRecord;
-    colPos = (FIELD_REF(s16, work, 0x36) + D_801F4824[offset]) << 16;
-    rowPos = (FIELD_REF(s16, work, 0x3A) + D_801F4825[offset]) << 16;
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
-      tpage = 0x225;
-    } else {
-      tpage = 0x95;
+
+drawQuad:
+  origin = scratchpadWorkRecord;
+  colPos = (FIELD_REF(s16, origin, 0x36) + D_801F4824[offset]) << 16;
+  rowPos = (FIELD_REF(s16, origin, 0x3A) + D_801F4825[offset]) << 16;
+  if (GetGraphType() == 1 || GetGraphType() == 2) {
+    tpage = 0x225;
+  } else {
+    tpage = 0x95;
+  }
+  SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, tpage, 0);
+  linkGridPrimitive(colPos, rowPos, 1, 0xC);
+  prim = (POLY_FT4 *)g_PrimCursor;
+  SetPolyFT4(prim);
+  SetShadeTex(prim, 0);
+  work = scratchpadWorkRecord;
+  i = 0;
+  descriptor = offset;
+  corner = 0;
+  vectorOffset = 0;
+  for (; i < 4; i++) {
+    {
+      s32 x;
+      s32 xIndex;
+      s32 xCorner;
+      xIndex = corner + D_801F4824[descriptor + 2] * 12;
+      x = FIELD_REF(s16, work, 0x36) + D_801F4824[descriptor];
+      xCorner = D_801F4800[xIndex] - 0x80;
+      x += xCorner;
+      FIELD_REF(s16, D_1F800014, vectorOffset) = (x << 7) - 0x40;
     }
-    SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, tpage, 0);
-    linkGridPrimitive(colPos, rowPos, 1, 0xC);
-    prim = (POLY_FT4 *)g_PrimCursor;
-    SetPolyFT4(prim);
-    SetShadeTex(prim, 0);
-    work = scratchpadWorkRecord;
-    for (i = 0; i < 4; i++) {
-      shapeIndex = D_801F4826[offset] * 12 + i * 3;
-      shapeValue = D_801F4800[shapeIndex];
-      vertex = FIELD_REF(s16, work, 0x36) + D_801F4824[offset] +
-               (shapeValue - 0x80);
-      SPAD_REF(s16, 0x14u + i * 8) = (vertex << 7) - 0x40;
-      shapeIndex = D_801F4826[offset] * 12 + i * 3;
-      shapeValue = D_801F4801[shapeIndex];
-      vertex = FIELD_REF(s16, work, 0x3A) + D_801F4825[offset] +
-               (shapeValue - 0x80);
-      SPAD_REF(s16, 0x16u + i * 8) = (vertex << 7) - 0x40;
-      shapeIndex = D_801F4826[offset] * 12 + i * 3;
-      shapeValue = D_801F4802[shapeIndex];
-      SPAD_REF(s16, 0x18u + i * 8) =
-          *depthBase + (shapeValue << 7) - arg1;
+    {
+      s32 y;
+      s32 yIndex;
+      s32 yCorner;
+      yIndex = corner + D_801F4824[descriptor + 2] * 12;
+      y = FIELD_REF(s16, work, 0x3A) + D_801F4824[descriptor + 1];
+      yCorner = D_801F4801[yIndex] - 0x80;
+      y += yCorner;
+      FIELD_REF(s16, D_1F800014, vectorOffset + 2) = (y << 7) - 0x40;
     }
-    do {
-      v = SPAD_ADDR(SVECTOR, 0x14u);
-      RotTransPers4(v, v + 1, v + 2, v + 3, (long *)&prim->x0,
-                    (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
-                    &depth, &flag);
-    } while (0);
-    func_80155560(((u32)D_801F4858[D_801F4826[offset]] << 16) +
-                      0x12000000u + D_801F4827[offset],
-                  (void *)prim, 1);
-    offset += 4;
-    linkGridPrimitive(colPos, rowPos, 1, 0x28);
-  } while (offset < base + 0x18);
+    shapeIndex = corner + D_801F4824[descriptor + 2] * 12;
+    shapeValue = D_801F4802[shapeIndex];
+    FIELD_REF(s16, D_1F800014, vectorOffset + 4) =
+        *depthBase + (shapeValue << 7) - arg1;
+    vectorOffset += 8;
+    corner += 3;
+  }
+  v = D_1F800014;
+  RotTransPers4(v, v + 1, v + 2, v + 3, (long *)&prim->x0,
+                (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
+                &depth, &flag);
+  func_80155560(((u32)D_801F4858[D_801F4826[offset]] << 16) +
+                    0x12000000u + D_801F4827[offset],
+                (void *)prim, 1);
+  offset += 4;
+  linkGridPrimitive(colPos, rowPos, 1, 0x28);
+  if (offset < base + 0x18) {
+    goto drawQuad;
+  }
 }

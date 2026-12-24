@@ -131,11 +131,9 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *           trailing corners take the far shade, the second and third channels
  *           being the shade third and half. Takes no arguments, returns nothing
  *           and reads no incoming register.
- * @status partial
- * @match 91.55
- * @residual The candidate stops 41 instructions and 32 bytes short of the
- *           original from +0x0090, where the trailing-edge build and its phase
- *           steps differ; the emitted layers before that point match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRibbonDepthForty(
     void) {
@@ -148,6 +146,7 @@ void renderRibbonDepthForty(
   long depth;
   long flag;
   s32 sample;
+  s32 spread;
   s32 phase;
   s32 tpage;
   s32 layer;
@@ -166,8 +165,8 @@ void renderRibbonDepthForty(
                 *(s32 *)(g_battle_work + 0x38), 0, 0xC);
 
   seam = &scratchpadTypeFlagsTable.seam;
-  scratchpadTypeFlagsTable.z = 0;
   *seam = g_battle_work[0xB] * 2;
+  scratchpadTypeFlagsTable.z = 0;
   sample = mathSineFixed((D_80143E6C & 0x3F) << 6);
   offsets[0].vx = (sample * 3) >> 12;
   scratchpadTypeFlagsTable.index = g_battle_work[0xA] & 0xF;
@@ -183,19 +182,19 @@ void renderRibbonDepthForty(
     scratchpadTypeFlagsTable.angle = *seam + ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
   }
 
-
   layer = 1;
-  scale = 7;
   do {
-    offsets[1].vx = offsets[0].vx;
+    scale = layer * 3 + 4;
     scratchpadTypeFlagsTable.zPrev = scratchpadTypeFlagsTable.z;
     scratchpadTypeFlagsTable.z = -(layer * 40);
-    sample = mathSineFixed(((D_80143E6C + layer) & 0x3F) << 6) * 3;
-    offsets[0].vx = (sample * layer) >> 12;
-    scratchpadTypeFlagsTable.shadePrev = scratchpadTypeFlagsTable.shade;
+    offsets[1].vx = offsets[0].vx;
+    spread = mathSineFixed(((D_80143E6C + layer) & 0x3F) << 6) * 3;
+    offsets[0].vx = (spread * layer) >> 12;
     scratchpadTypeFlagsTable.anglePrev = scratchpadTypeFlagsTable.angle;
+    scratchpadTypeFlagsTable.shadePrev = scratchpadTypeFlagsTable.shade;
     scratchpadTypeFlagsTable.index = (g_battle_work[0xA] + layer) & 0xF;
-    if (g_battle_work[2] == 2) {
+    switch (g_battle_work[2]) {
+    case 2:
       scratchpadTypeFlagsTable.shade = D_801F02DC[scratchpadTypeFlagsTable.index];
       if (scratchpadTypeFlagsTable.index < 8) {
         scratchpadTypeFlagsTable.angle =
@@ -217,7 +216,8 @@ void renderRibbonDepthForty(
           scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
         }
       }
-    } else if (g_battle_work[2] == 3) {
+      break;
+    case 3:
       scratchpadTypeFlagsTable.shade = D_801F02DC[scratchpadTypeFlagsTable.index];
       if (scratchpadTypeFlagsTable.index < 8) {
         scratchpadTypeFlagsTable.angle =
@@ -239,7 +239,8 @@ void renderRibbonDepthForty(
           scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
         }
       }
-    } else {
+      break;
+    default:
       scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
       scratchpadTypeFlagsTable.angle =
           scratchpadTypeFlagsTable.seam + ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
@@ -294,6 +295,5 @@ void renderRibbonDepthForty(
     } while (step < 9);
 
     layer++;
-    scale += 3;
   } while (layer < 0x19);
 }

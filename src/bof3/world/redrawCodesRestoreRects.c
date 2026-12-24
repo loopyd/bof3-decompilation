@@ -24,7 +24,7 @@ extern u32 D_801F5BFC[]; /* @source 0x801F5BFC @kind data */
  * with four bytes per map column (column * 4 + row / 2). The neighbouring
  * selector, request and stamp steps of this payload read it as bytes; this
  * step restores it a word at a time, hence the word binding here. */
-extern u32 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
+extern u32 packedRouteCellMap[]; /* @source 0x801F5C18 @kind data */
 
 /* This overlay's own cell draw: queues the four shared UI elements around the
  * grid point of a cell and takes that cell's code as the element size. */
@@ -113,7 +113,7 @@ void redrawCodesRestoreRects(
       }
     }
     for (row = 0; row < 7; row++) {
-      D_801F5C18[row] = D_801F5BFC[row];
+      packedRouteCellMap[row] = D_801F5BFC[row];
     }
     if (testSharedFlagBit((u32)&exeFlagBank, 0x28) == 0) {
       func_801A4BC0(0x11, 0xAD, 0x50);

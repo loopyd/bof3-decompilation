@@ -81,7 +81,6 @@ def list_report(
     kind: str = "definitions",
     limit: int | None = None,
     member: str | None = None,
-    defer_refresh: bool = False,
 ) -> dict:
     root = root.resolve()
     target = normalize_target_id(target).value
@@ -101,9 +100,7 @@ def list_report(
     try:
         targets = None if kind in {"byte-repeats", "all"} else (target,)
         with closing(
-            connect_fresh(
-                root, opener=connect, targets=targets, defer_refresh=defer_refresh
-            )
+            connect_fresh(root, opener=connect, targets=targets)
         ) as connection:
             target = _target(connection, target)
             if kind in {"definitions", "all"}:
@@ -140,7 +137,7 @@ def list_report(
                 rows.extend(
                     {"record_kind": "function_similarity", **row}
                     for row in near_duplicates_payload(
-                        connection, root, target=None, limit=0
+                        connection, root, target=None, limit=0, member=member
                     )
                     if any(
                         item["target"] == target
@@ -180,8 +177,6 @@ def check_report(
     root: Path,
     target: str,
     selectors: tuple[str, ...] = (),
-    *,
-    defer_refresh: bool = False,
 ) -> dict:
     root = root.resolve()
     target = normalize_target_id(target).value
@@ -198,9 +193,7 @@ def check_report(
     consumers = {str(value) for value in selected}
     try:
         with closing(
-            connect_fresh(
-                root, opener=connect, targets=(target,), defer_refresh=defer_refresh
-            )
+            connect_fresh(root, opener=connect, targets=(target,))
         ) as connection:
             # A target-scoped check covers the macros this target defines and
             # the macros its functions consume. Shared macros owned elsewhere are

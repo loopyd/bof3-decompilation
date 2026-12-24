@@ -31,14 +31,14 @@ extern s32 GetGraphType(void);
  *           Use tpage (0,1,0x340,0x100), clut (0,0x1FA), and draw mode 0xA5
  *           for graph types 1 and 2, otherwise 0x35. The caller at 0x801EEF74
  *           supplies no arguments and consumes no return value.
- * @status partial
- * @match 74.80
- * @residual 285/381 instructions match; 1508 bytes versus 1524. Frame is
- *           0x80 rather than 0x88; scratchpad bases and narrow fade temporaries
- *           have different register allocation and scheduling.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFadeTexturedQuads(void)
 {
+    s16 *extent;
+    SVECTOR *edge;
     s16 *shade;
     s16 *radii;
     SVECTOR *shape;
@@ -46,57 +46,64 @@ void renderFadeTexturedQuads(void)
     u8 *work;
     s32 band;
     s32 count;
+    s32 saved_row;
     s32 row;
     s32 lower_row;
     s32 lower_phase;
-    s32 saved_row;
+    s32 top_row;
     s32 i;
     s32 u;
     s32 phase;
     s32 sample;
     s32 x;
     s32 y;
+    s32 upper;
+    s32 lower;
     s32 graph;
     long depth;
     long flag;
 
     band = 24;
     count = 1;
-    shade = &scratchpadExtentState + 1;
-    radii = &scratchpadExtentState - 2;
-    shape = &D_1F80001C - 1;
-    row = 96;
-    lower_row = 64;
-    lower_phase = 0xB80;
+    extent = &scratchpadExtentState;
+    edge = &D_1F80001C;
     do {
-        work = g_battle_work;
-        scratchpadExtentState = 129;
+        shade = extent + 1;
+        radii = extent - 2;
+        shape = edge - 1;
+        lower_phase = (band - 1) << 7;
+        *extent = 129;
         scratchpadWidthState = 129;
-        if (count - 1 < work[9] - 16) {
-            scratchpadExtentState = work[9] - 15 - count;
-            if (scratchpadExtentState < 17) {
-                scratchpadExtentState = 129 - (scratchpadExtentState << 3);
+        if (count - 1 < g_battle_work[9] - 16) {
+            scratchpadExtentState = g_battle_work[9] - 15 - count;
+            upper = scratchpadExtentState;
+            if (upper < 17) {
+                scratchpadExtentState = 129 - (upper << 3);
             } else {
                 scratchpadExtentState = 1;
             }
         }
         if (count < g_battle_work[9] - 16) {
             shade[0] = g_battle_work[9] - 16 - count;
-            if (shade[0] < 17) {
-                shade[0] = 129 - (shade[0] << 3);
+            lower = shade[0];
+            if (lower < 17) {
+                shade[0] = 129 - (lower << 3);
             } else {
                 shade[0] = 1;
             }
         }
         radii[0] = (mathCosineFixed(lower_phase) * radii[-1]) >> 12;
         radii[1] = (mathCosineFixed(band << 7) * radii[-1]) >> 12;
-        D_1F80001C.vx = (mathSineFixed(0) * radii[0]) >> 12;
+        edge->vx = (mathSineFixed(0) * radii[0]) >> 12;
         scratchpadMidYState = (mathCosineFixed(0) * radii[0]) >> 12;
-        scratchpadEdgeZState = D_1F800020 = (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
+        D_1F800020 = scratchpadEdgeZState = (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
         scratchpadFarXState.vx = (mathSineFixed(0) * radii[1]) >> 12;
         scratchpadFarYState = (mathCosineFixed(0) * radii[1]) >> 12;
-        D_1F800028 = D_1F800030 = (u32)(mathSineFixed(band << 7) * radii[-1]) >> 12;
+        D_1F800030 = D_1F800028 = (u32)(mathSineFixed(band << 7) * radii[-1]) >> 12;
+        row = (band - 12) << 3;
+        lower_row = (band - 16) << 3;
         saved_row = lower_row;
+        top_row = row;
         i = 1;
         u = 16;
         do {
@@ -129,9 +136,9 @@ void renderFadeTexturedQuads(void)
             prim->tpage = GetTPage(0, 1, 0x340, 0x100);
             prim->clut = GetClut(0, 0x1FA);
             prim->u0 = i << 3;
-            prim->v0 = row + (g_battle_work[0xA] << 2);
+            prim->v0 = top_row + (g_battle_work[0xA] << 2);
             prim->u1 = u;
-            prim->v1 = row + (g_battle_work[0xA] << 2);
+            prim->v1 = top_row + (g_battle_work[0xA] << 2);
             prim->u2 = i << 3;
             prim->v2 = (g_battle_work[0xA] << 2) + saved_row + 40;
             prim->u3 = u;
@@ -148,13 +155,10 @@ void renderFadeTexturedQuads(void)
             prim->r3 = shade[-1];
             prim->g3 = shade[-1];
             prim->b3 = shade[-1];
+            linkGridPrimitive(x, y, 2, 0x34);
             i++;
             u += 8;
-            linkGridPrimitive(x, y, 2, 0x34);
         } while (i < 33);
-        row -= 8;
-        lower_row -= 8;
-        lower_phase -= 128;
         band--;
         count++;
     } while (band >= 17);

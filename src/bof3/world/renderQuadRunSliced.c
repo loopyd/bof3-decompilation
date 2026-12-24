@@ -10,9 +10,7 @@
 extern u8* D_1F800044;
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects into
- * the primitive's four corner pairs. The corner loop writes their halfword
- * lanes through constant-address scratchpad lvalues, so this base only feeds
- * the four vector arguments.
+ * the primitive's four corner pairs.
  * @source 0x1F800014 @kind data
  */
 extern SVECTOR scratchpadVectors[];
@@ -99,11 +97,9 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560
  *           16.16 position pair. Takes no arguments and returns nothing: the
  *           four handlers 0x801F2C5C, 0x801F2D18, 0x801F2DA0 and 0x801F2E14
  *           call it with the argument registers untouched.
- * @status partial
- * @match 66.67
- * @residual 124 of 186 instructions match at 740 -> 744 bytes. The frame
- *           matches; the first mismatch is +0x0040, where the run index uses
- *           s2 instead of s4. Register allocation and scheduling still differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderQuadRunSliced(void) {
   SVECTOR* vec;
@@ -120,6 +116,9 @@ void renderQuadRunSliced(void) {
   s32 rowOff;
   s32 voff;
   s32 ox;
+  s32 oy;
+  s32 oz;
+  s32 delta;
   s32 shade;
   long p;
   long flag;
@@ -146,12 +145,16 @@ record_loop:
       cy = y >> 16;
 corner_loop:
       {
-        ox = D_801F4258[rec[1] * 12 + rowOff];
-        *(s16*)(0x1F800014 + voff) = cx - (ox << 7);
-        ox = D_801F4259[rec[1] * 12 + rowOff];
-        *(s16*)(0x1F800016 + voff) = cy - (ox << 7);
-        ox = D_801F425A[rec[1] * 12 + rowOff];
-        *(s16*)(0x1F800018 + voff) = *(u16*)(work + 0x3E) + (ox << 7);
+        delta = rowOff + rec[1] * 12;
+        ox = D_801F4258[delta];
+        ((SVECTOR*)((u8*)scratchpadVectors + voff))->vx = cx - (ox << 7);
+        delta = rowOff + rec[1] * 12;
+        oy = D_801F4259[delta];
+        ((SVECTOR*)((u8*)scratchpadVectors + voff))->vy = cy - (oy << 7);
+        delta = rowOff + rec[1] * 12;
+        oz = D_801F425A[delta];
+        ((SVECTOR*)((u8*)scratchpadVectors + voff))->vz =
+            *(u16*)(work + 0x3E) + (oz << 7);
         i++;
         rowOff += 3;
         voff += 8;
@@ -161,17 +164,17 @@ corner_loop:
                     (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p,
                     &flag);
       func_80155560(*(u32*)(D_801F4298 + off), (void*)prim, 1);
-      shade = D_801F4240[(*(u32*)rec & 0xFF) * 2 + (D_1F800044[2] == 2)];
+      x = (*(u32*)rec >> 8) & 0xFF0000;
+      y = *(u32*)rec & 0xFF0000;
+      shade = *(D_801F4240 + (*(u32*)rec & 0xFF) * 2 + (D_1F800044[2] == 2));
       if (shade < 0) {
         appendRenderPrim(3, 0x28);
       } else {
-        linkGridPrimitive((*(u32*)rec >> 8) & 0xFF0000, *(u32*)rec & 0xFF0000, shade,
-                      0x28);
+        linkGridPrimitive(x, y, shade, 0x28);
       }
-      index++;
       rec += 8;
       off += 8;
     }
-    if (index < D_801F4251[*(s16*)(D_1F800044 + 0x36) * 2]) goto record_loop;
+    if (++index < D_801F4251[*(s16*)(D_1F800044 + 0x36) * 2]) goto record_loop;
   }
 }

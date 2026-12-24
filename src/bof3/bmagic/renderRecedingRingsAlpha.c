@@ -77,7 +77,8 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
  *           below five, or as the 0x30 multiple of the value less four
  *           otherwise, capped at 0xC0 in both cases. Bands with a fade of four
  *           or less carry it on the first and third vertices and the value one
- *           on the second and fourth; the deeper bands carry it on all four.
+ *           on the second and fourth; deeper bands carry 0xC0 on the first
+ *           and third vertices and the fade on the second and fourth.
  *           A band whose fade is not positive draws no quad at all: the step
  *           skips both the fade and the 0x24-byte link.
  *           The step handlers of this overlay at 0x801EEE60, 0x801EEF64,
@@ -88,51 +89,54 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
  *           offset-anchored. No payload under out/binaries holds this 0x5D8-byte
  *           span, so the statement order, operand forms and scratchpad access
  *           forms come from the original bytes rather than from a sibling body.
- * @status partial
- * @match 60.48
- * @residual 228/377 instructions at the original 0xB0-byte frame; the
- *           retained body is three instructions longer. Ring state and vertex
- *           pointers still occupy different stack words and saved registers.
- *           The step loop's band multiply becomes a strength-reduced stack
- *           term. Computing the wrapped step index at the loop header restores
- *           the original's leading andi and several inner-loop register roles.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRecedingRingsAlpha(
     void) {
   SVECTOR *shape;
   SVECTOR *next;
   POLY_G4 *prim;
-  u8 *tbl;
-  u8 *row;
-  u8 *edge;
   s32 *base;
   s32 *fade;
   long depth;
   long flag;
   s32 graph;
+  s32 outerAmp;
   s32 a;
+  u8 blue;
+  s32 intensity;
   s32 layer;
+  s32 off;
+  u8 *edge;
+  u8 *table;
+  s32 zoff;
+  s32 ampBase;
+  u8 *row;
+  s32 n;
+  s32 rowoff;
+  s32 zstep;
+  s32 ampStep;
+  u8 *tbl;
   s32 phase;
   s32 x;
   s32 y;
   s32 i;
   s32 j;
-  s32 ampBase;
-  s32 ampStep;
-  s32 zoff;
-  s32 zstep;
-  s32 rowoff;
-  s32 off;
-  s32 n;
+  s32 band;
   s32 one;
+  s32 radius;
 
   base = &scratchpadAngleState;
   shape = &scratchpadVectors;
   next = shape + 2;
   one = 1;
 
-  ampBase = 0x100;
-  row = D_801F065C + 8;
+  radius = 0x100;
+  ampBase = radius;
+  table = D_801F065C;
+  row = table + 8;
   n = 1;
   zstep = 0x48;
   layer = 0;
@@ -146,18 +150,21 @@ void renderRecedingRingsAlpha(
     base[-1] = ampBase + *(s8 *)tbl;
     shape[0].vx = (mathSineFixed(0) * base[-1]) >> 12;
     shape[0].vy = (mathCosineFixed(0) * base[-1]) >> 12;
-    base[0] = 0x100 - ampStep;
     shape[0].vz = -((s8)tbl[0] + zoff);
-    base[-1] = 0x100 - ampStep + *(s8 *)row;
+    a = radius - ampStep;
+    base[0] = a;
+    a += *(s8 *)row;
+    base[-1] = a;
     shape[1].vx = (mathSineFixed(0) * base[-1]) >> 12;
     shape[1].vy = (mathCosineFixed(0) * base[-1]) >> 12;
     shape[1].vz = -((s8)row[0] + zstep);
     if (layer == 5) {
       shape[1].vx = shape[1].vy = 0;
     }
-    off = rowoff;
-    edge = row;
     i = 1;
+    off = rowoff;
+    band = n;
+    edge = row;
     do {
       j = i & 7;
       next[0].vx = next[-2].vx;
@@ -168,16 +175,17 @@ void renderRecedingRingsAlpha(
       next[1].vz = next[-1].vz;
       phase = i << 9;
       base[0] = ampBase;
-      base[-1] = ampBase + *(s8 *)&D_801F065C[off + j];
+      base[-1] = ampBase + *(s8 *)(off + j + (u32)table);
       next[-2].vx = (mathSineFixed(phase) * base[-1]) >> 12;
       next[-2].vy = (mathCosineFixed(phase) * base[-1]) >> 12;
-      a = 0x100 - n * 41;
-      base[0] = a;
-      next[-2].vz = -((s8)D_801F065C[off + j] + zoff);
-      base[-1] = a + *(s8 *)&edge[j];
+      next[-2].vz = -((s8)*(u8 *)(off + j + (u32)table) + zoff);
+      outerAmp = radius - band * 41;
+      base[0] = outerAmp;
+      outerAmp += *(s8 *)&edge[j];
+      base[-1] = outerAmp;
       next[-1].vx = (mathSineFixed(phase) * base[-1]) >> 12;
       next[-1].vy = (mathCosineFixed(phase) * base[-1]) >> 12;
-      next[-1].vz = -((s8)edge[j] + n * 72);
+      next[-1].vz = -((s8)edge[j] + band * 72);
       if (layer == 5) {
         next[-1].vx = next[-1].vy = 0;
       }
@@ -201,9 +209,11 @@ void renderRecedingRingsAlpha(
         fade = &scratchpadWidthState;
         *fade = a;
         if (a < 5) {
-          *fade = a * 0x30;
+          intensity = a * 0x30;
+          *fade = intensity;
           if (*fade > 0xC0) {
-            *fade = 0xC0;
+            intensity = 0xC0;
+            *fade = intensity;
           }
           prim->r0 = one;
           prim->g0 = one;
@@ -218,21 +228,23 @@ void renderRecedingRingsAlpha(
           prim->g3 = one;
           prim->b3 = one;
         } else {
-          a = (a - 4) * 0x30;
-          *fade = a;
+          *fade = (a - 4) * 0x30;
           if (*fade > 0xC0) {
-            *fade = 0xC0;
-            a = 0xC0;
+            blue = 0xC0;
+            *fade = blue;
           }
           prim->r0 = one;
           prim->g0 = one;
-          prim->b0 = a;
+          blue = 0xC0;
+          prim->b0 = blue;
           prim->r1 = one;
           prim->g1 = one;
-          prim->b1 = *fade;
+          a = *fade;
+          prim->b1 = a;
           prim->r2 = one;
           prim->g2 = one;
-          prim->b2 = a;
+          blue = 0xC0;
+          prim->b2 = blue;
           prim->r3 = one;
           prim->g3 = one;
           prim->b3 = *fade;

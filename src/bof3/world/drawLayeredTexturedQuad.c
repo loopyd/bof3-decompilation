@@ -91,22 +91,16 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           Takes the render mode by value and returns nothing; its 0x50-byte
  *           frame keeps $ra at 0x48 and $s0 through $s5 below it, and the depth
  *           and flag results of the projections live at 0x28 and 0x2C.
- * @status partial
- * @match 69.93
- * @residual 193/276 instructions match at 1104->1100 bytes. The entry work-record
- *           load now agrees. The first mismatch is the earlier save and copy of
- *           the mode argument. The depth anchor still materialises before the
- *           orientation branch instead of in the shared block, and the compiler
- *           hoists the pass-index initialization out of the two arms. The row
- *           pointer and x-column base occupy $s2 and $s1 here instead of $s1 and
- *           $s2. The pass-loop record pointer and arithmetic temporaries also
- *           differ in allocation and scheduling. No byte match is established.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawLayeredTexturedQuad(
-    s32 arg0) {
+    s32 mode) {
   s16* vx;
   s16* vy;
   s16* vz;
+  s16* tailZ;
   u8* rec0;
   u8* rec1;
   u8* rec2;
@@ -119,38 +113,37 @@ void drawLayeredTexturedQuad(
   u8* depthRec;
   POLY_FT4* prim;
   s32 i;
-  s32 value;
+  u16 frontZ;
+  u16 backZ;
   s32 prod;
-  s32 off;
   volatile u8* row;
   s32 scale;
   long depth;
   long flag;
 
-  vz = (s16 *)&scratchpadEdgeZState;
   rec0 = D_1F800044;
   if (rec0[8] != 0) {
-    value = ((*(s16*)(rec0 + 0x3A) - 0x80) << 7) | 0x40;
+    s32 value = ((*(s16*)(rec0 + 0x3A) - 0x80) << 7) | 0x40;
     scratchpadFarYState = value;
     scratchpadBandYState = value;
     scratchpadMidYState = value;
     scratchpadEdgeYState = value;
-    i = 0;
   } else {
-    value = ((*(s16*)(rec0 + 0x36) - 0x80) << 7) | 0x40;
+    s32 value = ((*(s16*)(rec0 + 0x36) - 0x80) << 7) | 0x40;
     scratchpadFarXState = value;
     D_1F800024 = value;
     D_1F80001C = value;
     scratchpadVectors = value;
-    i = 0;
   }
+  i = 0;
+  vz = (s16 *)&scratchpadEdgeZState;
   depthRec = D_1F800044;
-  value = *(u16*)(depthRec + 0x3E) - 0x180;
-  D_1F800020 = value;
-  *vz = value;
-  value = *(u16*)(depthRec + 0x3E);
-  D_1F800030 = value;
-  D_1F800028 = value;
+  frontZ = *(u16*)(depthRec + 0x3E) - 0x180;
+  D_1F800020 = frontZ;
+  *vz = frontZ;
+  backZ = *(u16*)(depthRec + 0x3E);
+  D_1F800030 = backZ;
+  D_1F800028 = backZ;
   vx = (s16 *)((u8 *)vz - 4);
   vy = (s16 *)((u8 *)vz - 2);
   row = D_801F35D8;
@@ -160,7 +153,9 @@ void drawLayeredTexturedQuad(
     SetShadeTex(prim, 0);
     rec1 = D_1F800044;
     if (rec1[8] != 0) {
-      off = (i - 0x80);
+      s32 value;
+      s32 off = i - 0x80;
+
       scale = *row;
       prod = *(u16*)(rec1 + 0x30) * (s8)scale + 0x40;
       value = ((*(s16*)(rec1 + 0x36) + off) << 7) - prod;
@@ -172,7 +167,9 @@ void drawLayeredTexturedQuad(
       vx[12] = value;
       vx[4] = value;
     } else {
-      off = (i + 0x7F);
+      s32 value;
+      s32 off = i + 0x7F;
+
       scale = *row;
       prod = *(u16*)(rec1 + 0x30) * (s8)scale + 0x40;
       value = ((*(s16*)(rec1 + 0x3A) - off) << 7) + prod;
@@ -189,10 +186,10 @@ void drawLayeredTexturedQuad(
                   (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                   (long*)&prim->x3, &depth, &flag);
     rec2 = D_1F800044;
-    func_80155560((*(s16*)(rec2 + 0x2E) + i) | 0x14500000 | (rec2[8] << 21),
+    func_80155560((rec2[8] << 21) | 0x14500000 | (*(s16*)(rec2 + 0x2E) + i),
                   prim, 1);
     rec3 = D_1F800044;
-    linkGridPrimitive(*(s32*)(rec3 + 0x34), *(s32*)(rec3 + 0x38), (s8)arg0, 0x28);
+    linkGridPrimitive(*(s32*)(rec3 + 0x34), *(s32*)(rec3 + 0x38), (s8)mode, 0x28);
     row++;
     i++;
   } while (i < 2);
@@ -203,24 +200,28 @@ void drawLayeredTexturedQuad(
     SetShadeTex(prim, 0);
     rec5 = D_1F800044;
     if (rec5[8] != 0) {
-      value = (*(s16*)(rec5 + 0x36) << 7) - 0x40C0;
+      s32 value = (*(s16*)(rec5 + 0x36) << 7) - 0x40C0;
       vx[8] = value;
       vx[0] = value;
       value = ((*(s16*)(rec5 + 0x36) - 0x81) << 7) | 0x40;
       vx[0xC] = value;
       vx[4] = value;
     } else {
-      value = ((*(s16*)(rec5 + 0x3A) - 0x81) << 7) | 0x40;
-      vy[8] = value;
-      vy[0] = value;
+      s32 value = ((*(s16*)(rec5 + 0x3A) - 0x81) << 7) | 0x40;
+      vx[9] = value;
+      vx[1] = value;
       value = (*(s16*)(rec5 + 0x3A) << 7) - 0x40C0;
-      vy[0xC] = value;
-      vy[4] = value;
+      vx[13] = value;
+      vx[5] = value;
     }
+    tailZ = (s16 *)&scratchpadEdgeZState;
+    vx = (s16 *)((u8 *)tailZ - 4);
     rec6 = D_1F800044;
-    value = *(u16*)(rec6 + 0x3E) - 0x140;
-    *(s16 *)0x1F800020 = value;
-    *(s16 *)0x1F800018 = value;
+    {
+      u16 z = *(u16*)(rec6 + 0x3E) - 0x140;
+      D_1F800020 = z;
+      *tailZ = z;
+    }
     RotTransPers4((SVECTOR *)&vx[0], (SVECTOR *)&vx[4],
                   (SVECTOR *)&vx[8], (SVECTOR *)&vx[0xC],
                   (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,

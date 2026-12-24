@@ -273,6 +273,18 @@ def _generation(root, selections):
 
 
 def _run(args: argparse.Namespace) -> int:
+    for attempt in range(3):
+        try:
+            return _run_gate(args)
+        except ValueError as error:
+            if attempt == 2 or not str(error).startswith(
+                "watched input entry or ancestor changed:"
+            ):
+                raise
+            emit_warning("[lift-gate] watched input changed; restarting validation")
+
+
+def _run_gate(args: argparse.Namespace) -> int:
     structured = getattr(args, "json", False)
     stages = []
     outcomes = []

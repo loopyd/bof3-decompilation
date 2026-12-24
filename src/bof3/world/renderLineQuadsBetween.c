@@ -59,7 +59,7 @@ s32 func_8017A138(s32 arg0, s32 arg1);
 void renderTriangleAroundTinted(
     s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void renderQuadsAroundTriple(
-    s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+    s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 arg6,
     u16 arg7);
 
 /* One 8-byte projected screen entry: func_801AFFD8 writes the size pair the

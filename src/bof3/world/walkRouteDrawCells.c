@@ -14,7 +14,7 @@ extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, addressed as column * 4 + row / 2. */
-extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
+extern const u8 packedRouteCellMap[]; /* @source 0x801F5C18 @kind data */
 
 /* Record published through the global pointer cell at 0x80148210: when the
  * walk moved at least one step its byte 7 takes the step count plus one. */
@@ -89,10 +89,10 @@ void walkRouteDrawCells(void) {
       break;
     }
     if (row & 1) {
-      const u8* cell = D_801F5C18 + (s16)col * 4;
+      const u8* cell = packedRouteCellMap + (s16)col * 4;
       code = cell[(s16)row / 2] & 0xF;
     } else {
-      const u8* cell = D_801F5C18 + (s16)col * 4;
+      const u8* cell = packedRouteCellMap + (s16)col * 4;
       code = cell[(s16)row / 2] >> 4;
     }
     if (code != 0) {

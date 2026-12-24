@@ -69,21 +69,22 @@ def definition_impact_payload(
         raise ValueError(f"unknown macro definitions: {', '.join(sorted(unknown))}")
     files = {(row["owner_target"], row["source_path"]) for row in definitions}
     loaded: dict[str, dict] = {}
-    body_refs: list[dict] = []
+    visited: set[tuple[str, str]] = set()
 
     def close_scope(scope: set[tuple[str, str]]) -> None:
         """Grow the closure until no body reference reaches an unloaded file."""
         while True:
-            fresh = scope - {
-                (row["owner_target"], row["source_path"]) for row in loaded.values()
-            }
+            fresh = scope - visited
             if not fresh:
                 return
+            visited.update(fresh)
+            owners = fresh | {("__shared__", path) for _, path in fresh}
             loaded.update(
-                {row["id"]: row for row in _definitions_in_files(connection, fresh)}
+                {row["id"]: row for row in _definitions_in_files(connection, owners)}
             )
-            body_refs.extend(_body_references(connection, fresh))
-            missing = {use["definition_id"] for use in body_refs} - loaded.keys()
+            missing = {
+                use["definition_id"] for use in _body_references(connection, fresh)
+            } - loaded.keys()
             if not missing:
                 return
             extra = macros_payload(
@@ -97,29 +98,19 @@ def definition_impact_payload(
             loaded.update({row["id"]: row for row in extra})
             scope |= {(row["owner_target"], row["source_path"]) for row in extra}
 
-    close_scope(files)
-    uses = macro_uses_payload(
-        connection,
-        target=None,
-        pattern=None,
-        limit=0,
-        definition_ids=sorted(loaded),
-    )
-    # A body-context use is contained by a definition in the file it is written
-    # in, so that file joins the closure even when nothing referenced it by name.
-    container_files = {
-        (use["target_id"], use["source_path"])
-        for use in uses
-        if use["use_context"] == "definition_body"
-    } - files
-    if container_files:
-        close_scope(set(files) | container_files)
+    while files - visited:
+        close_scope(files)
         uses = macro_uses_payload(
             connection,
             target=None,
             pattern=None,
             limit=0,
             definition_ids=sorted(loaded),
+        )
+        files.update(
+            (use["target_id"], use["source_path"])
+            for use in uses
+            if use["use_context"] == "definition_body"
         )
     containing = definition_containers(loaded.values(), uses)
     # A selected wrapper also depends on definitions referenced by its macro body.
@@ -182,7 +173,7 @@ def definition_impact_payload(
     return {
         "schema": SCHEMA,
         "root_definitions": sorted(roots),
-        "definitions": [row for row in definitions if row["id"] in reached_ids],
+        "definitions": [loaded[identity] for identity in sorted(reached_ids)],
         "definition_contexts": [
             {"definition_id": identity, "target": target}
             for identity, target in sorted(reached)

@@ -262,6 +262,9 @@ Fields:
 - `selector` (str, required)
 - `source` (Path, required)
 - `variants` (list[str], required)
+- `baseline_sha256` (str)
+- `batch_id` (str)
+- `probe_deadline` (int)
 - `keep_best` (flag)
 - `subprocess` (flag)
 

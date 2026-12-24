@@ -62,24 +62,20 @@ extern u8 D_801DAD64[]; /* @source 0x801DAD64 @kind data */
  *           through drawGlyphString at (x plus 0x39, y plus 9 plus fourteen per
  *           row) with alignment 0 for visible rows and 7 for hidden rows.
  *           Nothing is returned.
- * @status partial
- * @match 50.94
- * @residual 135 of 241 instructions match at 1060 of 964 bytes. The panel and
- *           board backdrop and the visible, selected and hidden row branches
- *           are present, but the inline offset arithmetic and repeated
- *           sprintf argument setup keep extra stack temporaries in a 0x88
- *           frame against the original 0x58 frame.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderCardHandTable(s16 x, s16 y, u8 mode) {
   s32 i;
-  s32 offset;
+  u8 offset;
   s8 selected;
 
   drawFramedTexturedPanel((u16)x, (u16)y, 0x52, 0x7A, 0, clutBank);
   drawCardBoardFrame((s16)x, (s16)y);
-  selected = D_801DB0B4;
   for (i = 0; i < 8; i++) {
     offset = i * 5 + 3;
+    selected = D_801DB0B4;
     if (i == selected) {
       if (mode == 0) {
         sprintf((char *)D_80145AD4, (char *)D_801DAD60);

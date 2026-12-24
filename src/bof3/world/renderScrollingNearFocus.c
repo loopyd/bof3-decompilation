@@ -50,52 +50,52 @@ extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
  * results. Local tables 0x801F503C/5040/5044 supply texture origins and size;
  * the work halfword 0x38 scrolls the cell texture coordinates. No arguments
  * or return value.
- * @status partial
- * @match 83.03
- * @residual 323/389 instructions at 1556 bytes; first difference at +0x8C
- * is the layer byte allocation and reassociated scroll update.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderScrollingNearFocus(void) {
-  volatile Area03313PanelWork* first_frame;
-  Area03313PanelWork* scratch;
+  volatile Area03313PanelWork* initialWork;
+  Area03313PanelWork* scrollingWork;
   u32 primitive;
   SVECTOR* vertices;
-  void* record;
+  SVECTOR* corner;
+  void* gridCell;
   s32 layer;
-  s32 span;
   s32 row;
   s32 column;
-  s32 half;
+  s32 halfExtent;
   s32 x;
   s32 y;
   s32 tpage;
   long depth;
   long flag;
 
-  first_frame = D_1F800044;
-  if (first_frame->unk_02 == 0) {
-    u8 count;
-    u8 next;
+  initialWork = D_1F800044;
+  if (initialWork->unk_02 == 0) {
+    u8 initCount;
+    u8 nextInitCount;
 
-    count = first_frame->unk_02;
-    next = count + 1;
-    FIELD_REF(u16, first_frame, 0x3au) += D_80143E6C & 0xf;
-    first_frame->unk_02 = next;
+    initCount = initialWork->unk_02;
+    nextInitCount = initCount + 1;
+    FIELD_REF(u16, initialWork, 0x3au) += D_80143E6C & 0xf;
+    initialWork->unk_02 = nextInitCount;
   }
   if ((D_8014832E & 4) == 0) {
     return;
   }
 
-  scratch = D_1F800044;
-  layer = (s32)scratch->unk_0b - 2;
-  scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
-  if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
-    FIELD_REF(s16, scratch, 0x3au) = -8;
+  scrollingWork = D_1F800044;
+  layer = (s32)scrollingWork->unk_0b - 2;
+  scrollingWork->unk_38 += 0x800;
+  scrollingWork->unk_38 += layer << 10;
+  if (mapHeightState + 8 < FIELD_REF(s16, scrollingWork, 0x3au)) {
+    FIELD_REF(s16, scrollingWork, 0x3au) = -8;
   }
 
-  scratch = D_1F800044;
-  if (abs(renderCellXState - FIELD_REF(s16, scratch, 0x36u)) >= 0x1a &&
-      abs(renderCellYState - FIELD_REF(s16, scratch, 0x3au)) >= 0x1a) {
+  scrollingWork = D_1F800044;
+  if (abs(renderCellXState - FIELD_REF(s16, scrollingWork, 0x36u)) >= 0x1a &&
+      abs(renderCellYState - FIELD_REF(s16, scrollingWork, 0x3au)) >= 0x1a) {
     return;
   }
 
@@ -105,23 +105,24 @@ void renderScrollingNearFocus(void) {
   SetShadeTex((POLY_FT4*)primitive, 0);
 
   vertices = scratchpadVectors;
-  SPAD_REF(s16, 0x18u) = -0x300;
-  SPAD_REF(s16, 0x20u) = -0x300;
-  SPAD_REF(s16, 0x28u) = -0x300;
-  SPAD_REF(s16, 0x30u) = -0x300;
-
-  half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
   x = (D_1F800044->unk_34 >> 9) - 0x3fc0;
   y = (D_1F800044->unk_38 >> 9) - 0x3fc0;
 
-  vertices[0].vx = x - half;
-  SPAD_REF(s16, 0x16u) = y - half;
-  vertices[1].vx = x + half;
-  SPAD_REF(s16, 0x1eu) = y - half;
-  vertices[2].vx = x - half;
-  SPAD_REF(s16, 0x26u) = y + half;
-  vertices[3].vx = x + half;
-  SPAD_REF(s16, 0x2eu) = y + half;
+  SPAD_REF(SVECTOR, 0x14u).vz = -0x300;
+  SPAD_REF(SVECTOR, 0x1cu).vz = -0x300;
+  SPAD_REF(SVECTOR, 0x24u).vz = -0x300;
+  SPAD_REF(SVECTOR, 0x2cu).vz = -0x300;
+
+  halfExtent = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
+  corner = vertices;
+  corner->vx = x - halfExtent;
+  SPAD_REF(SVECTOR, 0x14u).vy = y - halfExtent;
+  (++corner)->vx = x + halfExtent;
+  SPAD_REF(SVECTOR, 0x1cu).vy = y - halfExtent;
+  (++corner)->vx = x - halfExtent;
+  SPAD_REF(SVECTOR, 0x24u).vy = y + halfExtent;
+  (++corner)->vx = x + halfExtent;
+  SPAD_REF(SVECTOR, 0x2cu).vy = y + halfExtent;
 
   RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                 (long*)(primitive + 8), (long*)(primitive + 0x10),
@@ -131,16 +132,12 @@ void renderScrollingNearFocus(void) {
   func_80155560(layer | 0xbb509100u, (void*)primitive, 1);
   GpuAppendPrim(4, 0x28);
 
-  span = (2 - layer) * 4;
-  for (row = 0; row <= span; row++) {
-    if (span <= 0) {
-      continue;
-    }
+  for (row = 0; row < (2 - layer) * 4 + 1; row++) {
     for (column = 0; column < (2 - layer) * 4; column++) {
-      record = func_801559AC(
-          FIELD_REF(s16, D_1F800044, 0x36u) - 2 + layer + column,
-          FIELD_REF(s16, D_1F800044, 0x3au) - 2 + layer + row);
-      if (record == 0) {
+      gridCell = func_801559AC(
+          FIELD_REF(s16, D_1F800044, 0x36u) - (2 - layer) + column,
+          FIELD_REF(s16, D_1F800044, 0x3au) - (2 - layer) + row);
+      if (gridCell == 0) {
         continue;
       }
 
@@ -149,15 +146,13 @@ void renderScrollingNearFocus(void) {
       SetShadeTex((POLY_FT4*)primitive, 0);
       SetSemiTrans((POLY_FT4*)primitive, 1);
 
-      *(u32*)(primitive + 8) = *(u32*)((u8*)record + 8);
-      *(u32*)(primitive + 0x10) = *(u32*)((u8*)record + 0x10);
-      *(u32*)(primitive + 0x18) = *(u32*)((u8*)record + 0x18);
-      *(u32*)(primitive + 0x20) = *(u32*)((u8*)record + 0x20);
+      *(u32*)(primitive + 8) = *(u32*)((u8*)gridCell + 8);
+      *(u32*)(primitive + 0x10) = *(u32*)((u8*)gridCell + 0x10);
+      *(u32*)(primitive + 0x18) = *(u32*)((u8*)gridCell + 0x18);
+      *(u32*)(primitive + 0x20) = *(u32*)((u8*)gridCell + 0x20);
       *(u16*)(primitive + 0x0e) = 0x78cb;
 
-      if (GetGraphType() == 1) {
-        tpage = 0x12b;
-      } else if (GetGraphType() == 2) {
+      if (GetGraphType() == 1 || GetGraphType() == 2) {
         tpage = 0x12b;
       } else {
         tpage = 0x5b;
@@ -196,8 +191,8 @@ void renderScrollingNearFocus(void) {
            (D_801F5044[layer] * FIELD_REF(u16, D_1F800044, 0x38u)) / 0x10000);
 
       linkGridPrimitive(
-          (FIELD_REF(s16, D_1F800044, 0x36u) - 2 + layer + column) << 16,
-          (FIELD_REF(s16, D_1F800044, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
+          (FIELD_REF(s16, D_1F800044, 0x36u) - (2 - layer) + column) << 16,
+          (FIELD_REF(s16, D_1F800044, 0x3au) - (2 - layer) + row) << 16, 1, 0x28);
     }
   }
 }

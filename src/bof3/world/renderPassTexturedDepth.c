@@ -67,26 +67,11 @@ extern u32 D_801F58C8[];
  *           frame keeps $ra at 0x5C, $fp at 0x58 and $s0 through $s7 below it,
  *           and the cells after the loads and after the branch stay nops.
  * @status partial
- * @match 74.49
- * @residual 146/196 instructions match at 784->772 bytes. The first mismatch is
- *           the entry block: the work-record cell load is scheduled above the
- *           frame setup here, while the original spills $a0 and keeps the
- *           record pointer in $a0 after the saves. The two remaining
- *           instruction-level residuals follow from the first: gcc's loop pass
- *           reduces the corner y -0x3880 - (pass << 4) to a derived induction
- *           variable in $s5 (three insns and one loop-end addiu fewer than the
- *           original recomputation from the pass counter), and that extra
- *           callee-saved register shifts -0x480 into $s8 and the 0x1C corner
- *           pointer into $s7, where the original has them the other way round.
- *           The draw-mode depth probe is five insns here instead of seven: the
- *           original keeps a nop in the second branch delay slot and a jump to
- *           the join, while gcc folds the 0x95 arm into the delay slot and lets
- *           the 0x225 arm fall through, which no source spelling tried
- *           (if/else-if/else, nested if, nested conditional expression,
- *           default-first, explicit goto) changes. The deck's first x store is
- *           base-relative in the original and absolute here, and the two
- *           second-column deck loads are 0(s5)/2(s5) there against lui/lh
- *           absolute pairs here.
+ * @match 97.45
+ * @residual 191/196 instructions match at 784 bytes. The moving top edge uses
+ *           0xC780 instead of -0x3880 before the halfword stores. The first
+ *           column's second depth is stored at 12(s5) instead of 18(s4), and
+ *           the second column's y load and scaling are scheduled early.
  */
 void renderPassTexturedDepth(
     s32 arg0) {
@@ -103,34 +88,31 @@ void renderPassTexturedDepth(
   s32 sx;
   s32 sy;
   s32 z;
+  s16 flatDepth;
   long depth;
   long flag;
 
   /* The deck's first x is read through the +2 corner pointer, which is what
    * keeps that load at -2 from the pointer the corner stores already use. */
+  i = 0;
   v = scratchpadVectors;
   vy = (s16*)v + 1;
   vq = (s16*)v + 4;
+  flatDepth = -0x480;
   vz3 = (s16*)v + 0x0E;
-  SPAD_REF(s16, 0x14u) = SPAD_REF(s16, 0x24u) =
+  v->vx = SPAD_REF(s16, 0x24u) =
       FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x3BC0;
   SPAD_REF(s16, 0x1cu) = SPAD_REF(s16, 0x2cu) =
       FIELD_REF(u16, scratchpadWorkPointer, 0x30) - 0x3AC0;
-  for (i = 0; i < 2; i++) {
-    if (GetGraphType() == 1) {
-      tpage = 0x225;
-    } else if (GetGraphType() == 2) {
-      tpage = 0x225;
-    } else {
-      tpage = 0x95;
-    }
+  for (; i < 2; i++) {
+    tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x225 : 0x95;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
     linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                   FIELD_REF(s32, scratchpadWorkPointer, 0x38), 2, 0xC);
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    y = -(0x3880 + (i << 4));
+    y = -0x3880 - (u32)i * 16;
     vy[0] = vy[4] = y;
     vy[8] = vy[0xC] = -0x3880;
     if (arg0 != 0) {
@@ -141,27 +123,28 @@ void renderPassTexturedDepth(
       if (i == 0) {
         z += 0x180;
       }
-      vy[9] = z;
+      vq[6] = z;
       hx = vq[0];
       hy = vq[1];
-      sx = (hx + 0x4000) << 9;
       sy = (hy + 0x4000) << 9;
-      vy[5] = -sampleMapHeight(sx, sy) / 2;
+      sx = (hx + 0x4000) << 9;
+      vq[2] = -sampleMapHeight(sx, sy) / 2;
       z = -sampleMapHeight(sx, sy) / 2;
       if (i == 0) {
         z += 0x180;
       }
-      vz3[0] = z;
+      vq[10] = z;
     } else {
-      vy[1] = vy[5] = -0x480;
+      vy[1] = vy[5] = flatDepth;
       if (i == 0) {
-        vz3[0] = -0x300;
+        vy[13] = -0x300;
       } else {
-        vz3[0] = -0x480;
+        vy[13] = flatDepth;
       }
-      vy[9] = vz3[0] = vz3[0];
+      SPAD_REF(s16, 0x28u) = vz3[0] = vz3[0];
     }
-    RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
+    RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                  scratchpadVectors + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     func_80155560(D_801F58C8[i], (void*)prim, 1);
     linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),

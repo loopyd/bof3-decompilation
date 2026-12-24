@@ -14,7 +14,7 @@ void func_800AB910(void); /* @source 0x800AB910 */
  * displacement (`sw %lo(selectionRecordPointerState)`, `lw %lo(selectionResultPointerState)`). The 0x801463A0
  * cell is volatile: the original reloads it for the +0x06 and +0x08 clears
  * instead of forwarding the pointer it just stored. */
-extern u8*  selectionRecordPointerState;   /* @source 0x8014639C @kind data */
+extern u8* volatile selectionRecordPointerState;   /* @source 0x8014639C @kind data */
 extern s16* volatile selectionResultPointerState; /* @source 0x801463A0 @kind data */
 extern volatile u8 damageTargetIndexState; /* @source 0x80146394 @kind unknown */
 /* Damage-gate halfwords the status handlers accumulate into; this pass folds
@@ -60,54 +60,52 @@ typedef struct Battle03SelectionBlock {
  * the 0x801CA71C kind mask bit 0x800 call func_800AB834/func_800AB910 and the
  * pass clears the 0x801462E8 bit 0x80, runs localReadyOrHelper1 and advances
  * scratch work byte +0x03.
- * @status partial
- * @match 73.33
- * @residual 231/314 instructions matched, 1256 -> 1260 bytes (315 current
- * instructions). From +0x0000 the
- * first two prologue loads come out in the opposite order: this source loads
- * the volatile 0x80146250 record cell first into a3 and the 0x1F800044 scratch
- * work pointer second into a0, while the original loads the scratch pointer
- * into v0 and the record cell into v1, and that ordering carries the register
- * web through the body. The shared header declares the 0x80146250 cell
- * volatile, so its loads cannot be moved below the scratch load, and every
- * source ordering tried (record assigned before or after the gate stores, with
- * or without the scratch local) compiles to the same schedule. Further
- * residuals: the 0x801EC303 clamp re-materializes its sum in the branch delay
- * slot in the original, the mode-5 arm of the second switch sits out of line
- * there, and this source keeps the second 0x801463A0 load hoisted above the
- * selection stores.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void resolveDamagePendingEffects(void) {
   Battle03LocalWork* work;
   Battle03LocalWork* record;
+  Battle03LocalWork* flags;
+  Battle03LocalWork* pending;
+  Battle03LocalWork* effect;
+  Battle03LocalWork* targets;
+  Battle03LocalWork* damage;
+  Battle03LocalWork* submission;
+  Battle03LocalWork* cue;
   u16*               gate;
+  volatile u16*      battleFlags;
   u16                kind;
-  s32                next;
+  u8                 next;
+  u8                 actor;
 
   work = D_1F800044;
   record = publishedWorkRecordState;
   targetStatusGateState = 0;
   D_801463D8 = 0;
-  damageTargetIndexState = work->unk_05;
+  actor = work->unk_05;
   selectionRecordPointerState = (u8*)work;
   selectionResultPointerState = (s16*)((u8*)record + 0x118);
-  record->unk_11c = 0;
-  selectionResultPointerState[3] = 0;
-  *(u8*)(selectionResultPointerState + 4) = 0;
+  damageTargetIndexState = actor;
+  ((volatile Battle03LocalWork*)record)->unk_11c = 0;
+  ((volatile s16*)selectionResultPointerState)[3] = 0;
+  *(volatile u8*)(selectionResultPointerState + 4) = 0;
   *(Battle03SelectionBlock*)D_801EC2E8 =
       *(Battle03SelectionBlock*)((u8*)publishedWorkRecordState + 0x90);
-  record = publishedWorkRecordState;
-  if ((record->unk_80 & 0x800u) != 0u) {
+  flags = publishedWorkRecordState;
+  if ((flags->unk_80 & 0x800u) != 0u) {
     averageBonusState = 1;
   }
-  if ((record->unk_124 & 1u) != 0u) {
-    next = damageNegationThresholdState + 0x19;
-    if (next >= 0x64) {
+  if ((flags->unk_124 & 1u) != 0u) {
+    if (damageNegationThresholdState + 0x19 < 0x64) {
+      next = damageNegationThresholdState + 0x19;
+    } else {
       next = 0x64;
     }
-    damageNegationThresholdState = (u8)next;
+    damageNegationThresholdState = next;
   }
-  switch (*(u8*)&battleActionMode) {
+  switch (battleActionModeState) {
   case 1u:
     selectionResultPointerState[2] =
         stateResolvedDamageTarget(actingBattlerIndex, damageTargetIndexState);
@@ -119,53 +117,53 @@ void resolveDamagePendingEffects(void) {
   default:
     break;
   }
-  record = publishedWorkRecordState;
-  if (((record->unk_120 & 1u) != 0u) && ((s16)record->unk_11c == 0)) {
+  pending = publishedWorkRecordState;
+  if (((pending->unk_120 & 1u) != 0u) && ((s16)pending->unk_11c == 0)) {
     D_1F800044->unk_02 = 3;
     return;
   }
-  record = publishedWorkRecordState;
-  if ((record->unk_124 & 0x200u) == 0u) {
-    switch (*(u8*)&battleActionMode) {
-    case 1u:
-      forwardSelectedEffectId();
-      break;
-    case 4u:
-      if ((selectionKindFlagsTable[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 4u) == 0u) {
-        forwardSelectedEffectId();
-      }
-      break;
+  effect = publishedWorkRecordState;
+  if ((effect->unk_124 & 0x200u) == 0u) {
+    switch (battleActionModeState) {
     case 5u:
       kind = BATTLE_GLOBAL_HALF_63C0;
       if ((func_80165F68(kind >> 8, kind & 0xFFu) & 4) == 0) {
         forwardSelectedEffectId();
       }
       break;
+    case 4u:
+      if ((selectionKindFlagsTable[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 4u) == 0u) {
+        forwardSelectedEffectId();
+      }
+      break;
+    case 1u:
+      forwardSelectedEffectId();
+      break;
     default:
       break;
     }
   }
-  record = publishedWorkRecordState;
-  if ((record->unk_120 & 1u) != 0u) {
-    func_800AAC88((s16)record->unk_11c, D_1F800044->unk_05);
-    record = publishedWorkRecordState;
+  targets = publishedWorkRecordState;
+  if ((targets->unk_120 & 1u) != 0u) {
+    func_800AAC88((s16)targets->unk_11c, D_1F800044->unk_05);
+    targets = publishedWorkRecordState;
   }
-  if ((record->unk_120 & 2u) != 0u) {
-    setupActionTargetSlot((s16)record->unk_11e, D_1F800044->unk_05);
+  if ((targets->unk_120 & 2u) != 0u) {
+    setupActionTargetSlot((s16)targets->unk_11e, D_1F800044->unk_05);
   }
   gate = &D_801463D8;
-  record = publishedWorkRecordState;
-  record->unk_80 |= *gate;
+  damage = publishedWorkRecordState;
+  damage->unk_80 |= *gate;
   *gate = 0;
-  if ((s16)record->unk_11c > 0) {
-    if (record->unk_88 == 0u) {
-      if ((record->unk_128 & 2u) != 0u) {
-        record->unk_80 |= 0x4000u;
+  if ((s16)damage->unk_11c > 0) {
+    if (damage->unk_88 == 0u) {
+      if ((damage->unk_128 & 2u) != 0u) {
+        damage->unk_80 |= 0x4000u;
       } else {
-        record->unk_80 = 0x4000u;
+        damage->unk_80 = 0x4000u;
       }
-      record = publishedWorkRecordState;
-      if ((record->unk_128 & 2u) == 0u) {
+      submission = publishedWorkRecordState;
+      if ((submission->unk_128 & 2u) == 0u) {
         submitCurrentWorkEffect(1u);
       }
       submitBattleRecord(D_1F800044);
@@ -173,22 +171,23 @@ void resolveDamagePendingEffects(void) {
       submitCurrentWorkEffect(0u);
     }
   }
-  record = publishedWorkRecordState;
-  if (((s16)record->unk_11c < 0) || ((s16)record->unk_11e < 0)) {
+  cue = publishedWorkRecordState;
+  if (((s16)cue->unk_11c < 0) || ((s16)cue->unk_11e < 0)) {
     requestResourceSelector(0x206u);
   }
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x2000u) == 0u) {
-    if (*(u8*)&battleActionMode == 1u) {
+    if (battleActionModeState == 1u) {
       func_800AB834();
       func_800AB910();
     }
-    if (*(u8*)&battleActionMode == 4u) {
+    if (battleActionModeState == 4u) {
       if ((selectionKindMaskTable[(u32)BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
         func_800AB834();
         func_800AB910();
       }
     }
-    BATTLE_GLOBAL_HALF_62E8 &= 0xFF7Fu;
+    battleFlags = &BATTLE_GLOBAL_HALF_62E8;
+    *battleFlags &= 0xFF7Fu;
   }
   localReadyOrHelper1();
   D_1F800044->unk_03++;

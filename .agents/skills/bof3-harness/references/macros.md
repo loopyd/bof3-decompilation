@@ -14,14 +14,12 @@ Subcommands:
 - `list`:
   - `target` (str, required)
   - `json` (flag)
-  - `defer_refresh` (flag)
   - `kind` (str, choices=definitions,uses,repetitions,byte-repeats,all, default='definitions')
   - `limit` (int)
   - `member` (str)
 - `check`:
   - `target` (str, required)
   - `json` (flag)
-  - `defer_refresh` (flag)
   - `selectors` (list[str])
 
 Request:

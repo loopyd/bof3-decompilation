@@ -7,34 +7,37 @@
  *           0x8014502C; a progress byte of eleven or more is left alone;
  *           otherwise it sums the stride-9 byte column at 0x801F2707 over the
  *           present active records owned by the slot, derives the required
- *           elapsed count from six times the slot +2 byte minus that sum minus
+ *           elapsed count from six times the slot +2 byte minus that sum plus
  *           twelve (floored at five), divides the elapsed counter ticks by that
  *           requirement, raises the progress byte by the quotient and caps it
  *           at the village-expansion tier plus four, republishes the slot
  *           snapshot, and appends notification kind zero with the index of the
  *           first active record owned by the slot (sixty when none) to the
  *           pending queue at 0x80145E60/0x80145E61.
- * @status exact
- * @match 100.00
- * @residual none
+ * @status partial
+ * @match 91.33
+ * @residual Missing unsigned division trap shifts branch targets by twelve bytes.
  */
 void advanceWeightedSlotProgress(void) {
   u8* base;
   u8* slot_snap;
   s32 kind;
   s32 off;
+  s32 nextOffset;
   u32 arg;
   u32 count;
   u32 total;
   u32 flags;
-  s32 cap;
-  u32 now;
+  u32 progressTicks;
   u32 prev;
-  u32 quotient;
-  u32 index;
+  s32 queueOffset;
+  s32 index;
   s32 k;
+  s32 owner;
+  s32 recordOffset;
+  s32 countOwner;
   s32 w;
-  s16 need;
+  s16 threshold;
 
   kind = 1;
   base = (u8*)&D_8014502C;
@@ -49,48 +52,55 @@ void advanceWeightedSlotProgress(void) {
         localSlotFlagsTable[off] = 1;
         *(u32*)slot_snap = *(u32*)base;
       } else if (flags < 11) {
+        countOwner = kind;
         w = 0;
-        for (k = 0; k < 480; k += 8) {
-          if (((volatile u8*)fairyRecords)[k] != 0 && fairyRecordKindTable[k] == kind) {
+        for (recordOffset = 0; recordOffset < 480; recordOffset += 8) {
+          if (((volatile u8*)fairyRecords)[recordOffset] != 0 &&
+              fairyRecordKindTable[recordOffset] == countOwner) {
             total += D_801F2707[w];
             count++;
           }
           w += 9;
         }
         if ((u8)count != 0) {
-          now = *(u32*)base;
+          progressTicks = *(u32*)base;
           prev = *(u32*)slot_snap;
+          progressTicks -= prev;
           arg = slotPairValueTable[off];
-          need = (s16)(arg * 6 - (total - 12));
-          if (need < 5) {
-            need = 5;
+          threshold = (s16)(arg * 6 - (total - 12));
+          if (threshold < 5) {
+            threshold = 5;
           }
-          quotient = (now - prev) / (u32)need;
-          cap = base[0x598] + 4;
-          if (quotient != 0) {
-            if (localSlotFlagsTable[off] < cap) {
-              localSlotFlagsTable[off] = localSlotFlagsTable[off] + quotient;
-              if (cap < (u8)localSlotFlagsTable[off]) {
-                localSlotFlagsTable[off] = cap;
+          progressTicks /= (u32)threshold;
+          threshold = base[0x598] + 4;
+          if (progressTicks != 0) {
+            if (localSlotFlagsTable[off] < threshold) {
+              localSlotFlagsTable[off] = localSlotFlagsTable[off] + progressTicks;
+              if (threshold < (u8)localSlotFlagsTable[off]) {
+                localSlotFlagsTable[off] = threshold;
               }
+              queueOffset = pendingQueueAppendIndex * 2;
               *(u32*)(D_801457AC + off) = *(u32*)base;
-              pendingNotificationTable[pendingQueueAppendIndex * 2] = 0;
+              pendingNotificationTable[queueOffset] = 0;
               index = 0;
+              owner = kind;
               for (k = 0; index < 60; index++, k += 8) {
                 if (((volatile u8*)fairyRecords)[k] != 0 &&
-                    fairyRecordKindTable[k] == kind) {
+                    fairyRecordKindTable[k] == owner) {
                   break;
                 }
               }
-              D_80145E61[pendingQueueAppendIndex * 2] = index;
+              queueOffset = pendingQueueAppendIndex * 2;
+              D_80145E61[queueOffset] = index;
               pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
             }
           }
         }
       }
     }
+    nextOffset = off + 8;
     kind++;
-    off += 8;
     slot_snap += 8;
+    off = nextOffset;
   } while ((s32)slot_snap < (s32)D_801457EC);
 }

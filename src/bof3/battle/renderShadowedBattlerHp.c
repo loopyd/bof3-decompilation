@@ -27,9 +27,9 @@ extern const char D_801D0C6C[];
  * bits is set and 0 otherwise; one emitBattlerStatusAccent accent at
  * (arg0 + 2, arg1 + 0x0A); the row current HP halfword +0x14 through
  * drawDecimalGlyphRun at (arg0 + 0x14, arg1 + 0xC), styled 2 while that same
- * halfword carries bit 0x4000 and 4 on its bit 11 otherwise; the "/" separator
- * at 0x801D0C6C formatted through sprintf into D_80145AD4 together with that
- * halfword shifted 13 and drawn through drawGlyphString at (arg0 + 0x28,
+ * halfword carries bit 0x4000 and 4 on its bit 13 otherwise; the "/" separator
+ * at 0x801D0C6C formatted through sprintf into D_80145AD4 and drawn
+ * through drawGlyphString at (arg0 + 0x28,
  * arg1 + 0x0A) in the shade (halfword >> 13) & 2; and the row maximum HP
  * halfword +0x1C through drawDecimalGlyphRun at (arg0 + 0x30, arg1 + 0xC) in
  * that same shade. Finally it outlines the box from (arg0 + 2, arg1 + 2)
@@ -38,29 +38,25 @@ extern const char D_801D0C6C[];
  * edges as flat line prims in those channels lowered by 0x10 and clamped to 0
  * through 0xFF. Its only in-image caller, applyPanelHpOffsets, feeds it the active
  * panel halfwords +0x04/+0x06 and panel byte +0x0A.
- * @status partial
- * @match 72.53
- * @residual Live comparison matches 235/323 original instructions; the build
- * has 324 instructions and 1296 bytes against the original 1292 bytes. The
- * first difference is the saved-register assignment in the prologue. Entry
- * flags have a separate lifetime from the later volatile reloads; register
- * allocation and style-arm layout remain non-exact.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2) {
+void renderShadowedBattlerHp(s32 arg0, s32 arg1, u8 arg2) {
   s32 palette_offset;
   u16 palette;
   s16 red;
   s16 green;
   s16 blue;
-  u16 flags;
-  u16 entry_flags;
-  u8  spriteGreen;
-  u8  spriteBlue;
+  u16 shadeFlags;
+  u16 hpFlags;
+  u16 entryFlags;
   s32 x;
   s32 y;
-  s32 style;
+  u8 style;
   s32 offset;
-  u32 entry_offset;
+  u32 entryOffset;
+  u32 flagOffset;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   appendRenderPrim(1, 0x0c);
@@ -79,32 +75,37 @@ void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2) {
   drawQuadTemplateColor((s16)arg0, (s16)(arg1 + 0x13), 3, 0);
   x = arg0;
   y = arg1;
-  entry_offset = (u8)arg2 * 0x140;
-  entry_flags = *(volatile u16*)&partyStatusFlagsTable[entry_offset];
-  style = (entry_flags & 0x4000) ? 2 : ((entry_flags & 0xbfc) != 0);
-  offset = (u8)arg2 * 0x140;
+  entryOffset = arg2 * 0x140;
+  entryFlags = *(volatile u16*)&partyStatusFlagsTable[entryOffset];
+  if (entryFlags & 0x4000)
+    style = 2;
+  else
+    style = (entryFlags & 0xbfc) != 0;
   drawStyledTextRun((s16)(x + 4), (s16)(y + 2), style, 5,
-                &D_80145F04[offset]);
-  flags = *(volatile u16*)&partyStatusFlagsTable[offset];
-  style = (flags & 0x4000) ? 2 : ((flags >> 11) & 4);
+                    &D_80145F04[arg2 * 0x140]);
+  flagOffset = arg2 * 0x140;
+  hpFlags = *(volatile u16*)&partyStatusFlagsTable[flagOffset];
+  if (hpFlags & 0x4000)
+    style = 2;
+  else
+    style = (hpFlags >> 11) & 4;
   emitBattlerStatusAccent((u16)(x + 2), (u16)(y + 0xa), 0);
-  spriteGreen = green;
-  spriteBlue = blue;
-  green -= 0x10;
-  blue -= 0x10;
+  offset = arg2 * 0x140;
   drawDecimalGlyphRun((s16)(x + 0x14), (s16)(y + 0xc), style,
                       *(volatile u16*)&partyCurrentHpTable[offset]);
-  flags = *(volatile u16*)&partyStatusFlagsTable[offset];
-  sprintf((char*)D_80145AD4, D_801D0C6C, flags >> 13);
-  style = (flags >> 13) & 2;
-  drawGlyphString((s16)(x + 0x28), (s16)(y + 0xa), (u8)style, D_80145AD4);
-  drawDecimalGlyphRun((s16)(x + 0x30), (s16)(y + 0xc), (u8)style,
+  shadeFlags = *(volatile u16*)&partyStatusFlagsTable[offset];
+  style = (shadeFlags >> 13) & 2;
+  sprintf((char*)D_80145AD4, D_801D0C6C);
+  drawGlyphString((s16)(x + 0x28), (s16)(y + 0xa), style, D_80145AD4);
+  drawDecimalGlyphRun((s16)(x + 0x30), (s16)(y + 0xc), style,
                       *(volatile u16*)&partyMaxHpTable[offset]);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 2), (s16)(x + 0x49),
-                       (s16)(y + 2), red, spriteGreen, spriteBlue);
+                       (s16)(y + 2), red, green, blue);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 3), (s16)(x + 2),
-                       (s16)(y + 0x12), red, spriteGreen, spriteBlue);
+                       (s16)(y + 0x12), red, green, blue);
   red -= 0x10;
+  green -= 0x10;
+  blue -= 0x10;
   red = red < 0 ? 0 : red < 0x100 ? red : 0xff;
   green = green < 0 ? 0 : green < 0x100 ? green : 0xff;
   blue = blue < 0 ? 0 : blue < 0x100 ? blue : 0xff;

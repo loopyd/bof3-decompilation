@@ -46,11 +46,13 @@ subagent_workflow({
 
 Keep the parent turn active through the foreground workflow so successor launches
 remain authorized. Never bypass or retry a post-stop refusal in the stopped turn.
-Retain the original `args`. On `pending:true` or recovery, compare and reuse the complete
-object unchanged, adding the first receipt's `details.missionId` separately as
-`options.missionId`. Never overlap invocations or reuse a mission for another
-batch. Completed stages replay for routing only; failures stay failed. Reconcile
-any interrupted `running` child before continuing. `mission:false` is unsupported.
+Queue the whole inventory once. Resume with `args: { resumeQueue: true }` and the
+first receipt's `details.missionId` as `options.missionId`. Never overlap invocations.
+For recovery, inspect the checkpoint and affected selectors first. Compare live
+source, target and compiler pins with retained evidence. Recheck changed members;
+reserve full status for coverage gaps or final reconciliation. Preserve the baseline
+and completed stages. Reconcile interrupted children and verify restoration before
+readmission. `mission:false` is unsupported.
 Require `pending:false` before parent acceptance.
 
 Raise the open-tool notice threshold on every batch: pass
@@ -230,9 +232,9 @@ reported IDs. Never confirm missing evidence or failed checks. This confirmation
 is separate from immutable queue inputs. A missing or invalid assessment blocks.
 
 Foreground children must return `parent_decision` instead of waiting for a supervisor.
-Resolve those decisions before readmission. In concurrent runs use `defer_refresh:true`
-for macro checks. The parent runs one `analysis index` at a stable batch boundary,
-then rechecks deferred consumers. Never loop on stale checks. Request `generation:true`
+Resolve those decisions before readmission. `macros list` and `macros check` refresh
+stale analysis or wait for the writer, then revalidate. Wait for the command. Never
+accept stale evidence or defer refresh to the parent. Request `generation:true`
 with `json:true` on `lift gate`; keep member fingerprints and native evidence.
 
 ## Serial batch close

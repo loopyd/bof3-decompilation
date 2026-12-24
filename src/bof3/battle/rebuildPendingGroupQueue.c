@@ -14,26 +14,20 @@ typedef struct Battle03GroupQueueEntry {
  * to the 0xFF empty marker, resets `groupQueueCursor` and appends the
  * still-eligible slot numbers to the queue.
  * @status partial
- * @match 57.14
- * @residual 112/196 instructions, 784 original bytes versus 772 current. The
- * sort guard now uses the original's signed form (`left < slots - 1`, emitted as
- * `addiu -1` plus `slt`). The first live difference is the phase-1 accumulator:
- * the original retains an unconditional `total += value` (sunk into the `beqz`
- * delay slot) whose value is never read, while the canonical gcc-2.7.2-psx
- * dead-insn pass removes the dead accumulation and cascades into the
- * s0/s1/s2/s3 allocation. Every other shape (queue fill, descending sort,
- * cursor drain) is present.
- * Smallest missing evidence: the retail translation unit's dead-code-surviving
- * shape for that accumulator (or a per-object profile/variant rung, which this
- * mission does not authorize).
+ * @match 90.82
+ * @residual 178/196 instructions match at 784 bytes. The original saves s3
+ * at 52(sp) at +0x00c. The compiler drops the unused sum, keeps the maximum
+ * in s2 and inverts the sort predicate before the group count copy.
  */
 void rebuildPendingGroupQueue(void) {
   Battle03GroupQueueEntry entries[4];
   u16 total;
   u16 maximum;
   u8  count;
-  u8  slots;
   u8  index;
+  u8  groupCount;
+  int needsSort;
+  u8* queuePosition;
   s8* cursor;
 
   total = 0u;
@@ -59,38 +53,35 @@ void rebuildPendingGroupQueue(void) {
   while (index < 3u) {
     if ((flaggedActorMode == 0u) ||
         ((battlerFlagRecords[index].flags_00 & 0x8000u) != 0u)) {
-      u16 value;
-
       if (isStrictActorCandidate(index) != 0u) {
-        value = partyRankingValueTable[index].half_00;
-        entries[count].index = index;
-        entries[count].value = value;
+        Battle03GroupQueueEntry* entry;
+
+        entry = &entries[count];
+        entry->value = partyRankingValueTable[index].half_00;
+        entry->index = index;
         count += 1u;
       }
     }
     index += 1u;
   }
 
-  slots = count;
-  if (count > 1u) {
-    u8 left;
-
-    left = 0u;
-    while (left < slots - 1) {
-      u8 right;
-
-      right = left + 1u;
-      while (right < slots) {
-        if (entries[left].value < entries[right].value) {
+  needsSort = count > 1u;
+  groupCount = count;
+  if (needsSort) {
+    count = 0u;
+    while (count < groupCount - 1) {
+      index = count + 1u;
+      while (index < groupCount) {
+        if (entries[count].value < entries[index].value) {
           Battle03GroupQueueEntry temp;
 
-          temp = entries[left];
-          entries[left] = entries[right];
-          entries[right] = temp;
+          temp = entries[count];
+          entries[count] = entries[index];
+          entries[index] = temp;
         }
-        right += 1u;
+        index += 1u;
       }
-      left += 1u;
+      count += 1u;
     }
   }
 
@@ -100,12 +91,13 @@ void rebuildPendingGroupQueue(void) {
     index += 1u;
   }
 
-  cursor = (s8*)&groupQueueCursor;
-  *cursor = 0;
+  queuePosition = &groupQueueCursor;
+  *queuePosition = 0;
 
   index = 0u;
-  while (index < slots) {
+  while (index < groupCount) {
     if (isStrictActorCandidate((u8)entries[index].index) != 0u) {
+      cursor = (s8*)&groupQueueCursor;
       groupQueueTable[*cursor] = entries[index].index;
       *(u8*)cursor = *(u8*)cursor + 1;
     }

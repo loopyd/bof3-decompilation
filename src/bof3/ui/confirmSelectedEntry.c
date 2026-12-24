@@ -22,15 +22,9 @@
  *           ran, the selected master's +0xE action is started through
  *           startFrontendAction and the phase byte is written as 2; the handler index
  *           handlerIndexState is advanced either way.
- * Residual: the gate-scan loop keeps the masterGateLimitTable and masterGateBitTable table bases
- *           in two extra callee-saved registers where the original
- *           re-materializes %hi/%lo per access; that also shifts the remaining
- *           callee-saved assignments and commutes the index add the other way.
- *           The head, the four confirmation paths and the tail match
- *           instruction for instruction.
- * @status partial
- * @match 83.03
- * @residual address materialization and commutative add order in the gate-scan loop
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void confirmSelectedEntry(void) {
   u8* master;
@@ -43,6 +37,16 @@ void confirmSelectedEntry(void) {
   s32 record_offset;
   s32 offset;
   s32 cell;
+  s32 gateIndex;
+  u32 gateMask;
+  u32 gateData;
+  s32 nameGateIndex;
+  s32 grantedGateIndex;
+  u8* abilities;
+  s32 nameCell;
+  u8* abilityName;
+  s32 candidateOffset;
+  s32 selectedOffset;
   s32 i;
 
   flag = 0;
@@ -113,28 +117,35 @@ void confirmSelectedEntry(void) {
     default:
       state = &masterIndex;
       gates = (u32*)(state + 0x693);
+      abilities = abilityRecordTable;
       for (cell = 0; cell < 0xC; cell += 2) {
-        if (diff < masterGateLimitTable[cell + *state * 0xC]) {
+        gateIndex = cell + *state * 0xC;
+        if (diff < masterGateLimitTable[gateIndex]) {
           continue;
         }
-        if ((gates[masterGateBitTable[cell + *state * 0xC] >> 5] &
-             (1 << (masterGateBitTable[cell + *state * 0xC] & 0x1F))) != 0) {
+        gateMask = 1;
+        index = masterGateBitTable[gateIndex];
+        gateData = ((index >> 5) << 2) + (u32)gates;
+        gateData = *(u32*)gateData;
+        gateMask <<= index & 0x1F;
+        if ((gateData & gateMask) != 0) {
           continue;
         }
-        offset = entryCursorStepState * 0x140;
-        if (checkAbilityGrant(masterGateBitTable[cell + *state * 0xC],
-                          characterIndexTable[offset], 0, 0) == 0) {
+        candidateOffset = entryCursorStepState * 0x140;
+        if (checkAbilityGrant(index, characterIndexTable[candidateOffset], 0, 0) == 0) {
           continue;
         }
-        offset = entryCursorStepState * 0x140;
-        copySelectedPrefixBuffer(characterIndexTable[offset]);
-        for (i = 0; i < 0xC; i++) {
-          sharedTextStrings[i] = abilityRecordTable[masterGateBitTable[cell + *state * 0xC] * 20 + i];
+        selectedOffset = entryCursorStepState * 0x140;
+        copySelectedPrefixBuffer(characterIndexTable[selectedOffset]);
+        for (i = 0, nameCell = cell; i < 0xC; i++) {
+          nameGateIndex = nameCell + *state * 0xC;
+          abilityName = (u8*)(masterGateBitTable[nameGateIndex] * 20 + (u32)abilities);
+          sharedTextStrings[i] = abilityName[i];
         }
         sharedTextStrings[0xC] = 0;
-        gates[masterGateBitTable[cell + *state * 0xC] >> 5] =
-            gates[masterGateBitTable[cell + *state * 0xC] >> 5] |
-            (1 << (masterGateBitTable[cell + *state * 0xC] & 0x1F));
+        grantedGateIndex = cell + *state * 0xC;
+        gates[masterGateBitTable[grantedGateIndex] >> 5] |=
+            1u << (masterGateBitTable[grantedGateIndex] & 0x1F);
         flag = 1;
         break;
       }

@@ -8,8 +8,8 @@ extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
-extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
-extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
+extern u16 scratchpadCentreYState[1]; /* @source 0x1F80000C @kind data */
+extern u16 D_1F80000E[1]; /* @source 0x1F80000E @kind data */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
@@ -27,49 +27,60 @@ extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
  * draw modes and appends all packets to ordering-table index 2. Called at
  * 0x801EF040 without arguments; returns nothing.
  * @status partial
- * @match 57.77
- * @residual The frame matches at 0x48 bytes, but the body is 36 bytes short.
- * Loop initialization, scratchpad base allocation, loop topology and quad
- * phase/primitive scheduling differ. Retained clean C is review-pending.
+ * @match 97.02
+ * @residual Colour arithmetic uses different registers. The initial Y store
+ * materializes an address, shifting branch targets by eight bytes. Quad three
+ * reads two coordinates through the point cursor instead of fixed addresses.
  */
 void renderLayerRibbonAlong(void) {
     POLY_G4 *prim;
     u16 *seed;
     u16 *point;
     u8 *work;
+    u8 *segment_work;
     s32 mode;
     s32 red;
+    s32 intensity;
     s32 green;
     s32 blue;
     s32 blue_edge;
     s32 phase;
-    s32 edge_phase;
+    u16 edge_phase;
     s32 sample;
     s32 segment;
     s32 step;
     s16 radius;
     u8 i;
+    u16 start_x;
+    u16 start_y;
 
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         mode = 0xA5;
     } else {
         mode = 0x35;
     }
-    i = 1;
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, mode, 0);
     GpuAppendPrim(2, 0xC);
+    i = 1;
     work = g_battle_work;
     seed = &scratchpadParamState;
+    intensity = FIELD_REF(s8, work, 0x5D);
     *seed = 8;
-    red = FIELD_REF(s8, work, 0x5D) * 15;
+    step = intensity * 16;
+    red = step - intensity;
     scratchpadExtentState = (FIELD_REF(s32, work, 0x14) + 0x800) & 0xFFF;
-    green = FIELD_REF(s8, work, 0x5D) * 12;
-    blue = FIELD_REF(s8, work, 0x5D) * 6;
-    scratchpadWidthState = FIELD_REF(u16, work, 0x2E);
-    scratchpadCentreXState = FIELD_REF(u16, work, 0x30);
+    green = intensity * 12;
+    blue = intensity * 6;
+    start_x = FIELD_REF(u16, work, 0x2E);
+    start_y = FIELD_REF(u16, work, 0x30);
+    scratchpadWidthState = start_x;
+    scratchpadCentreXState = start_y;
     blue_edge = red;
+    if (i >= g_battle_work[0xA] + 1) {
+        goto finish;
+    }
     point = seed - 1;
-    for (; i < g_battle_work[0xA] + 1; i++) {
+    do {
         segment = i;
         step = segment << 7;
         point[0] = point[1];
@@ -77,10 +88,10 @@ void renderLayerRibbonAlong(void) {
         point[1] = ((sample << 5) >> 12) + 8;
         point[6] = point[4];
         point[7] = point[5];
-        work = g_battle_work;
-        point[4] = FIELD_REF(u16, work, 0x2E) + FIELD_REF(s32, work, 0x0C) * segment;
-        point[5] = FIELD_REF(u16, work, 0x30) + FIELD_REF(s32, work, 0x10) * segment;
-        phase = (FIELD_REF(s32, work, 0x14) + 0x400) & 0xFFF;
+        segment_work = g_battle_work;
+        point[4] = FIELD_REF(u16, segment_work, 0x2E) + FIELD_REF(s32, segment_work, 0x0C) * segment;
+        point[5] = FIELD_REF(u16, segment_work, 0x30) + FIELD_REF(s32, segment_work, 0x10) * segment;
+        phase = (FIELD_REF(s32, segment_work, 0x14) + 0x400) & 0xFFF;
         radius = (mathSineFixed(step) * 48) >> 12;
         radius = (mathSineFixed(((segment + g_battle_work[0xB]) & 0x3F) << 6) * radius) >> 12;
         point[4] += (mathSineFixed(phase) * radius) >> 12;
@@ -137,15 +148,15 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (point[2] + 0x400) & 0xFFF;
-        prim->x1 = scratchpadCentreYState + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
-        prim->y1 = D_1F80000E + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
-        prim->x0 = scratchpadCentreYState + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        edge_phase = (scratchpadExtentState + 0x400) & 0xFFF;
+        prim->x1 = scratchpadCentreYState[0] + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->y1 = D_1F80000E[0] + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->x0 = scratchpadCentreYState[0] + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y0 = D_1F80000E[0] + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        edge_phase = (*(s16 *)&scratchpadExtentState + 0x400) & 0xFFF;
         prim->x3 = scratchpadWidthState + ((mathSineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
-        prim->y3 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
+        prim->y3 = *(volatile u16 *)&scratchpadCentreXState + ((mathCosineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
         prim->x2 = scratchpadWidthState + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y2 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        prim->y2 = *(volatile u16 *)&scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->r0 = green;
         prim->g0 = blue;
         prim->b0 = blue_edge;
@@ -180,15 +191,15 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (scratchpadAngleState - 0x400) & 0xFFF;
-        prim->x0 = scratchpadCentreYState + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        edge_phase = (scratchpadExtentState - 0x400) & 0xFFF;
+        prim->x0 = scratchpadCentreYState[0] + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y0 = D_1F80000E[0] + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        edge_phase = (*(s16 *)&scratchpadExtentState - 0x400) & 0xFFF;
         prim->x2 = scratchpadWidthState + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y2 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        prim->x1 = scratchpadCentreYState;
-        prim->y1 = D_1F80000E;
+        prim->y2 = *(volatile u16 *)&scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        prim->x1 = scratchpadCentreYState[0];
+        *(volatile s16 *)&prim->y1 = D_1F80000E[0];
         prim->x3 = scratchpadWidthState;
-        prim->y3 = scratchpadCentreXState;
+        prim->y3 = *(volatile u16 *)&scratchpadCentreXState;
         prim->r1 = red;
         prim->g1 = red;
         prim->b1 = red;
@@ -223,15 +234,15 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (scratchpadAngleState - 0x400) & 0xFFF;
-        prim->x0 = scratchpadCentreYState + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
-        prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
-        prim->x1 = scratchpadCentreYState + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y1 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        edge_phase = (scratchpadExtentState - 0x400) & 0xFFF;
+        prim->x0 = scratchpadCentreYState[0] + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->y0 = D_1F80000E[0] + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->x1 = scratchpadCentreYState[0] + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y1 = D_1F80000E[0] + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        edge_phase = (*(s16 *)&scratchpadExtentState - 0x400) & 0xFFF;
         prim->x2 = scratchpadWidthState + ((mathSineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
-        prim->y2 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
+        prim->y2 = *(volatile u16 *)&scratchpadCentreXState + ((mathCosineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
         prim->x3 = scratchpadWidthState + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y3 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        prim->y3 = *(volatile u16 *)&scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->r1 = green;
         prim->g1 = blue;
         prim->b1 = blue_edge;
@@ -261,7 +272,9 @@ void renderLayerRibbonAlong(void) {
             prim->b1 = 1;
         }
         GpuAppendPrim(2, 0x24);
-    }
+        i++;
+    } while (i < g_battle_work[0xA] + 1);
+finish:
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         mode = 0x25;
     } else {

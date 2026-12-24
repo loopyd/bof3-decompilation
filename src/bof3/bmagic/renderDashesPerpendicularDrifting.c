@@ -15,33 +15,29 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * phase at 0x02, the fixed angle at 0x04, the shade at 0x06, and the walking
  * centre at 0x08 and its inner end at 0x0C. Every access the original makes to
  * these cells is a halfword load or store, and the 0x00 and 0x04 cells are the
- * two it reads signed, so they carry s16 and the rest u16. The cells are
- * volatile because the original reloads them: the shade cell is read three
- * times for the three colour bytes with no call in between, the radius cell is
- * read back after its own store, and the 0x02 cell is stored and never read,
- * which a non-volatile spelling drops from the body entirely. */
-typedef struct {
-  s16 m00;
-  u16 m02;
-  s16 m04;
-  u16 m06;
-  u16 m08;
-  u16 m0A;
-  u16 m0C;
-  u16 m0E;
-} Magic12103Scratchpad;
-
+ * two it reads signed, so they carry s16 and the rest u16. */
 typedef struct {
   u16 x;
   u16 y;
 } Magic12103Pair;
 
-/* The dash end pair at 0x1F800014 and 0x1F800016 and the walk anchor pair at
- * 0x1F80001C and 0x1F80001E are reached through their own bases in the original,
- * each held in a saved register across the sampling calls, so they are pair
- * objects of their own rather than members of the block above. */
+typedef struct {
+  s16 m00;
+  u16 m02;
+  s16 m04;
+  u16 m06;
+  Magic12103Pair centre;
+  u16 m0C;
+  u16 m0E;
+  u16 reserved10[2];
+  Magic12103Pair outer;
+  u16 reserved18[2];
+  Magic12103Pair anchor;
+} Magic12103Scratchpad;
 
-extern volatile Magic12103Scratchpad scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern Magic12103Pair D_1F800014[3]; /* @source 0x1F800014 @kind data */
+extern Magic12103Scratchpad scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the
@@ -84,28 +80,24 @@ void func_8017AA80(void *primitive);
  *   dash radius, draws the dash from the previous outer end to the new outer
  *   end - the inner end plus the radius along the fixed angle - and writes the
  *   shade's low byte twice and the shade divided by three once as the colour
- *   bytes. The 0x48-byte frame keeps ra, all eight saved registers and the
+ *   bytes. It queues a final draw-mode packet with tpage 0x25 for kinds 1
+ *   and 2 or 0x15 otherwise. The 0x48-byte frame keeps ra, all eight saved registers and the
  *   fifth SetDrawMode argument at 0x10.
  * @status partial
- * @match 60.17
- * @residual 213/354 instructions at 1416 bytes against the original 1360.
- *   First difference is the saved-register group at body offset 0x0C: the
- *   walk sum occupies s7 instead of s5. The pre-loop centre uses the block
- *   base rather than 0x1F800008, and signed field reads retain lhu followed
- *   by sign extension where the original uses lh. Pair pointers are
- *   initialized immediately before their first use; every read follows a
- *   valid initialization. Register allocation and access scheduling remain
- *   unresolved; byte equality has not been established.
+ * @match 99.71
+ * @residual 339/340 instructions at 1360 bytes. The inner Y store at
+ *   0x801F0AB8 follows the three phase instructions instead of preceding them.
  */
 void renderDashesPerpendicularDrifting(
     u32 arg0) {
-  volatile Magic12103Pair *anchor;
-  volatile Magic12103Pair *outer;
+  Magic12103Pair *centre;
+  Magic12103Pair *anchor;
+  Magic12103Scratchpad *scratch;
   LINE_F2 *primitive;
   u8 *work;
   s32 angle;
-  s32 count;
   s32 i;
+  s32 turn;
   s32 jitter;
   s32 radius;
   s32 sum;
@@ -121,61 +113,76 @@ void renderDashesPerpendicularDrifting(
   GpuAppendPrim(3, 0xC);
 
   work = g_battle_work;
-  scratchpadTypeFlagsTable.m08 = FIELD_REF(u16, work, 0x2E);
-  scratchpadTypeFlagsTable.m0A = FIELD_REF(u16, work, 0x30);
+  scratchpadTypeFlagsTable.centre.x = FIELD_REF(u16, work, 0x2E);
+  scratchpadTypeFlagsTable.centre.y = FIELD_REF(u16, work, 0x30);
 
-  count = (s32)(arg0 & 0xFF) + 1;
-  for (i = 0; i < count; i++) {
-    scratchpadTypeFlagsTable.m08 = scratchpadTypeFlagsTable.m08 + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
-    scratchpadTypeFlagsTable.m0A = scratchpadTypeFlagsTable.m0A + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+  for (i = 0; i < (s32)(arg0 & 0xFF) + 1; i++) {
+    scratchpadTypeFlagsTable.centre.x = scratchpadTypeFlagsTable.centre.x + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+    scratchpadTypeFlagsTable.centre.y = scratchpadTypeFlagsTable.centre.y + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
   }
 
-  anchor = SPAD_ADDR(volatile Magic12103Pair, 0x1Cu);
-  anchor->x = scratchpadTypeFlagsTable.m08;
-  anchor->y = scratchpadTypeFlagsTable.m0A;
+  i = 1;
+  centre = &scratchpadTypeFlagsTable.centre;
+  D_1F800014[2].x = centre->x;
+  scratchpadTypeFlagsTable.anchor.y = centre->y;
   angle = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
   scratchpadTypeFlagsTable.m04 = angle;
-  scratchpadTypeFlagsTable.m0C = scratchpadTypeFlagsTable.m08 + ((mathSineFixed(angle) * 0x20) >> 12);
-  scratchpadTypeFlagsTable.m0E = scratchpadTypeFlagsTable.m0A + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * 0x20) >> 12);
+  scratchpadTypeFlagsTable.m0C = centre->x + ((mathSineFixed(angle) * 0x20) >> 12);
+  scratchpadTypeFlagsTable.m0E = centre->y + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * 0x20) >> 12);
   scratchpadTypeFlagsTable.m00 = (u16)((u32)mathSineFixed(0) >> 8);
-  outer = SPAD_ADDR(volatile Magic12103Pair, 0x14u);
-  outer->x = scratchpadTypeFlagsTable.m0C + ((mathSineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
-  outer->y = scratchpadTypeFlagsTable.m0E + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
-  scratchpadTypeFlagsTable.m06 = (u16)(((rand() & 7) + 5) * FIELD_REF(u8, g_battle_work, 0x04u));
+  D_1F800014[0].x = scratchpadTypeFlagsTable.m0C + ((mathSineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
+  D_1F800014[0].y = scratchpadTypeFlagsTable.m0E + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
+  D_1F800006 = (u16)(((rand() & 7) + 5) * FIELD_REF(u8, g_battle_work, 0x04u));
 
-  i = 1;
+  anchor = &D_1F800014[2];
   do {
+    scratch = &scratchpadTypeFlagsTable;
     primitive = (LINE_F2 *)g_PrimCursor;
     func_8017AA80(primitive);
     SetSemiTrans(primitive, 1);
     jitter = rand() & 7;
     sum += jitter;
-    scratchpadTypeFlagsTable.m00 = jitter;
+    scratch->m00 = jitter;
     if (sum < 0xC) {
-      scratchpadTypeFlagsTable.m08 = scratchpadTypeFlagsTable.m08 + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * scratchpadTypeFlagsTable.m00) >> 12);
-      scratchpadTypeFlagsTable.m0A = scratchpadTypeFlagsTable.m0A + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * scratchpadTypeFlagsTable.m00) >> 12);
+      scratchpadTypeFlagsTable.centre.x = scratchpadTypeFlagsTable.centre.x + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * scratch->m00) >> 12);
+      scratchpadTypeFlagsTable.centre.y = scratchpadTypeFlagsTable.centre.y + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * scratch->m00) >> 12);
+      turn = mathSineFixed(scratchpadTypeFlagsTable.m04);
     } else {
+      u16 y;
+
       sum = 0;
-      scratchpadTypeFlagsTable.m08 = anchor->x + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
-      scratchpadTypeFlagsTable.m0A = anchor->y + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
-      anchor->x = scratchpadTypeFlagsTable.m08;
-      anchor->y = scratchpadTypeFlagsTable.m0A;
+      scratchpadTypeFlagsTable.centre.x = anchor->x + ((mathSineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+      y = anchor->y + ((mathCosineFixed(FIELD_REF(u32, g_battle_work, 0x14u)) * 12) >> 12);
+      scratchpadTypeFlagsTable.centre.y = y;
+      anchor->x = scratchpadTypeFlagsTable.centre.x;
+      anchor->y = y;
+      turn = mathSineFixed(scratchpadTypeFlagsTable.m04);
     }
-    scratchpadTypeFlagsTable.m0C = scratchpadTypeFlagsTable.m08 + ((mathSineFixed(scratchpadTypeFlagsTable.m04) * 0x20) >> 12);
-    scratchpadTypeFlagsTable.m0E = scratchpadTypeFlagsTable.m0A + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * 0x20) >> 12);
-    scratchpadTypeFlagsTable.m02 = (u16)((i & 0x1F) << 6);
-    radius = (mathSineFixed((i & 0x1F) << 6) * ((rand() & 3) + 0x10)) >> 12;
+    scratch->m0C = scratch->centre.x + ((turn * 0x20) >> 12);
+    turn = (mathCosineFixed(scratch->m04) * 0x20) >> 12;
+    scratch->m0E = scratch->centre.y + turn;
+    turn = i & 0x1F;
+    scratchpadTypeFlagsTable.m02 = turn << 6;
+    radius = (mathSineFixed((s16)(turn << 6)) * ((rand() & 3) + 0x10)) >> 12;
     scratchpadTypeFlagsTable.m00 = radius;
-    primitive->x0 = outer->x;
-    primitive->y0 = outer->y;
-    outer->x = scratchpadTypeFlagsTable.m0C + ((mathSineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
-    primitive->x1 = outer->x;
-    outer->y = scratchpadTypeFlagsTable.m0E + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
-    primitive->y1 = outer->y;
+    primitive->x0 = D_1F800014[0].x;
+    primitive->y0 = D_1F800014[0].y;
+    D_1F800014[0].x = scratchpadTypeFlagsTable.m0C + ((mathSineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
+    primitive->x1 = D_1F800014[0].x;
+    D_1F800014[0].y = scratchpadTypeFlagsTable.m0E + ((mathCosineFixed(scratchpadTypeFlagsTable.m04) * scratchpadTypeFlagsTable.m00) >> 12);
+    primitive->y1 = D_1F800014[0].y;
     primitive->r0 = (u8)scratchpadTypeFlagsTable.m06;
     primitive->g0 = (u8)scratchpadTypeFlagsTable.m06;
     primitive->b0 = (u8)((s16)scratchpadTypeFlagsTable.m06 / 3);
     GpuAppendPrim(3, 0x10);
     i++;
   } while (i < 0x30);
+
+  if (GetGraphType() == 1 || GetGraphType() == 2) {
+    tpage = 0x25;
+  } else {
+    tpage = 0x15;
+  }
+  SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
+  GpuAppendPrim(3, 0xC);
 }

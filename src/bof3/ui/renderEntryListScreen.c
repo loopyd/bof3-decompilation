@@ -114,9 +114,9 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  *           func_801AED54 with size 0x28 and shade 1: a cell the pending world's
  *           entry count (0x801F286D indexed by 0x80143F00) does not reach is
  *           filled through drawFramedTexturedPanel with shade 1 instead, while a cell it
- *           reaches draws tile piece 0 at (x + 0x1A, y + 0x5B), then, for a
+ *           reaches draws tile piece 0 at (x - 6, y + 0x5B), then, for a
  *           nonzero kind byte of its stride-8 slot, the kind icon through
- *           renderKindIcon at (x + 0x22, y + 0x6C) with the icon
+ *           renderKindIcon at (x + 2, y + 0x6C) with the icon
  *           ordinal the kind selects from 0x801D4C34, or 0x02 plus the slot
  *           variant byte through the byte at 0x801D4C39 for kind 5, then one
  *           tile piece per ordinal of that kind at the origin
@@ -131,24 +131,9 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  *           buffer and submitted at (0xB8, 0x4C). It takes no arguments, returns
  *           no value and writes no memory of its own beyond the primitive
  *           cursor.
- * @status partial
- * @match 83.67
- * @residual The body reproduces the frame size, both stack locals, every store,
- *           call argument and loop bound at the original 1372-byte span, but
- *           two instructions are placed differently and the loop counter of
- *           the three walk loops sits in s3 where the original holds it in s4,
- *           which rotates the promoted cell byte, both cell origins and the
- *           two drawn corners through both walks. The drawn-cell arm computes
- *           its two icon arguments once at the shared call where the original
- *           repeats them inside each arm, and the row-band offset is hoisted
- *           out of the cell loop where the original adds it inside. Seven
- *           clean-C shapes for the counter type and reuse, the cell-byte
- *           binding, the arm order, the origin spelling, the offset
- *           association, the blink spelling and the ordinary mark all kept the
- *           same counter register; the blink spelling without its own tint
- *           local measured 287 of 343 where the tint spelling measured 286, and
- *           the cell origins as un-offset bases measured 287 where the
- *           pre-offset corners measured 281.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderEntryListScreen(void) {
   TILE* tile;
@@ -212,26 +197,27 @@ void renderEntryListScreen(void) {
       rem = j % 5;
       line = j / 5;
       drawWindowTilePiece((s16)(rem * 8 + 0xF6),
-                          (s16)(band + (line * 7 + 0x44)), 1);
+                          (s16)(band + (s16)(line * 7 + 0x44)), 1);
     }
   }
 
   for (i = 0; i < 8; i++) {
-    x = (i & 3) * 52;
+    x = (i % 4) * 52 + 0x20;
     y = (i >> 2) * 61;
-    func_801AED54(x + 0x20, y + 0x6B, 0x28, 0x28, 1);
+    func_801AED54(x, y + 0x6B, 0x28, 0x28, 1);
     if (D_801F286D[D_80143F00] <= i) {
-      drawFramedTexturedPanel(x + 0x20, y + 0x6B, 0x28, 0x28, 1, clutBank);
+      drawFramedTexturedPanel(x, y + 0x6B, 0x28, 0x28, 1, clutBank);
     } else {
-      drawWindowTilePiece((s16)(x + 0x1A), (s16)(y + 0x5B), 0);
-      sel = localSlotKindTable[i][0];
-      if (sel != 0) {
-        if (sel == 5) {
-          color = D_801D4C39 + localSlotKindTable[i][1];
+      u8 kind;
+      drawWindowTilePiece((s16)(x - 6), (s16)(y + 0x5B), 0);
+      kind = localSlotKindTable[i][0];
+      if (kind != 0) {
+        if (kind != 5) {
+          renderKindIcon((s16)(x + 2), (s16)(y + 0x6C), D_801D4C34[kind]);
         } else {
-          color = D_801D4C34[sel];
+          renderKindIcon((s16)(x + 2), (s16)(y + 0x6C),
+                         (u8)(D_801D4C39 + localSlotKindTable[i][1]));
         }
-        renderKindIcon((s16)(x + 0x22), (s16)(y + 0x6C), color);
       }
       n = checkActiveRecordsKind((u8)(i + 1));
       for (j = 1; j <= n; j++) {

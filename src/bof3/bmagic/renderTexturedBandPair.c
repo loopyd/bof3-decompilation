@@ -2,11 +2,11 @@
 #include "gpu/prim.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
-extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadTypeFlagsTable[7]; /* @source 0x1F800000 @kind data */
+extern volatile u8 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
-extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
+extern volatile u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void func_8017A9E0(POLY_GT4 *primitive);
@@ -30,21 +30,23 @@ extern s32 GetGraphType(void);
  *           reads of the tint halfword; lower bottom colours are 1. Each
  *           finished quad is linked with kind 2 and size 0x34. Record field
  *           roles and the unnamed primitive helpers remain address-anchored.
- * @status partial
- * @match 40.57
- * @residual Scratchpad access aliasing and saved-register allocation differ; 114 of 281 instructions match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderTexturedHalfHeight(void) {
+void renderTexturedBandPair(void) {
   POLY_GT4 *primitive;
   s32 graph;
-  u16 *screen;
+  volatile u16 *screen;
+  volatile u16 *tint;
+  volatile u16 *width;
   u8 *work;
 
   work = D_1F800044;
-  scratchpadTypeFlagsTable = 40;
-  scratchpadParamState = work[9];
-  scratchpadAngleState = work[0xA] << 3;
-  scratchpadCentreYState = *(u16 *)(work + 0x2E);
+  scratchpadTypeFlagsTable[0] = 40;
+  scratchpadTypeFlagsTable[1] = work[9];
+  scratchpadTypeFlagsTable[2] = work[0xA] << 3;
+  scratchpadTypeFlagsTable[6] = *(u16 *)(work + 0x2E);
   D_1F80000E = *(u16 *)(work + 0x30);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -54,71 +56,74 @@ void renderTexturedHalfHeight(void) {
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34),
-                *(s32 *)(D_1F800044 + 0x38), 2, 0xC);
+                    *(s32 *)(D_1F800044 + 0x38), 2, 0xC);
   primitive = (POLY_GT4 *)g_PrimCursor;
   func_8017A9E0(primitive);
   SetSemiTrans(primitive, 1);
-  screen = &scratchpadCentreYState;
-  primitive->x0 = *screen - *(u16 *)(screen - 6);
-  primitive->y0 = D_1F80000E - (scratchpadParamState + 16);
-  primitive->x1 = *screen + *(u16 *)(screen - 6);
-  primitive->y1 = D_1F80000E - (scratchpadParamState + 16);
-  primitive->x2 = *screen - *(u16 *)(screen - 6);
-  primitive->y2 = D_1F80000E - 16;
-  primitive->x3 = *screen + *(u16 *)(screen - 6);
-  primitive->y3 = D_1F80000E - 16;
+  screen = &scratchpadTypeFlagsTable[6];
+  width = screen - 6;
+  *(s16 *)&primitive->x0 = *screen - *width;
+  *(s16 *)&primitive->y0 = D_1F80000E - (scratchpadTypeFlagsTable[1] + 16);
+  *(s16 *)&primitive->x1 = *screen + *width;
+  *(s16 *)&primitive->y1 = D_1F80000E - (scratchpadTypeFlagsTable[1] + 16);
+  *(s16 *)&primitive->x2 = *screen - *width;
+  *(s16 *)&primitive->y2 = D_1F80000E - 16;
+  *(s16 *)&primitive->x3 = *screen + *width;
+  *(s16 *)&primitive->y3 = D_1F80000E - 16;
   primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
-  primitive->clut = GetClut(0, 0x1FA);
+  *(u16 *)&primitive->clut = GetClut(0, 0x1FA);
   primitive->u0 = 8;
   primitive->v0 = 8;
   primitive->u1 = 0x57;
   primitive->v1 = 8;
   primitive->u2 = 8;
+  primitive->v2 = scratchpadParamState + 8;
   primitive->u3 = 0x57;
-  primitive->v2 = PSX_REF(u8, SPAD_ADDRESS(2)) + 8;
-  primitive->v3 = PSX_REF(u8, SPAD_ADDRESS(2)) + 8;
-  primitive->r0 = *(u16 *)(screen - 4);
-  primitive->g0 = *(u16 *)(screen - 4);
-  primitive->b0 = *(u16 *)(screen - 4);
-  primitive->r1 = *(u16 *)(screen - 4);
-  primitive->g1 = *(u16 *)(screen - 4);
-  primitive->b1 = *(u16 *)(screen - 4);
-  primitive->r2 = *(u16 *)(screen - 4);
-  primitive->g2 = *(u16 *)(screen - 4);
-  primitive->b2 = *(u16 *)(screen - 4);
-  primitive->r3 = *(u16 *)(screen - 4);
-  primitive->g3 = *(u16 *)(screen - 4);
-  primitive->b3 = *(u16 *)(screen - 4);
+  primitive->v3 = scratchpadParamState + 8;
+  tint = screen - 4;
+  primitive->r0 = *tint;
+  primitive->g0 = *tint;
+  primitive->b0 = *tint;
+  primitive->r1 = *tint;
+  primitive->g1 = *tint;
+  primitive->b1 = *tint;
+  primitive->r2 = *tint;
+  primitive->g2 = *tint;
+  primitive->b2 = *tint;
+  primitive->r3 = *tint;
+  primitive->g3 = *tint;
+  primitive->b3 = *tint;
   linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34),
-                *(s32 *)(D_1F800044 + 0x38), 2, 0x34);
+                    *(s32 *)(D_1F800044 + 0x38), 2, 0x34);
 
   primitive = (POLY_GT4 *)g_PrimCursor;
   func_8017A9E0(primitive);
   SetSemiTrans(primitive, 1);
-  primitive->x0 = *screen - *(u16 *)(screen - 6);
-  primitive->y0 = D_1F80000E - 16;
-  primitive->x1 = *screen + *(u16 *)(screen - 6);
-  primitive->y1 = D_1F80000E - 16;
-  primitive->x2 = *screen - *(u16 *)(screen - 6);
-  primitive->y2 = D_1F80000E;
-  primitive->x3 = *screen + *(u16 *)(screen - 6);
-  primitive->y3 = D_1F80000E;
+  screen = &scratchpadTypeFlagsTable[6];
+  *(s16 *)&primitive->x0 = *screen - *width;
+  *(s16 *)&primitive->y0 = D_1F80000E - 16;
+  *(s16 *)&primitive->x1 = *screen + *width;
+  *(s16 *)&primitive->y1 = D_1F80000E - 16;
+  *(s16 *)&primitive->x2 = *screen - *width;
+  *(s16 *)&primitive->y2 = D_1F80000E;
+  *(s16 *)&primitive->x3 = *screen + *width;
+  *(s16 *)&primitive->y3 = D_1F80000E;
   primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
-  primitive->clut = GetClut(0, 0x1FA);
+  *(u16 *)&primitive->clut = GetClut(0, 0x1FA);
   primitive->u0 = 8;
+  primitive->v0 = scratchpadParamState + 8;
   primitive->u1 = 0x57;
-  primitive->v0 = PSX_REF(u8, SPAD_ADDRESS(2)) + 8;
+  primitive->v1 = scratchpadParamState + 8;
   primitive->u2 = 8;
-  primitive->v1 = PSX_REF(u8, SPAD_ADDRESS(2)) + 8;
+  primitive->v2 = scratchpadParamState + 0x18;
   primitive->u3 = 0x57;
-  primitive->v2 = PSX_REF(u8, SPAD_ADDRESS(2)) + 0x18;
-  primitive->v3 = PSX_REF(u8, SPAD_ADDRESS(2)) + 0x18;
-  primitive->r0 = *(u16 *)(screen - 4);
-  primitive->g0 = *(u16 *)(screen - 4);
-  primitive->b0 = *(u16 *)(screen - 4);
-  primitive->r1 = *(u16 *)(screen - 4);
-  primitive->g1 = *(u16 *)(screen - 4);
-  primitive->b1 = *(u16 *)(screen - 4);
+  primitive->v3 = scratchpadParamState + 0x18;
+  primitive->r0 = *tint;
+  primitive->g0 = *tint;
+  primitive->b0 = *tint;
+  primitive->r1 = *tint;
+  primitive->g1 = *tint;
+  primitive->b1 = *tint;
   primitive->r2 = 1;
   primitive->g2 = 1;
   primitive->b2 = 1;
@@ -126,5 +131,5 @@ void renderTexturedHalfHeight(void) {
   primitive->g3 = 1;
   primitive->b3 = 1;
   linkGridPrimitive(*(s32 *)(D_1F800044 + 0x34),
-                *(s32 *)(D_1F800044 + 0x38), 2, 0x34);
+                    *(s32 *)(D_1F800044 + 0x38), 2, 0x34);
 }

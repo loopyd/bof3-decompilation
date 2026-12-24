@@ -21,17 +21,21 @@ whenever resolution or compilation is unavailable, so behaviour never regresses.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from time import perf_counter_ns
+from threading import current_thread, main_thread
+from time import perf_counter_ns, time
 
+from harness.analysis.coordination import sweep_slot
 from harness.common import profiling
 from harness.common.cli import run_main
 from harness.common.process import ProcessCleanupError, run_bounded
@@ -271,6 +275,32 @@ def _measure_compiled(context: _FastContext) -> tuple[str, str, str]:
 
 
 def _run(args: argparse.Namespace) -> int:
+    deadline = args.probe_deadline
+    if deadline is not None and time() + len(args.variants) >= deadline:
+        emit_error("shape-sweep: insufficient probe window before admission")
+        return 2
+    started = perf_counter_ns()
+    with sweep_slot(repo_layout().root):
+        if work := profiling.active:
+            work.elapsed("sweep_admission_ns", started)
+        cancelled = False
+
+        def cancel(signum, frame):
+            nonlocal cancelled
+            cancelled = True
+
+        previous = {}
+        try:
+            if current_thread() is main_thread():
+                for sig in (signal.SIGTERM, signal.SIGHUP):
+                    previous[sig] = signal.signal(sig, cancel)
+            return _run_sweep(args, lambda: cancelled)
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+
+
+def _run_sweep(args: argparse.Namespace, cancelled) -> int:
     selector = args.selector
     source = args.source
     variants = list(args.variants)
@@ -295,13 +325,35 @@ def _run(args: argparse.Namespace) -> int:
     backup: Path | None = None
     cleanup_unconfirmed = False
     completed = False
+    ready = False
     try:
         descriptor, name = tempfile.mkstemp()
         os.close(descriptor)
         backup = Path(name)
-        shutil.copyfile(source, backup)
+        baseline = source.read_bytes()
+        backup.write_bytes(baseline)
+        if backup.read_bytes() != baseline:
+            raise RuntimeError(f"shape-sweep: invalid PRE backup {backup}")
+        ready = True
+        baseline_hash = hashlib.sha256(baseline).hexdigest()
+        if args.baseline_sha256 and args.baseline_sha256 != baseline_hash:
+            ready = False
+            emit_error("shape-sweep: baseline SHA-256 changed before admission")
+            return 2
+        scored = 0
+        failed = 0
+        started = perf_counter_ns()
         emit_text(f"{'VARIANT':<28} {'INSNS':>8} {'BYTES':>8} FIRST")
         for variant_name in variants:
+            estimate = max(1.0, (perf_counter_ns() - started) / 1e9 / max(scored, 1))
+            if cancelled() or (
+                args.probe_deadline is not None
+                and time() + estimate * (len(variants) - scored) >= args.probe_deadline
+            ):
+                emit_error(
+                    f"shape-sweep: cancelled or insufficient time; scored={scored} unrun={len(variants) - scored}"
+                )
+                return 2
             variant = Path(variant_name)
             shutil.copyfile(variant, source)
             content = source.read_bytes()
@@ -317,6 +369,7 @@ def _run(args: argparse.Namespace) -> int:
                 except ProcessCleanupError:
                     raise
                 except CompileFailure as error:
+                    failed = 1
                     emit_error(f"shape-sweep: {variant.name}: {error}")
                     return 2
                 except Exception as error:
@@ -329,11 +382,16 @@ def _run(args: argparse.Namespace) -> int:
             emit_text(f"{variant.name:<28} {insns:>8} {bytes_text:>8} {first}")
             matched = insns.split("/", 1)[0]
             if not matched.isdigit() or bytes_text == "-":
+                failed = 1
                 emit_error(f"shape-sweep: no usable measurement for {variant.name}")
                 return 2
+            scored += 1
             if int(matched) > best_insn:
                 best_insn = int(matched)
                 best_file = variant
+        if cancelled():
+            emit_error(f"shape-sweep: cancelled; scored={scored} unrun=0")
+            return 2
         completed = True
         return 0
     except ProcessCleanupError as error:
@@ -347,10 +405,27 @@ def _run(args: argparse.Namespace) -> int:
             if completed and keep_best and best_file is not None:
                 shutil.copyfile(best_file, source)
                 emit_text(f"shape-sweep: kept best variant {best_file.name}")
-            elif backup is not None:
-                shutil.copyfile(backup, source)
+            elif ready:
+                source.write_bytes(baseline)
+                if source.read_bytes() != baseline:
+                    raise RuntimeError(f"shape-sweep: restore failed; PRE={backup}")
             if backup is not None:
                 backup.unlink(missing_ok=True)
+            if ready and args.batch_id:
+                emit_text(
+                    "sweep_batch "
+                    + json.dumps(
+                        {
+                            "id": args.batch_id,
+                            "baseline_sha256": baseline_hash,
+                            "submitted": len(variants),
+                            "scored": scored,
+                            "failed": failed,
+                            "unrun": len(variants) - scored - failed,
+                        },
+                        sort_keys=True,
+                    )
+                )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -358,6 +433,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("selector", help="TARGET@0xADDRESS")
     parser.add_argument("source", type=Path, help="source file the variants replace")
     parser.add_argument("variants", nargs="+", help="candidate clean-C files")
+    parser.add_argument(
+        "--baseline-sha256", help="require this source digest after admission"
+    )
+    parser.add_argument(
+        "--batch-id", help="emit a sweep_batch accounting row with this producer ID"
+    )
+    parser.add_argument(
+        "--probe-deadline",
+        type=int,
+        help="Unix seconds reserved boundary for ending probes and restoring source",
+    )
     parser.add_argument(
         "--keep-best", action="store_true", help="leave the best variant installed"
     )

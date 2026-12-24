@@ -23,7 +23,7 @@ support_sources = [
     "src/bof3/bmagic/callInvokeUpdateDraw.c",
     "src/bof3/bmagic/callProjectDrawPop3.c",
     "src/bof3/bmagic/callInvokeUpdateShift.c",
-    "src/bof3/bmagic/statePerEligibleSetting.c",
+    "src/bof3/bmagic/queueEligibleBattlerSlots.c",
     "src/bof3/bmagic/renderWorkObjectMatrix6.c",
     "src/bof3/bmagic/renderJitteredScreenFan.c",
     "src/bof3/bmagic/renderOriginTimesCapped.c",

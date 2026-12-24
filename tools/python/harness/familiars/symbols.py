@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from contextlib import closing
 from dataclasses import asdict
-from time import sleep
+
+from harness.analysis.coordination import stable_sources
 from pathlib import Path
 
 from harness.build.dependencies import IncludeSnapshot
@@ -201,18 +202,13 @@ def symbol_batch(
     identities = [parse_function_id(value) for value in selectors]
     if target is not None and any(item.target.value != target for item in identities):
         raise ValueError("selector does not belong to naming target")
-    for attempt in range(3):
-        try:
-            return _symbol_snapshot(root, identities, limit, offset)
-        except ValueError as error:
-            if not str(error).startswith("watched input entry or ancestor changed:"):
-                raise
-            if attempt == 2:
-                raise ValueError(
-                    f"symbol inputs changed during three consecutive reads: {error}"
-                ) from error
-            sleep(0.05 * (attempt + 1))
-    raise AssertionError("unreachable symbol retry state")
+    try:
+        return _symbol_snapshot(root, identities, limit, offset)
+    except ValueError as error:
+        if not str(error).startswith("watched input entry or ancestor changed:"):
+            raise
+    with stable_sources(root):
+        return _symbol_snapshot(root, identities, limit, offset)
 
 
 def _symbol_snapshot(

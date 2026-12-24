@@ -19,8 +19,24 @@ from .common import (
 
 
 _DUTIES = {
-    "bof3-performance": "Assess parent and child harness history read-only. Report scoped fixes, timings, missing evidence and verification steps.",
-    "bof3-lifter": "Lift the assigned selector only. Check original instructions, ABI, metadata and live bytes.",
+    "bof3-performance": (
+        "Assess parent and child history read-only. Count every tool call once by session and call ID, "
+        "including fast calls, failures and retries. Separate calls from harness actions and variants. "
+        "Report totals by tool, lane and attempt, cumulative time and missing timings. Compare recent "
+        "and previous checkpoints. Measure calls before first native evidence, required startup, "
+        "context refills, repeated reads/searches and detours. Flag avoidable round trips even below "
+        "10 seconds; distinguish required checks from wandering. Reconcile sweep rows with attempt "
+        "ledgers: join each result to its producer call and saved response. Exclude rereads and "
+        "carried rows; report ambiguous wrappers separately. Count singleton and multi-variant "
+        "batches, distinguish adaptive probes from "
+        "batchable siblings and missed combinations. Identify the responsible prompt or code, "
+        "example call IDs, scoped fix and verification. Never replay commands."
+    ),
+    "bof3-lifter": (
+        "Lift the assigned selector only. Check original instructions, ABI, metadata and live bytes. "
+        "Use one lift sweep action with a variants array for all ready alternatives on the same baseline. "
+        "Include compatible combinations alongside their isolated controls. Split only for dependencies."
+    ),
     "bof3-reviewer": "Independently review the supplied evidence, source, consumers and live gates. Do not edit.",
     "bof3-cleaner": "Follow the assigned cleanup route. Verify all members, compiler profiles and consumer coverage.",
     "bof3-namer": "Prove target-specific identity and ownership. Preserve ABI, typed aliases and native images.",

@@ -2,7 +2,18 @@ if (typeof state === "undefined") {
   return { ok: false, error: "bof3-lift-lanes requires mission state; omit mission:false" };
 }
 
-const rawLanes = Array.isArray(args.lanes) ? args.lanes : [];
+const checkpointKey = "bof3-lift-lanes-wave-v1";
+const savedCheckpoint = await state.get(checkpointKey);
+const savedBatch = savedCheckpoint && JSON.parse(savedCheckpoint.identity);
+if (args.resumeQueue === true) {
+  if (!savedBatch || args.lanes) return { ok: false, error: "Resume requires a saved queue and no replacement lanes" };
+}
+const batchArgs = args.resumeQueue === true ? savedBatch : args;
+const rawLanes = Array.isArray(batchArgs.lanes) ? [...batchArgs.lanes] : [];
+if (args.appendLanes !== undefined) {
+  if (!args.resumeQueue || !Array.isArray(args.appendLanes)) return { ok: false, error: "Append requires a saved queue and an array of lanes" };
+  rawLanes.push(...args.appendLanes);
+}
 
 if (rawLanes.length === 0) {
   return {
@@ -84,12 +95,12 @@ const overrides = (values, path, batch) => {
 };
 try {
   const { lift, ...defaults } = WORKFLOW_MODELS;
-  const batch = overrides(args.stageModels, "args.stageModels", true);
+  const batch = overrides(batchArgs.stageModels, "args.stageModels", true);
   stageModels = { ...overrides(defaults, "WORKFLOW_MODELS", true), ...batch };
   const ladder = (value, path) => Array.isArray(value)
     ? normalizeModels(value, path)
     : [normalizeModel(value, path)];
-  modelLadder = ladder(batch.lift ?? args.models ?? args.model ?? lift, "lift");
+  modelLadder = ladder(batch.lift ?? batchArgs.models ?? batchArgs.model ?? lift, "lift");
   laneStages = rawLanes.map((lane, i) => overrides(lane.stageModels, `args.lanes[${i}].stageModels`, false));
   laneModels = rawLanes.map((lane, i) => {
     const value = laneStages[i].lift ?? lane.models ?? lane.model;
@@ -187,15 +198,24 @@ if (new Set(lanes.map((lane) => lane.key)).size !== lanes.length) {
   return { ok: false, error: "bof3-lift-lanes: lane keys must be unique" };
 }
 
+const verifiedHandoff = (first) => {
+  const { retained, live, rebase } = first;
+  const valid = (pin) => pin?.source === first.source_sha256 &&
+    /^[a-f0-9]{64}$/.test(pin?.target_inputs) && /^v1:[a-f0-9]{64}$/.test(pin?.compiler);
+  return valid(retained) && valid(live) && retained.target_inputs === live.target_inputs &&
+    (retained.compiler === live.compiler || (rebase?.approved === true &&
+      typeof rebase.evidence === "string" && rebase.evidence.trim().length > 0));
+};
 const bad = lanes.filter(
   (lane) => !lane.target || lane.refs.length === 0 || new Set(lane.refs).size !== lane.refs.length ||
     (lane.retainedFirst !== undefined && (lane.kind !== "partial" || lane.refs.length !== 1 ||
       !/^[a-f0-9]{64}$/.test(lane.retainedFirst?.source_sha256) ||
       !/^src\/bof3\/[\w/.-]+\.c$/.test(lane.retainedFirst?.source_path) || lane.retainedFirst.source_path.includes("..") ||
-      !Number.isFinite(lane.retainedFirst.match_percent) || lane.retainedFirst.match_percent < 0 || lane.retainedFirst.match_percent >= 100)),
+      !Number.isFinite(lane.retainedFirst.match_percent) || lane.retainedFirst.match_percent < 0 || lane.retainedFirst.match_percent >= 100 ||
+      !verifiedHandoff(lane.retainedFirst))),
 );
 
-const harvestEvery = args.harvestEvery ?? 10;
+const harvestEvery = batchArgs.harvestEvery ?? 10;
 if (!Number.isSafeInteger(harvestEvery) || harvestEvery < 1) {
   return { ok: false, error: "harvestEvery must be a positive integer" };
 }
@@ -213,7 +233,7 @@ if (bad.length > 0) {
   return {
     ok: false,
     error:
-      "bof3-lift-lanes: every lane needs a target and at least one ref: " +
+      "bof3-lift-lanes: invalid target, refs or retained handoff (compare retained and live pins before dispatch; compiler drift needs approved rebase evidence): " +
       bad.map((l) => l.key).join(", "),
   };
 }
@@ -339,7 +359,7 @@ const liftBrief = (lane) =>
     `stay on their raw func_<ADDRESS> placeholder, never a semantic name with a suffix.`,
     `A 100% gate PASS needs no review.`,
     ``,
-    `Use lift sweep for distinct clean-C candidates. Start with one representative per hypothesis. After two batches without improvement, stop that family; require new first-divergence or compiler-pass evidence before expanding. Return exhausted probes to the parent.`,
+    `Use lift sweep for distinct clean-C candidates. Batch independent hypotheses and their compatible combinations together. After two flat batches, stop that family; require new first-divergence or compiler-pass evidence before expanding. Return exhausted probes to the parent.`,
     ``,
     `Rung authority. You may run clean-C probes that the ledger does not close without`,
     `asking the supervisor, and /tmp is yours for sweep variants and diagnostic dumps.`,
@@ -392,7 +412,7 @@ const liftRetryBrief = (lane, index, model, history) =>
     `out/lift-batches/${lane.key}-${lane.target.replace(/^emi\//, "").replace(/\//g, "-")}-${String(lane.refs[0] || "").split("@")[1] || "unaddressed"}.md.`,
     ``,
     `Read the earlier rung's report and ledger, reproduce its live diff for the retained`,
-    `candidate, and attack the first named residual with one change at a time. Keep the`,
+    `candidate, and attack the first named residual with a batch of attributable variants and compatible combinations. Keep the`,
     `owning compiler and flags fixed. A 100% gate PASS ends the lane without review.`,
     ``,
     `Rung authority. You may run clean-C probes that the ledger does not close without`,
@@ -418,7 +438,7 @@ const partialBrief = (lane, model) =>
     `Each selector below already has an authored source that was measured non-exact, so`,
     `this lane starts on the strongest rung. Do not author a fresh first seed: read the`,
     `retained source, its metadata and the earlier report, reproduce the live diff, and`,
-    `attack the first named residual with one change at a time.`,
+    `attack the first named residual with a batch of attributable variants and compatible combinations.`,
     ``,
     `Ledger rule. The carried ledger is knowledge, not a spent budget: every shape it lists`,
     `is closed. Probe only new evidence-backed shapes, without a fixed quota. Read the ledger`,
@@ -473,13 +493,23 @@ const namingDebtBrief = (lane, model) =>
     `Shared config files may be edited when boundary, residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.`,
     ``,
     `Reuse the naming packet. If missing or stale, check ActionOutput and use stdout from:`,
-    contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs], lead: lane.namingLeads }),
+    contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs] }),
+    lane.namingLeads.length ? `Investigate these symbol names separately, never as context lead selectors: ${JSON.stringify(lane.namingLeads)}` : "",
     `Use the packet's selected playbook and rules; return their complete lane JSON.`,
     lane.note ? "Parent note for this lane:" : "",
     lane.note || "",
   ]
     .filter((line, position, all) => !(line === "" && all[position - 1] === ""))
     .join("\n");
+
+const namingBaseline = (liftText) => {
+  const report = parseReport(liftText);
+  if (!Array.isArray(report?.results)) throw new Error("Missing exact naming baseline");
+  const { lane, target, input_generation, undefined_symbols } = report;
+  const results = report.results.map(({ selector, outcome, source_path, source_sha256, match_percent, gate, input_generation, undefined_symbols }) =>
+    ({ selector, outcome, source_path, source_sha256, match_percent, gate, input_generation, undefined_symbols }));
+  return JSON.stringify({ lane, target, input_generation, undefined_symbols, results });
+};
 
 const namingBrief = (lane, liftText, liftModel) =>
   [
@@ -491,11 +521,12 @@ const namingBrief = (lane, liftText, liftModel) =>
     `and .agents/skills/bof3-naming/references/rules.md for binding rules.`,
     `Write scope: the supplied selectors' target-owned spelling paths, plus shared config required for boundary, residency, compiler-flag, or naming-gap fixes; report shared-config changes.`,
     `Reuse the naming packet. If missing or stale, check ActionOutput and use stdout from:`,
-    contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs], lead: lane.namingLeads }),
+    contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs] }),
+    lane.namingLeads.length ? `Investigate these symbol names separately, never as context lead selectors: ${JSON.stringify(lane.namingLeads)}` : "",
     `Use the packet's selected references and return their complete lane JSON.`,
     ``,
-    `Exact lift to name:`,
-    String(liftText || ""),
+    `Exact naming PRE only. Do not recover lift reports or ledgers:`,
+    namingBaseline(liftText),
     lane.note ? "Parent note for this lane:" : "",
     lane.note || "",
   ]
@@ -510,11 +541,11 @@ const macroBrief = (lane, liftText, liftModel) => [
   `references. You may edit only the invocation that replaces this body; nothing else moves.`,
   ``,
   `Steps:`,
-  `1. Reuse supplied definitions and uses only after validating every input pin. Batch missing facts: ${harnessPipe(...["definitions", "uses"].map(kind => ({ macros: { command: "list", target: lane.target, defer_refresh: true, kind, limit: 40, json: true, decode_json: true } })))}`,
-  `   If refresh is deferred or incomplete, STOP here. No contact_supervisor, retry, further checks, acceptance or edits. Return {"workflow":"macro","lane":"${lane.key}","target":"${lane.target}","macro":"blocked","parent_decision":{"question":"Refresh once and recheck ${lane.key}","evidence":"<saved response path>","options":["serialized parent refresh"]}}.`,
-  `   For a named gap only: ${harnessPipe({ macros: { command: "list", target: lane.target, defer_refresh: true, kind: "byte-repeats", member: lane.refs[0], limit: 3, json: true, decode_json: true } })}`,
+  `1. Reuse supplied definitions and uses only after validating every input pin. Batch missing facts: ${harnessPipe(...["definitions", "uses"].map(kind => ({ macros: { command: "list", target: lane.target, kind, limit: 40, json: true, decode_json: true } })))}`,
+  `   Let the harness refresh stale analysis or wait for the active writer and revalidate. Continue with fresh results. Only report unavailable evidence if recovery fails; include the action diagnostic.`,
+  `   For a named gap only: ${harnessPipe({ macros: { command: "list", target: lane.target, kind: "byte-repeats", member: lane.refs[0], limit: 3, json: true, decode_json: true } })}`,
   `   Save each response once under a unique lane-local out/ path. Inspect result.records, total, truncated and findings locally. Do not repeat an unchanged request for another projection. Requery only after input drift or for a distinct gap; never raise limits to thousands.`,
-  `2. ${harnessPipe({ macros: { command: "check", target: lane.target, defer_refresh: true, selectors: lane.refs, json: true, decode_json: true } })} for definition diagnostics,`,
+  `2. ${harnessPipe({ macros: { command: "check", target: lane.target, selectors: lane.refs, json: true, decode_json: true } })} for definition diagnostics,`,
   `   parameter shape and consumer identity. Read the definition and the compared body.`,
   `3. A match requires equal emitted instructions, equal index width, equal cell identities and`,
   `   equal statement order. A near miss is a no-match with the measured difference recorded.`,
@@ -893,21 +924,17 @@ const worthRetrying = (text) => {
 
 const MAX_ATTEMPTS = 5;
 const ASSESS_EVERY = 50;
-const priorFinished = args.priorFinished ?? 0;
+const priorFinished = batchArgs.priorFinished ?? 0;
 if (!Number.isSafeInteger(priorFinished) || priorFinished < 0) {
   return { ok: false, error: "priorFinished must be a nonnegative integer" };
 }
-const checkpointKey = "bof3-lift-lanes-wave-v1";
-
-const assessedThrough = args.assessedThrough ?? 0;
+const assessedThrough = batchArgs.assessedThrough ?? 0;
 if (!Number.isSafeInteger(assessedThrough) || assessedThrough < 0 || assessedThrough > priorFinished || assessedThrough % ASSESS_EVERY) {
   return { ok: false, error: "assessedThrough must be a cleared 50-item checkpoint within priorFinished" };
 }
-const batchIdentity = JSON.stringify({ lanes: rawLanes, models: modelLadder, harvestEvery, stageModels, priorFinished, assessedThrough, parentSession: args.parentSession });
+const batchIdentity = JSON.stringify({ lanes: rawLanes, models: modelLadder, harvestEvery, stageModels, priorFinished, assessedThrough, parentSession: batchArgs.parentSession });
 
-const savedCheckpoint = await state.get(checkpointKey);
-
-if (savedCheckpoint && savedCheckpoint.identity !== batchIdentity) {
+if (savedCheckpoint && !args.resumeQueue && savedCheckpoint.identity !== batchIdentity) {
   return {
     ok: false,
     error: "Mission belongs to another batch; use identical args or a new mission",
@@ -925,6 +952,11 @@ if (!priorConfirmations || typeof priorConfirmations !== "object" || Array.isArr
 }
 const checkpoint = savedCheckpoint || { identity: batchIdentity, stages: {}, finished: [], assessed: assessedThrough };
 checkpoint.confirmations = { ...priorConfirmations, ...checkpoint.confirmations };
+if (args.appendLanes?.length) {
+  checkpoint.identity = batchIdentity;
+  await state.set(checkpointKey, checkpoint);
+  return { queued: rawLanes.length, added: args.appendLanes.length, pending: true, launched: 0 };
+}
 if (args.inspectConfirmations === true) return { priorConfirmations: checkpoint.confirmations };
 if (args.inspectStage) {
   const key = args.inspectStage;
@@ -945,7 +977,8 @@ if (args.stageRecovery) {
 }
 const startedAt = Date.now();
 let launches = 0;
-const canLaunch = () => launches < 64 && Date.now() - startedAt < 20 * 60 * 1000;
+const remainingMs = () => 29 * 60 * 1000 - (Date.now() - startedAt);
+const canLaunch = () => launches < 64 && remainingMs() >= 15 * 60 * 1000;
 const deferred = new Set();
 
 const compactResult = (result) => ({
@@ -974,7 +1007,7 @@ const gatePins = (report) => {
 const checkpointResult = (key, result) => {
   if (!result?.runId || key.startsWith("performance-")) return result;
   if (key.startsWith("knowledge-harvest-")) return { ok: result.ok, runId: result.runId, output: result.output.slice(0, 600) };
-  if (!/-lift-\d+$/.test(key)) return result;
+  if (!/-lift-\d+$/.test(key)) return { ok: result.ok, runId: result.runId, output: result.output };
   const parsed = parseReport(result.output);
   if (!Array.isArray(parsed?.results)) return result;
   const { lane, target, results, undefined_symbols, ladder_exhausted } = parsed;
@@ -984,10 +1017,13 @@ const checkpointResult = (key, result) => {
     return { selector, outcome, source_path, source_sha256, snapshot_path, match_percent, residual, next_fix, changed_evidence, undefined_symbols, gate };
   });
   const output = JSON.stringify({ lane, target, results: rows, undefined_symbols, ladder_exhausted,
+    batch_count: parsed.sweep_batches?.length, ledger_count: parsed.ledger?.length,
     input_generation: parsed.input_generation,
     parent_decision: parsed.parent_decision ?? results.find((row) => row.parent_decision)?.parent_decision,
     retained_report: `.pi/sessions/subagent-artifacts/${result.runId}_bof3-lifter_output.md`,
-    instruction: "Read the retained report and its pinned ledger before any new probe; stop if unavailable." });
+    ...(results.some((row) => row.outcome === "partial") ? {
+      instruction: "Read the retained report and its pinned ledger before any new probe; stop if unavailable.",
+    } : {}) });
   return { ok: result.ok, runId: result.runId, output, pins: gatePins(parsed) };
 };
 
@@ -995,11 +1031,19 @@ const compactFinished = (row) => {
   for (const key of row.reportKeys) {
     const stage = checkpoint.stages[key];
     if (!stage?.result?.runId) continue;
-    const { runId, pins } = stage.result;
-    stage.result = { ok: true, runId, ...(pins ? { pins } : {}), output: "" };
+    const { runId } = stage.result;
+    stage.result = { ok: true, runId, output: "" };
   }
 };
-for (const row of checkpoint.finished) compactFinished(row);
+for (const row of checkpoint.finished) {
+  compactFinished(row);
+  if (checkpoint.macroRetries) delete checkpoint.macroRetries[row.lane];
+}
+for (const [key, stage] of Object.entries(checkpoint.stages)) {
+  if (key.startsWith("performance-") && Number(key.slice(12)) <= checkpoint.assessed && stage.result?.runId) {
+    stage.result = { ok: true, runId: stage.result.runId, output: "" };
+  }
+}
 
 const unsettled = Object.entries(checkpoint.stages)
   .filter(([, stage]) => stage.status === "running")
@@ -1052,28 +1096,32 @@ const stagePreamble = (request) => {
   }[role];
   return [
     `- This workflow runs synchronously. Never call contact_supervisor. For a decision, stop dependent work and return outcome:"blocked" with parent_decision:{question,evidence,options} in your report. Preserve all existing authorization limits.`,
-    `- Load applicable skills from your role frontmatter once; reuse loaded text and lane routing.`,
+    `- Load applicable skills once. Reuse supplied context, reports and known paths. Batch independent lookups; save each refill and filter it locally. Before another search, name the missing fact and stop when answered.`,
     `- Run \`bin/harness context ${role}\` once before discovery unless already prefilled for this assignment. Then pipe JSON to bin/harness only; no CLI probing.`,
     `- Follow AGENTS.md and the assigned skill contracts; the stage checklist below supplements them and cannot override them.`,
-    `- During concurrent edits never launch analysis index independently, sleep or retry stale analysis. For macro reads use defer_refresh:true. Return a blocked parent_decision requesting serialized refresh and fresh checks at the batch boundary; never accept stale evidence.`,
+    `- Macro list and check automatically refresh stale analysis under the writer lock. Wait for the command to finish; never defer to the parent, start a competing rebuild or accept stale results.`,
     `- Naming and macro stages may edit relevant include/ headers. Coordinate shared writes with the parent and verify every consumer.`,
     `- Report undefined or unbound symbols as undefined_symbols: [names] in JSON. The namer owns evidence-backed names, scope and reuse. No placeholder definitions. Send shared writes to the parent.`,
     `- Use only supplied artifact paths. Never recursively grep large parents, out/, sessions or repository trees. Report missing_inputs:[{path,reason}] and stop dependent work.`,
     `- Resolve skills only from supplied locations. Global skills are read-only. Locate headings in the named file before reading, stop at EOF, and report inaccessible paths once. Never retry denied reads via shell. Use ctx_search({queries:["term"]}) without limit. Take source_path from the supplied report or selector context and headers from its includes or target manifest. Check each path exists before reading or hashing; never guess directories.`,
     `- Before any header read (including *_internal.h), run rg -n -F -m 3 -C 1 -- 'SYMBOL' HEADER. Read only the relevant span, at most 15 lines. Never guess a home directory; if a supplied skill path is inaccessible, record it once in missing_inputs.`,
     `- Reuse supplied inspection evidence only for the same target, selectors and unchanged source, header, map, layout and compiler generation. Reacquire on drift. Always run mandatory final gates.`,
-    `- JSON stdin: [{"lift asm-compare":{"selectors":["TARGET@0xADDRESS"],"context":3,"decode_json":true}}] returns result.members. For grouped comparisons use 1–64 selectors, context 0–32, limit 1–256; omit function, image_evidence and detail. Single lift asm-diff uses function, json:true and decode_json:true.`,
+    `- JSON stdin: [{"lift asm-compare":{"selectors":["TARGET@0xADDRESS"],"passes":true,"context":3,"limit":128,"decode_json":true}}] returns result.members. For either comparison with selectors (1–64) omit function, image_evidence and detail. For single lift asm-diff or lift byte-match use function, json:true and decode_json:true without selectors. For lift gate use target_id, not target. All windows: context 0–32, limit 1–256, offset >=0.`,
+    `- Save one comparison with passes per baseline. Extract all relevant register and instruction spans together; reopen only for a new diagnostic fact or uncovered range. Correct rejected requests once from the contract. A bad request is not compiler exhaustion.`,
+    `- lift sweep uses selector, source, variants, batch_id (unique lane/attempt/batch), baseline_sha256 and probe_deadline. Save the action envelope once. Require an array of one action, then inspect status, exit_code and stderr. stdout is TEXT; parse only the trailing sweep_batch JSON line and verify scored against numeric instruction/byte rows before reporting. A missing footer is not a completed batch. In the existing report save sweep_batches:[{id,baseline_sha256,response_path,submitted,scored,failed,unrun,carried,retry_of,singleton_dependency}]. Join each unique producer to saved rows once; submitted=scored+failed+unrun. Keep carried rows separate. On retry, verify baseline, generation and content and submit only the corrected failure and unrun tail. Never count rereads.`,
     `- Save the raw response and harness exit before filtering. A rejected batch returns one error object, not an array. Inspect each exit_code and stderr; never decode null or index an empty collection. Comparison exit 1 requires verified DIFFER evidence; exit 2 requires diagnosis, not a match retry.`,
     `- Reuse saved grouped diff; no report_snapshot. jq -c 'if type!="array" or length==0 then {unavailable:"rejected or empty batch"} else .[] as $a | if (($a.exit_code==0 or $a.exit_code==1) and ($a.result.members|type)=="array" and ($a.result.members|length)>0) then $a.result.members[] as $m | if ($m.byte_match|type)=="boolean" and ($m.window.rows|type)=="array" then [$m.selector,$m.byte_match,[$m.window.rows[]|select(.differs)|[.index,(.original // "<absent>"),(.current // "<absent>")]]] else {unavailable:"missing member evidence"} end else {unavailable:"failed action"} end end' SAVED_JSON; stop on unavailable.`,
-    `- Before each sweep, state one predicted instruction change. Score one representative first; expand only if it moves that instruction. Compare prior ledger scores under identical pins. Two flat batches end that family, even within this stage.`,
-    `- Fail fast (set -euo pipefail): require exactly one anchor per replacement, a fresh nonempty manifest of existing variants and successful generator exit. On failure retain the first diagnostic, never glob stale files. Reject missing or failed compile rows before scoring.`,
-    `- Only the parent runs [{"analysis index":{}}] between batches. For missing context only: ${contextPipe({ role, section: `.agents/skills/${reference}` })}. Filter stdout to needed headings; never request a whole playbook through read.`,
+    `- For one selector and retained baseline, generate all ready distinct candidates before invoking one lift sweep action with variants:[A,B,A+B] (actual file paths). Predict each effect. Include isolated controls and compatible combinations, even for neutral levers. Never loop over single-file sweeps or send one action per file. Split only when a result determines the next candidate or baseline. Record batch size, scores and reason for any singleton. Stop a family after two flat batches; change hypothesis, not spelling.`,
+    `- Use a new temporary directory per batch. Read the live baseline before generating. Verify each unique anchor against the current intermediate text, not a previous variant. Merge overlapping edits. Check list lengths before indexing or pairing. Fail fast (set -euo pipefail); require a nonempty explicit manifest and successful generator exit. Do not score missing or failed compile rows.`,
+    `- Use the supplied filter verbatim or parse saved JSON with Python. Never iterate a null result or chain projections that change the jq input. Only naming list kind symbols accepts selectors; omit them for identifiers and debt. Use the remaining stage budget for sweeps, allowing time for analysis locks and cleanup.`,
+    `- For missing context only: ${contextPipe({ role, section: `.agents/skills/${reference}` })}. Filter stdout to needed headings; never request a whole playbook through read.`,
     `- Read named files in chunks of at most 15 lines. For naming start at lane-playbook.md “Apply an already-exact lane” and “Verify and hand off”; for lifting use mission-protocol.md “Steps” and “Banned”, match-loop.md “Required loop” and “Probe method”; for review use review-checklist.md. Reuse supplied sections.`,
     `- Naming: [{"naming":{"command":"list","kind":"symbols","target":"TARGET","selectors":["TARGET@0xADDRESS"],"decode_json":true}}] returns result.members. For target-wide debt omit selectors, use kind:"debt", json:true, decode_json:true and inspect result.records. Macro list returns result.records. Check outer array, status, exit_code, result type, keys and emptiness before extraction. Empty, DIFFER and failed are distinct.`,
     `- Namer selector refill: [{"context":{"role":"cleanup","scope":["naming-lane","TARGET","TARGET@0xADDRESS"]}}]. Never pass selectors as scope to bof3-namer. Stop at EOF, missing input, size refusal or invalid request; do not repeat the request.`,
     `- Never propose, test, accept or harvest do { ... } while (0) or equivalent single-pass loops as compiler aids. Reject even exact matches; restore and re-gate clean source.`,
     ``,
     String(request.task || ""),
+    `Return the complete stage result FIRST in a json fence. If the runtime requests an acceptance-report, put that in a SECOND, separate fence. The runtime strips acceptance-report fences; never put the stage result there.`,
   ].join("\n");
 };
 
@@ -1088,10 +1136,17 @@ const runStage = (key, request) => {
     return Promise.reject(new Error(`Continuation needed for ${key}`));
   }
   launches++;
-  const task = stagePreamble(request);
+  const budget = remainingMs();
+  const end = Date.now() + budget;
+  const probeDeadline = Math.floor((end - 360000) / 1000);
+  const task = stagePreamble(request) + [
+    `\nStop probing by ${new Date(probeDeadline * 1000).toISOString()}. Every lift sweep must include probe_deadline:${probeDeadline} (Unix seconds).`,
+    `Budget for admission wait plus measured seconds per variant before submitting. Prioritize independent controls and justified pairs, not speculative Cartesian grids. Expand only on distinct compiler evidence.`,
+    `By ${new Date(end - 120000).toISOString()} restore and verify the retained hash, run the final gate and save the report and snapshot. On interruption verify cleanup and PRE before continuing.`,
+  ].join("\n");
   return recordStage(key, { status: "running" })
     .then(() => {
-      const batch = runs.all([{ key, ...request, task }]);
+      const batch = runs.all([{ key, ...request, task, timeoutMs: Math.min(remainingMs(), budget) }]);
       childBatches.push(batch);
       return batch.then(([result]) => result);
     })
@@ -1145,11 +1200,14 @@ const liftRung = (lane, index, history = []) => {
     ...(lane.cwd ? { cwd: lane.cwd } : {}),
     output: false,
     task: [
+      `Diagnostic index: matching-knowledge.md headings First-diff decisions, Control flow, Delay slots and entry copies, Representation and volatility, Allocator-sensitive functions, Compiler evidence. Choose by first mismatch; extract related ranges together once. Reuse saved projections. No repeated lookup without a named unresolved fact.`,
+      `Preflight each variant from the verified baseline: locate all exact anchors with text.count(anchor)==1, sort (start,end,replacement) spans, reject overlap before applying in reverse order. For dependent edits repeat preflight against the new intermediate. Check generated paths and baseline digest again before submission.`,
       `Dispatch ${number}/${MAX_ATTEMPTS}, not a probe count. No three-shape cap. Batch evidence-backed probes until exact, blocked or supported hypotheses are exhausted. Return cumulative ledger, remaining mismatch and next untried fix.`,
       `Report key: ${liftKey}. Current report: ${laneReportPath(lane)}.`,
+      `Selector bundle: ${JSON.stringify({ target: lane.target, refs: lane.refs, gate: gatePipe(lane), retained: lane.retainedFirst })}. Obtain missing selector context once. Group pass windows by divergent register and offset. Do not reread unchanged dumps or sections without a new diagnostic fact; return the specific evidence gap.`,
       `Before returning a partial, save a byte-for-byte copy of each best retained C source under ${attemptPath(lane, number)}/<source_path> and a copy of the report as ${attemptPath(lane, number)}/report.json. Never overwrite a prior attempt. These are the only additional authorized outputs.`,
       `Include numeric match_percent, source_path, source_sha256, snapshot_path, residual and next_fix in each partial result. Set next_fix:null when no supported probe remains. Repeated proposals require changed_evidence. Keep the best clean gated source live. Revert losing probes.`,
-      ...history.map(({ number, runId, candidates }) => JSON.stringify({ number, runId, report: `${attemptPath(lane, number)}/report.json`, candidates })),
+      ...history.map(({ number, runId, candidates, reportPath }) => JSON.stringify({ number, runId, report: reportPath ?? `${attemptPath(lane, number)}/report.json`, candidates })),
       ...lane.refs.map((ref) => {
         const candidates = history.flatMap((item) => item.candidates)
           .filter((row) => matchesLane(lane, row.selector, [selectorIdentity(ref)].filter(Boolean)) && Number.isFinite(row.match_percent));
@@ -1363,7 +1421,7 @@ const namingStage = (lane, liftText, liftModel, liftRung, macro = {}) => {
       return {
         lane: lane.key,
         target: lane.target,
-        state: "complete",
+        state: ["applied", "no-change"].includes(verdict) ? "complete" : "blocked",
         verdict:
           verdict === "applied"
             ? "exact-named"
@@ -1380,7 +1438,7 @@ const namingStage = (lane, liftText, liftModel, liftRung, macro = {}) => {
     (error) => ({
       lane: lane.key,
       target: lane.target,
-      state: "complete",
+      state: "lane-error",
       verdict: "exact-naming-error",
       error: String(error).slice(0, 300),
       kind: lane.kind,
@@ -1471,14 +1529,26 @@ const finishAttempt = (lane, attempt) => {
 
 const laneChain = (lane) => {
   if (lane.kind === "naming") return namingDebtStage(lane);
+  const retry = checkpoint.macroRetries?.[lane.key];
+  if (retry) {
+    const { row, report } = retry;
+    const text = JSON.stringify(report);
+    if (resultState(lane, text) !== "exact") throw new Error(`Invalid retained match: ${lane.key}`);
+    for (const key of row.reportKeys.filter((key) => key.includes("-lift-"))) {
+      retainReport(lane, key, checkpoint.stages[key].result);
+    }
+    return macroStage(lane, text, row.model, row.rung).then((result) => ({ ...result, attempts: row.attempts }));
+  }
   const { start } = laneLadder(lane);
+  const recovered = checkpoint.recoveredHandoffs?.[lane.key];
+  if (recovered) return liftRung(lane, start + 1, [recovered]);
   if (!lane.retainedFirst) return liftRung(lane, start);
   const path = attemptPath(lane, 1);
   const { source_path, source_sha256, match_percent } = lane.retainedFirst;
   const candidate = { selector: lane.refs[0], source_path, source_sha256, match_percent,
     snapshot_path: `${path}/${source_path}`, next_fix: null };
   return liftRung(lane, start + 1, [{ number: 1, percent: match_percent, candidates: [candidate],
-    output: `Read ${path}/report.json before probing. Verify selector, live source, snapshot, score and hash against the handoff. Carry the complete ledger and residual. Stop on drift or missing evidence. Never overwrite attempt 1.` }]);
+    output: `Parent-verified live generation: ${JSON.stringify(lane.retainedFirst.live)}. Compiler rebase: ${lane.retainedFirst.rebase?.evidence || "unchanged"}. Use Bash for the fresh gate; stop on drift from the live pin. Read ${path}/report.json before probing. Verify selector, live source, snapshot, score and hash against the handoff. Carry the complete ledger and residual. Stop on drift or missing evidence. Never overwrite attempt 1.` }]);
 };
 
 const parentDecision = (lane, row) => {
@@ -1525,6 +1595,10 @@ const routeDebt = (lane, row) => {
 };
 
 const completed = new Map(checkpoint.finished.map((row) => [row.lane, row]));
+const recoveryTargets = () => new Set(failedStages().map(({ key }) => {
+  const owner = lanes.find((lane) => key.startsWith(`${lane.key}-`));
+  return owner ? targetKey(owner) : null;
+}));
 const queue = lanes.filter((lane) => !completed.has(lane.key));
 const busy = new Set();
 const harvest = [];
@@ -1554,15 +1628,16 @@ for (const row of checkpoint.finished) {
 scheduleHarvest(false);
 const performance = [];
 const resumed = new Set(lanes.filter((lane) => lane.retainedFirst).map((lane) => lane.key));
-const finishedCount = () => priorFinished + checkpoint.finished.filter((row) => row.kind !== "naming" && !resumed.has(row.lane)).length;
+const finishedCount = () => priorFinished + checkpoint.finished.filter((row) => row.kind !== "naming" && !resumed.has(row.lane) &&
+  !failedStages().some(({ key }) => key.startsWith(`${row.lane}-`))).length;
 const assess = (count) => {
   const key = `performance-${count}`;
   const request = {
     agent: "bof3-performance", model: stageModels.performance, output: false,
     label: `Assess harness performance at ${count} finished functions`,
     task: [
-      `Read the complete parent and child session history through finished item ${count}.`,
-      `Parent session: ${args.parentSession || "follow your session parentSession field"}.`,
+      `Read the complete parent and child session history through finished item ${count}. Include the tool-call, context discovery and sweep batching counts from the performance context contract in summary. Treat excessive calls and wandering as performance issues even when fast.`,
+      `Parent session: ${batchArgs.parentSession || "follow your session parentSession field"}.`,
       `Previous confirmations: ${JSON.stringify(checkpoint.confirmations || {})}`,
       `Return only JSON {status:"clear"|"fixes-required",coverage:{parent:true,children:true},summary:"...",issues:[{id,owner,evidence,cause,fix,verification}]}.`,
       `Use nonempty strings for each issue field. If clear, say everything is fine. Otherwise ask the parent to fix and test each issue before queue admission resumes.`,
@@ -1597,8 +1672,9 @@ const assess = (count) => {
 let boundary = (checkpoint.assessed || 0) + ASSESS_EVERY;
 let available = 0;
 const runNextLane = () => {
-  const index = queue.findIndex((lane) => !busy.has(targetKey(lane)) && (lane.kind === "naming" || lane.retainedFirst || available > 0));
-  if (index < 0 || !canLaunch() || failedStages().length) return Promise.resolve();
+  const held = recoveryTargets();
+  const index = queue.findIndex((lane) => !held.has(targetKey(lane)) && !busy.has(targetKey(lane)) && (lane.kind === "naming" || lane.retainedFirst || available > 0));
+  if (index < 0 || !canLaunch() || held.has(null)) return Promise.resolve();
   const [lane] = queue.splice(index, 1);
   busy.add(targetKey(lane));
   if (lane.kind !== "naming" && !lane.retainedFirst) available--;
@@ -1639,7 +1715,8 @@ while (true) {
     boundary += ASSESS_EVERY;
     continue;
   }
-  if (!queue.length || !canLaunch() || deferred.size || failedStages().length) break;
+  const held = recoveryTargets();
+  if (!canLaunch() || deferred.size || held.has(null) || !queue.some((lane) => !held.has(targetKey(lane)))) break;
   available = boundary - finishedCount();
   await Promise.all(Array.from({ length: Math.min(10, queue.length) }, runNextLane));
   await checkpointWrites;

@@ -32,7 +32,7 @@ void projectTransformQuarterTurn(
  * seventeen passes that each project and link four translucent Gouraud quads
  * with RotTransPers4. Each call here passes its own three constant arguments. */
 void renderTintedQuadRibbon(
-    s32 arg0, u16 arg1, s32 arg2);
+    s16 arg0, u16 arg1, u16 arg2);
 
 /* @source 0x801F10E8
  * @behavior Frame wrapper around the work byte 2 step handlers of the scratchpad

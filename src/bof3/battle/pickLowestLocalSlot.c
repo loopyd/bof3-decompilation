@@ -8,7 +8,7 @@
  * @match 100.00
  * @residual none
  */
-u8 pickLowestLocalSlot(void) {
+u8 pickLowestLocalSlot(u8 enemyIndex) {
   u32 index;
   u32 best;
   u32 result;

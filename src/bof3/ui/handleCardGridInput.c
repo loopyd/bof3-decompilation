@@ -48,69 +48,77 @@ extern u8 D_801F294E; /* @source 0x801F294E @kind data */
  *           trailing sentinel run of 0x801DB080 and advancing 0x801F294E.
  *           The final path returns one only after the 0x800 confirm and zero
  *           on every other path.
- * @status partial
- * @match 76.67
- * @residual 322 of 420 instructions match at 1640 of 1680 bytes. The scalar
- *           table index, pointer-dereferenced movement loops, direct pad
- *           accesses, switch on the cell byte and two-pass sentinel clearing
- *           recover most of the movement and confirm paths; the remaining gap
- *           is the table-base add scheduling in the movement loops and the
- *           per-branch register setup order.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 handleCardGridInput(void) {
   u32 dirs;
   u8 *cell;
+  u16 *pad;
+  u8 *gridTable;
   u8 value;
-  s32 count;
-  s32 i;
+  u16 count;
+  s8 i;
 
   dirs = decodePadDirection(GAME_FRONT_PAD_STATE & 0xF00F);
   cell = D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4;
 
   if ((dirs & 0x1000) != 0) {
     queueFrontendCue(0x100);
+    gridTable = D_801DAAAC;
     do {
       D_801DB0D8 = D_801DB0D8 - 1;
       if (D_801DB0D8 < 0) {
         D_801DB0D8 = 7;
       }
-    } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+    } while (*(gridTable + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
   } else if ((dirs & 0x4000) != 0) {
     queueFrontendCue(0x100);
+    gridTable = D_801DAAAC;
     do {
       D_801DB0D8 = D_801DB0D8 + 1;
       if (D_801DB0D8 >= 8) {
         D_801DB0D8 = 0;
       }
-    } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+    } while (*(gridTable + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
   } else if ((dirs & 0x8000) != 0) {
     queueFrontendCue(0x100);
     if (*cell != 0 && *cell < 6) {
       D_801DB0D4 = 9;
     } else {
+      u8 *grid;
+      u8 *table = D_801DAAAC;
+
       do {
+        grid = table + cardGridResourceTable * 96;
         D_801DB0D4 = D_801DB0D4 - 1;
         if (D_801DB0D4 < 0) {
           D_801DB0D4 = 11;
         }
-      } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+      } while (*(grid + D_801DB0D8 * 12 + D_801DB0D4) == 0);
     }
   } else if ((dirs & 0x2000) != 0) {
     queueFrontendCue(0x100);
     if (*cell != 0 && *cell < 6) {
       D_801DB0D4 = 0;
     } else {
+      u8 *grid;
+      u8 *table = D_801DAAAC;
+
       do {
+        grid = table + cardGridResourceTable * 96;
         D_801DB0D4 = D_801DB0D4 + 1;
         if (D_801DB0D4 >= 12) {
           D_801DB0D4 = 0;
         }
-      } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+      } while (*(grid + D_801DB0D8 * 12 + D_801DB0D4) == 0);
     }
   }
 
-  cell = D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4;
-  if ((GAME_FRONT_PAD_STATE & 0x40) != 0) {
+  pad = &GAME_FRONT_PAD_STATE;
+  if ((*pad & 0x40) != 0) {
+    cell = D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4;
     switch (*cell) {
     case 1:
       if (D_801DB0D0 < 4) {
@@ -132,7 +140,7 @@ s32 handleCardGridInput(void) {
       D_801F294E = D_801F294E + 1;
       return 0;
     case 4:
-      GAME_FRONT_PAD_STATE = GAME_FRONT_PAD_STATE | 0x800;
+      *pad |= 0x800;
       break;
     default:
       queueFrontendCue(0x103);
@@ -151,7 +159,11 @@ s32 handleCardGridInput(void) {
     }
     return 0;
   }
-  if ((GAME_FRONT_PAD_STATE & 0x80) != 0 || (dirs & 0x4) != 0 || (dirs & 0x1) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x80) != 0 || (dirs & 0x4) != 0) {
+    goto decrement;
+  }
+  if ((dirs & 0x1) != 0) {
+  decrement:
     if (D_801DB0D0 != 0) {
       queueFrontendCue(0x101);
       D_801DB0D0 = D_801DB0D0 - 1;
@@ -167,9 +179,7 @@ s32 handleCardGridInput(void) {
     }
     queueFrontendCue(0x106);
     D_801DB080[D_801DB0D0] = 0xFF;
-    return 0;
-  }
-  if ((GAME_FRONT_PAD_STATE & 0x800) != 0) {
+  } else if ((GAME_FRONT_PAD_STATE & 0x800) != 0) {
     queueFrontendCue(0x104);
     count = 5;
     i = 4;

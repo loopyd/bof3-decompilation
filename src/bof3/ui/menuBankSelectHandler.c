@@ -48,15 +48,15 @@ extern void drawEncodedTextAt(s32 x, s32 y, s32 arg2, s32 arg3,
  *           and drawn at (0x1D, 0x15). Handler word 2 of the run at 0x801D1758;
  *           takes no arguments and returns no value.
  * @status partial
- * @match 79.12
+ * @match 86.15
  * @residual Cursor base and start-value allocation differ; origin accesses
  *           rematerialize the fixed address instead of using cursor minus one.
  *           The paged-right arithmetic also reassociates. Best measured shape
- *           has 235 matching instructions and is 20 bytes longer than original.
+ *           has 255 matching instructions and is 16 bytes longer than original.
  */
 void menuBankSelectHandler(void) {
     s32 direction;
-    u8 start;
+    u32 start;
     u8 column;
     u8 value;
     u8 *cursor;
@@ -111,22 +111,22 @@ void menuBankSelectHandler(void) {
         if (column == 0) {
             *pageCursor = 0;
         } else if (column < 9) {
-            *pageCursor = start - column;
+            *pageCursor = *pageCursor - column;
             FIELD_REF(u8, pageCursor, -1) = 0;
         } else {
-            *pageCursor = start - 9;
+            *pageCursor = *pageCursor - 9;
             FIELD_REF(u8, pageCursor, -1) = column - 9;
         }
     } else if (direction & 0x8) {
-        column = FIELD_REF(u8, pageCursor, -1);
-        if (column == 0x77) {
+        u32 rightColumn = FIELD_REF(u8, pageCursor, -1);
+        if (rightColumn == 0x77) {
             *pageCursor = 0x7F;
-        } else if (column >= 0x6F) {
-            *pageCursor = (start + 0x77) - column;
+        } else if (rightColumn >= 0x6F) {
+            *pageCursor = (*pageCursor + 0x77) - rightColumn;
             FIELD_REF(u8, pageCursor, -1) = 0x77;
         } else {
-            *pageCursor = start + 9;
-            FIELD_REF(u8, pageCursor, -1) = column + 9;
+            *pageCursor = *pageCursor + 9;
+            FIELD_REF(u8, pageCursor, -1) = rightColumn + 9;
         }
     }
     }
@@ -148,9 +148,14 @@ void menuBankSelectHandler(void) {
             queueFrontendCue(0x107);
             return;
         }
-        queueFrontendCue(0x105);
-        fairyRecordStateTable[fairySlotIndexState * 8] = value;
-        D_801455CB[fairySlotIndexState * 8] = selectedBankIndexState;
+        {
+            u8 *slot;
+
+            queueFrontendCue(0x105);
+            slot = &fairySlotIndexState;
+            fairyRecordStateTable[*slot * 8] = value;
+            D_801455CB[*slot * 8] = selectedBankIndexState;
+        }
         uiOwnerModeState = 1;
         listPanelModeState = 0;
         D_801F294D = 4;

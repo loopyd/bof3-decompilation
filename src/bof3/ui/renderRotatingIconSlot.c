@@ -34,11 +34,15 @@ typedef struct ShisuIconSlotTable {
  * @source 0x801D0C34 @kind data */
 extern ShisuIconSlotTable D_801D0C34;
 
+typedef struct ShisuIconKinds {
+    s8 id[3];
+} ShisuIconKinds;
+
 /* The three icon kinds of the panel's slots, stored as signed bytes in the same
  * blob right after the label table: 0, 1 and 2, so the panel draws the kinds
  * three, four and five of the icon emitter's atlas.
  * @source 0x801D0CFC @kind table */
-extern s8 D_801D0CFC[3];
+extern ShisuIconKinds D_801D0CFC;
 
 /* The four (x, y) model offsets of the rotating backdrop marker, right after the
  * label blob: (0, 0), (-12, -1), (-4, 12) and (4, 12). The panel rotates the
@@ -168,50 +172,42 @@ extern void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2,
  *           the jal this payload's own icon emitter takes and the internal j
  *           words, so the three are one body and those two rows, both still
  *           `asm` rows, are shape evidence rather than a clone source.
- * @status partial
- * @match 77.30
- * @residual Both live bodies reserve 0x130 bytes and use the same saved-register
- *           offsets. The first difference saves and loads the phase in $s5
- *           rather than $s7; the palette-byte pointer uses $s7 rather than $s5.
- *           Scratch temporaries also differ. The unsigned selector test emits
- *           sltiu without the original bltz arm, and the three icon kinds use
- *           separate computed addresses rather than one base register. Colour
- *           selection, marker stores and sort accesses also differ in branch
- *           topology, addressing or scheduling. The live body is 1820 bytes
- *           against the original 1868. Three further clean-C lifetime and
- *           selector probes did not improve the retained 361/467 comparison.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRotatingIconSlot(u16 x, u16 y, u8 index, u8 mask,
-                                               s32 angle)
+                            s32 angle)
 {
     ShisuIconSlotTable table;
     ShisuIconSlotRecord *record;
     POLY_G3 *marker;
-    s8 iconId[3];
+    ShisuIconKinds kinds;
     u8 channels[3];
-    u8 *colours;
-    u8 lit;
     u8 count;
-    u32 bit;
     u8 i;
     u8 j;
     s32 flags;
-    u32 colour;
     s8 swap;
 
     table = D_801D0C34;
-    iconId[0] = D_801D0CFC[0];
-    iconId[1] = D_801D0CFC[1];
-    iconId[2] = D_801D0CFC[2];
+    kinds = D_801D0CFC;
     drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x45, 0x30, 0, clutBank);
     record = &table.entry[index & 0xFF];
     drawStyledTextRun((s16)(x + 0x27 - record->labelLen * 4), (s16)(y + 0x28), 0,
                   record->labelLen, record->label);
-    count = 3;
-    if (index == 0) {
+    switch (index) {
+    case 0:
         count = 1;
-    } else if (index < 4) {
+        break;
+    case 1:
+    case 2:
+    case 3:
         count = 2;
+        break;
+    default:
+        count = 3;
+        break;
     }
     for (i = 0; i < 3; i++) {
         D_801D9EF8[i].x =
@@ -229,58 +225,55 @@ void renderRotatingIconSlot(u16 x, u16 y, u8 index, u8 mask,
     marker->y1 = y + 0x17 + D_801D9EF8[1].y;
     marker->x2 = x + 0x26 + D_801D9EF8[2].x;
     marker->y2 = y + 0x17 + D_801D9EF8[2].y;
-    marker->b0 = 0;
     marker->r0 = marker->g0 = (D_801D9EF8[0].y << 3) - 0x61;
-    marker->b1 = 0;
+    marker->b0 = 0;
     marker->r1 = marker->g1 = (D_801D9EF8[1].y << 3) - 0x61;
-    marker->b2 = 0;
+    marker->b1 = 0;
     marker->r2 = marker->g2 = (D_801D9EF8[2].y << 3) - 0x61;
+    marker->b2 = 0;
     appendRenderPrim(1, 0x1C);
-    bit = 1;
-    colours = channels;
+    j = 1;
     for (i = 0; i < count; i++) {
-        lit = bit & mask;
-        if (lit != 0) {
+        if (mask & j) {
             flags = D_80143E6C;
             if (flags & 8) {
-                colour = ((u32)(flags & 6) << 5) + 0x3F;
+                channels[i] = ((u32)(flags & 6) << 5) + 0x3F;
             } else {
-                colour = ((u32)(~flags & 6) << 5) + 0x3F;
+                channels[i] = ((u32)(~flags & 6) << 5) + 0x3F;
             }
         } else {
-            colour = 0x70;
+            channels[i] = 0x70;
         }
-        colours[i] = colour;
         D_801D9F10[i].x =
             (record->offset[i][0] * mathCosineFixed(angle) -
              record->offset[i][1] * mathSineFixed(angle)) >> 11;
         D_801D9F10[i].y =
             (record->offset[i][0] * mathSineFixed(angle) +
              record->offset[i][1] * mathCosineFixed(angle)) >> 12;
-        bit <<= 1;
+        j <<= 1;
     }
     for (i = 0; i < (u8)count - 1; i++) {
         for (j = 0; j < count - 1 - i; j++) {
-            if (D_801D9F10[j + 1].y < D_801D9F10[j].y) {
+            if (D_801D9F10[j].y > D_801D9F10[j + 1].y) {
                 swap = D_801D9F10[j].x;
                 D_801D9F10[j].x = D_801D9F10[j + 1].x;
                 D_801D9F10[j + 1].x = swap;
                 swap = D_801D9F10[j].y;
                 D_801D9F10[j].y = D_801D9F10[j + 1].y;
                 D_801D9F10[j + 1].y = swap;
-                swap = iconId[j];
-                iconId[j] = iconId[j + 1];
-                iconId[j + 1] = swap;
-                swap = colours[j];
-                colours[j] = colours[j + 1];
-                colours[j + 1] = swap;
+                swap = kinds.id[j];
+                kinds.id[j] = kinds.id[j + 1];
+                kinds.id[j + 1] = swap;
+                swap = channels[j];
+                channels[j] = channels[j + 1];
+                channels[j + 1] = swap;
             }
         }
     }
     for (i = 0; i < count; i++) {
         emitPanelIconPrim(
             (u16)(x + 0x27 + D_801D9F10[i].x - 4),
-            (u16)(y + 0x17 + D_801D9F10[i].y - 8), (u8)(iconId[i] + 3), 0x1E,
+            (u16)(y + 0x17 + D_801D9F10[i].y - 8), (u8)(kinds.id[i] + 3), 0x1E,
             (u16)GetClut(0x10, 0x1E0), channels[i]);
     }
     drawSpriteRecordTable((s16)x, (s16)y, D_801D98BC, 0);

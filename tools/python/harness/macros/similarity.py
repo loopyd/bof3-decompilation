@@ -231,7 +231,7 @@ class SimilaritySearch:
             )
             yield shape, member
 
-    def search(self, limit: int) -> list[dict[str, Any]]:
+    def search(self, limit: int, member_id: str | None = None) -> list[dict[str, Any]]:
         if type(limit) is not int or limit < 0:
             raise ValueError("limit must be non-negative")
         targets = {
@@ -241,6 +241,9 @@ class SimilaritySearch:
         rows = self.repository.near_duplicate_functions(self.target)
         self.groups.clear()
         self.generated.clear()
+        if member_id is not None:
+            metrics = {row[5:-1] for row in rows if row[0] == member_id}
+            rows = [row for row in rows if row[5:-1] in metrics]
         for target, batch in groupby(rows, key=lambda row: row[1]):
             for shape, member in self._target_members(
                 target, list(batch), *targets[target]
@@ -265,6 +268,6 @@ class SimilaritySearch:
 
 
 def near_duplicates_payload(
-    connection, root: Path, *, target: str | None, limit: int
+    connection, root: Path, *, target: str | None, limit: int, member: str | None = None
 ) -> list[dict[str, Any]]:
-    return SimilaritySearch(connection, root, target).search(limit)
+    return SimilaritySearch(connection, root, target).search(limit, member)

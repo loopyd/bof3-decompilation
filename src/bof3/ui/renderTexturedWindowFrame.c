@@ -38,7 +38,7 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
  *           func_801AF2A0 with the flags word 1: 0x23 at (x, y), 0x26 at (x plus
  *           (cellW minus 2) times 8, y), 0x27 at (x, y plus (cellH minus 2)
  *           times 8) and 0x29 at both of those offsets, each argument the low
- *           halfword of that sum because x and y are signed words, while cellW
+ *           halfword of that sum. The origins are signed halfwords, while cellW
  *           and cellH are read as bytes. No jal and no table word of this
  *           payload names this body, so it is an overlay entry called from
  *           outside the payload and its argument roles are the ones its own
@@ -50,48 +50,21 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
  *           keeps s0 through s7, $fp and $ra, holds the texture window RECT at
  *           0x18, the byte copies of the two counts at 0x28 and 0x30 and the
  *           texture window pointer at 0x50, and the epilogue returns no value.
- * @status partial
- * @match 70.19
- * @residual The body reaches 1280 of the original 1288 bytes and matches 226 of
- *           its 322 instructions. The unclosed remainder is one allocation fact
- *           and the register set it drags behind it: the original keeps both
- *           byte counts and the two-word span product in stack slots, which is
- *           what its 0x80 frame holds at 0x28, 0x30, 0x40 and 0x48 beside the
- *           window pointer at 0x50, and keeps the left-edge origin sum y plus
- *           0x10 in a saved register, while every shape measured here holds the
- *           counts in callee-saved registers behind one andi mask and spills
- *           that sum instead, at a 0x68 frame with the same texture window
- *           offsets. Measured spellings that all reproduce the swap: the inline
- *           expression form (1264 bytes), s16 and u16 origin parameters (1268),
- *           u8 count locals and s32 count parameters with u8 locals (1264),
- *           named span products assigned at the top (1280, this candidate) or
- *           lazily before their block (1264), a pointer local for the window
- *           (1264), and the constant side of each sprite stored first (1264 to
- *           1280).
+ *           Only the first RECT is accessed. The second accounts for the eight
+ *           bytes between that rectangle and the saved cell counts.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void renderTexturedWindowFrame(s32 x, s32 y, u8 cellW, u8 cellH) {
+void renderTexturedWindowFrame(s16 x, s16 y, u8 cellW, u8 cellH) {
     SPRT* prim;
-    RECT  texture_window;
-    s32   edgeW;
-    s32   edgeH;
-    s32   innerW;
-    s32   innerH;
-    s32   sideY;
-    s32   rightX;
+    RECT  textureWindow[2];
 
-    edgeW = (cellW - 4) * 8;
-    edgeH = (cellH - 4) * 8;
-    innerW = (cellW - 2) * 8;
-    innerH = (cellH - 2) * 8;
-    sideY = y + 0x10;
-    rightX = x + (cellW - 1) * 8;
-
-    texture_window.x = 112;
-    texture_window.y = 152;
-    texture_window.w = 8;
-    texture_window.h = 8;
+    textureWindow[0].x = 112;
+    textureWindow[0].y = 152;
+    textureWindow[0].w = textureWindow[0].h = 8;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x340, 0x100),
-                &texture_window);
+                textureWindow);
     GpuAppendPrim(1, 0xC);
 
     prim = (SPRT*)g_PrimCursor;
@@ -100,7 +73,7 @@ void renderTexturedWindowFrame(s32 x, s32 y, u8 cellW, u8 cellH) {
     prim->y0 = y;
     prim->u0 = 0;
     prim->v0 = 0;
-    prim->w = edgeW;
+    prim->w = (cellW - 4) * 8;
     prim->h = 8;
     prim->clut = GetClut(0xB0, 0x1E1);
     prim->r0 = 0x80;
@@ -108,12 +81,11 @@ void renderTexturedWindowFrame(s32 x, s32 y, u8 cellW, u8 cellH) {
     prim->b0 = 0x80;
     GpuAppendPrim(1, 0x14);
 
-    texture_window.x = 152;
-    texture_window.y = 160;
-    texture_window.w = 8;
-    texture_window.h = 8;
+    textureWindow[0].x = 152;
+    textureWindow[0].y = 160;
+    textureWindow[0].w = textureWindow[0].h = 8;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x340, 0x100),
-                &texture_window);
+                textureWindow);
     GpuAppendPrim(1, 0xC);
 
     prim = (SPRT*)g_PrimCursor;
@@ -122,7 +94,7 @@ void renderTexturedWindowFrame(s32 x, s32 y, u8 cellW, u8 cellH) {
     prim->y0 = y + (cellH - 1) * 8;
     prim->u0 = 0;
     prim->v0 = 0;
-    prim->w = edgeW;
+    prim->w = (cellW - 4) * 8;
     prim->h = 8;
     prim->clut = GetClut(0xB0, 0x1E1);
     prim->r0 = 0x80;
@@ -130,56 +102,53 @@ void renderTexturedWindowFrame(s32 x, s32 y, u8 cellW, u8 cellH) {
     prim->b0 = 0x80;
     GpuAppendPrim(1, 0x14);
 
-    texture_window.x = 176;
-    texture_window.y = 152;
-    texture_window.w = 8;
-    texture_window.h = 8;
+    textureWindow[0].x = 176;
+    textureWindow[0].y = 152;
+    textureWindow[0].w = textureWindow[0].h = 8;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x340, 0x100),
-                &texture_window);
+                textureWindow);
     GpuAppendPrim(1, 0xC);
 
     prim = (SPRT*)g_PrimCursor;
     SetSprt(prim);
     prim->x0 = x;
-    prim->y0 = sideY;
+    prim->y0 = y + 0x10;
     prim->u0 = 0;
     prim->v0 = 0;
     prim->w = 8;
-    prim->h = edgeH;
+    prim->h = (cellH - 4) * 8;
     prim->clut = GetClut(0xB0, 0x1E1);
     prim->r0 = 0x80;
     prim->g0 = 0x80;
     prim->b0 = 0x80;
     GpuAppendPrim(1, 0x14);
 
-    texture_window.x = 176;
-    texture_window.y = 160;
-    texture_window.w = 8;
-    texture_window.h = 8;
+    textureWindow[0].x = 176;
+    textureWindow[0].y = 160;
+    textureWindow[0].w = textureWindow[0].h = 8;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x340, 0x100),
-                &texture_window);
+                textureWindow);
     GpuAppendPrim(1, 0xC);
 
     prim = (SPRT*)g_PrimCursor;
     SetSprt(prim);
-    prim->x0 = rightX;
-    prim->y0 = sideY;
+    prim->x0 = x + (cellW - 1) * 8;
+    prim->y0 = y + 0x10;
     prim->u0 = 0;
     prim->v0 = 0;
     prim->w = 8;
-    prim->h = edgeH;
+    prim->h = (cellH - 4) * 8;
     prim->clut = GetClut(0xB0, 0x1E1);
     prim->r0 = 0x80;
     prim->g0 = 0x80;
     prim->b0 = 0x80;
     GpuAppendPrim(1, 0x14);
 
-    texture_window.x = 112;
-    texture_window.y = 160;
-    texture_window.w = 8;
-    texture_window.h = 8;
+    textureWindow[0].x = 112;
+    textureWindow[0].y = 160;
+    textureWindow[0].w = textureWindow[0].h = 8;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x340, 0x100),
-                &texture_window);
+                textureWindow);
     GpuAppendPrim(1, 0xC);
 
     prim = (SPRT*)g_PrimCursor;
@@ -188,24 +157,22 @@ void renderTexturedWindowFrame(s32 x, s32 y, u8 cellW, u8 cellH) {
     prim->y0 = y + 8;
     prim->u0 = 0;
     prim->v0 = 0;
-    prim->w = innerW;
-    prim->h = innerH;
+    prim->w = (cellW - 2) * 8;
+    prim->h = (cellH - 2) * 8;
     prim->clut = GetClut(0xB0, 0x1E1);
     prim->r0 = 0x80;
     prim->g0 = 0x80;
     prim->b0 = 0x80;
     GpuAppendPrim(1, 0x14);
 
-    texture_window.x = 0;
-    texture_window.y = 0;
-    texture_window.w = 0x100;
-    texture_window.h = 0x100;
+    textureWindow[0].x = textureWindow[0].y = 0;
+    textureWindow[0].w = textureWindow[0].h = 0x100;
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x340, 0x100),
-                &texture_window);
+                textureWindow);
     GpuAppendPrim(1, 0xC);
 
-    func_801AF2A0((s16)x, (s16)y, 0x23, 1);
-    func_801AF2A0((s16)(x + innerW), (s16)y, 0x26, 1);
-    func_801AF2A0((s16)x, (s16)(y + innerH), 0x27, 1);
-    func_801AF2A0((s16)(x + innerW), (s16)(y + innerH), 0x29, 1);
+    func_801AF2A0(x, y, 0x23, 1);
+    func_801AF2A0((s16)(x + (s16)(cellW - 2) * 8), y, 0x26, 1);
+    func_801AF2A0(x, (s16)(y + (s16)(cellH - 2) * 8), 0x27, 1);
+    func_801AF2A0((s16)(x + (s16)(cellW - 2) * 8), (s16)(y + (s16)(cellH - 2) * 8), 0x29, 1);
 }

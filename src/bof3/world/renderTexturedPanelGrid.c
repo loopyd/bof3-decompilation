@@ -30,42 +30,19 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  * (tile size) at index `layer`, scrolling v by
  * `(size * (scratch u16 at 0x38)) / 0x10000`, before queueing the cell through
  * `linkGridPrimitive(..., 1, 0x28)` with both coordinates shifted left by `16`.
- * @status partial
- * @match 83.03
- * @residual live audit 323/389 instructions, 1556 bytes against 1556 original; the
- * first-active-frame entry block now matches byte for byte - two separate `lbu` reads
- * of the byte at `0x02`, the `0x3A` store ahead of the `0x02` store, the incremented
- * value held in a local and the entry pointer allocated to `$a1` as in the original.
- * First differs at +0x008C: the byte at `0x0B` is allocated to `$s3` instead of the
- * original's `$v1` with `layer` in `$s2`, and `0x800 + (layer << 10)` folds into
- * `value << 10` where the original emits `addiu s2,v1,-2`, `addiu v0,v0,0x800` and
- * `sll v1,s2,0xa` separately. Volatility lever measured: a function-wide volatile
- * pointee gives 307/389 at 1568 bytes, the entry-scope volatile view alone 322/389 at
- * 1556 bytes, and the `next` local the retained 323/389. Clean-C levers measured and
- * rejected: `row < span + 1` (277/391), `x`/`y` field-bias locals (297/391), explicit
- * `(s16)` casts on the bias (309/399), inner bound `span` without the guard (276/389),
- * locals declared in a different order (no change), and the entry statement order
- * `field` then increment (304/389, exact 1556 bytes). Smallest missing evidence: the
- * original's allocation of `layer` across the scroll/clamp block, which only an
- * allocator-level change would expose; the default clean-C ladder is exhausted and the
- * profile rungs (compiler-variants/permuter) are opt-in and unauthorized here. Rung 4
- * is measured negative: `lift flag-search` over 52 catalogue profiles returns no
- * exact match and leaves the -O2/-G0 baseline best, so the cap is not a
- * compiler-profile class. The review's cancellation lever is also measured negative:
- * splitting the `0x38` update into `+ 0x800` and `+ (layer << 10)` statements, with
- * and without a named `scroll` temporary, both emit 303/390 at 1560 bytes with the
- * frame one saved register smaller and the first difference moved to `+0x0008`;
- * gcc-2.7.2 reassociates the halves back into `value << 10` and only the allocation
- * changes, so both shapes were reverted to this candidate.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderTexturedPanelGrid(void) {
   volatile World00Area016Scratch* first_frame;
   World00Area016Scratch* scratch;
   u32                    primitive;
   SVECTOR*               vertices;
+  SVECTOR*               vertex;
   void*                  record;
+  u32                    scroll;
   s32                    layer;
-  s32                    span;
   s32                    row;
   s32                    column;
   s32                    half;
@@ -91,7 +68,8 @@ void renderTexturedPanelGrid(void) {
 
   scratch = scratchpadWorkPointer;
   layer = (s32)scratch->unk_0b - 2;
-  scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
+  scroll = scratch->unk_38 + 0x800;
+  scratch->unk_38 = scroll + (layer << 10);
   if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
@@ -108,22 +86,23 @@ void renderTexturedPanelGrid(void) {
   SetShadeTex((POLY_FT4*)primitive, 0);
 
   vertices = scratchpadVectors;
-  SPAD_REF(s16, 0x18u) = -0x300;
-  SPAD_REF(s16, 0x20u) = -0x300;
-  SPAD_REF(s16, 0x28u) = -0x300;
-  SPAD_REF(s16, 0x30u) = -0x300;
-
-  half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
   x = ((s32)scratchpadWorkPointer->unk_34 >> 9) - 0x3fc0;
   y = ((s32)scratchpadWorkPointer->unk_38 >> 9) - 0x3fc0;
 
-  vertices[0].vx = x - half;
+  half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
+  vertices[0].vz = -0x300;
+  vertices[1].vz = -0x300;
+  vertices[2].vz = -0x300;
+  vertices[3].vz = -0x300;
+
+  vertex = vertices;
+  vertex->vx = x - half;
   SPAD_REF(s16, 0x16u) = y - half;
-  vertices[1].vx = x + half;
+  (++vertex)->vx = x + half;
   SPAD_REF(s16, 0x1eu) = y - half;
-  vertices[2].vx = x - half;
+  (++vertex)->vx = x - half;
   SPAD_REF(s16, 0x26u) = y + half;
-  vertices[3].vx = x + half;
+  (++vertex)->vx = x + half;
   SPAD_REF(s16, 0x2eu) = y + half;
 
   RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
@@ -134,15 +113,11 @@ void renderTexturedPanelGrid(void) {
   func_80155560(layer | 0xbb509100u, (void*)primitive, 1);
   appendRenderPrim(4, 0x28);
 
-  span = (2 - layer) * 4;
-  for (row = 0; row <= span; row++) {
-    if (span <= 0) {
-      continue;
-    }
+  for (row = 0; row < (2 - layer) * 4 + 1; row++) {
     for (column = 0; column < (2 - layer) * 4; column++) {
       record = func_801559AC(
-          FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer + column,
-          FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer + row);
+          FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - (2 - layer) + column,
+          FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - (2 - layer) + row);
       if (record == 0) {
         continue;
       }
@@ -158,13 +133,7 @@ void renderTexturedPanelGrid(void) {
       *(u32*)(primitive + 0x20) = *(u32*)((u8*)record + 0x20);
       *(u16*)(primitive + 0x0e) = 0x78cb;
 
-      if (GetGraphType() == 1) {
-        tpage = 0x12b;
-      } else if (GetGraphType() == 2) {
-        tpage = 0x12b;
-      } else {
-        tpage = 0x5b;
-      }
+      tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x12b : 0x5b;
       *(u16*)(primitive + 0x16) = tpage;
 
       *(u8*)(primitive + 4) = 0x28;
@@ -199,8 +168,8 @@ void renderTexturedPanelGrid(void) {
            (panelTileSizeTable[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
 
       linkGridPrimitive(
-          (FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer + column) << 16,
-          (FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer + row) << 16, 1, 0x28);
+          (FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - (2 - layer) + column) << 16,
+          (FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - (2 - layer) + row) << 16, 1, 0x28);
     }
   }
 }

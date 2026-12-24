@@ -30,9 +30,7 @@ extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
  * SVECTOR inputs of RotTransPers3. The original materialises the address of the
  * third vector 0x1F800024 and derives the triplet base from it by two vectors,
  * so the base stays a register and the later vectors are its 0x8 and 0x10
- * displacements. The six halfwords the band opening publishes are written
- * through literal constants instead, the absolute `lui $at` plus `sh` form the
- * compiler emits for a direct fixed-address store. */
+ * displacements. */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 
 /* Shared phase samplers used by every drawing step of this overlay family: both
@@ -96,7 +94,7 @@ s32 GetGraphType(void);
  *           when that goes negative, the first vertex takes white and both
  *           later vertices take that tint with a blue channel of 0xC1 minus six
  *           times work byte 9; every other profile stores the plain band radius
- *           and gives all three vertices that tint with a blue channel of 0xC0.
+ *           and gives the last two vertices that tint with a blue channel of 0xC0.
  *           It projects the three vectors through RotTransPers3 into the
  *           primitive's three vertex pairs, links the 0x1C-byte packet, steps
  *           the triangle counter and the inner phase by two, and after eight
@@ -119,78 +117,74 @@ s32 GetGraphType(void);
  *           of this family, and the transform step of this same target
  *           supplies the record word pair 0x34 and 0x38 as the object position
  *           the cell pair below is offset from.
- * @status partial
- * @match 62.11
- * @residual 200 of 322 instructions match; 1268 bytes versus 1288 original.
- *           The frame now matches 0x78 and the scalar-row address survives in
- *           a saved register. Allocation still differs: the row uses $s7
- *           instead of $fp, the band radius stays in $s3 instead of spilling
- *           to 0x38($sp), and the literal scale-read base spills. The original
- *           uses direct radius reads in the inner loop, whereas this candidate
- *           reads that same word through the scalar-row object. Entry order,
- *           saved-register choices and stack slots remain non-exact.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 
 void renderSpiralBandsProfile(
     void) {
+  s32 tintRadius;
   SVECTOR *vertex;
+  SVECTOR *opening;
   POLY_G3 *prim;
   long depth;
   long flag;
-  s32 radius;
-  s32 row;
-  s32 span;
-  s32 band;
   s32 step;
+  s32 band;
   u32 *cell;
   s32 x;
   s32 y;
   s32 tpage;
   s32 j;
+  u8 *work;
 
-  vertex = (SVECTOR *)((u16 *)&D_1F800024 - 8);
-  radius = 0x10;
-  row = 1;
-  span = 0x40;
+  opening = (SVECTOR *)&D_1F800024;
+  vertex = opening - 2;
   band = 0;
   do {
     switch (g_battle_work[1]) {
     case 0:
     case 1:
     default:
-      scratchpadTypeFlagsTable.bandRadius = radius;
-      scratchpadTypeFlagsTable.bandScale = (row << 2) * g_battle_work[9];
-      scratchpadTypeFlagsTable.bandDepth = -(((band ^ 7) + 1) * 5 * g_battle_work[9]);
+      scratchpadTypeFlagsTable.bandRadius = (band + 1) << 4;
+      scratchpadTypeFlagsTable.bandScale = ((band + 1) << 2) * g_battle_work[9];
+      {
+        s32 depthScale = ((band ^ 7) + 1) * 5;
+        scratchpadTypeFlagsTable.bandDepth = -(depthScale * g_battle_work[9]);
+      }
       break;
     case 2:
-      scratchpadTypeFlagsTable.bandRadius = radius;
-      scratchpadTypeFlagsTable.bandScale = span;
+      scratchpadTypeFlagsTable.bandRadius = (band + 1) << 4;
+      scratchpadTypeFlagsTable.bandScale = (band + 1) << 6;
       scratchpadTypeFlagsTable.bandDepth = -(((band ^ 7) + 1) * 5 * 16);
       break;
     case 3:
-      scratchpadTypeFlagsTable.bandRadius = radius;
-      scratchpadTypeFlagsTable.bandScale = span - g_battle_work[9];
+      scratchpadTypeFlagsTable.bandRadius = (band + 1) << 4;
+      scratchpadTypeFlagsTable.bandScale = ((band + 1) << 6) - g_battle_work[9];
       scratchpadTypeFlagsTable.bandDepth = g_battle_work[9] * 2 - ((band ^ 7) + 1) * 5 * 16;
       break;
     }
 
-    *(u16 *)0x1F800024 = mathCosineFixed(0) * scratchpadTypeFlagsTable.bandRadius >> 12;
-    *(u16 *)0x1F800026 = mathSineFixed(0) * scratchpadTypeFlagsTable.bandRadius >> 12;
-    *(u16 *)0x1F800028 = 0;
+    opening->vx = mathCosineFixed(0) * scratchpadTypeFlagsTable.bandRadius >> 12;
+    opening->vy = mathSineFixed(0) * scratchpadTypeFlagsTable.bandRadius >> 12;
+    opening->vz = 0;
 
-    cell = &scratchpadCentreYState;
     j = 1;
     step = 1;
+    cell = &scratchpadCentreYState;
+    tintRadius = (band + 1) << 4;
     do {
-      vertex[0].vx = mathCosineFixed(step << 8) * *(s32 *)0x1F800004 >> 12;
-      vertex[0].vy = mathSineFixed(step << 8) * *(s32 *)0x1F800004 >> 12;
-      vertex[0].vz = *(s32 *)0x1F800008;
+      vertex[0].vx = mathCosineFixed(step << 8) * scratchpadTypeFlagsTable.bandScale >> 12;
+      vertex[0].vy = mathSineFixed(step << 8) * scratchpadTypeFlagsTable.bandScale >> 12;
+      vertex[0].vz = scratchpadTypeFlagsTable.bandDepth;
       vertex[1].vx = vertex[2].vx;
       vertex[1].vy = vertex[2].vy;
       vertex[1].vz = 0;
       vertex[2].vx = mathCosineFixed(j << 9) * scratchpadTypeFlagsTable.bandRadius >> 12;
-      vertex[2].vy = mathSineFixed(j << 9) * scratchpadTypeFlagsTable.bandRadius >> 12;
+      y = mathSineFixed(j << 9);
       vertex[2].vz = 0;
+      vertex[2].vy = y * scratchpadTypeFlagsTable.bandRadius >> 12;
 
       x = (vertex[2].vx << 9) + *(s32 *)(g_battle_work + 0x34);
       y = (vertex[2].vy << 9) + *(s32 *)(g_battle_work + 0x38);
@@ -207,13 +201,12 @@ void renderSpiralBandsProfile(
       seedTrianglePrimitive(prim);
       SetSemiTrans(prim, 1);
 
-      if (g_battle_work[1] == 3) {
-        *cell = radius;
-        tpage = radius - radius / 16 * (g_battle_work[9] >> 1);
-        if (tpage < 0) {
+      work = g_battle_work;
+      if (work[1] == 3) {
+        *cell = tintRadius;
+        *cell = tintRadius - tintRadius / 16 * (work[9] >> 1);
+        if ((s32)*cell < 0) {
           *cell = 1;
-        } else {
-          *cell = tpage;
         }
         prim->r0 = 1;
         prim->g0 = 1;
@@ -225,7 +218,7 @@ void renderSpiralBandsProfile(
         prim->g2 = prim->g1;
         prim->b2 = prim->b1;
       } else {
-        *cell = radius;
+        *cell = tintRadius;
         prim->r0 = 1;
         prim->g0 = 1;
         prim->b0 = 1;
@@ -244,9 +237,6 @@ void renderSpiralBandsProfile(
       step += 2;
     } while (j < 9);
 
-    radius += 0x10;
-    row += 1;
-    span += 0x40;
     band++;
   } while (band < 6);
 }

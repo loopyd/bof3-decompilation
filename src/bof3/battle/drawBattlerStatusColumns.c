@@ -59,13 +59,16 @@ void drawBattlerStatusColumns(s32 arg0, s32 arg1) {
   u16 count;
   u8  style;
   s32 y;
+  s32 ownerIndex;
+  volatile u8* battlerCount;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   appendRenderPrim(1, 0x0c);
-  drawQuadTemplateColor((s16)arg0, (s16)arg1, (localBattlerCount * 2 + 0x0a) & 0xfe, 1);
+  battlerCount = &localBattlerCount;
+  drawQuadTemplateColor((s16)arg0, (s16)arg1, (*battlerCount * 2 + 0x0a) & 0xfe, 1);
   drawQuadTemplateColor((s16)arg0, (s16)(arg1 + 0x18),
-                (localBattlerCount * 2 + 0x0b) & 0xff, 1);
-  drawTableTilePrim((s16)arg0, (s16)(arg1 + 2), (localBattlerCount + 0x0d) & 0xff,
+                (*battlerCount * 2 + 0x0b) & 0xff, 1);
+  drawTableTilePrim((s16)arg0, (s16)(arg1 + 2), (*battlerCount + 0x0d) & 0xff,
                 1);
   palette_offset = ((clutBank * 2) + 1) * 32;
   palette = *(u16*)(PSX_PTR(u8, 0x80033A08u) + palette_offset);
@@ -74,49 +77,59 @@ void drawBattlerStatusColumns(s32 arg0, s32 arg1) {
   blue = (palette >> 7) & 0xf8;
   y = arg1 + 0x0e;
   index = 0;
-  if (localBattlerCount != 0) {
-    do {
+  for (; (u8)index < localBattlerCount; index++) {
       drawColorTilePrim((s16)(arg0 + index * 0x5e + 0x14), (s16)y, 9, 0, 0);
+      ownerIndex = (u8)index + 0x0d;
       renderBattlerStatusGauge((s16)(arg0 + index * 0x5e + 0x14), (s16)y,
-                    D_8014833B[((u8)index + 0x0d) * 0x24],
-                    D_8014833D[((u8)index + 0x0d) * 0x24], 0);
+                    D_8014833B[ownerIndex * 0x24],
+                    D_8014833D[ownerIndex * 0x24], 0);
       if (*(u16*)&partyMaxHealthTable[(u8)index * 0x140] != 0) {
         drawSpriteAbrFull(
             (s16)(arg0 + index * 0x5e + 0x14), (s16)y,
             (s16)(arg0 + index * 0x5e +
-                  (D_8014833C[((u8)index + 0x0d) * 0x24] + 0x14)),
+                  (D_8014833C[ownerIndex * 0x24] + 0x14)),
             (s16)y, 0x64, 0, 0xc8);
-        if (D_8014833E[((u8)index + 0x0d) * 0x24] != 0) {
+        if (D_8014833E[ownerIndex * 0x24] != 0) {
           drawSpriteAbrFull(
               (s16)(arg0 + index * 0x5e +
-                    (D_8014833C[((u8)index + 0x0d) * 0x24] + 0x14)),
+                    (D_8014833C[ownerIndex * 0x24] + 0x14)),
               (s16)y,
-              (s16)(D_8014833C[((u8)index + 0x0d) * 0x24] +
+              (s16)(D_8014833C[ownerIndex * 0x24] +
                     (arg0 + index * 0x5e + 0x14) +
-                    D_8014833E[((u8)index + 0x0d) * 0x24]),
+                    D_8014833E[ownerIndex * 0x24]),
               (s16)y, 0xc8, 0, 0);
         }
       }
-      flags = *(volatile u16*)&partyStatusFlagsTable[(u8)index * 0x140];
+      flags = partyWorkRecordTable[(u8)index].unk_80;
+      if (flags & 0x4000) {
+        style = 2;
+      } else {
+        style = (flags & 0xbfc) != 0;
+      }
       drawStyledTextRun((s16)(arg0 + index * 0x5e + 6), (s16)(arg1 + 5),
-                    (flags & 0x4000) ? 2 : ((flags & 0xbfc) != 0), 5,
+                    style, 5,
                     &D_80145F04[(u8)index * 0x140]);
       emitBattlerStatusAccent((u16)(arg0 + index * 0x5e + 0x3a),
                                     (u16)(arg1 + 6), 1);
       emitBattlerStatusAccent((u16)(arg0 + index * 0x5e + 4), (u16)y, 0);
-      flags = *(volatile u16*)&partyStatusFlagsTable[(u8)index * 0x140];
+      flags = partyWorkRecordTable[(u8)index].unk_80;
+      if (flags & 0x4000) {
+        style = 2;
+      } else {
+        style = (flags >> 11) & 4;
+      }
       drawDecimalGlyphRun((s16)(arg0 + index * 0x5e + 0x48), (s16)(arg1 + 0x0f),
-                          (flags & 0x4000) ? 2 : ((flags >> 11) & 4),
-                          *(volatile u16*)&partyCurrentHpTable[(u8)index * 0x140]);
-      count = *(volatile u16*)&partyLearnedLevelTable[(u8)index * 0x140];
+                          style,
+                          partyWorkRecordTable[(u8)index].unk_88);
+      count = partyWorkRecordTable[(u8)index].unk_8a;
       style = 2;
       if (count != 0) {
-        if ((*(volatile u16*)&partyStatusFlagsTable[(u8)index * 0x140] & 0x4000) == 0) {
+        if ((partyWorkRecordTable[(u8)index].unk_80 & 0x4000) == 0) {
           style = (count < (*(u16*)&partyMaxHealthTable[(u8)index * 0x140] >> 2)) << 2;
         }
       }
       drawDecimalGlyphRun((s16)(arg0 + index * 0x5e + 0x48), (s16)(arg1 + 8),
-                          style, *(volatile u16*)&partyLearnedLevelTable[(u8)index * 0x140]);
+                          style, partyWorkRecordTable[(u8)index].unk_8a);
       drawSpriteAbrFull((s16)(arg0 + index * 0x5e + 2), (s16)(arg1 + 2),
                            (s16)(arg0 + index * 0x5e + 0x5d),
                            (s16)(arg1 + 2), red, green, blue);
@@ -129,7 +142,6 @@ void drawBattlerStatusColumns(s32 arg0, s32 arg1) {
       drawSpriteAbrHalf((s16)(arg0 + index * 0x5e + 2), (s16)(arg1 + 0x17),
                            (s16)(arg0 + index * 0x5e + 0x5d),
                            (s16)(arg1 + 0x17), red, green, blue);
-      index++;
-    } while ((u8)index < localBattlerCount);
+
   }
 }

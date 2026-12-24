@@ -27,9 +27,9 @@ extern void dispatchSoundCue(u32 cue_id);
  *           of the shared array up to this payload's own count halfword
  *           0x801D40A8, advancing both bases by the 0xA stride. Every sixteenth
  *           pass, and therefore on the first one, it runs a sixteen-pass random
- *           redraw of that stack array - one `rand() & 0xF` draw supplies both
- *           ends of the swap, so the pass reads and rewrites a single byte - and
- *           then restarts the flag cursor at zero. Each record takes its blink
+ *           shuffle of that stack array with two independent `rand() & 0xF`
+ *           draws per swap, then restarts the flag cursor at zero. Each record
+ *           takes its blink
  *           flag byte 0 from the cursor and advances it, draws its velocity pair
  *           bytes 8 and 9 from two more `rand() & 0xF` draws and orders the pair
  *           so byte 8 holds the larger draw and byte 9 the negated smaller one,
@@ -41,58 +41,48 @@ extern void dispatchSoundCue(u32 cue_id);
  *           work byte +0x1 by one behind the cue dispatch of 0x20C. The cell is
  *           loaded twice because the first store may alias it. Takes no
  *           arguments and returns nothing.
- * @status partial
- * @match 55.91
- * @residual Two blocks. The random redraw measures one load and one store where
- *           the original keeps two of each through a single pattern base and
- *           re-materialises the drawn index for the second address; every clean
- *           spelling measured so far either folds the self-swap to one store or
- *           splits the pattern base into a second register. The register
- *           permutation that follows from it: the candidate holds the record
- *           base in $s4 and the pattern array in $s5 while the original holds
- *           the pattern array in $s4, the record base in $s5 and the drawn index
- *           in $s0, so the prologue, the sixteen-byte fill loop and the frame
- *           size match and the first difference lands on the walk setup. The
- *           count reload, the double cell load and the cue delay slot match as
- *           measured.
  */
 void stateBlinkingLifeVelocity(void) {
   u8 pattern[16];
-  u8* record;
-  u8* motion;
+  struct Effect {
+    u8 flag, life;
+    u16 unk_02, x, y;
+    s8 vx, vy;
+  } *record;
   u16 i;
-  u16 j;
-  u16 k;
+  u16 cursor;
+  u16 first;
+  u16 second;
   u8 swap;
 
   for (i = 0; i < 16; i++) {
     pattern[i] = i & 1;
   }
-  record = PSX_PTR(u8, 0x800EA200);
-  motion = PSX_PTR(u8, 0x800EA206);
-  j = 0;
-  for (i = 0; i < D_801D40A8; record += 0xA, motion += 0xA, i++) {
+  record = PSX_PTR(struct Effect, 0x800EA200);
+  cursor = 0;
+  for (i = 0; i < D_801D40A8; record++, i++) {
     if ((i & 0xF) == 0) {
-      for (j = 0; j < 16; j++) {
-        k = rand() & 0xF;
-        swap = pattern[k];
-        pattern[k] = pattern[k];
-        pattern[k] = swap;
+      for (cursor = 0; cursor < 16; cursor++) {
+        first = rand() & 0xF;
+        second = rand() & 0xF;
+        swap = pattern[second];
+        pattern[second] = pattern[first];
+        pattern[first] = swap;
       }
-      j = 0;
+      cursor = 0;
     }
-    record[0] = pattern[j++];
-    motion[2] = rand() & 0xF;
-    motion[3] = rand() & 0xF;
-    if ((s8)motion[2] < (s8)motion[3]) {
-      swap = motion[2];
-      motion[2] = motion[3];
-      motion[3] = swap;
+    record->flag = pattern[cursor++];
+    record->vx = rand() & 0xF;
+    record->vy = rand() & 0xF;
+    if (record->vx < record->vy) {
+      record->vx ^= record->vy;
+      record->vy ^= record->vx;
+      record->vx ^= record->vy;
     }
-    motion[3] = -motion[3];
-    record[1] = (rand() & 0x1E) + 0xA;
-    *(u16*)(record + 4) += (s8)motion[2] * record[1];
-    *(u16*)(record + 6) += (s8)motion[3] * record[1];
+    record->vy = -record->vy;
+    record->life = (rand() & 0x1E) + 0xA;
+    record->x += record->vx * record->life;
+    record->y += record->vy * record->life;
   }
   D_1F800044[9] = 0x50;
   D_1F800044[1] = D_1F800044[1] + 1;

@@ -85,11 +85,9 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           pass's own biased row. Takes four arguments and returns nothing;
  *           its 0x90-byte frame keeps $ra at 0x8C, $fp at 0x88 and $s0 through
  *           $s7 below them, and the record cell is reloaded for each use.
- * @status partial
- * @match 99.56
- * @residual 228/229 instructions match at 916 bytes. At +0x21C the original
- *           repeats the pass-index branch to 0x801F418C after loading yOuter.
- *           The compiler emits a load-delay nop instead.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPassTexturedSpread(
     u32 arg0, s32 arg1, u32 arg2, s32 arg3) {
@@ -149,6 +147,8 @@ void renderPassTexturedSpread(
   }
   yInnerDeep = yInner - arg3;
   for (; i < 2; i++) {
+    s16* innerY;
+
     if (GetGraphType() == 1 || GetGraphType() == 2) {
       tpage = 0x225;
     } else {
@@ -171,10 +171,11 @@ void renderPassTexturedSpread(
     if (i == 0) {
       vy2[0] = yOuter;
     }
+    innerY = &vy2[-4];
     if (i == 0) {
-      vy2[-4] = yInnerDeep;
+      *innerY = yInnerDeep;
     } else {
-      vy2[-4] = y - arg3;
+      *innerY = y - arg3;
     }
     vy3[0] = y;
     if (i == 0) {

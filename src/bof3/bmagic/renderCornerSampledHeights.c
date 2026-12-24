@@ -1,6 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
+
 /* One packed grid corner of a quad record: a signed depth offset in the low
  * halfword, the signed grid row in byte 2 and the signed grid column in byte 3.
  * The drawing loop adds the corner as a whole word and keeps only the low

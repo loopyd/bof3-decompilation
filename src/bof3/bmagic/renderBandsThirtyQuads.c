@@ -97,29 +97,20 @@ extern s32 GetGraphType(void);
  *           reproduces the loop-invariant load the original keeps in $fp, without
  *           which `count` took that register and the whole slot layout shifted by
  *           eight bytes.
- * @status partial
- * @match 88.48
- * @residual 315 of 356 instructions match at 1424 bytes with 41 operand
- *           differences and no size difference. The prologue materialises the
- *           0x1F80001C base in the original, where this spelling folds it to
- *           0x1F800014, and the original parks the band head cell in $t0 where
- *           this spelling uses $v0; the two fade arms keep their value in $v1
- *           where the original uses $v0 and schedules the second store after its
- *           branch; the inner loop's four sine and cosine products are
- *           materialised in $v1 and $a1 where the original uses $t0, and its
- *           final texture store block and the two loop increments are scheduled
- *           into different slots. Every remaining difference is a register or
- *           slot choice with an identical instruction count and byte size.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderBandsThirtyQuads(
     void) {
   s16 *radii;
-  u16 *cell;
-  u16 *shade;
+  s16 *cell;
+  s16 *shade;
   SVECTOR *shape;
+  SVECTOR *rim;
   POLY_GT4 *primitive;
   u8 *work;
-  s16 fade;
+  s32 fade;
   s32 band;
   s32 count;
   s32 saved_row;
@@ -141,17 +132,17 @@ void renderBandsThirtyQuads(
   count = 1;
   cell = &scratchpadExtentState;
   shade = cell + 1;
-  radii = (s16 *)cell - 2;
-  shape = &D_1F80001C - 1;
+  radii = cell - 2;
+  rim = &D_1F80001C;
+  shape = rim - 1;
   row = 0x68;
   lower_row = 0x40;
   lower_phase = 0xB80;
   do {
-    scratchpadExtentState = 129;
+    *cell = 129;
     scratchpadWidthState = 129;
     if (count - 1 < g_battle_work[9] - 16) {
-      fade = g_battle_work[9] - 15 - count;
-      scratchpadExtentState = fade;
+      fade = scratchpadExtentState = g_battle_work[9] - 15 - count;
       if (fade < 17) {
         scratchpadExtentState = 129 - (fade << 3);
       } else {
@@ -159,8 +150,7 @@ void renderBandsThirtyQuads(
       }
     }
     if (count < g_battle_work[9] - 16) {
-      fade = g_battle_work[9] - 16 - count;
-      shade[0] = fade;
+      fade = shade[0] = g_battle_work[9] - 16 - count;
       if (fade < 17) {
         shade[0] = 129 - (fade << 3);
       } else {
@@ -169,7 +159,7 @@ void renderBandsThirtyQuads(
     }
     radii[0] = (mathCosineFixed(lower_phase) * radii[-1]) >> 12;
     radii[1] = (mathCosineFixed(band << 7) * radii[-1]) >> 12;
-    D_1F80001C.vx = (mathSineFixed(0) * radii[0]) >> 12;
+    rim->vx = (mathSineFixed(0) * radii[0]) >> 12;
     scratchpadMidYState = (mathCosineFixed(0) * radii[0]) >> 12;
     D_1F800020 = scratchpadEdgeZState =
         (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
@@ -212,13 +202,13 @@ void renderBandsThirtyQuads(
       primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
       primitive->clut = GetClut(0, 0x1FA);
       primitive->u0 = i << 3;
+      primitive->v0 = saved_row + 0x20;
       primitive->u1 = u;
+      primitive->v1 = saved_row + 0x20;
       primitive->u2 = i << 3;
       primitive->v2 = top_row;
       primitive->u3 = u;
       primitive->v3 = top_row;
-      primitive->v0 = saved_row + 0x20;
-      primitive->v1 = saved_row + 0x20;
       primitive->r0 = shade[0];
       primitive->g0 = shade[0];
       primitive->b0 = shade[0];
@@ -231,9 +221,9 @@ void renderBandsThirtyQuads(
       primitive->r3 = shade[-1];
       primitive->g3 = shade[-1];
       primitive->b3 = shade[-1];
-      i++;
-      u += 8;
       linkGridPrimitive(x, y, 2, 0x34);
+      u += 8;
+      i++;
     } while (i < 33);
     row -= 8;
     lower_row -= 8;

@@ -32,12 +32,9 @@ extern s32 GetGraphType(void);
  *           the first edge grey 1 and the other edge 104 minus three times
  *           work byte B. Project the four scratchpad vectors with RotTransPers4.
  *           The call at 0x801EEFDC supplies no arguments and uses no result.
- * @status partial
- * @match 83.28
- * @residual 254/304 instructions; 1220/1216 bytes. First difference is the
- *           zero argument setup around the first vector-base materialisation.
- *           Preheader initializers, vector-copy scheduling and the loop latch
- *           also differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRingTextureBand(void)
 {
@@ -45,6 +42,7 @@ void renderRingTextureBand(void)
   s16 *radius;
   SVECTOR *vectors;
   s16 *phasecell;
+  s32 one;
   u16 *shade;
   POLY_GT4 *primitive;
   s32 i;
@@ -62,37 +60,40 @@ void renderRingTextureBand(void)
   scratchpadAngleState = work[9] * 3;
   scratchpadExtentState = (work[0xA] + 0x10) << 2;
   scratchpadWidthState = (work[0xB] & 0xF) << 8;
-  vectors = &D_1F80001C;
-  vectors->vx = (mathCosineFixed(0) * *radius) >> 12;
+  D_1F80001C.vx = (mathCosineFixed(0) * *radius) >> 12;
   scratchpadMidYState = (mathSineFixed(0) * *radius) >> 12;
+  i = 1;
   D_1F800020 = ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12) - scratchpadExtentState;
   scratchpadFarXState = (mathCosineFixed(0) * scratchpadAngleState) >> 12;
   scratchpadFarYState = (mathSineFixed(0) * scratchpadAngleState) >> 12;
   D_1F800030 = 0;
   phasecell = radius + 4;
+  vectors = &D_1F80001C;
   vectors--;
+  one = 1;
   shade = (u16 *)(radius + 5);
   u = 8;
-  i = 1;
   do {
+    s32 step;
+
     phase = i << 7;
+    step = i + D_1F800044[0xB];
     vectors[0].vx = vectors[1].vx;
     vectors[0].vy = vectors[1].vy;
     vectors[0].vz = vectors[1].vz;
-    *phasecell = ((i + D_1F800044[0xB]) & 0xF) << 8;
+    *phasecell = (step & 0xF) << 8;
     vectors[1].vx = (mathCosineFixed(phase) * phasecell[-4]) >> 12;
     vectors[1].vy = (mathSineFixed(phase) * phasecell[-4]) >> 12;
     vectors[1].vz = ((mathSineFixed(*phasecell) * phasecell[-1]) >> 12) - phasecell[-1];
     vectors[2].vz = 0;
-    vectors[2].vy = vectors[3].vy;
     vectors[2].vx = vectors[3].vx;
+    vectors[2].vy = vectors[3].vy;
     vectors[3].vx = (mathCosineFixed(phase) * phasecell[-2]) >> 12;
     vectors[3].vy = (mathSineFixed(phase) * phasecell[-2]) >> 12;
     vectors[3].vz = 0;
-    work = D_1F800044;
-    x = (vectors[1].vx << 9) + FIELD_REF(s32, work, 0x34u);
-    y = (vectors[1].vx << 9) + FIELD_REF(s32, work, 0x38u);
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
+    x = (vectors[1].vx << 9) + FIELD_REF(s32, D_1F800044, 0x34u);
+    y = (vectors[1].vx << 9) + FIELD_REF(s32, D_1F800044, 0x38u);
+    if (GetGraphType() == one || GetGraphType() == 2) {
       tpage = 0x125;
     } else {
       tpage = 0x55;
@@ -113,23 +114,23 @@ void renderRingTextureBand(void)
     primitive->u3 = u;
     primitive->v3 = (D_1F800044[0xB] << 2) + 0x30;
     *shade = 0x68 - D_1F800044[0xB] * 3;
-    primitive->r0 = 1;
-    primitive->g0 = 1;
-    primitive->b0 = 1;
-    primitive->r1 = 1;
-    primitive->g1 = 1;
-    primitive->b1 = 1;
+    primitive->r0 = one;
+    primitive->g0 = one;
+    primitive->b0 = one;
+    primitive->r1 = one;
+    primitive->g1 = one;
+    primitive->b1 = one;
     primitive->r2 = *shade;
     primitive->g2 = *shade;
     primitive->b2 = *shade;
     primitive->r3 = *shade;
     primitive->g3 = *shade;
     primitive->b3 = *shade;
-    i++;
     u += 4;
     RotTransPers4(vectors, vectors + 1, vectors + 2, vectors + 3,
                   (long *)&primitive->x0, (long *)&primitive->x1,
                   (long *)&primitive->x2, (long *)&primitive->x3, &p, &flag);
     linkGridPrimitive(x, y, 2, 0x34);
+    i++;
   } while (i < 0x21);
 }

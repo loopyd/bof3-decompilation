@@ -58,3 +58,4 @@ selectScrollCellEnter = 0x801F4510;
 queueCellBlock = 0x801F4604;
 redrawCodesRestoreRects = 0x801F46A8;
 workStepHandlers = 0x801F4890;
+packedRouteCellMap = 0x801F5C18;

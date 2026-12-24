@@ -154,16 +154,18 @@ void renderEquipCategoryAvailability(PanelTask* task) {
   u8* marks;
   u8 row;
   u8 rowCount;
-  u32 rowY;
-  u8 offset;
+  u16 rowY;
+  u32 offset;
   u8 i;
-  u32 flag;
-  u8 grey;
+  u8 unavailable;
+  u32 grey;
   u8 shade;
   u8 sel;
   u8 pair;
   u32 len;
-  u32 rowTop;
+  const u8** caption;
+  u16 rowTop;
+  u8* bank;
 
   view = (ShopEquipCategoryAvailabilityTask*)task;
   drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x9A,
@@ -176,15 +178,14 @@ void renderEquipCategoryAvailability(PanelTask* task) {
   i = 0;
   while ((u8)i < rowCount + 9) {
     if (*rows != 0) {
-      flag = 0;
-      if (view->unk_09 != 0) {
-        flag = 1;
-      } else if ((u8)func_801AF494(view->unk_08,
-                                   fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState[0]]],
-                                   view->unk_0A, *rows) == 0) {
-        flag = 1;
+      unavailable = 0;
+      if (view->unk_09 != 0 ||
+          (u8)func_801AF494(view->unk_08,
+                            fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState[0]]],
+                            view->unk_0A, *rows) == 0) {
+        unavailable = 1;
       }
-      grey = flag;
+      grey = unavailable;
       shade = (0 - grey) & 7;
       sel = ((s16)view->unk_12 >> 4) == 0xF ? 0 : rowCount;
       if (view->unk_0B + (u8)i == view->unk_0D + (u8)sel) {
@@ -213,17 +214,19 @@ void renderEquipCategoryAvailability(PanelTask* task) {
     i++;
   }
 
+  bank = &clutBank;
   drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x14,
-                view->unk_09, clutBank);
+                view->unk_09, *bank);
   drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 0x92), 0x99, 8,
-                view->unk_09, clutBank);
+                view->unk_09, *bank);
 
-  len = (u8)func_801AF20C(D_801E5B48[view->unk_0A]);
+  caption = &D_801E5B48[view->unk_0A];
+  len = (u8)func_801AF20C(*caption);
   drawEncodedTextAt((s16)(view->x - (len * 4 - 0x4E)), (s16)(view->y + 7),
                 (view->unk_09 != 0) ? 7 : 0, 0x10,
-                (u32)D_801E5B48[view->unk_0A]);
+                (u32)*caption);
   sprintf((char*)D_80145AD4, D_801D0E20, (u8)func_80166438(view->unk_0A),
-          view->unk_0A == 4 ? 0x20 : 0x80);
+          view->unk_0A != 4 ? 0x80 : 0x20);
   drawGlyphString((s16)(view->x + 0x55), (s16)(view->y + 0x92),
                 (view->unk_09 != 0) ? 7 : 0, D_80145AD4);
 
@@ -232,10 +235,10 @@ void renderEquipCategoryAvailability(PanelTask* task) {
   drawSpriteRecordTable((s16)view->x, (s16)view->y,
                 (view->unk_10 & 1) ? D_801E565C : D_801E5644, 1);
 
-  if (view->unk_10 & 0xF0) {
-    view->unk_10 = view->unk_10 - 0x10;
-  } else {
+  if (!(view->unk_10 & 0xF0)) {
     view->unk_10 = 0;
+  } else {
+    view->unk_10 = view->unk_10 - 0x10;
   }
 
   i = 0;
@@ -250,25 +253,25 @@ void renderEquipCategoryAvailability(PanelTask* task) {
     i++;
   } while (i < 0xF);
 
-  i = 0;
   func_801AF2A0((s16)(view->x + 0x90), (s16)(view->y + 0x18), 0x16, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(view->x + 0x90), (s16)(view->y + (i + 5) * 8), 0x17,
                   1);
     i++;
   } while (i < 0xC);
 
-  i = 0;
   func_801AF2A0((s16)(view->x + 0x90), (s16)(view->y + 0x88), 0x18, 1);
   func_801AF2A0((s16)view->x, (s16)(view->y + 0x90), 0x19, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(view->x + (i + 1) * 8), (s16)(view->y + 0x90), 0x1A,
                   1);
     i++;
   } while (i < 9);
 
-  i = 0;
   func_801AF2A0((s16)(view->x + 0x50), (s16)(view->y + 0x90), 0x1B, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(view->x + (i + 0xB) * 8), (s16)(view->y + 0x90), 0x1C,
                   1);
@@ -282,5 +285,5 @@ void renderEquipCategoryAvailability(PanelTask* task) {
 
   func_801AFA1C(equipmentCategoryIdsTable[view->unk_0A], view->unk_0B,
                 (s16)(view->x + 0x90), (s16)(view->y + 0x18), 9,
-                view->unk_0A == 4 ? 0x20 : 0x80, 0x74);
+                view->unk_0A != 4 ? 0x80 : 0x20, 0x74);
 }

@@ -17,7 +17,7 @@ typedef struct ShisuAbilityListPanelTask {
   u8 unk_0C;    /* +0x0C row index emitted as a highlighted row */
   u8 unk_0D;    /* +0x0D row index emitted as a highlighted row */
   u8 unk_0E[2]; /* +0x0E */
-  u16 unk_10;   /* +0x10 nonzero adds the two corner pieces 0x32 and 0x34 */
+  s16 unk_10;   /* +0x10 nonzero adds the two corner pieces 0x32 and 0x34 */
 } ShisuAbilityListPanelTask;
 
 /* Shared CLUT-bank byte of the main executable that every SHISU panel passes as
@@ -161,23 +161,9 @@ extern int strlen(const char *arg0);
  *   so those rows are shape evidence and not a clone source, and the border,
  *   stream and caption sequence is the one renderMastersCommandPanel
  *   writes with the panel width 0x95.
- * @status partial
- * @match 77.64
- * @residual 257 of 317 instructions at 1324 bytes against the original 1268. First
- *   mismatch at instruction 0: this candidate keeps the row origin in a 0x58-kind
- *   frame of 0x60 bytes because the compiler turns the two (s16)(rowY + 0x1A)
- *   arguments into a shifted derived induction variable, spills the plain
- *   accumulator to 0x20($sp) and keeps the selectable-row flag in s7, where the
- *   original keeps the accumulator in s7, truncates per call site with addiu plus
- *   sll and sra, and puts the flag in 0x20($sp); the caption, the two sprite
- *   streams, the byte decrement and the border-piece walk already match
- *   instruction for instruction. Measured and rejected on this allocation: a
- *   source-level do/while accumulator of type u16, s16, s32 and u32, the
- *   (u32)task->y + (i * 13 + K) form with and without a hoisted origin local,
- *   list[i] indexing in place of the walked pointer, the entry assignment before
- *   and after the level query, a shared s16 row local, unsigned shade
- *   arithmetic, block-scope row locals, and a mode variable against repeated
- *   (u8)shade masks, all of which measure at or below this candidate.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
   u8 *p;
@@ -187,7 +173,10 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
   u32 dim;
   u8 i;
   u8 shade;
-  u32 rowY;
+  u16 rowY;
+  u32 kindOrStream;
+  s32 x;
+  s32 y;
 
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x9A, 0xA0, 0,
                 clutBank);
@@ -195,7 +184,8 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
   rowY = task->y;
   i = 0;
   do {
-    if (*p != 0) {
+    kindOrStream = *p;
+    if (kindOrStream != 0) {
       dim = (u8)checkAbilitySelectable(task->unk_08, shopWorkBlockState) < 1;
       shade = -dim & 7;
       if (i == task->unk_0D) {
@@ -217,21 +207,23 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
       }
     }
     i++;
-    p++;
     rowY += 0xD;
+    p++;
   } while (i < 0xA);
 
   drawEncodedTextAt(
       (s16)(task->x + 0x4E - strlen((const char *)D_801D9EA4[task->unk_0B]) * 4),
       (s16)(task->y + 7), 0, 0x10, (u32)D_801D9EA4[task->unk_0B]);
-  drawSpriteRecordTable((s16)task->x, (s16)task->y,
-                (task->unk_09 & 2) ? D_801D9978 : D_801D9960, 1);
+  x = (s16)task->x;
+  y = (s16)task->y;
+  kindOrStream = (u32)((task->unk_09 & 2) ? D_801D9978 : D_801D9960);
+  drawSpriteRecordTable(x, y, (const u8 *)kindOrStream, 1);
   drawSpriteRecordTable((s16)task->x, (s16)task->y,
                 (task->unk_09 & 1) ? D_801D999C : D_801D9990, 1);
-  if (task->unk_09 & 0xF0) {
-    task->unk_09 -= 0x10;
-  } else {
+  if (!(task->unk_09 & 0xF0)) {
     task->unk_09 = 0;
+  } else {
+    task->unk_09 -= 0x10;
   }
 
   i = 0;

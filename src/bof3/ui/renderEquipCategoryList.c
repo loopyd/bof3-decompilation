@@ -198,26 +198,13 @@ extern int sprintf(char *buffer, const char *format, ...);
  *   so the three are one body and those rows are shape evidence, not a clone
  *   source. The border, stream and caption sequence is the one the sibling
  *   func_801D7BFC writes with its own stream choice and corner guard.
- * @status partial
- * @match 73.38
- * @residual 339 of 462 instructions at the original 1848-byte size.
- *   First mismatch at instruction 1: this candidate keeps the task pointer in
- *   $s1 and the filter index in $s2 where the original keeps the index in $s1
- *   and the task in $s2, so every instruction that names either register
- *   differs while the surrounding code is equal. The frame, the local bytes at
- *   0x20($sp) and 0x21($sp), the outgoing argument slots and the jump table
- *   and the row-loop entry test match. Two further sites are allocation-class:
- *   the row walk derives
- *   one shifted induction variable from (s16)(rowY + 0x1A) where the original
- *   re-derives the signed halfword per call, and this candidate reloads the
- *   address of clutBank for each of the two later inset paints where the
- *   original holds that address in $s0 across both.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderEquipCategoryList(
     ShisuEquipCategoryListTask *task) {
-  u8 *src;
-  u8 *dst;
-  u8 *rows;
+  u8 *ids;
   u8 *marks;
   u8 offset;
   u8 i;
@@ -225,9 +212,10 @@ void renderEquipCategoryList(
   u8 n;
   u8 row;
   u8 rowCount;
-  u32 rowY;
+  s16 rowY;
   u32 len;
   u8 idx;
+  u8 *bank;
 
   switch (task->state) {
   case 0:
@@ -247,21 +235,21 @@ void renderEquipCategoryList(
   i = 0;
   count = 0;
   n = 0;
-  src = equipmentCategoryIdsTable[task->category];
-  dst = equipmentCategoryMarksTable[task->category];
+  ids = equipmentCategoryIdsTable[task->category];
+  marks = equipmentCategoryMarksTable[task->category];
   do {
     if ((u8)func_801AF494(4, fieldRecordIndexTable[D_80144F5A[task->unk_0C]],
-                          task->category, *src) != 0) {
+                          task->category, *ids) != 0) {
       if (task->category != 2 ||
-          task->state - 1 == (u8)func_80165E04(2, *src) - 2) {
+          task->state - 1 == (u8)func_80165E04(2, *ids) - 2) {
         count++;
-        D_801D9F28[i] = *src;
-        D_801D9FA8[i] = *dst;
+        D_801D9F28[i] = *ids;
+        D_801D9FA8[i] = *marks;
         i++;
       }
     }
-    src++;
-    dst++;
+    ids++;
+    marks++;
     n++;
   } while (n < 0x80);
 
@@ -275,32 +263,33 @@ void renderEquipCategoryList(
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A, 0,
                 clutBank);
   offset = (u8)func_801AFD10(&task->unk_0A, &row, &rowCount, &task->unk_10);
-  rows = D_801D9F28 + offset;
+  ids = D_801D9F28 + offset;
   marks = D_801D9FA8 + offset;
   rowY = task->y + (s8)row;
   i = 0;
   while ((u8)i < rowCount + 9) {
-    if (*rows != 0) {
+    if (*ids != 0) {
       if (task->unk_0A + i == task->unk_0B) {
         func_801AF800((s16)(task->x + 7), (s16)(rowY + 0x1A), 7,
-                      task->category, *rows, *marks, 1);
+                      task->category, *ids, *marks, 1);
         func_801AF800((s16)(task->x + 7), (s16)(rowY + 0x18), 0,
-                      task->category, *rows, *marks, 0);
+                      task->category, *ids, *marks, 0);
       } else {
         func_801AF800((s16)(task->x + 7), (s16)(rowY + 0x1A), 0,
-                      task->category, *rows, *marks, 0);
+                      task->category, *ids, *marks, 0);
       }
     }
-    rows++;
+    ids++;
     marks++;
     rowY += 0xD;
     i++;
   }
 
+  bank = &clutBank;
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x14, 0,
-                clutBank);
+                          *bank);
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 0x92), 0x99, 8, 0,
-                clutBank);
+                          *bank);
 
   idx = task->category;
   len = (u8)func_801AF20C(D_801D9EDC[idx]);
@@ -324,25 +313,25 @@ void renderEquipCategoryList(
     i++;
   } while (i < 0xF);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + 0x18), 0x16, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + (i + 5) * 8), 0x17,
                   1);
     i++;
   } while (i < 0xC);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x90), (s16)(task->y + 0x88), 0x18, 1);
   func_801AF2A0((s16)task->x, (s16)(task->y + 0x90), 0x19, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + (i + 1) * 8), (s16)(task->y + 0x90), 0x1A,
                   1);
     i++;
   } while (i < 9);
 
-  i = 0;
   func_801AF2A0((s16)(task->x + 0x50), (s16)(task->y + 0x90), 0x1B, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(task->x + (i + 0xB) * 8), (s16)(task->y + 0x90), 0x1C,
                   1);

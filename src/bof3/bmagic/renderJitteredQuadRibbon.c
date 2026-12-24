@@ -50,22 +50,22 @@ s32 GetGraphType(void);
 
 /* @source 0x801EF5C4
  * @behavior Battle-magic drawing step reached from the overlay dispatcher, it
- *           takes the thickness in arg0, the base vertical position in arg1
- *           and the vertical jitter mask in arg2. It seeds the scratchpad
- *           scalar block: the vertical cell 0x1F800000 with arg1, the phase
+ *           takes the thickness in baseThickness, the base vertical position in baseY
+ *           and the vertical jitter mask in jitterMask. It seeds the scratchpad
+ *           scalar block: the vertical cell 0x1F800000 with baseY, the phase
  *           cell 0x1F800002 with the low nibble of work byte 0x0B shifted left
  *           eight, the colour cells 0x1F800004 and 0x1F800006 with fifteen and
  *           two times work byte 0x0A, and the thickness cell 0x1F80000C with
- *           arg0 minus the low two bits of rand. It then samples the seed
+ *           baseThickness minus the low two bits of rand. It then samples the seed
  *           phase through mathSineFixed, clears 0x1F800018 and stores the
  *           product with the vertical cell shifted right twelve into
  *           0x1F800016 as the first band top, picks the draw-mode tpage
  *           argument 0xA5 when GetGraphType returns 1 or 2 and 0x35 otherwise,
  *           and links the 0xC-byte draw-mode packet at the record words 0x34
  *           and 0x38 with kind 2. Seventeen bands follow: each advances the
- *           phase by the band index, re-seeds the vertical cell from arg1 plus
- *           or minus a random fraction of arg2, moves the previous thickness
- *           into 0x1F80000A, seeds the new thickness from arg0 minus the low
+ *           phase by the band index, re-seeds the vertical cell from baseY plus
+ *           or minus a random fraction of jitterMask, moves the previous thickness
+ *           into 0x1F80000A, seeds the new thickness from baseThickness minus the low
  *           two bits of rand, builds the four-vertex scratchpad quad from the
  *           previous band top and the previous thickness with the far edge at
  *           the running depth, projects it with RotTransPers4 and links one
@@ -74,42 +74,48 @@ s32 GetGraphType(void);
  *           thickness, shifting them up by twice and three times and then by
  *           one and two times, and finally lowers the top by three thicknesses
  *           and the running depth by 0x40. Vertex colours are the thick-rim
- *           shades fifteen and two times work byte 0x0A, white, and, on the
- *           first band, white for the two trailing vertices of every quad.
- * @status partial
- * @match 73.30
- * @residual The frame is 0x70 rather than 0x80. The band base, counter and
- *           constant one occupy different saved registers, and the pair base
- *           folds into one relocation addend rather than two additions.
- *           Explicit old-band values remove the setup reloads. Projection
- *           output pointers are materialised in the loop, and the running
- *           top occupies the original saved register, but allocation and
- *           scheduling differences remain. The source is review-pending.
+ *           shades fifteen and two times work byte 0x0A. The third quad
+ *           reverses the first quad's gradient. The second and fourth quads
+ *           use RGB (1, 1, 1) on opposite edges, and the first band uses
+ *           that value for the two trailing vertices of every quad.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderJitteredQuadRibbon(
-    s16 arg0, s16 arg1, s16 arg2) {
-  u16 *pair;
+    s16 baseThickness, s16 baseY, s16 jitterMask) {
+  u16 *phase;
+  u16 *widths;
   u16 *band;
   u16 *top;
   u16 *vertical;
   POLY_G4 *prim;
   s32 tpage;
-  s32 i;
-  s32 z;
+  s32 firstBand;
+  u8 shade;
+  s32 bandIndex;
+  s32 bandZ;
   s32 sample;
-  u16 old_top;
-  u16 old_depth;
+  u16 previousTop;
+  u16 previousDepth;
+  s32 farY;
+  s32 nearY;
+  s16 width;
+  s16 nearWidth;
+  s16 farWidth;
+  u16 nextWidth;
+  u16 previousWidth;
   long depth;
   long flag;
-  long *depth_out;
-  long *flag_out;
+  long *depthOut;
+  long *flagOut;
 
   vertical = &scratchpadTypeFlagsTable;
-  *vertical = arg1;
+  *vertical = baseY;
   scratchpadParamState = (g_battle_work[0xB] & 0xF) << 8;
   scratchpadAngleState = g_battle_work[0xA] * 15;
   scratchpadExtentState = g_battle_work[0xA] * 2;
-  scratchpadCentreYState = arg0 - (rand() & 3);
+  scratchpadCentreYState = baseThickness - (rand() & 3);
   sample = mathSineFixed(*(s16 *)&scratchpadParamState);
   scratchpadEdgeZState = 0;
   scratchpadEdgeYState = (sample * *(s16 *)vertical) >> 12;
@@ -120,57 +126,59 @@ void renderJitteredQuadRibbon(
     tpage = 0x35;
   }
 
-  i = 1;
-  pair = &scratchpadParamState + 4;
-  band = &D_1F800024;
-  top = band - 7;
-  z = -0x40;
+  firstBand = 1;
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
+  bandIndex = firstBand;
+  phase = &scratchpadParamState;
+  widths = phase + 4;
+  band = &D_1F800024;
+  top = band - 7;
+  bandZ = -0x40;
   do {
-    scratchpadParamState = ((g_battle_work[0xB] + i) & 0xF) << 8;
+    *phase = ((g_battle_work[0xB] + bandIndex) & 0xF) << 8;
     if (rand() & 1) {
-      scratchpadTypeFlagsTable = arg1 + (rand() & arg2);
+      scratchpadTypeFlagsTable = baseY + (rand() & jitterMask);
     } else {
-      scratchpadTypeFlagsTable = arg1 - (rand() & arg2);
+      scratchpadTypeFlagsTable = baseY - (rand() & jitterMask);
     }
-    pair[0] = pair[1];
-    pair[1] = arg0 - (rand() & 3);
-    old_top = band[-7];
-    old_depth = band[-6];
-    band[1] = old_top;
+    widths[0] = widths[1];
+    widths[1] = baseThickness - (rand() & 3);
+    previousTop = band[-7];
+    previousDepth = band[-6];
+    band[1] = previousTop;
     band[0] = 0;
     band[4] = 0;
     band[-8] = 0;
-    band[2] = old_depth;
-    band[5] = old_top - pair[0];
-    band[6] = old_depth;
+    band[2] = previousDepth;
+    band[5] = previousTop - widths[0];
+    band[6] = previousDepth;
 
-    sample = mathSineFixed(*(s16 *)(pair - 4));
+    sample = mathSineFixed(*(s16 *)(widths - 4));
     prim = (POLY_G4 *)g_PrimCursor;
-    band[-6] = z;
+    band[-6] = bandZ;
     band[-4] = 0;
-    band[-2] = z;
-    band[-7] = (sample * *(s16 *)(pair - 5)) >> 12;
-    band[-3] = band[-7] - pair[1];
+    band[-2] = bandZ;
+    band[-7] = (sample * *(s16 *)(widths - 5)) >> 12;
+    band[-3] = band[-7] - widths[1];
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    prim->r0 = pair[-3];
-    prim->g0 = pair[-3];
-    prim->b0 = pair[-3];
-    prim->r1 = pair[-2];
-    prim->g1 = pair[-2];
-    prim->b1 = pair[-3];
-    prim->r2 = pair[-3];
-    prim->g2 = pair[-3];
-    prim->b2 = pair[-3];
-    prim->r3 = pair[-2];
-    prim->g3 = pair[-2];
-    prim->b3 = pair[-3];
-    if (i == 1) {
+    prim->r0 = widths[-3];
+    prim->g0 = widths[-3];
+    prim->b0 = widths[-3];
+    prim->r1 = widths[-2];
+    prim->g1 = widths[-2];
+    prim->b1 = widths[-3];
+    prim->r2 = widths[-3];
+    prim->g2 = widths[-3];
+    prim->b2 = widths[-3];
+    prim->r3 = widths[-2];
+    prim->g3 = widths[-2];
+    prim->b3 = widths[-3];
+    if (bandIndex == firstBand) {
       prim->r2 = 1;
       prim->g2 = 1;
       prim->b2 = 1;
@@ -179,131 +187,140 @@ void renderJitteredQuadRibbon(
       prim->b3 = 1;
     }
 
-    depth_out = &depth;
-    flag_out = &flag;
+    depthOut = &depth;
+    flagOut = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
-                  (long *)&prim->x3, depth_out, flag_out);
+                  (long *)&prim->x3, depthOut, flagOut);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    top[0] = top[0] - pair[1];
-    scratchpadMidYState = scratchpadMidYState - (s16)pair[1] * 2;
-    scratchpadBandYState = scratchpadBandYState - pair[0];
-    scratchpadFarYState = scratchpadFarYState - (s16)pair[0] * 2;
+    nearY = top[0];
+    nextWidth = widths[1];
+    top[0] = nearY - nextWidth;
+    scratchpadMidYState = scratchpadMidYState - (s16)nextWidth * 2;
+    farY = scratchpadBandYState;
+    previousWidth = widths[0];
+    scratchpadBandYState = farY - previousWidth;
+    scratchpadFarYState = scratchpadFarYState - (s16)previousWidth * 2;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    prim->r0 = pair[-2];
-    prim->g0 = pair[-2];
-    prim->b0 = pair[-3];
-    prim->r1 = 1;
-    prim->g1 = 1;
-    prim->b1 = 1;
-    prim->r2 = pair[-2];
-    prim->g2 = pair[-2];
-    prim->b2 = pair[-3];
-    prim->r3 = 1;
-    prim->g3 = 1;
-    prim->b3 = 1;
-    if (i == 1) {
-      prim->r2 = 1;
-      prim->g2 = 1;
-      prim->b2 = 1;
-      prim->r3 = 1;
-      prim->g3 = 1;
-      prim->b3 = 1;
+    prim->r0 = widths[-2];
+    prim->g0 = widths[-2];
+    prim->b0 = widths[-3];
+    shade = 1;
+    prim->r1 = shade;
+    prim->g1 = shade;
+    prim->b1 = shade;
+    prim->r2 = widths[-2];
+    prim->g2 = widths[-2];
+    prim->b2 = widths[-3];
+    prim->r3 = shade;
+    prim->g3 = shade;
+    prim->b3 = shade;
+    if (bandIndex == firstBand) {
+      prim->r2 = shade;
+      prim->g2 = shade;
+      prim->b2 = shade;
+      prim->r3 = shade;
+      prim->g3 = shade;
+      prim->b3 = shade;
     }
 
-    depth_out = &depth;
-    flag_out = &flag;
+    depthOut = &depth;
+    flagOut = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
-                  (long *)&prim->x3, depth_out, flag_out);
+                  (long *)&prim->x3, depthOut, flagOut);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    top[0] = top[0] + *(s16 *)&scratchpadCentreYState * 2;
-    scratchpadMidYState = scratchpadMidYState + *(s16 *)&scratchpadCentreYState * 3;
-    scratchpadBandYState = scratchpadBandYState + *(s16 *)pair * 2;
-    scratchpadFarYState = scratchpadFarYState + *(s16 *)pair * 3;
+    width = *(s16 *)&scratchpadCentreYState;
+    top[0] = top[0] + width * 2;
+    scratchpadMidYState = scratchpadMidYState + width * 3;
+    width = *(s16 *)widths;
+    scratchpadBandYState = scratchpadBandYState + width * 2;
+    scratchpadFarYState = scratchpadFarYState + width * 3;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    prim->r0 = 1;
-    prim->g0 = 1;
-    prim->b0 = 1;
-    prim->r1 = pair[-2];
-    prim->g1 = pair[-2];
-    prim->b1 = pair[-3];
-    prim->r2 = 1;
-    prim->g2 = 1;
-    prim->b2 = 1;
-    prim->r3 = pair[-2];
-    prim->g3 = pair[-2];
-    prim->b3 = pair[-3];
-    if (i == 1) {
-      prim->r2 = 1;
-      prim->g2 = 1;
-      prim->b2 = 1;
-      prim->r3 = 1;
-      prim->g3 = 1;
-      prim->b3 = 1;
+    prim->r0 = widths[-2];
+    prim->g0 = widths[-2];
+    prim->b0 = widths[-3];
+    prim->r1 = widths[-3];
+    prim->g1 = widths[-3];
+    prim->b1 = widths[-3];
+    prim->r2 = widths[-2];
+    prim->g2 = widths[-2];
+    prim->b2 = widths[-3];
+    prim->r3 = widths[-3];
+    prim->g3 = widths[-3];
+    prim->b3 = widths[-3];
+    if (bandIndex == firstBand) {
+      prim->r2 = shade;
+      prim->g2 = shade;
+      prim->b2 = shade;
+      prim->r3 = shade;
+      prim->g3 = shade;
+      prim->b3 = shade;
     }
 
-    depth_out = &depth;
-    flag_out = &flag;
+    depthOut = &depth;
+    flagOut = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
-                  (long *)&prim->x3, depth_out, flag_out);
+                  (long *)&prim->x3, depthOut, flagOut);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    top[0] = top[0] + *(s16 *)&scratchpadCentreYState * 2;
-    scratchpadMidYState = scratchpadMidYState + *(s16 *)&scratchpadCentreYState;
-    scratchpadFarYState = scratchpadFarYState + *(s16 *)pair;
-    scratchpadBandYState = scratchpadBandYState + *(s16 *)pair * 2;
+    nearWidth = *(s16 *)&scratchpadCentreYState;
+    top[0] = top[0] + nearWidth * 2;
+    scratchpadMidYState = scratchpadMidYState + nearWidth;
+    farWidth = *(s16 *)widths;
+    scratchpadBandYState = scratchpadBandYState + farWidth * 2;
+    scratchpadFarYState = scratchpadFarYState + farWidth;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    prim->r0 = 1;
-    prim->g0 = 1;
-    prim->b0 = 1;
-    prim->r1 = pair[-2];
-    prim->g1 = pair[-2];
-    prim->b1 = pair[-3];
-    prim->r2 = 1;
-    prim->g2 = 1;
-    prim->b2 = 1;
-    prim->r3 = pair[-2];
-    prim->g3 = pair[-2];
-    prim->b3 = pair[-3];
-    if (i == 1) {
-      prim->r2 = 1;
-      prim->g2 = 1;
-      prim->b2 = 1;
-      prim->r3 = 1;
-      prim->g3 = 1;
-      prim->b3 = 1;
+    prim->r0 = shade;
+    prim->g0 = shade;
+    prim->b0 = shade;
+    prim->r1 = widths[-2];
+    prim->g1 = widths[-2];
+    prim->b1 = widths[-3];
+    prim->r2 = shade;
+    prim->g2 = shade;
+    prim->b2 = shade;
+    prim->r3 = widths[-2];
+    prim->g3 = widths[-2];
+    prim->b3 = widths[-3];
+    if (bandIndex == firstBand) {
+      prim->r2 = shade;
+      prim->g2 = shade;
+      prim->b2 = shade;
+      prim->r3 = shade;
+      prim->g3 = shade;
+      prim->b3 = shade;
     }
 
-    depth_out = &depth;
-    flag_out = &flag;
+    depthOut = &depth;
+    flagOut = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
-                  (long *)&prim->x3, depth_out, flag_out);
+                  (long *)&prim->x3, depthOut, flagOut);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
-    z -= 0x40;
-    i++;
+    bandZ -= 0x40;
+    bandIndex++;
     top[0] = top[0] - *(s16 *)&scratchpadCentreYState * 3;
-  } while (i < 0x12);
+  } while (bandIndex < 0x12);
 }

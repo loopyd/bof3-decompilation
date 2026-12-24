@@ -74,30 +74,17 @@ s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  *           corners with work byte 0x09 times fifteen and the two side corners
  *           with that value and its signed quarter; the second and fourth quad
  *           swap those two colour runs. The third and fourth quad also write the
- *           four side-corner colour bytes with the literal one. Both ends of the
- *           body repeat the same GetGraphType / SetDrawMode / GpuAppendPrim(3,
- *           0xC) prologue, the draw mode tpage being 0xA5 for graph types one and
- *           two and 0x35 otherwise. Takes no arguments, returns nothing and keeps
- *           no register across steps except the jitter and the step.
- * @status partial
- * @match 81.84
- * @residual Body shape, ownership, C89 spelling and the 0x60 frame with its four
- *           stack cells now agree: the original saves $s0-$s8 and $ra and keeps
- *           the step at 0x18, the jitter at 0x20, the prior jitter at 0x28 and
- *           the narrow-step flag at 0x30, and this seed reproduces that layout.
- *           Five instructions and the register assignment still differ. The
- *           original keeps the sign-extended step in $s5 and the step-minus-one
- *           in $s6 for the whole body, while this spelling re-derives both from
- *           the step cell in the third-quad block, which costs the two
- *           instructions that re-sign-extend the step there and pushes one base
- *           off its register; the same cause leaves the fourth-quad narrow-width
- *           test reading the spilled flag instead of recomputing it. Byte
- *           equality is not established.
+ *           four side-corner colour bytes with the literal one. For graph types
+ *           one and two the opening and closing draw modes use tpage 0xA5 and
+ *           0x25 respectively; other types use 0x35 and 0x15.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderDriftingSizedCounted(
     void) {
   POLY_G4 *prim;
-  s16 n;
+  s32 n;
   s32 prior;
   s32 turn;
   s32 tpage;
@@ -121,12 +108,12 @@ void renderDriftingSizedCounted(
   step = 1;
 
   for (; (s16)step < (s32)FIELD_REF(u8, g_battle_work, 0x0Au) + 1; step++) {
-    n = (s16)step;
     scratchpadTypeFlagsTable.priorX = scratchpadTypeFlagsTable.pointX;
     scratchpadTypeFlagsTable.priorY = scratchpadTypeFlagsTable.pointY;
     scratchpadTypeFlagsTable.pointX = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
     scratchpadTypeFlagsTable.pointY = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
 
+    n = (s16)step;
     scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (n - 1 < 4) {
       scratchpadTypeFlagsTable.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * (n - 1));
@@ -143,9 +130,8 @@ void renderDriftingSizedCounted(
     scratchpadTypeFlagsTable.widthStep = scratchpadTypeFlagsTable.widthStep + jitter;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
-    turn = (FIELD_REF(s32, g_battle_work, 0x14u) + 0x400) & 0xFFF;
-    scratchpadTypeFlagsTable.angleTurn = turn;
-    prim->x1 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(turn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    scratchpadTypeFlagsTable.angleTurn = (FIELD_REF(s32, g_battle_work, 0x14u) + 0x400) & 0xFFF;
+    prim->x1 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
     prim->y1 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
     prim->x3 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
     prim->y3 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
@@ -170,9 +156,8 @@ void renderDriftingSizedCounted(
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
-    turn = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
-    scratchpadTypeFlagsTable.angleTurn = turn;
-    prim->x0 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(turn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    scratchpadTypeFlagsTable.angleTurn = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
+    prim->x0 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
     prim->y0 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
     prim->x2 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
     prim->y2 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
@@ -260,8 +245,8 @@ void renderDriftingSizedCounted(
     prim->x2 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
     prim->y2 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
     scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
-    if (narrowStep) {
-      scratchpadTypeFlagsTable.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
+    if (n - 1 < 4) {
+      scratchpadTypeFlagsTable.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * (n - 1));
     }
     if (n < 4) {
       scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
@@ -288,9 +273,9 @@ void renderDriftingSizedCounted(
   }
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
-    tpage = 0xA5;
+    tpage = 0x25;
   } else {
-    tpage = 0x35;
+    tpage = 0x15;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(3, 0xC);

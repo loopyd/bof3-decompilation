@@ -99,13 +99,9 @@ typedef struct ShisuExpRowRecord {
  *           are the only difference from the emi/etc/shop/00 span at 0x801D8C58,
  *           each 0x4B00 below this one, so this is one body with this overlay's
  *           own bindings.
- * @status partial
- * @match 88.03
- * @residual The original copies x to $s5 immediately after the panel call,
- *           adds 0x16 to the record base rather than the scaled index, and
- *           sign-extends x before testing mode. This body delays the copy to
- *           the branch slot and shifts the selected coordinate once at the
- *           join rather than in each arm, leaving it three words shorter.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Frame note: the 0x50-byte frame carries 0x18 bytes that no emitted
  * instruction reads or writes, so they are the size-only reservation
@@ -115,14 +111,18 @@ typedef struct ShisuExpRowRecord {
 void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   u8* base;
   ShisuExpRowRecord* record;
+  s32 captionX;
+  s32 nextX;
   s32 value;
   u8 frame_reserve[0x18]; /* size-only frame reservation */
 
   base = &clutBank;
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
-  record = (ShisuExpRowRecord*)(base + 0x16) + index;
-  drawEncodedTextAt((s16)(mode == 0 ? x + 0x2C : x + 0x26), (s16)(y + 7), 0, 0xFF,
-                    mode == 0 ? (u32)D_801D9B6C : (u32)D_801D9B70);
+  record = (ShisuExpRowRecord*)(&clutBank + 0x16) + index;
+  captionX = x;
+  nextX = captionX + 0x26;
+  drawEncodedTextAt((s16)(mode == 0 ? captionX + 0x2C : nextX), (s16)(y + 7), 0,
+                    0xFF, mode == 0 ? (u32)D_801D9B6C : (u32)D_801D9B70);
   if (mode == 0) {
     value = record->exp;
   } else {

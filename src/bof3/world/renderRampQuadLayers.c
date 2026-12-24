@@ -80,14 +80,9 @@ s32 GetGraphType(void);
  *           body's own constants, loops and scratchpad access forms come from
  *           its original bytes.
  * @status partial
- * @match 68.57
- * @residual 192/280 original instructions and 1076 of 1120 bytes match; first
- *           mismatch is at +0x003c, the prologue argument spill slot at 0x40
- *           against the original 0x30 while the 16-byte unused stack reservation
- *           above it restores the original 0x70-byte frame and 0x48 save base;
- *           other residual classes are the inner loop scratchpad store
- *           scheduling, the half-size term register order, the center x halfword
- *           reuse and the texture-page/colour temporary allocation.
+ * @match 83.93
+ * @residual 235/280 instructions match; compiled size 1104 vs 1120 bytes.
+ *           At +0x003C the argument spills to 0x40 rather than 0x30.
  */
 void renderRampQuadLayers(s32 arg0) {
   POLY_FT4* prim;
@@ -110,12 +105,15 @@ void renderRampQuadLayers(s32 arg0) {
   s32 tpage;
   s32 n;
   s32 r;
-  s32 g;
   s32 base;
   s32 c;
+  s32 centerDepth;
+  s32 nearDepth;
   long p;
   long flag;
 
+  nearDepth = -0x190;
+  centerDepth = -0x1C0;
   c = -0x1F40;
   layer = 0;
   v = scratchpadVectors;
@@ -123,26 +121,26 @@ void renderRampQuadLayers(s32 arg0) {
   for (; layer < 3; layer++) {
     fc = D_80143E6C;
     sel = fc & 7;
-    depth = -0x190 - (sel << 3);
+    depth = nearDepth - (sel << 3);
+    row = sel;
     for (i = 0; i < 8; i++) {
       prim = (POLY_FT4*)g_PrimCursor;
       SetPolyFT4(prim);
       SetShadeTex(prim, 0);
       SetSemiTrans(prim, 1);
-      half = (i << 4) + 0x18 + (sel << 1);
-      row = sel + (i << 3);
+      half = (s16)(sel << 1) + ((i << 4) + 0x18);
       sample = mathSineFixed(row << 4) >> 5;
       x0 = c - half + sample;
       x1 = c + half + sample;
       v[0].vx = x0;
-      SPAD_REF(s16, 0x18u) = depth;
+      SPAD_REF(SVECTOR, 0x14u).vz = depth;
       v[1].vx = x1;
-      SPAD_REF(s16, 0x20u) = depth;
+      SPAD_REF(SVECTOR, 0x1Cu).vz = depth;
       v[2].vx = x0;
-      SPAD_REF(s16, 0x28u) = depth;
+      SPAD_REF(SVECTOR, 0x24u).vz = depth;
       v[3].vx = x1;
       mid = sample * (layer - 1);
-      SPAD_REF(s16, 0x30u) = depth;
+      SPAD_REF(SVECTOR, 0x2Cu).vz = depth;
       y0 = base - half + mid;
       SPAD_REF(s16, 0x16u) = y0;
       SPAD_REF(s16, 0x1Eu) = y0;
@@ -171,8 +169,9 @@ void renderRampQuadLayers(s32 arg0) {
       r = (n * (arg0 << 1)) / 128;
       prim->r0 = r;
       prim->g0 = (n * arg0) / 128;
-      prim->b0 = r;
+      prim->b0 = (n * (arg0 << 1)) / 128;
       GpuAppendPrim(4, 0x28);
+      row += 8;
       depth -= 0x40;
     }
     {
@@ -180,22 +179,22 @@ void renderRampQuadLayers(s32 arg0) {
       s32 pad[4];
     }
     sxy = projectedScreenPairState;
-    v->vx = -0x1F40;
+    v->vx = c;
     SPAD_REF(s16, 0x16u) = base;
-    SPAD_REF(s16, 0x18u) = -0x1C0;
+    SPAD_REF(s16, 0x18u) = centerDepth;
     RotTransPers(v, (long*)sxy, &p, &flag);
     size = abs(3 - (s32)(((D_80143E6C / 3) + layer) & 7)) + 0x10;
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    prim->x0 = sxy[0] - size;
-    prim->y0 = workScreenY - size;
-    prim->x1 = sxy[0] + size;
-    prim->y1 = workScreenY - size;
-    prim->x2 = sxy[0] - size;
-    prim->y2 = workScreenY + size;
-    prim->x3 = sxy[0] + size;
-    prim->y3 = workScreenY + size;
+    ((volatile POLY_FT4*)prim)->x0 = sxy[0] - size;
+    ((volatile POLY_FT4*)prim)->y0 = workScreenY - size;
+    ((volatile POLY_FT4*)prim)->x1 = sxy[0] + size;
+    ((volatile POLY_FT4*)prim)->y1 = workScreenY - size;
+    ((volatile POLY_FT4*)prim)->x2 = sxy[0] - size;
+    ((volatile POLY_FT4*)prim)->y2 = workScreenY + size;
+    ((volatile POLY_FT4*)prim)->x3 = sxy[0] + size;
+    ((volatile POLY_FT4*)prim)->y3 = workScreenY + size;
     SetSemiTrans(prim, 1);
     prim->u0 = 0xE0;
     prim->v0 = 0x30;
@@ -205,19 +204,11 @@ void renderRampQuadLayers(s32 arg0) {
     prim->v2 = 0x4F;
     prim->u3 = 0xFF;
     prim->v3 = 0x4F;
-    if (GetGraphType() == 1 || GetGraphType() == 2) {
-      tpage = 0xAB;
-    } else {
-      tpage = 0x3B;
-    }
-    prim->tpage = tpage;
+    prim->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xAB : 0x3B;
     prim->clut = 0x78CA;
-    n = arg0 * 3;
-    r = (n << 5) / 128;
-    g = (n << 4) / 128;
-    prim->r0 = r;
-    prim->g0 = g;
-    prim->b0 = r;
+    prim->r0 = (arg0 * 96) / 128;
+    prim->g0 = (arg0 * 48) / 128;
+    prim->b0 = (arg0 * 96) / 128;
     linkGridPrimitive(0x3F0000, 0x3D0000, 1, 0x28);
     base += 0x60;
   }

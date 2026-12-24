@@ -50,19 +50,9 @@ extern u32 resolveEnemyTargetDamage(s16 damage, u8 attacker,
  *   one. Finally the target's guard word at +0x124 (party) or +0x100 (enemy)
  *   zeroes the amount on bit 0x10000, and the result is clamped to 9999 and
  *   -9999 and returned sign-extended.
- * @status partial
- * @match 84.55
- * @residual Live native diff 383/453 instructions, 1812 versus 1784 bytes;
- *   first mismatch +0x00A4, the fourth `andi v1,s4,0xFF` that the store arm of
- *   the kind-mask test recomputes where the original keeps the value the branch
- *   delay slot already produced, which shifts every later branch displacement.
- *   The measured classes: the masked attacker and target bytes are
- *   re-materialised at three joins, the Phase D doubling compiles to
- *   `andi 0xFFFF`/`sll 1` instead of the original's `sll 16`/`srl 15`, the dead
- *   `addiu v1,v1,-3` the original keeps in one delay slot is absent, and two
- *   byte/index expressions pick the other scratch register. The body, statement
- *   order and every recorded cell access match; the residual is allocation and
- *   rematerialisation, not representation.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
   Battle03DamageBand band;
@@ -70,6 +60,8 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
   u16 status;
   u8 guard;
   u8 kind;
+  unsigned int battlerIndex;
+  unsigned int actor;
 
   band = D_801D0C7C;
   if (kind_mask == 0xffffu) {
@@ -79,40 +71,44 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
     } else {
       scratchpadTypeFlagsTable = 0;
     }
+    actor = attacker;
   } else {
+    actor = attacker;
     scratchpadTypeFlagsTable = kind_mask;
   }
 
-  if (attacker < 3u) {
-    if ((battlerFlagRecords[attacker].flags_00 & 0x40u) != 0u) {
+  if (actor < 3u) {
+    battlerIndex = attacker;
+    if ((battlerFlagRecords[actor].flags_00 & 0x40u) != 0u) {
       u16* acc = &defenseAccumulatorState;
-      *acc += *acc * partyWorkRecordTable[attacker].unk_138 / 2;
-      battlerFlagRecords[attacker].flags_00 &= 0xffffffbfu;
-      partyWorkRecordTable[attacker].unk_138 = 0;
+      *acc += *acc * partyWorkRecordTable[actor].unk_138 / 2;
+      battlerFlagRecords[actor].flags_00 &= 0xffffffbfu;
+      partyWorkRecordTable[actor].unk_138 = 0;
     }
   } else {
-    if ((enemyStatusFlagsTable[attacker - 3u].word_00 & 0x40u) != 0u) {
+    battlerIndex = attacker;
+    if ((enemyStatusFlagsTable[actor - 3u].word_00 & 0x40u) != 0u) {
       u16* acc = &defenseAccumulatorState;
-      *acc = *acc * enemyReserveRecordsTable[attacker - 3u].unk_114 / 2;
-      enemyStatusFlagsTable[attacker - 3u].word_00 &= 0xffffffbfu;
-      enemyReserveRecordsTable[attacker - 3u].unk_114 = 0;
+      *acc = *acc * enemyReserveRecordsTable[actor - 3u].unk_114 / 2;
+      enemyStatusFlagsTable[actor - 3u].word_00 &= 0xffffffbfu;
+      enemyReserveRecordsTable[actor - 3u].unk_114 = 0;
     }
   }
 
-  damage = mathBaseDamageAmount(attacker, target, 0);
+  damage = mathBaseDamageAmount(battlerIndex, target, 0);
 
-  if (attacker < 3u) {
+  if (battlerIndex < 3u) {
     if (target >= 3u) {
-      kind = partyWorkRecordTable[attacker].unk_82;
+      kind = partyWorkRecordTable[battlerIndex].unk_82;
       if ((kind == 0x13u) || (kind == 0x17u) || (kind == 0x33u)) {
         if (enemyReserveRecordsTable[target - 3u].unk_7d == 4u) {
-          damage = (u16)damage * 2;
+          damage = damage * 2;
         }
       }
       kind = partyWorkRecordTable[attacker].unk_82;
       if ((kind == 0x16u) || (kind == 0x35u) || (kind == 0x40u)) {
         if (enemyReserveRecordsTable[target - 3u].unk_7d == 1u) {
-          damage = (u16)damage * 2;
+          damage = damage * 2;
         }
       }
     }
@@ -122,8 +118,9 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
     status = partyWorkRecordTable[target].unk_80;
     guard = *(u8*)&partyWorkRecordTable[target].unk_124;
   } else {
-    status = enemyReserveRecordsTable[target - 3u].unk_82;
-    guard = *(u8*)&enemyReserveRecordsTable[target - 3u].unk_100;
+    int slot = target - 3;
+    status = enemyReserveRecordsTable[slot].unk_82;
+    guard = *(u8*)&enemyReserveRecordsTable[slot].unk_100;
   }
 
   if ((status & 0x64u) != 0u) {
@@ -131,8 +128,9 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
       u16* gate = &targetStatusGateState;
       *gate |= 0x40u;
       if (target < 3u) {
-        stateClearStatusBits(partyWorkRecordTable[target].unk_05, 0x40u);
-        partyWorkRecordTable[target].unk_121 = 0;
+        battlerIndex = target;
+        stateClearStatusBits(partyWorkRecordTable[battlerIndex].unk_05, 0x40u);
+        partyWorkRecordTable[battlerIndex].unk_121 = 0;
       } else {
         stateClearStatusBits(enemyReserveRecordsTable[target - 3u].unk_05, 0x40u);
         enemyReserveRecordsTable[target - 3u].unk_fd = 0;
@@ -145,8 +143,9 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
       u16* gate = &targetStatusGateState;
       *gate |= 0x20u;
       if (target < 3u) {
-        stateClearStatusBits(partyWorkRecordTable[target].unk_05, 0x20u);
-        partyWorkRecordTable[target].unk_121 = 0;
+        battlerIndex = target;
+        stateClearStatusBits(partyWorkRecordTable[battlerIndex].unk_05, 0x20u);
+        partyWorkRecordTable[battlerIndex].unk_121 = 0;
       } else {
         stateClearStatusBits(enemyReserveRecordsTable[target - 3u].unk_05, 0x20u);
         enemyReserveRecordsTable[target - 3u].unk_fd = 0;

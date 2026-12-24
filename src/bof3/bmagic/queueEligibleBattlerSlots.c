@@ -15,8 +15,7 @@ extern u8 D_801F07FA[]; /* @source 0x801F07FA @kind data */
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's
  * map. The body reads the cell once per site: the record count store here, the
  * work-pointer publication inside each claimed slot, and the count increment
- * after it, which keeps its own read because the store through the previously
- * loaded pointer may alias the cell. */
+ * after it. The count update samples the cell before the depth store. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle target byte at 0x80146384 in main RAM, outside this overlay's
@@ -44,8 +43,8 @@ extern u16 D_8003AC00; /* @source 0x8003AC00 @kind data */
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale
  * by. The original reaches each field as `lui $at,%hi(ADDR)` + `addu
  * $at,$at,index*0x78` + `sb|sw %lo(ADDR)($at)` rather than through one shared
- * record base, so every addressed field keeps its own flat symbol: byte +0x03,
- * byte +0x09, the words at +0x34, +0x38, +0x3C and word +0x74. The sibling
+ * record base. The words at +0x34, +0x38, +0x3C and +0x74 are addressed
+ * relative to the first position word. The sibling
  * queueSlotPerEligibleEnemyAndPartyBattlerSetByte1To2OrdinalByte4SelectorByteBAndRecordPointerBmagicMagic06903_801F0274
  * stamps the same pool with the same stride, and
  * copyRecordTripletIntoWorkQueueSixActingBattlerSlotsStampOrdinalAndStepPublishWorkCopyStatBytesAndRaiseFlag40BmagicMagic01703_801EEC98
@@ -53,26 +52,16 @@ extern u16 D_8003AC00; /* @source 0x8003AC00 @kind data */
 extern u8 D_801EC333[]; /* @source 0x801EC333 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
-extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
-extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
-extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Enemy battler records at 0x801EB630 with the 0x118-byte enemy stride, read
- * here at words +0x34, +0x38 and +0x3C only. Splat binds the three word
- * addresses through this target's generated undefined_syms_auto.txt, and the
- * enemy stride and base are the ones the sibling
+ * here at words +0x34, +0x38 and +0x3C only. The stride and base match what
  * queueSlotPerEligibleEnemyAndPartyBattlerSetByte1To2OrdinalByte4SelectorByteBAndRecordPointerBmagicMagic06903_801F0274
  * walks. */
-extern u8 enemyActionRecordTable[]; /* @source 0x801EB664 @kind data */
-extern u8 D_801EB668[]; /* @source 0x801EB668 @kind data */
-extern u8 D_801EB66C[]; /* @source 0x801EB66C @kind data */
+extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
 
 /* Party battler records at 0x80145E90 with the 0x140-byte party stride, read
- * here at words +0x34, +0x38 and +0x3C only. Same generated bindings and the
- * party base and stride the sibling above walks. */
-extern u8 sharedPositionXState[]; /* @source 0x80145EC4 @kind data */
-extern u8 sharedPositionYState[]; /* @source 0x80145EC8 @kind data */
-extern u8 sharedPositionDepthState[]; /* @source 0x80145ECC @kind data */
+ * here at words +0x34, +0x38 and +0x3C only. */
+extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
 
 /* Shared main-executable helpers, both outside this payload. The availability
  * test reports a nonzero value for an inactive battler or one whose 0x4000 flag
@@ -117,26 +106,26 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           returns nothing. The roles of the action-slot bytes and of the two
  *           main-RAM tables are not established here, so they stay
  *           address-anchored.
- * @status partial
- * @match 71.10
- * @residual 123/173 instructions, 692 of 688 bytes. The first difference is
- *           +0x0004: the original entry-block zeroing `move $a0,$zero` has no
- *           corresponding instruction. The enemy arm also differs in the
- *           ordinal/step register allocation and the record-triplet load/store
- *           scheduling. Both roster cursors advance regardless of eligibility;
- *           only eligible battlers claim slots and advance the step byte.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-void statePerEligibleSetting(void) {
+void queueEligibleBattlerSlots(void) {
   u32 index;
   u32 offset;
   u32 recordOffset;
   u8 battler;
+  u8 enemyStep;
   u8 step;
   u32 slotOffset;
   u16 *src;
   u16 *dst;
   u32 selector;
-  selector = 0;
+  u8 *work;
+  u32 depth;
+  u32 initialCount;
+
+  initialCount = 0;
   for (index = 0; index < 0x30; index++) {
     offset = index * 0x78;
     D_801F07F8[offset] = 0;
@@ -149,20 +138,25 @@ void statePerEligibleSetting(void) {
   if (D_80146384 & 0x40) {
     index = 0;
     recordOffset = 0;
-    step = 1;
+    enemyStep = initialCount * 16 + 1;
     do {
       battler = index;
       selector = index + 3;
       if ((u8)checkBattlerInactiveFlag4000(selector & 0xFF) == 0) {
+        u32 workAddress;
+
         slotOffset = ((u8)claimFreeActionSlot(1u, 0x28u)) * 0x78u;
+        workAddress = (u32)g_battle_work;
         D_801EC333[slotOffset] = battler;
-        *(u32 *)&slotTargetXTable[slotOffset] = *(u32 *)&enemyActionRecordTable[recordOffset];
-        *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&D_801EB668[recordOffset];
-        *(u32 *)&D_801EC36C[slotOffset] = *(u32 *)&D_801EB66C[recordOffset];
-        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)g_battle_work;
-        D_801EC339[slotOffset] = step;
-        g_battle_work[0xB]++;
-        step += 0x10;
+        *(u32 *)&slotTargetXTable[slotOffset + 0x40] = workAddress;
+        *(u32 *)&slotTargetXTable[slotOffset] = *(u32 *)&D_801EB630[recordOffset + 0x34];
+        *(u32 *)&slotTargetXTable[slotOffset + 4] = *(u32 *)&D_801EB630[recordOffset + 0x38];
+        depth = *(u32 *)&D_801EB630[recordOffset + 0x3C];
+        D_801EC339[slotOffset] = enemyStep;
+        work = g_battle_work;
+        *(u32 *)&slotTargetXTable[slotOffset + 8] = depth;
+        work[0xB]++;
+        enemyStep += 0x10;
       }
       index++;
       recordOffset += 0x118;
@@ -170,18 +164,23 @@ void statePerEligibleSetting(void) {
   } else {
     index = 0;
     recordOffset = 0;
-    step = 1;
+    step = initialCount * 16 + 1;
     do {
       selector = index;
       if ((u8)checkBattlerInactiveFlag4000(selector & 0xFF) == 0) {
+        u32 workAddress;
+
         slotOffset = ((u8)claimFreeActionSlot(1u, 0x28u)) * 0x78u;
+        workAddress = (u32)g_battle_work;
         D_801EC333[slotOffset] = index;
-        *(u32 *)&slotTargetXTable[slotOffset] = *(u32 *)&sharedPositionXState[recordOffset];
-        *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&sharedPositionYState[recordOffset];
-        *(u32 *)&D_801EC36C[slotOffset] = *(u32 *)&sharedPositionDepthState[recordOffset];
-        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)g_battle_work;
+        *(u32 *)&slotTargetXTable[slotOffset + 0x40] = workAddress;
+        *(u32 *)&slotTargetXTable[slotOffset] = *(u32 *)&D_80145E90[recordOffset + 0x34];
+        *(u32 *)&slotTargetXTable[slotOffset + 4] = *(u32 *)&D_80145E90[recordOffset + 0x38];
+        depth = *(u32 *)&D_80145E90[recordOffset + 0x3C];
         D_801EC339[slotOffset] = step;
-        g_battle_work[0xB]++;
+        work = g_battle_work;
+        *(u32 *)&slotTargetXTable[slotOffset + 8] = depth;
+        work[0xB]++;
         step += 0x10;
       }
       index++;

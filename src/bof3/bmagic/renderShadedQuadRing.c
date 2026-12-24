@@ -29,16 +29,19 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 list, s32 size); /* @source 0x80
  *           Select draw page 0x2A5 for graph types 1 and 2, else 0xB5.
  *           Takes no arguments and returns nothing. Sample helper roles
  *           and work-field roles remain structural.
- * @status partial
- * @match 68.03
- * @residual Entry base registers, frame size, saved origin and scheduling differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderShadedQuadRing(void)
 {
-    u8 *work;
+    u8 *positionWork;
+    u8 *effectWork;
     s16 *radius;
     SVECTOR *shape;
+    SVECTOR *nearEdge;
     POLY_G4 *prim;
+    s16 limit;
     s32 band;
     s32 shade;
     s32 upper;
@@ -46,59 +49,53 @@ void renderShadedQuadRing(void)
     s32 step;
     s32 ramp;
     s32 phase;
-    s32 sample;
     s32 graph;
     s32 x;
     s32 y;
     long depth;
     long flag;
 
-    work = g_battle_work;
+    effectWork = g_battle_work;
     radius = &scratchpadTypeFlagsTable;
-    *radius = work[9] * 30;
-    if (work[2] >= 2) {
-        *radius = (work[9] - 8) * 15 + 240;
+    limit = 24;
+    *radius = effectWork[9] * 30;
+    if (effectWork[2] >= 2) {
+        *radius = (effectWork[9] - 8) * 15 + 240;
     }
-    scratchpadAngleState = 24;
-    if (work[2] >= 2) {
-        scratchpadAngleState = 24 - (work[9] - 8) / 2;
+    scratchpadAngleState = limit;
+    if (effectWork[2] >= 2) {
+        scratchpadAngleState = limit - (effectWork[9] - 8) / 2;
     }
-    band = scratchpadAngleState;
+    limit = scratchpadAngleState;
+    band = limit;
     if (band >= 17) {
-        shape = &D_1F80001C - 1;
+        nearEdge = &D_1F80001C;
+        shape = nearEdge - 1;
         shade = (band << 3) - 127;
         upper = band << 7;
         lower = upper - 128;
         do {
-            sample = mathSineFixed(0);
-            D_1F80001C.vx = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            sample = mathCosineFixed(0);
-            D_1F80001C.vy = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            scratchpadEdgeZState = D_1F800020 = (u32)(mathSineFixed(lower) * SPAD_REF(s16, 0u)) >> 12;
-            sample = mathSineFixed(0);
-            scratchpadFarXState.vx = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            sample = mathCosineFixed(0);
-            scratchpadFarXState.vy = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            D_1F800028 = D_1F800030 = (u32)(mathSineFixed(upper) * SPAD_REF(s16, 0u)) >> 12;
+            nearEdge->vx = (mathSineFixed(0) * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            nearEdge->vy = (mathCosineFixed(0) * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            D_1F800020 = scratchpadEdgeZState = (u32)(mathSineFixed(lower) * SPAD_REF(s16, 0u)) >> 12;
+            scratchpadFarXState.vx = (mathSineFixed(0) * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            scratchpadFarXState.vy = (mathCosineFixed(0) * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            D_1F800030 = D_1F800028 = (u32)(mathSineFixed(upper) * SPAD_REF(s16, 0u)) >> 12;
             step = 1;
             ramp = -112;
             do {
                 phase = step << 8;
                 shape[0].vx = shape[1].vx;
                 shape[0].vy = shape[1].vy;
-                sample = mathSineFixed(phase);
-                shape[1].vx = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-                sample = mathCosineFixed(phase);
-                shape[1].vy = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-                shape[2].vy = shape[3].vy;
+                shape[1].vx = (mathSineFixed(phase) * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                shape[1].vy = (mathCosineFixed(phase) * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
                 shape[2].vx = shape[3].vx;
-                sample = mathSineFixed(phase);
-                shape[3].vx = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-                sample = mathCosineFixed(phase);
-                shape[3].vy = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-                work = g_battle_work;
-                x = (shape[3].vx << 9) + FIELD_REF(s32, work, 0x34u);
-                y = (shape[3].vy << 9) + FIELD_REF(s32, work, 0x38u);
+                shape[2].vy = shape[3].vy;
+                shape[3].vx = (mathSineFixed(phase) * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                shape[3].vy = (mathCosineFixed(phase) * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+                positionWork = g_battle_work;
+                x = (shape[3].vx << 9) + FIELD_REF(s32, positionWork, 0x34u);
+                y = (shape[3].vy << 9) + FIELD_REF(s32, positionWork, 0x38u);
                 if (GetGraphType() == 1 || GetGraphType() == 2) {
                     graph = 0x2A5;
                 } else {
@@ -112,41 +109,50 @@ void renderShadedQuadRing(void)
                 RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                              (long *)&prim->x0, (long *)&prim->x1,
                              (long *)&prim->x2, (long *)&prim->x3, &depth, &flag);
-                work = g_battle_work;
-                switch (work[2]) {
+                effectWork = g_battle_work;
+                switch (effectWork[2]) {
                 case 1:
                     if (step < 8) {
                         prim->r0 = (step << 4) + 80;
                         prim->g0 = shade;
+                        prim->b0 = shade;
                         prim->r1 = (step << 4) + 96;
+                        prim->g1 = shade;
+                        prim->b1 = shade;
+                        prim->r2 = prim->r0;
+                        prim->g2 = prim->g0;
+                        prim->b2 = prim->b0;
+                        prim->r3 = prim->r1;
+                        prim->g3 = prim->g1;
+                        prim->b3 = prim->b1;
                     } else {
                         prim->r0 = -48 - ramp;
                         prim->r1 = -32 - ramp;
                         prim->g0 = shade;
+                        prim->b0 = shade;
+                        prim->g1 = shade;
+                        prim->b1 = shade;
+                        prim->r2 = prim->r0;
+                        prim->g2 = prim->g0;
+                        prim->b2 = prim->b0;
+                        prim->r3 = prim->r1;
+                        prim->g3 = prim->g1;
+                        prim->b3 = prim->b1;
                     }
-                    prim->b0 = shade;
-                    prim->g1 = shade;
-                    prim->b1 = shade;
-                    prim->r2 = prim->r0;
-                    prim->g2 = prim->g0;
-                    prim->b2 = prim->b0;
-                    prim->r3 = prim->r1;
-                    prim->g3 = prim->g1;
-                    prim->b3 = prim->b1;
                     break;
                 case 2:
-                    prim->r0 = 81 - work[0xA] * 10;
+                    prim->r0 = 81 - effectWork[0xA] * 10;
                     prim->g0 = 17 - g_battle_work[0xA] * 2;
-                    prim->r1 = prim->r0;
                     prim->b0 = 17 - g_battle_work[0xA];
-                    prim->r2 = 80;
-                    prim->r3 = 80;
+                    prim->r1 = prim->r0;
                     prim->g1 = prim->g0;
+                    prim->b1 = prim->b0;
+                    prim->r2 = 80;
                     prim->g2 = 16;
                     prim->b2 = 16;
+                    prim->r3 = 80;
                     prim->g3 = 16;
                     prim->b3 = 16;
-                    prim->b1 = prim->b0;
                     break;
                 case 3:
                     prim->r0 = 1;
@@ -158,8 +164,8 @@ void renderShadedQuadRing(void)
                     prim->r2 = 81 - g_battle_work[0xA] * 10;
                     prim->g2 = 17 - g_battle_work[0xA] * 2;
                     prim->b2 = 17 - g_battle_work[0xA] * 2;
-                    prim->g3 = prim->g2;
                     prim->r3 = prim->r2;
+                    prim->g3 = prim->g2;
                     prim->b3 = prim->b2;
                     break;
                 }

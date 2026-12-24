@@ -176,18 +176,9 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           one - the payload-local data halves, the displaced jal and internal
  *           j words - so the three spans are one body and those two still-`asm`
  *           rows are shape evidence rather than a clone source.
- * @status partial
- * @match 85.01
- * @residual The body matches at the original 0x74C extent and byte size; 397 of
- *           the 467 instructions are equal. The first difference is the entry
- *           save group: the original holds the phase argument in $s7 and the
- *           palette-base pointer in $s5, while this build holds them in $s5
- *           and $s7. The same ordering fact trades the slot count and the
- *           palette bit between $s4 and $s6, so the sort's four address bases
- *           and the row-origin halfword reloads land one register higher.
- *           Sampling each vertex shade before clearing its blue byte preserves
- *           the original load/store order. The remaining entry allocation
- *           difference is unresolved.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
                                              s32 angle)
@@ -197,18 +188,15 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
     POLY_G3 *marker;
     BateIconKinds iconId;
     u8 channels[3];
-    u8 *colours;
     u8 lit;
     u8 count;
-    u32 bit;
+    u8 slot;
     u8 i;
-    u8 j;
     s32 flags;
     s32 shade;
     s8 swap;
 
     table = D_801D0C50;
-    colours = channels;
     iconId = D_801D0D18;
     drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x45, 0x30, 0, clutBank);
     record = &table.entry[index & 0xFF];
@@ -251,40 +239,40 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
     marker->b2 = 0;
     marker->r2 = marker->g2 = shade;
     appendRenderPrim(1, 0x1C);
-    bit = 1;
+    slot = 1;
     for (i = 0; i < count; i++) {
-        lit = bit & mask;
+        lit = mask & slot;
         if (lit != 0) {
             flags = D_80143E6C;
             if (flags & 8) {
-                colours[i] = ((u32)(flags & 6) << 5) + 0x3F;
+                channels[i] = ((u32)(flags & 6) << 5) + 0x3F;
             } else {
-                colours[i] = ((u32)(~flags & 6) << 5) + 0x3F;
+                channels[i] = ((u32)(~flags & 6) << 5) + 0x3F;
             }
         } else {
-            colours[i] = 0x70;
+            channels[i] = 0x70;
         }
         D_801D8F30[i].x = (record->offset[i][0] * mathCosineFixed(angle) -
                            record->offset[i][1] * mathSineFixed(angle)) >> 11;
         D_801D8F30[i].y = (record->offset[i][0] * mathSineFixed(angle) +
                            record->offset[i][1] * mathCosineFixed(angle)) >> 12;
-        bit <<= 1;
+        slot <<= 1;
     }
     for (i = 0; i < (u8)count - 1; i++) {
-        for (j = 0; j < count - 1 - i; j++) {
-            if (D_801D8F30[j + 1].y < D_801D8F30[j].y) {
-                swap = D_801D8F30[j].x;
-                D_801D8F30[j].x = D_801D8F30[j + 1].x;
-                D_801D8F30[j + 1].x = swap;
-                swap = D_801D8F30[j].y;
-                D_801D8F30[j].y = D_801D8F30[j + 1].y;
-                D_801D8F30[j + 1].y = swap;
-                swap = iconId.kind[j];
-                iconId.kind[j] = iconId.kind[j + 1];
-                iconId.kind[j + 1] = swap;
-                swap = channels[j];
-                channels[j] = channels[j + 1];
-                channels[j + 1] = swap;
+        for (slot = 0; slot < count - 1 - i; slot++) {
+            if (D_801D8F30[slot].y > D_801D8F30[slot + 1].y) {
+                swap = D_801D8F30[slot].x;
+                D_801D8F30[slot].x = D_801D8F30[slot + 1].x;
+                D_801D8F30[slot + 1].x = swap;
+                swap = D_801D8F30[slot].y;
+                D_801D8F30[slot].y = D_801D8F30[slot + 1].y;
+                D_801D8F30[slot + 1].y = swap;
+                swap = iconId.kind[slot];
+                iconId.kind[slot] = iconId.kind[slot + 1];
+                iconId.kind[slot + 1] = swap;
+                swap = channels[slot];
+                channels[slot] = channels[slot + 1];
+                channels[slot + 1] = swap;
             }
         }
     }

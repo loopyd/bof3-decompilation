@@ -67,15 +67,25 @@ def ensure_index(
             raise ValueError(
                 "analysis recovery left stale targets: " + ", ".join(remaining)
             )
-        if failed_generation is not None and manifests:
-            _require_stable_inputs(root)
-        started = perf_counter_ns()
-        try:
-            return build(root)
-        finally:
-            if work:
-                work.add("index_rebuilds")
-                work.elapsed("index_rebuild_ns", started)
+        for attempt in range(3):
+            try:
+                if failed_generation is not None and manifests:
+                    _require_stable_inputs(root)
+                started = perf_counter_ns()
+                try:
+                    return build(root)
+                finally:
+                    if work:
+                        work.add("index_rebuilds")
+                        work.elapsed("index_rebuild_ns", started)
+            except ValueError as error:
+                if attempt == 2 or str(error) not in {
+                    "analysis inputs changed during all stability checks",
+                    "repository inputs changed during reverse index rebuild",
+                }:
+                    raise
+                if work:
+                    work.add("index_drift_retries")
 
 
 def _require_stable_inputs(root: Path) -> None:
@@ -97,9 +107,7 @@ def _require_stable_inputs(root: Path) -> None:
         if current == previous:
             return
         previous = current
-    raise ValueError(
-        "analysis inputs still changing; defer rebuild until writers settle"
-    )
+    raise ValueError("analysis inputs changed during all stability checks")
 
 
 def _open_current(root, opener, options):
@@ -123,8 +131,7 @@ def _generation(path: Path) -> tuple[int, ...]:
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
-def connect_fresh(root: Path, *, opener=connect, defer_refresh=False, **options):
-    generation = _generation(index_path(root))
+def _try_current(root, opener, options):
     try:
         return _open_current(root, opener, options)
     except FileNotFoundError:
@@ -142,7 +149,14 @@ def connect_fresh(root: Path, *, opener=connect, defer_refresh=False, **options)
             )
         ):
             raise
-    if defer_refresh:
-        raise ValueError("analysis refresh deferred to the parent batch boundary")
-    ensure_index(root, failed_generation=generation)
+    return None
+
+
+def connect_fresh(root: Path, *, opener=connect, **options):
+    for _ in range(2):
+        generation = _generation(index_path(root))
+        current = _try_current(root, opener, options)
+        if current is not None:
+            return current
+        ensure_index(root, failed_generation=generation)
     return _open_current(root, opener, options)

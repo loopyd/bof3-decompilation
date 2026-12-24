@@ -311,7 +311,7 @@ class StatusPrograms:
         log = "\n".join(filter(None, (stdout.getvalue(), stderr.getvalue())))
         return log, ProducedObject.capture(self.root, source, output, inputs)
 
-    def observe_grouped(self, source: Path) -> None:
+    def observe_grouped(self, source: Path) -> dict:
         """Hold the configured grouped producer's programs without caching a member."""
         from harness.build.dispatch import (
             prepare_configured_dispatch,
@@ -328,12 +328,25 @@ class StatusPrograms:
             if not dispatch.programs.matches(description):
                 raise ValueError(f"grouped compiler inputs changed: {source}")
             dispatch.validate()
+            return {
+                "recipe": dispatch.invocation.describe(),
+                "program_inputs": describe_inputs(dispatch.invocation),
+                "interpreter": sys.executable,
+            }
         finally:
             dispatch.close()
 
     def fingerprint(self, source: Path, *, for_handoff: bool = False) -> str:
         self.watch.validate()
-        inspection = self._inspection(source)
+        from harness.domain.tags import count_function_metadata
+
+        if (
+            for_handoff
+            and count_function_metadata(source.read_text(encoding="utf-8")) > 1
+        ):
+            inspection = self.observe_grouped(source)
+        else:
+            inspection = self._inspection(source)
         programs = self._capture(inspection["program_inputs"])
         self.watch.validate()
         environment = dict(os.environ)

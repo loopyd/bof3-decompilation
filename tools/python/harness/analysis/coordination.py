@@ -6,13 +6,13 @@ import fcntl
 import os
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 from threading import get_ident
 
 from harness.common.directory import root_fd
-from harness.common.lease import acquire_writer, wait_for_writer
+from harness.common.lease import acquire_lease, acquire_writer, wait_for_writer
 
 _ACTIVE: ContextVar[tuple[int, int, Path] | None] = ContextVar(
     "analysis_owner", default=None
@@ -57,11 +57,28 @@ def analysis_reader(root: Path) -> Iterator[None]:
         yield
 
 
+_ADMISSION = "out/reviews/evidence/sweep-admission.lock"
+_SWEEPS = "out/reviews/evidence/sweeps.lock"
+
+
+@contextmanager
+def sweep_slot(root: Path) -> Iterator[None]:
+    with wait_for_writer(timeout=_WAIT_SECONDS), ExitStack() as stack:
+        with acquire_lease(root, _ADMISSION):
+            stack.enter_context(acquire_lease(root, _SWEEPS, shared=True))
+        yield
+
+
+@contextmanager
+def stable_sources(root: Path) -> Iterator[None]:
+    with wait_for_writer(timeout=_WAIT_SECONDS), ExitStack() as stack:
+        with acquire_lease(root, _ADMISSION):
+            stack.enter_context(acquire_lease(root, _SWEEPS))
+        stack.enter_context(acquire_writer(root))
+        yield
+
+
 @contextmanager
 def analysis_writer(root: Path) -> Iterator[None]:
-    with (
-        wait_for_writer(timeout=_WAIT_SECONDS),
-        acquire_writer(root),
-        _lock(root, fcntl.LOCK_EX),
-    ):
+    with stable_sources(root), _lock(root, fcntl.LOCK_EX):
         yield

@@ -38,7 +38,7 @@ extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
  * column * 4 + row / 2. */
-extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
+extern const u8 packedRouteCellMap[]; /* @source 0x801F5C18 @kind data */
 
 /* Base of the shared 0x140-byte front-end record table and the pointer cell
  * that publishes the record the front end currently works on. */
@@ -118,10 +118,10 @@ void requestRouteOffsetCell(
     col = (u8)col;
     if ((u8)col < 7) {
       if (row & 1) {
-        const u8* cell = D_801F5C18 + col * 4;
+        const u8* cell = packedRouteCellMap + col * 4;
         code = cell[(u8)row >> 1] & 0xF;
       } else {
-        const u8* cell = D_801F5C18 + col * 4;
+        const u8* cell = packedRouteCellMap + col * 4;
         code = cell[(u8)row >> 1] >> 4;
       }
       slot = code - 1;

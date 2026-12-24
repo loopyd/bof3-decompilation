@@ -10,8 +10,7 @@ extern u8* scratchpadWorkPointer;
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects into
  * the primitive's four corner pairs. The corner writes reach this base for the
- * vx lane, which is the field the projection arguments also address, and the
- * constant halfword cells below for the vy and vz lanes.
+ * vx lane and use the fixed scratchpad view for the vy and vz lanes.
  * @source 0x1F800014 @kind data
  */
 extern SVECTOR scratchpadVectors[];
@@ -22,8 +21,11 @@ extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern s16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
 extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
+
+#define SCRATCHPAD_CORNERS ((SVECTOR*)0x1F800014)
 
 /* Shared frame counter of the main executable; its low three bits, reached
  * through a left shift of two, select the oscillation phase of the band.
@@ -86,81 +88,74 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2,
  *           advances the per-slice depth offset by itself, so the eight slices
  *           recede eight units at a time. Takes two arguments and returns
  *           nothing.
- * @status partial
- * @match 62.50
- * @residual 100 of the original's 159 instructions match, at 636 -> 640 bytes
- *           for the 160 this build emits. Every store,
- *           constant and call site of the original is reproduced; the residual
- *           is register allocation and scheduling. The first mismatch is
- *           +0x000C, where the original holds the first argument in $fp and
- *           this build in $s5, and the shift moves every later register, so
- *           one argument copy survives as the fourth byte of surplus. The
- *           shapes that did not move the measurement: the four corner locals
- *           or their inline expressions, the pre-loop half local folded into
- *           the edge expression, the argument spread folded back into the
- *           store expressions, and four declaration orders.
+ * @status exact
+ * @match 100
+ * @residual none
  */
 void renderShadedSteppingDepth(
-    s32 arg0, s32 arg1) {
+    s32 sliceStep, s32 initialShade) {
   u8*     record;
-  u8*     cell;
+  u8*     linkRecord;
   SVECTOR* vec;
   POLY_FT4* prim;
   s32     phase;
-  s32     band;
-  s32     base;
-  s16     distance;
-  s32     xSpan;
-  s32     ySpan;
-  s32     acc;
-  s32     i;
-  s32     off;
-  s32     edge;
-  s32     spread;
-  s32     slice;
+  s32     phaseOffset;
+  s32     baseDepth;
+  s16     mapHeight;
+  s32     scaledCenterX;
+  s16     xCenter;
+  s32     scaledCenterY;
+  s16     yCenter;
+  s16     sliceOffset;
+  s32     sliceIndex;
+  s16     halfExtent;
+  s16     sliceDepth;
+  s32     cornerDepthDelta;
+  s32     texturePhase;
   s32     shade;
-  long    p;
-  long    flag;
+  long    depthCue;
+  long    projectionFlags;
 
-  shade = arg1;
+  shade = initialShade;
   record = scratchpadWorkPointer;
-  xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
-  ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
-  distance = sampleMapHeight(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
+  scaledCenterX = (*(s16*)(record + 0x36) - 0x80) << 7;
+  scaledCenterY = (*(s16*)(record + 0x3A) - 0x80) << 7;
+  mapHeight = sampleMapHeight(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
 
+  sliceIndex = 0;
   phase = (D_80143E6C << 2) & 7;
   vec = scratchpadVectors;
-  band = phase * arg0;
-  acc = 0;
-  base = (s16)(-(distance / 2)) - band;
-  spread = arg0 << 4;
-  for (i = 0; i < 8; i++) {
+  phaseOffset = phase * sliceStep;
+  baseDepth = (s16)(-(mapHeight / 2)) - phaseOffset;
+  cornerDepthDelta = sliceStep << 4;
+  for (sliceOffset = 0; sliceIndex < 8; sliceIndex++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    off = (acc << 1) + 8 + band / 4;
-    edge = base - acc * 8;
-    vec[0].vx = xSpan - off;
-    scratchpadEdgeYState = ySpan - off;
-    scratchpadEdgeZState = edge + spread;
-    vec[1].vx = xSpan + off;
-    scratchpadMidYState = ySpan - off;
-    D_1F800020 = edge;
-    vec[2].vx = xSpan - off;
-    D_1F800028 = edge;
-    scratchpadBandYState = ySpan + off;
-    vec[3].vx = xSpan + off;
-    scratchpadFarYState = ySpan + off;
-    D_1F800030 = edge - spread;
+    xCenter = scaledCenterX;
+    yCenter = scaledCenterY;
+    halfExtent = phaseOffset / 4 + (s16)((sliceOffset << 1) + 8);
+    sliceDepth = baseDepth - (sliceOffset << 3);
+    vec[0].vx = xCenter - halfExtent;
+    SCRATCHPAD_CORNERS[0].vy = yCenter - halfExtent;
+    SCRATCHPAD_CORNERS[0].vz = sliceDepth + cornerDepthDelta;
+    vec[1].vx = xCenter + halfExtent;
+    SCRATCHPAD_CORNERS[1].vy = yCenter - halfExtent;
+    SCRATCHPAD_CORNERS[1].vz = sliceDepth;
+    vec[2].vx = xCenter - halfExtent;
+    SCRATCHPAD_CORNERS[2].vz = sliceDepth;
+    SCRATCHPAD_CORNERS[2].vy = yCenter + halfExtent;
+    vec[3].vx = xCenter + halfExtent;
+    SCRATCHPAD_CORNERS[3].vy = yCenter + halfExtent;
+    SCRATCHPAD_CORNERS[3].vz = sliceDepth - cornerDepthDelta;
     RotTransPers4(vec + 1, vec + 2, vec + 3, vec, (long*)&prim->x1,
-                  (long*)&prim->x2, (long*)&prim->x3, (long*)&prim->x0, &p,
-                  &flag);
-    slice = (7 - i) * 8 + 7;
-    slice -= phase;
-    shade = (slice * (shade << 18) / 0x80) & 0x00F80000;
-    func_80155560(0xBA009124 | ((slice / 4) << 19), prim, 1);
-    cell = scratchpadWorkPointer;
-    acc += arg0;
-    linkGridPrimitive(*(s32*)(cell + 0x34), *(s32*)(cell + 0x38), 2, 0x28);
+                  (long*)&prim->x2, (long*)&prim->x3, (long*)&prim->x0, &depthCue,
+                  &projectionFlags);
+    texturePhase = ((7 - sliceIndex) << 3) + (7 - phase);
+    shade = (texturePhase * (shade << 18) / 0x80) & 0x00F80000;
+    func_80155560(0xBA009124 | ((texturePhase / 4) << 19), prim, 1);
+    linkRecord = scratchpadWorkPointer;
+    linkGridPrimitive(*(s32*)(linkRecord + 0x34), *(s32*)(linkRecord + 0x38), 2, 0x28);
+    sliceOffset += sliceStep;
   }
 }

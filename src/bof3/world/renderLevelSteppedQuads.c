@@ -53,7 +53,7 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @sourc
  *           accumulator, the depth of the negated half, and the y span advanced
  *           the same way by direction word +0x10, projects it with
  *           RotTransPers into the screen pair at 0x1F800034, spreads the four
- *           quad corners by band/16 + 4 + (fourth band ? half the accumulator :
+ *           quad corners by band/16 + 4 + (first four bands ? half the accumulator :
  *           twice the level) around that pair, hands the primitive to
  *           0x80155560 packed with 0xBA009124 and the band slice shifted up
  *           seventeen divided by (8 - level) masked to 0xF80000, clears the
@@ -62,19 +62,9 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @sourc
  *           by the level per band. Takes the signed level as its only argument and
  *           returns nothing; the 0x50-byte frame holds $ra and $s0 through $s7
  *           and $fp.
- * @status partial
- * @match 45.40
- * @residual Live comparison is 74 of 163 instructions on this side against the
- *           original 159 instructions and 636-byte span, with 652 bytes built
- *           here. The division carries its trap expansion under the object's
- *           -Wa,--expand-div profile. The residual has the same shape as the
- *           sibling renderLevelBandQuads: the divisor 8 - level is hoisted out
- *           of the loop into a callee-saved register where the original
- *           recomputes it inside the loop and keeps the negated half depth in
- *           that register, which leaves the frame larger and shuffles the
- *           loop counter and accumulator registers. Measured neutral: the
- *           band slice as two statements and the projection call through the
- *           pointer local against the fixed cell address.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderLevelSteppedQuads(s32 level) {
   SVECTOR* vec;
@@ -88,6 +78,8 @@ void renderLevelSteppedQuads(s32 level) {
   s32 band;
   s32 acc;
   s32 i;
+  s32 scale;
+  s32 distance;
   s32 off;
   s32 slice;
   long p;
@@ -99,18 +91,20 @@ void renderLevelSteppedQuads(s32 level) {
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
   edge = (s16)(-((s16)*(u16*)(record + 0x3E) / 2));
+  i = 0;
   vec = scratchpadVectors;
   sxy = (long*)&projectedScreenPairState;
-  acc = 0;
-  for (i = 0; i < 8; i++) {
+  for (acc = 0; i < 8; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    record = D_1F800044;
-    vec[0].vx = xSpan + (band + acc * 8) * (*(s32*)(record + 0xC));
+    distance = band;
+    distance += acc * 8;
+    vec[0].vx = xSpan + distance * (*(s32*)(D_1F800044 + 0xC));
+    scale = *(s32*)(D_1F800044 + 0x10);
+    scratchpadEdgeYState = ySpan + distance * scale;
     scratchpadEdgeZState = edge;
-    scratchpadEdgeYState = ySpan + (band + acc * 8) * (*(s32*)(record + 0x10));
-    RotTransPers(vec, sxy, &p, &flag);
+    RotTransPers(vec, (long*)&projectedScreenPairState, &p, &flag);
     off = band / 16 + 4 + (i < 4 ? acc / 2 : level * 2);
     prim->x0 = prim->x2 = *(u16*)sxy - off;
     prim->x1 = prim->x3 = *(u16*)sxy + off;
@@ -118,10 +112,11 @@ void renderLevelSteppedQuads(s32 level) {
     prim->y2 = prim->y3 = *(u16*)((u8*)sxy + 2) + off;
     slice = (7 - i) * 8 + 7;
     slice -= phase;
-    func_80155560(0xBA009124 | (((slice << 17) / (8 - level)) & 0xF80000), prim, 1);
+    slice <<= 17;
+    scale = 8 - level;
+    func_80155560(0xBA009124 | ((slice / scale) & 0xF80000), prim, 1);
     prim->b0 = 0;
-    record = D_1F800044;
     acc += level;
-    linkGridPrimitive(*(s32*)(record + 0x34), *(s32*)(record + 0x38), 3, 0x28);
+    linkGridPrimitive(*(s32*)(D_1F800044 + 0x34), *(s32*)(D_1F800044 + 0x38), 3, 0x28);
   }
 }

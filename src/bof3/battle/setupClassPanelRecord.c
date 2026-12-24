@@ -14,46 +14,16 @@
  *   original encodes those accesses as `lui %hi(SYM); addu at,at,record byte
  *   offset; op %lo(SYM)(at)`.
  * @status partial
- * @match 86.71
- * @residual 274/316 instructions, 1264/1260 bytes (+4). Two shapes carry this
- *   reading. (1) The 0x801EB730 clear is byte-addressed
+ * @match 99.05
+ * @residual 313/316 instructions, 1264/1260 bytes (+4). At +0x224 the
+ *   original derives the reserve band with addiu a2,a1,-152 from the live
+ *   drop-item base. The separate reserve symbol takes two instructions and
+ *   shifts the final loop branch target by four bytes. The 0x801EB730 clear is byte-addressed
  *   (`(u8 *)enemyGuardFlagsTable + index * 0x118u`): enemyGuardFlagsTable is declared as a
  *   0x118-byte record array, so the earlier spelling scaled by 0x118 twice and
  *   stored at 0x801EB730 + 0x118*0x118*index instead of the original's
  *   0x801EB730 + 0x118*index, which is record +0x8C of the same band.
- *   (2) The 8-byte template copy at record +0x24 (0x801EB6C8) is two
- *   independent 4-byte copies from template +0x74 and +0x78, which is what the
- *   original bytes encode. Together they moved the reading from 218/317 (1268
- *   bytes) to 274/316 (1264 bytes). What remains is one allocation-slot
- *   rotation: at +0x0004 the original copies the class byte into $t4 where
- *   this candidate uses $t5, and the same slot carries the record base ($a1
- *   vs $a2) and the template base ($a0 vs $a1); the original also keeps one
- *   template %hi/%lo pair live across an intervening store where the candidate
- *   re-materialises it, derives 0x801EB630 as -0x98 from the enemyDropItemTable base
- *   register, and orders the three template byte stores differently. Every
- *   block is otherwise the same instruction sequence. Measured with
- *   bin/harness lift sweep: local declaration order, explicit parameter
- *   copies, while/do-while/`!=` loop forms, per-site record views, inlining the
- *   0x801EB630 view, `i = 0` before the pointer setup and `u8 i = 0` with the
- *   for-init dropped all leave the rotation in place; the mirrored template
- *   halfword pairs must be loaded once into a local. An index-free record-band
- *   anchor was measured and rejected three ways: `rec = enemyDropItemTable` for the
- *   two 4-byte copies with `band = rec - 0x98` for the flag base measured
- *   195/315 at 1252, and keeping either of those two halves alone measured
- *   197/315 at 1256 and 193/315 at 1256. The original derives 0x801EB630 as
- *   -0x98 from its live record+0x24 register, but every C spelling that ties
- *   the band to that pointer instead of to the enemyReserveRecordsTable symbol rotates the
- *   entry copies (first difference moves to instruction 0, `move a2,a0` vs
- *   `move a3,a0`) and loses about 79 matched instructions. Repair round 4
- *   spelled the same -0x98 derivation as two expressions on the live
- *   enemyDropItemTable symbol, with no pointer local, and measured it four ways:
- *   248/315 at 1264 (flag base only), 205/315 at 1264 (pad loop only),
- *   204/315 at 1260 (both) and 231/315 at 1264 (enemyDropItemTable derived from the
- *   enemyReserveRecordsTable constant instead). The 1260-byte shape reaches the original
- *   size but loses 70 matches, so the +4 bytes are an allocation cost rather
- *   than a representation gap and the band spelling is measured out, not
- *   untried. The untried rungs are the selector profile and permuter, which
- *   this lane is not authorized to run.
+ *   The two four-byte copies at record +0x24 read template +0x2C and +0x30.
  *   Callers: two direct in-target `jal setupClassPanelRecord` sites, func_800ABCE0 at
  *   0x800ABEF0 and func_800AC01C at 0x800AC1AC. Both mask both arguments to
  *   0xFF (0x800ABEBC `andi s2,0xFF` with 0x800ABEC0 `andi a1,s0,0xFF`;
@@ -70,20 +40,22 @@
  *   function leaves untouched; that store names its base with `lui` alone and
  *   folds `%lo` into the displacement, so it is not part of the pair.
  *   Both sites then call publishClassRulePair with the same a0 and a1. This
- *   corroborates the two-u8 ABI and the 0x88/0x118 bands and names no role, so
- *   the address-anchored name stays.
+ *   corroborates the two-u8 ABI and the 0x88/0x118 bands.
  *   No aids: no register pins, clobbers, barriers or empty asm.
  */
 void setupClassPanelRecord(u8 index, u8 class_id) {
   u8 i;
   u8 *rec;
+  u8 *block;
   u8 *tmpl;
   u8 *flags;
+  u8 *pad;
   u16 pair;
 
+  i = 0;
   rec = enemyRecordNameTable + (u32)index * 0x118u;
   tmpl = PSX_PTR(u8, 0x800E4048u) + (u32)class_id * 0x88u;
-  for (i = 0; i < 8u; i++) {
+  for (; i < 8u; i++) {
     rec[i] = tmpl[i];
   }
 
@@ -102,10 +74,11 @@ void setupClassPanelRecord(u8 index, u8 class_id) {
   *(u16 *)(enemyTemplateValueTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E405Cu + (u32)class_id * 0x88u);
 
-  rec = enemyTemplateBlockTable + (u32)index * 0x118u;
+  i = 0;
+  block = enemyTemplateBlockTable + (u32)index * 0x118u;
   tmpl = PSX_PTR(u8, 0x800E4048u) + (u32)class_id * 0x88u;
-  for (i = 0; i < 8u; i++) {
-    rec[i] = tmpl[0x18 + i];
+  for (; i < 8u; i++) {
+    block[i] = (tmpl + i)[0x18];
   }
 
   *(u16 *)(enemyStatusFlagTable + (u32)index * 0x118u) =
@@ -166,7 +139,9 @@ void setupClassPanelRecord(u8 index, u8 class_id) {
   selectionPassCountTable[(u32)index * 0x118u] = 0;
   damageMultiplierCountTable[(u32)index * 0x118u] = 0;
 
-  for (i = 0; i < 8u; i++) {
-    *(u8 *)((u8 *)enemyReserveRecordsTable + (u32)index * 0x118u + 0x108 + i) = 0;
+  i = 0;
+  pad = (u8 *)enemyReserveRecordsTable + (u32)index * 0x118u + 0x108;
+  for (; i < 8u; i++) {
+    pad[i] = 0;
   }
 }

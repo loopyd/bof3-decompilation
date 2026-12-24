@@ -91,21 +91,11 @@ void selectScrollCellEnter(
  *           signed route-step equality against the truncated coordinate minus
  *           an immediate) and the entry call is the 0x801F4510 signature with
  *           a constant code.
- * @status partial
- * @match 68.00
- * @residual 170 matching instructions, 1000 of 976 bytes; first difference
- *           at 0x801F4180 is the gate branch to an epilogue 24 bytes later.
- *           The doubled coordinates occupy the original $a2/$a1 pair and
- *           each signed-halfword subtraction survives, but it executes before
- *           the guard rather than filling the table load's delay slot.
- *           Truncation, constants and table loads use different registers,
- *           leaving load-delay nops and different branch scheduling.
  */
 s32 enterCodeMatchedCell(
     s32 arg0, s32 arg1) {
-  s32 x;
-  s32 y;
-  s32 want;
+  s16 x;
+  s16 y;
 
   if (frontSideRouteState == 0) {
     clearSharedFlagBit(&exeFlagBank, 0x28);
@@ -117,82 +107,74 @@ s32 enterCodeMatchedCell(
   x = arg0 >> 15;
   y = arg1 >> 15;
 
-  want = (s16)x - 0x15;
-  if ((s16)x == 0x16) {
-    if ((u16)(y - 0x162) < 0x1B) {
-      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            3);
+  {
+    s32 cell = x;
+    if ((s16)cell == 0x16 && (u16)(y - 0x162) < 0x1B) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == cell - 0x15) {
+        selectScrollCellEnter(3);
         return 0;
       }
     }
   }
-  want = (s16)x - 0x31;
-  if ((s16)x == 0x30) {
-    if ((u16)(y - 0x162) < 0x1B) {
-      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            7);
+  {
+    s32 cell = x;
+    if ((s16)cell == 0x30 && (u16)(y - 0x162) < 0x1B) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == cell - 0x31) {
+        selectScrollCellEnter(7);
         return 0;
       }
     }
   }
-  want = (s16)y - 0x161;
-  if ((s16)y == 0x162) {
-    if ((u16)(x - 0x16) < 0x1B) {
-      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            5);
+  {
+    s32 cell = y;
+    if ((s16)cell == 0x162 && (u16)(x - 0x16) < 0x1B) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == cell - 0x161) {
+        selectScrollCellEnter(5);
         return 0;
       }
     }
   }
-  want = (s16)y - 0x17D;
-  if ((s16)y == 0x17C) {
-    if ((u16)(x - 0x16) < 0x1B) {
-      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            1);
+  {
+    s32 cell = y;
+    if ((s16)cell == 0x17C && (u16)(x - 0x16) < 0x1B) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == cell - 0x17D) {
+        selectScrollCellEnter(1);
         return 0;
       }
     }
   }
-  want = (s16)x - 0x21;
-  if ((s16)x == 0x20) {
-    if ((u16)(y - 0x16E) < 3) {
-      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            7);
+  {
+    s32 cell = x;
+    if ((s16)cell == 0x20 && (u16)(y - 0x16E) < 3) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == cell - 0x21) {
+        selectScrollCellEnter(7);
         return 0;
       }
     }
   }
-  want = (s16)x - 0x25;
-  if ((s16)x == 0x26) {
-    if ((u16)(y - 0x16E) < 3) {
-      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            3);
+  {
+    s32 cell = x;
+    if ((s16)cell == 0x26 && (u16)(y - 0x16E) < 3) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == cell - 0x25) {
+        selectScrollCellEnter(3);
         return 0;
       }
     }
   }
-  want = (s16)y - 0x16D;
-  if ((s16)y == 0x16C) {
-    if ((u16)(x - 0x22) < 3) {
-      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            1);
+  {
+    s32 cell = y;
+    if ((s16)cell == 0x16C && (u16)(x - 0x22) < 3) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == cell - 0x16D) {
+        selectScrollCellEnter(1);
         return 0;
       }
     }
   }
-  want = (s16)y - 0x171;
-  if ((s16)y == 0x172) {
-    if ((u16)(x - 0x22) < 3) {
-      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
-        selectScrollCellEnter(
-            5);
+  {
+    s32 cell = y;
+    if ((s16)cell == 0x172 && (u16)(x - 0x22) < 3) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == cell - 0x171) {
+        selectScrollCellEnter(5);
         return 0;
       }
     }

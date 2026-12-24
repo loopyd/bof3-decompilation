@@ -54,31 +54,16 @@ s32 GetGraphType(void);
  *           vertices 0 and 1, takes its colour from the three stored cells at
  *           0x1F800008, 0x1F80000A and 0x1F80000C, while the outer pair,
  *           vertices 2 and 3, takes the constant 1 in every channel.
- * @status partial
- * @match 73.12
- * @residual One allocation-and-ordering residual, measured live on this source whose
- *           statement order, call order, constants and stores match the original
- *           at 744 of 736 bytes (136 of 184 instructions match). The loop
- *           optimizer moves the constant 1 that the six inner colour stores share
- *           out of the pass loop: the loop pass dump records the loop as 137 real
- *           instructions and prints the movable moved to the preheader, while the
- *           original keeps addiu v0,zero,1 inside the loop. The moved value takes
- *           the callee-saved $s6 for the whole pass, adding the s6 save/restore
- *           pair (the eight extra bytes once the phase pointer copy is included)
- *           and shifting the phase pointer, cell base and counter from the
- *           original registers to the adjacent ones. Live compiler dumps bound the
- *           cost test: with the loop at 137 real instructions a six-use constant
- *           is moved, four consecutive uses are not, and the same lifetime-6
- *           movable stops being moved only once the loop reaches 175 real
- *           instructions; chained colour stores, a held colour local, a shared
- *           sample local and explicit casts each compiled to the same 137
- *           instructions and the same move.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGouraudInnerTint(void) {
   u8 *work;
   POLY_G4 *prim;
   u16 *cells;
   s16 *phase;
+  s16 *startPhase;
   u16 centreX;
   u16 centreY;
   s32 graph;
@@ -94,9 +79,9 @@ void renderGouraudInnerTint(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  phase = (s16 *)&scratchpadAngleState;
+  startPhase = (s16 *)&scratchpadAngleState;
   work = g_battle_work;
-  *phase = 0;
+  *startPhase = 0;
   SPAD_REF(u16, 0x00) = work[0xB] * 2;
   SPAD_REF(u16, 0x02) = work[0xB] * 4;
   SPAD_REF(u16, 0x08) = 1;
@@ -106,22 +91,70 @@ void renderGouraudInnerTint(void) {
   centreY = *(u16 *)(work + 0x30);
 
   i = 0;
+  phase = startPhase;
   cells = (u16 *)(phase - 2);
   do {
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
-    i++;
-    prim->x0 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
-    prim->y0 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
-    prim->x2 = centreX + ((mathSineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
-    prim->y2 = centreY + ((mathCosineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
-    *phase = i << 8;
-    prim->x1 = centreX + ((mathSineFixed(*phase) * phase[-2]) >> 12);
-    prim->y1 = centreY + ((mathCosineFixed(*phase) * phase[-2]) >> 12);
-    prim->x3 = centreX + ((mathSineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
-    prim->y3 = centreY + ((mathCosineFixed(*phase) * ((s16 *)cells)[1]) >> 12);
+    {
+      s32 sample = mathSineFixed(*phase);
+      s32 offset = (sample * phase[-2]) >> 12;
+      s32 position = centreX + offset;
+
+      prim->x0 = position;
+    }
+    {
+      s32 sample = mathCosineFixed(*phase);
+      s32 offset = (sample * phase[-2]) >> 12;
+      s32 position = centreY + offset;
+
+      prim->y0 = position;
+    }
+    {
+      s32 sample = mathSineFixed(*phase);
+      s32 offset = (sample * ((s16 *)cells)[1]) >> 12;
+      s32 position = centreX + offset;
+
+      prim->x2 = position;
+    }
+    {
+      s32 sample = mathCosineFixed(*phase);
+      s32 offset = (sample * ((s16 *)cells)[1]) >> 12;
+      s32 position = centreY + offset;
+
+      prim->y2 = position;
+    }
+    *phase = (i + 1) << 8;
+    {
+      s32 sample = mathSineFixed(*phase);
+      s32 offset = (sample * phase[-2]) >> 12;
+      s32 position = centreX + offset;
+
+      prim->x1 = position;
+    }
+    {
+      s32 sample = mathCosineFixed(*phase);
+      s32 offset = (sample * phase[-2]) >> 12;
+      s32 position = centreY + offset;
+
+      prim->y1 = position;
+    }
+    {
+      s32 sample = mathSineFixed(*phase);
+      s32 offset = (sample * ((s16 *)cells)[1]) >> 12;
+      s32 position = centreX + offset;
+
+      prim->x3 = position;
+    }
+    {
+      s32 sample = mathCosineFixed(*phase);
+      s32 offset = (sample * ((s16 *)cells)[1]) >> 12;
+      s32 position = centreY + offset;
+
+      prim->y3 = position;
+    }
 
     prim->r0 = cells[4];
     prim->g0 = cells[5];
@@ -137,5 +170,5 @@ void renderGouraudInnerTint(void) {
     prim->b3 = 1;
 
     GpuAppendPrim(3, 0x24);
-  } while (i < 0x10);
+  } while (++i < 0x10);
 }

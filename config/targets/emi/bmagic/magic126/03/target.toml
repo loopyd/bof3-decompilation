@@ -9,7 +9,7 @@ load_address = 0x801EEC00
 
 sources = [
     "src/bof3/bmagic/renderGouraudQuadRing.c",
-    "src/bof3/bmagic/renderTexturedHalfHeight.c",
+    "src/bof3/bmagic/renderTexturedBandPair.c",
     "src/bof3/bmagic/projectPositionPairAccumulate.c",
     "src/bof3/bmagic/stepProjectPairLimit.c",
     "src/bof3/bmagic/projectAccumulateCountDown.c",

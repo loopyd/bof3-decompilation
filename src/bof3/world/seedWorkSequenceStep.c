@@ -14,15 +14,21 @@
  * helper with the first byte of the local pair at `0x801F51C8` selected by the
  * step index, stores that pair's second byte to scratch offset `0x2A` and
  * finally calls the shared `func_8014D290` helper.
- * @status partial
- * @match 65.73
- * @residual 94/143 instructions; 560 original bytes versus 572 current.
- * The context loads move ahead of scratch stores, the branch keeps an extra
- * byte mask, and store scheduling differs. The volatile pointer-cell reads
- * preserve the original repeated work-pointer loads.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void seedWorkSequenceStep(void) {
   s16 stepped;
+  volatile World00Area016Scratch* work;
+  volatile u8* mode;
+  s32 tailYByteOffset;
+  s32 nextY;
+  s32 yByteOffset;
+  s16 yOffset;
+  u8 direction;
+  u32 xStep;
+  u32 yStep;
 
   applyMainLookupRecord(0x46);
 
@@ -30,19 +36,25 @@ void seedWorkSequenceStep(void) {
   FIELD_REF(u8, scratchpadWorkPointer, 0x24u) = 0;
   FIELD_REF(u8, scratchpadWorkPointer, 0x29u) = 5;
 
-  scratchpadWorkPointer->unk_0c = (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0];
-  scratchpadWorkPointer->unk_10 = (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][1];
-  scratchpadWorkPointer->unk_34 = sharedPositionXState;
-  scratchpadWorkPointer->unk_38 = sharedPositionYState;
+  FIELD_REF(volatile u32, scratchpadWorkPointer, 0x0cu) =
+      (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0];
+  yOffset = FIELD_REF(s16, partyOffsetPairTable[FIELD_REF(u8, scratchpadWorkPointer, 8u)], 2u);
+  direction = scratchpadWorkPointer->unk_04[2];
+  FIELD_REF(volatile u32, scratchpadWorkPointer, 0x10u) = yOffset;
+  FIELD_REF(volatile u32, scratchpadWorkPointer, 0x34u) = sharedPositionXState;
+  FIELD_REF(u32, scratchpadWorkPointer, 0x38u) = sharedPositionYState;
 
-  if (scratchpadWorkPointer->unk_04[2] != 0) {
+  if (direction != 0) {
+    xStep = scratchpadWorkPointer->unk_04[4];
+    yStep = scratchpadWorkPointer->unk_04[4];
+    yByteOffset = yStep * 4;
     FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -=
-        (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0] >> 13;
+        (s16)partyOffsetPairTable[xStep][0] >> 13;
     stepped = FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -
-              ((s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][1] >> 13);
+              (FIELD_REF(s16, partyOffsetPairTable, yByteOffset + 2) >> 13);
     FIELD_REF(u16, scratchpadWorkPointer, 0x3au) = stepped;
 
-    if (scratchpadWorkPointer->unk_04[2] == 1) {
+    if (FIELD_REF(u8, scratchpadWorkPointer, 6u) == 1) {
       if (scratchpadWorkPointer->unk_0c == 0) {
         FIELD_REF(u16, scratchpadWorkPointer, 0x36u) += 2;
       } else {
@@ -57,10 +69,16 @@ void seedWorkSequenceStep(void) {
     }
   }
 
-  FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -= (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0] >> 9;
-  FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -= (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][1] >> 9;
-  scratchpadWorkPointer->unk_0b = 0;
-  scratchpadWorkPointer->mode = scratchpadWorkPointer->mode + 1;
+  xStep = scratchpadWorkPointer->unk_04[4];
+  tailYByteOffset = scratchpadWorkPointer->unk_04[4] * 4;
+  FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -= (s16)partyOffsetPairTable[xStep][0] >> 9;
+  work = scratchpadWorkPointer;
+  nextY = FIELD_REF(u16, work, 0x3au) -
+          (FIELD_REF(s16, partyOffsetPairTable, tailYByteOffset + 2) >> 9);
+  work->unk_0b = 0;
+  mode = &scratchpadWorkPointer->mode;
+  FIELD_REF(u16, work, 0x3au) = nextY;
+  *mode = *mode + 1;
   selectActiveWorkSequence(workSequencePairTable[scratchpadWorkPointer->unk_04[4]][0]);
   FIELD_REF(u8, scratchpadWorkPointer, 0x2au) = workSequencePairTable[scratchpadWorkPointer->unk_04[4]][1];
   func_8014D290();

@@ -19,7 +19,7 @@ from harness.domain.psx import (
 )
 from harness.domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
 from harness.macros.facts import _GENERATED
-from harness.macros.repeats import repeated_intervals
+from harness.macros.repeats import member_intervals, repeated_intervals
 
 if TYPE_CHECKING:
     from harness.repository.reverse_index import ReverseIndexRepository
@@ -165,7 +165,17 @@ def block_opportunities_payload(
     }
     if not eligible_functions:
         return []
-    for size, parent_size, starts in repeated_intervals(words, minimum):
+    if member is None:
+        intervals = repeated_intervals(words, minimum)
+    else:
+        selected_starts = {
+            start
+            for start, (index, offset) in enumerate(positions)
+            if index in eligible_functions
+            and offset + minimum <= len(functions[index]["stream"].words)
+        }
+        intervals = member_intervals(words, minimum, selected_starts)
+    for size, parent_size, starts in intervals:
         if not any(positions[start][0] in eligible_functions for start in starts):
             continue
         selected = _nonoverlapping(functions, positions, starts, size)

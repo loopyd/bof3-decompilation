@@ -80,33 +80,30 @@ extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
  *           payload's own trailing byte tables 0x801F4E30, 0x801F4E34 and
  *           0x801F4E38, so the body follows that family's statement order with
  *           this target's table addresses.
- * @status partial
- * @match 83.03
- * @residual 323/389 instructions at 1556 bytes, frame and byte count equal to
- *           the original. The first difference at +0x8C is the register of the
- *           `lbu` of work byte 0x0B, v1 in the original against s3 here, and the
- *           addiu of 0x800 missing from the scroll update: this build folds
- *           0x800 + ((byte - 2) << 10) into byte << 10 and then sinks the layer
- *           definition into the following branch delay slot. Twelve measured
- *           probes of that one statement class - split reduction, shift-first
- *           operand order, named scroll and step intermediates, uncast and
- *           unsigned variants and the parenthesised spelling - either
- *           reproduced this residual or spent an extra saved register and four
- *           frame bytes.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawPulsingTexturedPanel(void) {
   volatile Area15213PanelWork* first;
   Area15213PanelWork* scratch;
   u32 primitive;
   SVECTOR* vertices;
+  SVECTOR* topRight;
+  SVECTOR* bottomLeft;
+  SVECTOR* bottomRight;
   void* record;
   s32 layer;
-  s32 span;
+  s32 position;
   s32 row;
   s32 column;
   s32 half;
   s32 x;
   s32 y;
+  s16 left;
+  s16 top;
+  s16 right;
+  s16 bottom;
   s32 tpage;
   long depth;
   long flag;
@@ -127,7 +124,8 @@ void drawPulsingTexturedPanel(void) {
 
   scratch = scratchpadWorkPointer;
   layer = (s32)scratch->unk_0b - 2;
-  scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
+  position = scratch->unk_38 + 0x800;
+  scratch->unk_38 = position + (layer << 10);
   if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
@@ -144,25 +142,33 @@ void drawPulsingTexturedPanel(void) {
   SetShadeTex((POLY_FT4*)primitive, 0);
 
   vertices = scratchpadVectors;
-  SPAD_REF(s16, 0x18u) = -0x300;
-  SPAD_REF(s16, 0x20u) = -0x300;
-  SPAD_REF(s16, 0x28u) = -0x300;
-  SPAD_REF(s16, 0x30u) = -0x300;
-
+  topRight = vertices + 1;
+  bottomLeft = vertices + 2;
+  bottomRight = vertices + 3;
   half = ((2 - layer) * 256) + abs(0xf - (D_80143E6C & 0x1f));
   x = (scratchpadWorkPointer->unk_34 >> 9) - 0x3fc0;
   y = (scratchpadWorkPointer->unk_38 >> 9) - 0x3fc0;
 
-  vertices[0].vx = x - half;
-  SPAD_REF(s16, 0x16u) = y - half;
-  vertices[1].vx = x + half;
-  SPAD_REF(s16, 0x1eu) = y - half;
-  vertices[2].vx = x - half;
-  SPAD_REF(s16, 0x26u) = y + half;
-  vertices[3].vx = x + half;
-  SPAD_REF(s16, 0x2eu) = y + half;
+  SPAD_REF(SVECTOR, 0x14u).vz = -0x300;
+  SPAD_REF(SVECTOR, 0x1cu).vz = -0x300;
+  SPAD_REF(SVECTOR, 0x24u).vz = -0x300;
+  SPAD_REF(SVECTOR, 0x2cu).vz = -0x300;
 
-  RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
+  left = x - half;
+  top = y - half;
+  right = x + half;
+  bottom = y + half;
+
+  vertices[0].vx = left;
+  SPAD_REF(s16, 0x16u) = top;
+  topRight->vx = right;
+  SPAD_REF(s16, 0x1eu) = top;
+  bottomLeft->vx = left;
+  SPAD_REF(s16, 0x26u) = bottom;
+  bottomRight->vx = right;
+  SPAD_REF(s16, 0x2eu) = bottom;
+
+  RotTransPers4(vertices, topRight, bottomLeft, bottomRight,
                 (long*)(primitive + 8), (long*)(primitive + 0x10),
                 (long*)(primitive + 0x18), (long*)(primitive + 0x20), &depth,
                 &flag);
@@ -170,16 +176,30 @@ void drawPulsingTexturedPanel(void) {
   func_80155560(layer | 0xbb509100u, (void*)primitive, 1);
   GpuAppendPrim(4, 0x28);
 
-  span = (2 - layer) * 4;
-  for (row = 0; row <= span; row++) {
-    if (span <= 0) {
-      continue;
-    }
+  for (row = 0; row < (2 - layer) * 4 + 1; row++) {
     for (column = 0; column < (2 - layer) * 4; column++) {
-      record = func_801559AC(
-          FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer +
-              column,
-          FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer + row);
+      s32 cellX;
+      s32 cellY;
+      s32 linkCellX;
+      s32 linkCellY;
+
+      {
+        s16 coordinate;
+        s32 origin;
+
+        coordinate = FIELD_REF(s16, scratchpadWorkPointer, 0x36u);
+        origin = coordinate - 2;
+        cellX = origin + layer + column;
+      }
+      {
+        s16 coordinate;
+        s32 origin;
+
+        coordinate = FIELD_REF(s16, scratchpadWorkPointer, 0x3au);
+        origin = coordinate - 2;
+        cellY = origin + layer + row;
+      }
+      record = func_801559AC(cellX, cellY);
       if (record == 0) {
         continue;
       }
@@ -198,10 +218,13 @@ void drawPulsingTexturedPanel(void) {
 
       if (GetGraphType() == 1) {
         tpage = 0x12b;
-      } else if (GetGraphType() == 2) {
-        tpage = 0x12b;
       } else {
-        tpage = 0x5b;
+        tpage = GetGraphType();
+        if (tpage == 2) {
+          tpage = 0x12b;
+        } else {
+          tpage = 0x5b;
+        }
       }
       *(u16*)(primitive + 0x16) = tpage;
 
@@ -242,14 +265,23 @@ void drawPulsingTexturedPanel(void) {
             FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) /
                0x10000);
 
-      linkGridPrimitive(
-          (FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer +
-           column)
-              << 16,
-          (FIELD_REF(s16, scratchpadWorkPointer, 0x3au) - 2 + layer +
-           row)
-              << 16,
-          1, 0x28);
+      {
+        s16 coordinate;
+        s32 origin;
+
+        coordinate = FIELD_REF(s16, scratchpadWorkPointer, 0x36u);
+        origin = coordinate - 2;
+        linkCellX = origin + layer + column;
+      }
+      {
+        s16 coordinate;
+        s32 origin;
+
+        coordinate = FIELD_REF(s16, scratchpadWorkPointer, 0x3au);
+        origin = coordinate - 2;
+        linkCellY = origin + layer + row;
+      }
+      linkGridPrimitive(linkCellX << 16, linkCellY << 16, 1, 0x28);
     }
   }
 }
