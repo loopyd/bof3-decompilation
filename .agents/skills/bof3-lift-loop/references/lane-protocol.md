@@ -137,13 +137,30 @@ selector. Preserve unrelated dirty work. Worst-first targets
 `emi/etc/game/00`, `emi/battle/battle/15`, `emi/battle/battle/03` get fewer selectors.
 
 Batch lane evidence before per-selector work: run
-`python3 .agents/skills/bof3-lift-loop/scripts/lane-brief.py SELECTOR...` once per
-lane and `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once
-per naming lane (`--no-check` reuses a supplied packet PRE). Use
+`python3 .agents/skills/bof3-lift-loop/scripts/lift-preflight.py SELECTOR...` once per
+lift lane and save the bundle as the lane report. It collapses, in one call, the lane
+brief (payload_offset, carve_probe_range, data_table_probe, mission), the
+`bin/objdump` disassembly of the carve range, an `analysis carve` attempt and a
+`lift m2c` C seed. The bundle's carve_probe_range is your carve source; never
+re-derive offsets from splat.yaml by hand, and never re-run the preflight for a
+selector unless you edit its candidate. A carve or m2c error inside the bundle is
+expected for an unwired gap, so wire the splat boundary first, then re-run m2c. Fall
+back to `lane-brief.py` or `function-brief.py` alone only when the bundle is
+unavailable, and run `python3 .agents/skills/bof3-naming/scripts/naming-lane.py
+SELECTOR...` once per naming lane (`--no-check` reuses a supplied packet PRE). Use
 `bin/harness lift gate --target TARGET SELECTORS...` for combined rechecks and
 `bin/harness lift asm-compare TARGET@ADDRESS --context 3` for aligned mismatch rows.
 Do not author ad hoc objdump/difflib or receipt JSON parser scripts. Use
 `bin/objdump` for PSX/EMI disassembly; host `objdump` cannot decode MIPS ELF.
+Work each selector to a gated candidate early: within about six discovery calls past
+the preflight, write the best clean C to the lane source and run the live gate. The
+gate's asm-diff and byte-match are the feedback loop, so iterate on the measured
+mismatch instead of more probes, and spend at most two discovery calls per failed
+step. The gate printing `no authored source` before the first write is the expected
+baseline, not a defect. Do not call hindsight reflection or capture mid-lift unless
+the bundle and the gate leave you genuinely blocked, and run `analysis index` or
+`rz-project` only when the gate reports stale inputs - never speculatively, and never
+wrap a harness call in a needless 900/1800 timeout.
 Bounded repo-relative paths only: `find /`, home/tmp-wide scans, and searches
 outside owned paths are prohibited. For a named harness defect, inspect
 `tools/python/harness/`; report missing tools or paths to the parent instead of
@@ -177,6 +194,27 @@ promotion nobody proved, and leave the boundary for a lane that can close it.
   generated/session trees.
 
 ## Lift and naming
+
+**PsyCO - PsyQ SDK fast path.** When the preflight bundle reports
+`psyq.sdk_external`, PsyCO has already identified the symbol from the stub's
+`(trampoline, funcnum)` fingerprint - resolved from the bundled seed, no SDK map
+required (the map is only a cross-check). The preflight's `psyq.psyco` carries
+the settled `symbol`, `trampoline`, `funcnum` and raw `evidence`. The stub is a
+dispatch trampoline: its `li/jr` body is SDK library code, never game code, so
+it is never lifted and needs no c-segment source. A `psyq.sdk_external` selector
+is a call-site gap, not a lift - resolve it at the caller. Follow the preflight's
+`caller_work`: its `required_work` names the caller ("resolve caller X") and each
+caller's `source_path`. Add the SDK prototype as an extern declaration in that
+caller source (e.g. `extern int rand(void);` - the convention every other file
+calling the symbol already uses), then wire and gate. The SDK symbol itself is a
+linked thunk, not a lift: keep it an `asm` Splat segment (never `c`), and its
+`lift gate` answering `no authored source` is the resolved linked disposition -
+not a failure. Splat emits the thunk `.s`, the SDK slot `exact_sdk` line is the
+byte evidence, and the call indexes as a `callee`. Do not re-derive identity,
+lift the stub, or read `tools/python/harness/` source; these facts live here and
+in the `psyco.py` docstring. An unresolved funcnum (no `symbol`) means append
+`(trampoline, funcnum) -> symbol` to `config/psyco-seed.json` once settled, so
+later lanes resolve it from the seed.
 
 1. Before first edit, classify [eligible levers](../../bof3-re/references/match-loop.md#eligible-condition-levers).
    Data-shaped bytes: `analysis data-candidates`. Fragment/head in another segment
