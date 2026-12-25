@@ -561,7 +561,7 @@ def test_metrics_distinguish_recursive_leaf_with_unresolved_evidence() -> None:
     connection.execute("INSERT INTO calls VALUES ('t@00000001', 't@00000002', 1)")
     connection.execute("INSERT INTO calls VALUES ('t@00000002', 't@00000001', 2)")
     connection.execute(
-        "INSERT INTO unresolved_calls VALUES ('t@00000001', 99, 3, 'unknown')"
+        "INSERT INTO unresolved_calls (caller, target_address, callsite, kind) VALUES ('t@00000001', 99, 3, 'unknown')"
     )
 
     metrics = function_metrics(_repository(connection), "t")
@@ -680,7 +680,7 @@ def test_mission_composes_sdk_callees_callers_and_risk(
         "INSERT INTO calls VALUES ('exe/t@80100100', 'exe/t@80100000', 0x80100104)"
     )
     connection.execute(
-        "INSERT INTO unresolved_calls VALUES ('exe/t@80100000', 0x80174668, 0x80100008, 'unknown')"
+        "INSERT INTO unresolved_calls (caller, target_address, callsite, kind) VALUES ('exe/t@80100000', 0x80174668, 0x80100008, 'unknown')"
     )
     monkeypatch.setattr(
         "harness.analysis.mission.connect", lambda _root, **_: _repository(connection)

@@ -17,7 +17,7 @@ class IndexedCall(HarnessRecord):
 
 
 def outgoing_calls(repository, selectors: list[str]):
-    """Project outgoing resolved and unresolved edges in bounded batches."""
+    """Project outgoing resolved, cross-target and unresolved edges in bounded batches."""
     for row in repository.outgoing_call_rows(selectors):
         callee = row["callee"]
         yield IndexedCall(
@@ -27,18 +27,30 @@ def outgoing_calls(repository, selectors: list[str]):
             parse_function_id(callee).address if callee else row["target_address"],
             row["kind"],
         )
+    for caller, callee, site in repository.cross_target_call_rows(selectors):
+        yield IndexedCall(
+            caller, callee, site, parse_function_id(callee).address, "cross-target"
+        )
 
 
 def indexed_calls(
     repository, selector: str, *, incoming: bool = True
 ) -> tuple[IndexedCall, ...]:
-    """Keep snapshot-resolved and unresolved calls distinct. No residency inference."""
+    """Keep snapshot-resolved, cross-target and unresolved calls distinct."""
     found = [
         IndexedCall(caller, callee, site, parse_function_id(callee).address, "snapshot")
         for caller, callee, site in repository.call_edges_for(
             selector, incoming=incoming
         )
     ]
+    found.extend(
+        IndexedCall(
+            caller, callee, site, parse_function_id(callee).address, "cross-target"
+        )
+        for caller, callee, site in repository.cross_target_edges_for(
+            selector, incoming=incoming
+        )
+    )
     found.extend(
         IndexedCall(selector, None, site, address, kind)
         for address, site, kind in repository.unresolved_edges_for(selector)

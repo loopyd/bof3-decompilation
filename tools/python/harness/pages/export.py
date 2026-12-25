@@ -148,6 +148,18 @@ def collect_call_graph(connection) -> dict:
         {"caller": row["caller"], "callee": row["callee"], "callsite": row["callsite"]}
         for row in connection.export_call_edges()
     ]
+    seen = {(edge["caller"], edge["callee"], edge["callsite"]) for edge in edges}
+    for row in connection.export_cross_target_calls():
+        key = (row["caller"], row["callee"], row["callsite"])
+        if key not in seen:
+            seen.add(key)
+            edges.append(
+                {
+                    "caller": row["caller"],
+                    "callee": row["callee"],
+                    "callsite": row["callsite"],
+                }
+            )
     return {
         "edges": edges,
         "unresolved": [

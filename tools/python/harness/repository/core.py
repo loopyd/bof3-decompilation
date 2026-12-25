@@ -266,3 +266,12 @@ class SqliteRepository:
         except DBAPIError as error:
             self._session.rollback()
             raise _native_error(error) from None
+
+    def bulk(self, statement: Any, values: list[Any]) -> None:
+        try:
+            self._session.execute(
+                statement, values, execution_options={"synchronize_session": None}
+            )
+        except DBAPIError as error:
+            self._session.rollback()
+            raise _native_error(error) from None

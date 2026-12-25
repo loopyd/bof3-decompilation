@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, bindparam, delete, func, select, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from harness.repository.core import SqliteRepository
@@ -16,6 +16,7 @@ from harness.repository.macro_store import MacroRepositoryMixin
 from harness.repository.type_store import TypeRepositoryMixin
 from harness.repository.models import (
     Call,
+    CrossTargetCall,
     DataReference,
     DuplicateGroup,
     DuplicateMember,
@@ -288,6 +289,77 @@ class ReverseIndexRepository(
                 }
                 for caller, target_address, callsite, kind in rows
             ),
+        )
+
+    def insert_cross_target_calls(
+        self, rows: Iterable[tuple[str, str, int, str]]
+    ) -> None:
+        self.write_models(
+            CrossTargetCall,
+            (
+                {
+                    "caller": caller,
+                    "callee": callee,
+                    "callsite": callsite,
+                    "basis": basis,
+                }
+                for caller, callee, callsite, basis in rows
+            ),
+        )
+
+    def delete_resolved_unresolved_calls(
+        self, rows: Iterable[tuple[str, int, int, str]]
+    ) -> None:
+        table = UnresolvedCall.__table__
+        self.bulk(
+            delete(table).where(
+                and_(
+                    table.c.caller == bindparam("b_caller"),
+                    table.c.target_address == bindparam("b_target_address"),
+                    table.c.callsite == bindparam("b_callsite"),
+                    table.c.kind == bindparam("b_kind"),
+                )
+            ),
+            [
+                {
+                    "b_caller": caller,
+                    "b_target_address": target_address,
+                    "b_callsite": callsite,
+                    "b_kind": kind,
+                }
+                for caller, target_address, callsite, kind in rows
+            ],
+        )
+
+    def apply_call_dispositions(
+        self, rows: Iterable[tuple[str, int, int, str, str, str]]
+    ) -> None:
+        table = UnresolvedCall.__table__
+        self.bulk(
+            update(table)
+            .where(
+                and_(
+                    table.c.caller == bindparam("b_caller"),
+                    table.c.target_address == bindparam("b_target_address"),
+                    table.c.callsite == bindparam("b_callsite"),
+                    table.c.kind == bindparam("b_kind"),
+                )
+            )
+            .values(
+                disposition=bindparam("b_disposition"),
+                reason=bindparam("b_reason"),
+            ),
+            [
+                {
+                    "b_caller": caller,
+                    "b_target_address": target_address,
+                    "b_callsite": callsite,
+                    "b_kind": kind,
+                    "b_disposition": disposition,
+                    "b_reason": reason,
+                }
+                for caller, target_address, callsite, kind, disposition, reason in rows
+            ],
         )
 
     def insert_xref_ignore(
@@ -631,6 +703,37 @@ class ReverseIndexRepository(
         )
         return [(row["target_address"], row["callsite"], row["kind"]) for row in rows]
 
+    def cross_target_call_rows(self, functions: Sequence[str]) -> list[tuple]:
+        found: list[tuple] = []
+        for start in range(0, len(functions), 450):
+            batch = list(functions[start : start + 450])
+            found.extend(
+                (row["caller"], row["callee"], row["callsite"])
+                for row in self.query(
+                    select(
+                        CrossTargetCall.caller,
+                        CrossTargetCall.callee,
+                        CrossTargetCall.callsite,
+                    ).where(CrossTargetCall.caller.in_(batch))
+                )
+            )
+        return found
+
+    def cross_target_edges_for(self, selector: str, *, incoming: bool) -> list[tuple]:
+        criteria = CrossTargetCall.caller == selector
+        if incoming:
+            criteria = criteria | (CrossTargetCall.callee == selector)
+        return [
+            (row["caller"], row["callee"], row["callsite"])
+            for row in self.query(
+                select(
+                    CrossTargetCall.caller,
+                    CrossTargetCall.callee,
+                    CrossTargetCall.callsite,
+                ).where(criteria)
+            )
+        ]
+
     def payload_status(self) -> list[dict[str, Any]]:
         return self.rows(
             "WITH counts AS (SELECT target_id, COUNT(*) AS n FROM functions GROUP BY target_id), "
@@ -970,6 +1073,66 @@ class ReverseIndexRepository(
             "SELECT caller, target_address, callsite, kind FROM unresolved_calls "
             "ORDER BY caller, callsite"
         )
+
+    def export_cross_target_calls(self) -> list[dict[str, Any]]:
+        return self.query(
+            select(
+                CrossTargetCall.caller,
+                CrossTargetCall.callee,
+                CrossTargetCall.callsite,
+            ).order_by(CrossTargetCall.caller, CrossTargetCall.callsite)
+        )
+
+    def disposition_counts(self) -> list[dict[str, Any]]:
+        return self.query(
+            select(
+                UnresolvedCall.disposition.label("disposition"),
+                func.count().label("n"),
+            )
+            .group_by(UnresolvedCall.disposition)
+            .order_by(UnresolvedCall.disposition)
+        )
+
+    def unresolved_call_records(self) -> list[tuple[str, int, int, str]]:
+        return [
+            (row["caller"], row["target_address"], row["callsite"], row["kind"])
+            for row in self.query(
+                select(
+                    UnresolvedCall.caller,
+                    UnresolvedCall.target_address,
+                    UnresolvedCall.callsite,
+                    UnresolvedCall.kind,
+                )
+            )
+        ]
+
+    def function_call_facts(self) -> list[dict[str, Any]]:
+        return self.query(
+            select(
+                Function.id,
+                Function.target_id,
+                Function.address,
+                func.coalesce(Function.reviewed_size, Function.size).label("size"),
+            )
+        )
+
+    def function_symbol_evidence(self) -> list[tuple[str, int]]:
+        return [
+            (row["target_id"], row["address"])
+            for row in self.query(
+                select(Symbol.target_id, Symbol.address).where(
+                    Symbol.kind == "function"
+                )
+            )
+        ]
+
+    def undispositioned_unresolved_count(self) -> int:
+        found = self.query(
+            select(func.count().label("n"))
+            .select_from(UnresolvedCall)
+            .where(UnresolvedCall.disposition.is_(None))
+        )
+        return found[0]["n"] if found else 0
 
     def export_function_address_ranges(self) -> list[tuple[str, int, int]]:
         """Per-target min/max indexed function address, used to attribute

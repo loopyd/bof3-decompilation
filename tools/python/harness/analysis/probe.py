@@ -107,11 +107,15 @@ def _load_probe_documents(root, manifest, inputs):
             f"unsupported Splat probe options: {sorted(unknown)}; requires psx"
         )
     # Refuse output/path-bearing segment extensions rather than attempting to
-    # sanitize arbitrary Splat plugins or source generation directives.
+    # sanitize arbitrary Splat plugins or source generation directives. rodata
+    # segments/rows and @-annotations are inert for the text transforms and
+    # pass through untouched, so the shapes the corpus actually uses are
+    # admitted here.
     allowed = {"name", "type", "start", "vram", "subsegments"}
     for segment in document["segments"]:
         if isinstance(segment, dict) and (
-            set(segment) - allowed or segment.get("type") not in {"code", "bin"}
+            set(segment) - allowed
+            or segment.get("type") not in {"code", "bin", "rodata"}
         ):
             raise ValueError("unsupported segment options for isolated textbin probe")
         segment_rows = (
@@ -128,14 +132,14 @@ def _load_probe_documents(root, manifest, inputs):
                 continue
             if (
                 len(row) < 3
-                or row[1] not in {"bin", "c", "asm", "textbin"}
+                or row[1] not in {"bin", "c", "asm", "textbin", "rodata", "data"}
                 or not isinstance(row[2], str)
                 or not re.fullmatch(r"[A-Za-z_]\w*", row[2])
             ):
                 raise ValueError("unsupported isolated probe row kind/name")
             if any(
                 not isinstance(value, str)
-                or not value.startswith(("@source:", "@behavior:"))
+                or not re.fullmatch(r"@[A-Za-z_][\w-]*:.*", value)
                 for value in row[3:]
             ):
                 raise ValueError("unsupported isolated probe row metadata")

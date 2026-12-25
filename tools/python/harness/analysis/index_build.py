@@ -74,6 +74,7 @@ def rebuild(root: Path) -> Path:
                 )
             insert_duplicate_groups(index)
             insert_unconfirmed_candidates(index)
+            _resolve_cross_target_calls(index, root, manifests)
             index.commit()
         finally:
             index.close()
@@ -373,6 +374,87 @@ def _insert_calls(index, target: str, snapshot) -> None:
     index.insert_calls(calls)
     index.insert_unresolved_calls(unresolved)
     index.insert_xrefs_ignore(xrefs)
+
+
+def _resolve_cross_target_calls(index, root: Path, manifests) -> None:
+    from harness.domain.layout import parse_splat_text
+    from harness.familiars.cross_target import CallFacts, resolve_and_dispose
+
+    records = index.unresolved_call_records()
+    if not records:
+        return
+    ranges: dict[str, tuple[int, int]] = {}
+    starts: dict[str, set[int]] = {}
+    spans: dict[str, list[tuple[int, int]]] = {}
+    function_ids: dict[str, dict[int, str]] = {}
+    for row in index.function_call_facts():
+        target, address = row["target_id"], row["address"]
+        lo, hi = ranges.get(target, (address, address))
+        ranges[target] = (min(lo, address), max(hi, address))
+        starts.setdefault(target, set()).add(address)
+        spans.setdefault(target, []).append((address, address + (row["size"] or 0)))
+        function_ids.setdefault(target, {})[address] = row["id"]
+    symbol_evidence: dict[str, set[int]] = {}
+    for target_id, address in index.function_symbol_evidence():
+        symbol_evidence.setdefault(target_id, set()).add(address)
+    layouts: dict[str, list[tuple[int, int]]] = {}
+
+    def layout_ranges(target: str) -> list[tuple[int, int]]:
+        cached = layouts.get(target)
+        if cached is None:
+            cached = []
+            manifest = manifests.get(target)
+            if manifest is not None:
+                splat = root / manifest.splat
+                if splat.is_file():
+                    layout = parse_splat_text(
+                        splat.read_text(encoding="utf-8"),
+                        manifest.load_address,
+                        origin=manifest.splat,
+                    )
+                    cached = sorted(
+                        (boundary.virtual_start, boundary.virtual_end)
+                        for boundary in layout.boundaries
+                        if boundary.is_function and boundary.virtual_end is not None
+                    )
+            layouts[target] = cached
+        return cached
+
+    facts = CallFacts(
+        ranges=ranges,
+        starts={target: frozenset(values) for target, values in starts.items()},
+        spans=spans,
+        function_ids=function_ids,
+        symbol_evidence={
+            target: frozenset(values) for target, values in symbol_evidence.items()
+        },
+        layout_provider=layout_ranges,
+    )
+    resolved, disposed = resolve_and_dispose(facts, records)
+    if resolved:
+        index.insert_cross_target_calls(
+            [(r.caller, r.callee, r.callsite, r.basis) for r in resolved]
+        )
+        index.delete_resolved_unresolved_calls(
+            [(r.caller, r.target_address, r.callsite, r.kind) for r in resolved]
+        )
+    if disposed:
+        index.apply_call_dispositions(
+            [
+                (
+                    d.caller,
+                    d.target_address,
+                    d.callsite,
+                    d.kind,
+                    d.disposition,
+                    d.reason,
+                )
+                for d in disposed
+            ]
+        )
+    remaining = index.undispositioned_unresolved_count()
+    if remaining:
+        raise ValueError(f"{remaining} unresolved calls lack a disposition")
 
 
 __all__ = ["rebuild"]

@@ -267,7 +267,16 @@ BASE_SCHEMA = """
             target_address INTEGER NOT NULL,
             callsite INTEGER NOT NULL,
             kind TEXT NOT NULL,
+            disposition TEXT,
+            reason TEXT,
             PRIMARY KEY(caller, target_address, callsite, kind)
+        );
+        CREATE TABLE cross_target_calls (
+            caller TEXT NOT NULL REFERENCES functions(id),
+            callee TEXT NOT NULL REFERENCES functions(id),
+            callsite INTEGER NOT NULL,
+            basis TEXT NOT NULL,
+            PRIMARY KEY(caller, callee, callsite)
         );
         CREATE TABLE data_references (
             target_id TEXT NOT NULL REFERENCES targets(id),

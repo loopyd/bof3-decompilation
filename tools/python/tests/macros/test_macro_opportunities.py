@@ -222,7 +222,7 @@ def test_near_duplicate_rejects_cfg_call_shape_and_trivial_differences(
     )
     four = _function(connection, target="exe/test", address=0x80100024, data=second)
     connection.execute(
-        "INSERT INTO unresolved_calls VALUES (?, 0x80110000, 0x80100028, 'unknown')",
+        "INSERT INTO unresolved_calls (caller, target_address, callsite, kind) VALUES (?, 0x80110000, 0x80100028, 'unknown')",
         (four,),
     )
 

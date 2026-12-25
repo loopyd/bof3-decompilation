@@ -148,6 +148,21 @@ class UnresolvedCall(Base):
     target_address: Mapped[int] = mapped_column(Integer, primary_key=True)
     callsite: Mapped[int] = mapped_column(Integer, primary_key=True)
     kind: Mapped[str] = mapped_column(Text, primary_key=True)
+    disposition: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str | None] = mapped_column(Text)
+
+
+class CrossTargetCall(Base):
+    __tablename__ = "cross_target_calls"
+
+    caller: Mapped[str] = mapped_column(
+        Text, ForeignKey("functions.id"), primary_key=True
+    )
+    callee: Mapped[str] = mapped_column(
+        Text, ForeignKey("functions.id"), primary_key=True
+    )
+    callsite: Mapped[int] = mapped_column(Integer, primary_key=True)
+    basis: Mapped[str] = mapped_column(Text)
 
 
 class DataReference(Base):
