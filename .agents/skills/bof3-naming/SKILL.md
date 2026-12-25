@@ -11,7 +11,7 @@ metadata:
 
 # BOF3 naming
 
-Investigate and apply evidence-backed BOF3 symbol, file, argument, and local names. Use for naming debt, identity audits, exact rename lanes, source relocation, and retained-lift cosmetics; route representation to `$bof3-types` and extraction to `$bof3-macros`.
+Investigate and apply evidence-backed BOF3 symbol, file, argument, and local names. Use for naming debt, identity audits, exact rename lanes, source relocation, and retained-lift cosmetics.
 
 ## Task delegation
 
