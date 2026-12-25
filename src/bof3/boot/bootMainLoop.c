@@ -1,5 +1,7 @@
 #include "bof3/core/slus_internal.h"
 
+extern int rand(void);
+
 /* @behavior Initializes the game runtime, then runs the permanent frame loop,
  * including the guarded EMI service/reset path.
  * @source 0x8014AAC8

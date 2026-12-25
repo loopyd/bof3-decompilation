@@ -399,7 +399,14 @@ segments:
     vram: 0x8017e2b4
     subsegments:
       - [0xe7ab4, asm, _ExitCard]
-  - [0xe7b1c, bin, post_emi_gap_0xe7b1c]
+  - [0xe7b1c, bin, post_emi_gap_0xe7b1c_head]
+  - name: cluster_libc_rand
+    type: code
+    start: 0xe7bd4
+    vram: 0x8017e3d4
+    subsegments:
+      - [0xe7bd4, asm, rand]
+  - [0xe7be4, bin, post_emi_gap_0xe7b1c_tail]
   - name: cluster_19
     type: code
     start: 0xe84dc
