@@ -17,6 +17,9 @@ _ENTRY_EVENTS = 0x000003C6
 _NAMESPACE_EVENTS = 0x000003C0
 _SELF_EVENTS = 0x00002C00
 _LOST_EVENTS = 0x0000C000
+# IN_MOVED_FROM | IN_MOVED_TO | IN_CREATE | IN_DELETE: a structural change to an
+# entry itself, as opposed to an attribute/metadata bump on it.
+_STRUCTURED_EVENTS = 0x000003C0
 _DIRECTORY_EVENT = 0x40000000
 _ONLY_DIRECTORY = 0x01000000
 _EVENT_HEADER = struct.Struct("=iIII")
@@ -214,6 +217,35 @@ class PathWatch:
             self._failure = message
         raise ValueError(self._failure)
 
+    def _entry_change(self, watch: int, name: bytes, mask: int, cookie: int) -> str:
+        paths = tuple(str(path) for path in sorted(self._watch_paths[watch]))
+        return (
+            "watched input entry or ancestor changed: "
+            f"directories={paths!r}, entry={name!r}, watch={watch}, "
+            f"mask=0x{mask:08x}, cookie={cookie}"
+        )
+
+    def _directory_noise(self, path: Path, mask: int) -> bool:
+        """True for a metadata-only event on a directory that is still the watched one.
+
+        Package managers and concurrent builds bump directory mtimes without
+        touching any watched input. Such an event carries no structural change
+        and resolves to an intact directory, so it must not fail an otherwise
+        clean build. File inputs stay strict — their own events remain failures
+        — and the identity latches re-checked in validate() still catch a swapped
+        or detached ancestor.
+        """
+        if mask & _STRUCTURED_EVENTS:
+            return False
+        expected = self._identities.get(path)
+        if expected is not None:
+            try:
+                linked = os.stat(path, follow_symlinks=False)
+            except OSError:
+                return False
+            return capture_directory_identity(linked) == expected
+        return path.is_dir()
+
     def _consume(self, content: bytes) -> None:
         cursor = 0
         while cursor < len(content):
@@ -239,18 +271,18 @@ class PathWatch:
                 or not mask & (_ENTRY_EVENTS | _SELF_EVENTS)
             ):
                 self._fail("unknown input watch event")
-            if (
-                mask & _SELF_EVENTS
-                or not name
-                or (watch in self._memberships and mask & self._membership_events)
-                or name in self._entries[watch]
+            if mask & _SELF_EVENTS or (
+                watch in self._memberships and mask & self._membership_events
             ):
-                paths = tuple(str(path) for path in sorted(self._watch_paths[watch]))
-                self._fail(
-                    "watched input entry or ancestor changed: "
-                    f"directories={paths!r}, entry={name!r}, watch={watch}, "
-                    f"mask=0x{mask:08x}, cookie={cookie}"
-                )
+                self._fail(self._entry_change(watch, name, mask, cookie))
+            elif name and name in self._entries[watch]:
+                directory = next(iter(self._watch_paths[watch]))
+                if not self._directory_noise(directory / os.fsdecode(name), mask):
+                    self._fail(self._entry_change(watch, name, mask, cookie))
+            elif not name:
+                directory = next(iter(self._watch_paths[watch]))
+                if not self._directory_noise(directory, mask):
+                    self._fail(self._entry_change(watch, name, mask, cookie))
 
     def _drain(self) -> None:
         remaining_bytes = 64 * 65536
