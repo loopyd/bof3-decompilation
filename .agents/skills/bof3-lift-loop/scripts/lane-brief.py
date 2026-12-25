@@ -98,6 +98,7 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
         "manifest": raw.get("manifest"),
         "load_address": raw.get("load_address"),
         "payload_offset": raw.get("payload_offset"),
+        "carve_probe_range": raw.get("carve_probe_range"),
         "source": raw.get("source"),
         "local_declarations": raw.get("local_declarations"),
         "data_table_probe": raw.get("data_table_probe"),

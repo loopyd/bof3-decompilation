@@ -26,18 +26,18 @@ const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "ma
 
 const WORKFLOW_MODELS = {
   lift: [
-    { provider: "ninerouter", model: "ds-combo", thinking: "medium" },
-    { provider: "ninerouter", model: "gpt-combo", thinking: "medium" },
+    { provider: "ninerouter", model: "qwen-combo", thinking: "medium" },
+    { provider: "ninerouter", model: "qwen-combo", thinking: "medium" },
   ],
-  review: "ninerouter/gpt-combo:medium",
-  macroReview: "ninerouter/gpt-combo:medium",
-  repair: "ninerouter/gpt-combo:medium",
-  macro: "ninerouter/ds-combo:medium",
-  naming: "ninerouter/ds-combo:medium",
-  namingDebt: "ninerouter/ds-combo:medium",
-  undefinedSymbols: "ninerouter/gpt-combo:medium",
-  harvest: "ninerouter/ds-combo:medium",
-  performance: "ninerouter/gpt-combo:medium",
+  review: "ninerouter/qwen-combo:xhigh",
+  macroReview: "ninerouter/qwen-combo:medium",
+  repair: "ninerouter/qwen-combo:xhigh",
+  macro: "ninerouter/qwen-combo:medium",
+  naming: "ninerouter/qwen-combo:medium",
+  namingDebt: "ninerouter/qwen-combo:medium",
+  undefinedSymbols: "ninerouter/qwen-combo:medium",
+  harvest: "ninerouter/qwen-combo:xhigh",
+  performance: "ninerouter/qwen-combo:medium",
 };
 
 const normalizeModel = (value, path) => {
@@ -1063,6 +1063,10 @@ const liftRung = (lane, index, history = []) => {
       `Dispatch lift attempt ${number}/${MAX_ATTEMPTS} for this lane.`,
       `Report key: ${liftKey}. Current report: ${laneReportPath(lane)}.`,
       `Selector bundle: ${JSON.stringify({ target: lane.target, refs: lane.refs, gate: gatePipe(lane), retained: lane.retainedFirst })}.`,
+      ``,
+      `FIRST ACTION: run this lane's preflight and save it as your evidence base:`,
+      `python3 .agents/skills/bof3-lift-loop/scripts/lift-preflight.py ${lane.refs.join(" ")} > ${laneReportPath(lane)}`,
+      `It bundles the brief, disassembly, a carve attempt and an m2c C seed in one call. Then work the lane by .agents/skills/bof3-lift-loop/references/lane-protocol.md ("Batch lane evidence" and "Lift and naming").`,
       `Before returning a partial, save a byte-for-byte copy of each best retained C source under ${attemptPath(lane, number)}/<source_path> and a copy of the report as ${attemptPath(lane, number)}/report.json. Never overwrite a prior attempt. These are the only additional authorized outputs.`,
       `Include numeric match_percent, source_path, source_sha256, snapshot_path, residual and next_fix in each partial result. Set next_fix:null when no supported probe remains.`,
       ...history.map(({ number, runId, candidates, reportPath }) => JSON.stringify({ number, runId, report: reportPath ?? `${attemptPath(lane, number)}/report.json`, candidates })),

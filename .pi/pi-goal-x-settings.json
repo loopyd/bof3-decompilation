@@ -1,11 +1,9 @@
 {
-  "provider": "ninerouter",
-  "model": "gpt-combo",
   "disabled": false,
   "oracle": {
     "enabled": true,
     "provider": "ninerouter",
-    "model": "gpt-combo",
+    "model": "qwen-combo",
     "thinkingLevel": "xhigh",
     "projectResources": true,
     "maxFailedAttemptsPerBlocker": 3
@@ -14,5 +12,8 @@
   "hideUnfocusedPrompt": true,
   "autoSelectSingleGoal": true,
   "strictExecutionContract": true,
-  "thinking_level": "medium"
+  "subtaskDepth": 2,
+  "provider": "ninerouter",
+  "model": "qwen-combo",
+  "thinking_level": "xhigh"
 }

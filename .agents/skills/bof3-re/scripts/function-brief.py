@@ -209,6 +209,11 @@ def _local(root: Path, target: str, address: int, manifest_obj) -> dict:
         "manifest": manifest_path.relative_to(root).as_posix(),
         "load_address": f"0x{int(manifest['load_address']):08X}",
         "payload_offset": None if payload_offset < 0 else f"0x{payload_offset:X}",
+        "carve_probe_range": (
+            None
+            if payload_offset < 0
+            else f"0x{payload_offset:X}:0x{payload_offset + 64:X}"
+        ),
         "binary": {
             "path": binary.relative_to(root).as_posix(),
             "exists": binary.is_file(),
