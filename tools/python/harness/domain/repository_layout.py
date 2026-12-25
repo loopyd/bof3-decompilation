@@ -242,7 +242,9 @@ def _capture_layout(
     resolution.verify()
     paths = {root / SCALAR_HEADER_RELATIVE}
     paths.update(row.path for rows in macro_sources.values() for row in rows)
-    optional_paths = {root / SHARED_SYMBOLS_RELATIVE}
+    optional_paths = {
+        root / SHARED_SYMBOLS_RELATIVE,
+    }
     fallback_sources: dict[str, tuple[Path, ...]] = {}
     for target, manifest in manifests.items():
         paths.update(root / relative for relative in splats[target].symbol_map_paths)

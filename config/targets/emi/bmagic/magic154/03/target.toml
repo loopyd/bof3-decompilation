@@ -22,13 +22,15 @@ sources = [
     "src/bof3/bmagic/decrementReadinessReadyGlobal.c",
     "src/bof3/bmagic/stateDrawModeInvoke.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/bmagic/magic154/03/symbols.c",
     "src/bof3/bmagic/callSharedRoutine21.c",
     "src/bof3/bmagic/magic15403DispatchTables.c",
     "src/bof3/bmagic/incrementMotionPair.c",
-    "src/bof3/support/magic154_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic154_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic154/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC154.EMI#3", payload_sha256 = "4b0c7aefe0e1bd6c48f67f0577527cb47f845bcc25c57d99f51ecb3f55c0cf4d", load_address = 0x801eec00, size = 2788 }

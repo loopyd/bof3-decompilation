@@ -20,8 +20,9 @@ sources = [
     "src/bof3/boss/publishStepDataFlag.c",
     "src/bof3/boss/stateHelperReturnsNonzero.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss034_16_symbols.c",
+    "out/bindings/emi/boss/boss034/16/symbols.c",
     "src/bof3/boss/invokeSharedHelper6.c",
     "src/bof3/boss/noopHandler75.c",
     "src/bof3/boss/noopStub19.c",
@@ -34,9 +35,9 @@ support_sources = [
     "src/bof3/boss/callIndexedHandler37.c",
     "src/bof3/boss/setupModeTupleFlag.c",
     "src/bof3/boss/stateSizeAnchorRotated.c",
-    "src/bof3/support/boss034_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss034_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss034/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS034.EMI#16", payload_sha256 = "d9eda8ca70179e11fc7f2569377a2f0527892e7a6a0f6cec80b4a98d59ec3ed4", load_address = 0x800c1800, size = 3964 }

@@ -40,12 +40,12 @@ sources = [
     "src/bof3/world/seedWorkSequenceStep.c",
     "src/bof3/world/loadEquipNameEntries.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area016_13_symbols.c",
-    "src/bof3/support/area01613_symbols.c",
-    "src/bof3/support/area01613_psyq.c",
+    "out/bindings/emi/world00/area016/13/symbols.c",
 ]
-psyq_source = "src/bof3/support/area01613_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area016/13/symbols.c"
 headers = [
     "include/bof3/world/area01613_internal.h",
     "include/world/work_state.h",

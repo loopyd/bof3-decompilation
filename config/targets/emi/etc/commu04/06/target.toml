@@ -8,8 +8,9 @@ splat = "config/targets/emi/etc/commu04/06/splat.yaml"
 load_address = 0x801D0C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/etc_commu04_06_symbols.c",
+    "out/bindings/emi/etc/commu04/06/symbols.c",
     "src/bof3/ui/menuBankSelectHandler.c",
     "src/bof3/ui/audioFairyUnlessFrontend.c",
     "src/bof3/ui/stateFairyUnlessFrontend.c",
@@ -19,6 +20,6 @@ support_sources = [
     "src/bof3/ui/audioAction63SetFrontend.c",
     "src/bof3/ui/renderSlidingStartUnless.c",
     "src/bof3/ui/renderSlidingFairyAction.c",
-    "src/bof3/support/commu04_06_psyq.c",
 ]
-psyq_source = "src/bof3/support/commu04_06_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/commu04/06/symbols.c"

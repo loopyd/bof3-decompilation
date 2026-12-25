@@ -11,9 +11,9 @@ sources = [
     "src/bof3/bmagic/dispatchLocalHandlers3.c",
     "src/bof3/bmagic/stateCountDownPlus.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic006_03_symbols.c",
-    "src/bof3/support/magic006_03_psyq.c",
+    "out/bindings/emi/bmagic/magic006/03/symbols.c",
     "src/bof3/bmagic/stateQueueActionSlots.c",
     "src/bof3/bmagic/stateCountdownGlobalStep12.c",
     "src/bof3/bmagic/forwardBattleIdleFlag7.c",
@@ -30,4 +30,5 @@ support_sources = [
     "src/bof3/bmagic/renderRadialFanDisc.c",
     "src/bof3/bmagic/renderGradedDarkBlue.c",
 ]
-psyq_source = "src/bof3/support/magic006_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic006/03/symbols.c"

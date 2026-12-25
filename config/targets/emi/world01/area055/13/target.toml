@@ -8,13 +8,14 @@ splat = "config/targets/emi/world01/area055/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area055_13_symbols.c",
-    "src/bof3/support/area055_13_psyq.c",
+    "out/bindings/emi/world01/area055/13/symbols.c",
     "src/bof3/world/setupFrontendStateRow2.c",
     "src/bof3/world/stateStatus24ModeClone.c",
     "src/bof3/world/stateStatus24ModeGate.c",
     "src/bof3/world/setHandlerIndex3Gate7.c",
     "src/bof3/world/setHandlerIndex5Gate8.c",
 ]
-psyq_source = "src/bof3/support/area055_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area055/13/symbols.c"

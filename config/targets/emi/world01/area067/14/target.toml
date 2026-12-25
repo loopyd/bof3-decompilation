@@ -12,8 +12,9 @@ sources = [
     "src/bof3/world/renderRadialCircleOutline.c",
     "src/bof3/world/renderRadialQuadRing.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area067_14_symbols.c",
+    "out/bindings/emi/world01/area067/14/symbols.c",
     "src/bof3/world/renderBurstGrowingLowering.c",
     "src/bof3/world/publishBaseSeedEnd.c",
     "src/bof3/world/seedSlot1Kind3Record.c",
@@ -27,7 +28,6 @@ support_sources = [
     "src/bof3/world/stateWorkRecordCountdowns.c",
     "src/bof3/world/publishModeStatusTable5390.c",
     "src/bof3/world/publishModeStatusStep.c",
-    "src/bof3/support/area067_14_psyq.c",
     "src/bof3/world/queryFreeRecordCountdown.c",
     "src/bof3/world/stepWorkGrowAdvance.c",
     "src/bof3/world/queueSharedUiCell.c",
@@ -47,7 +47,8 @@ support_sources = [
     "src/bof3/world/raiseDecisionReset.c",
     "src/bof3/world/setupFrontendMode44Slot1.c",
 ]
-psyq_source = "src/bof3/support/area067_14_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area067/14/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA067.EMI#14", payload_sha256 = "4b4cb7d7fc73bb846661f6692ee7e6648940942f6d33f04e250e9e0419f367bf", load_address = 0x801f2c00, size = 10152 }

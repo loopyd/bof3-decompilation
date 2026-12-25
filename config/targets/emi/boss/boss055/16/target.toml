@@ -8,8 +8,9 @@ splat = "config/targets/emi/boss/boss055/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss055_16_symbols.c",
+    "out/bindings/emi/boss/boss055/16/symbols.c",
     "src/bof3/boss/callEnemyReadyRestart.c",
     "src/bof3/boss/callEnemyReadyAdvance.c",
     "src/bof3/boss/endSequenceRaisePending.c",
@@ -52,9 +53,9 @@ support_sources = [
     "src/bof3/boss/stateMainLookupRefresh.c",
     "src/bof3/boss/refreshPartyStepMode.c",
     "src/bof3/boss/stateMainLookupPair3.c",
-    "src/bof3/support/boss055_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss055_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss055/16/symbols.c"
 headers = ["include/bof3/boss/boss05516_steps.h"]
 
 [[game_residency]]

@@ -45,8 +45,9 @@ sources = [
     "src/bof3/scenario/statePrimary6Substeps.c",
     "src/bof3/scenario/requestPackedRouteStates.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena13_00_symbols.c",
+    "out/bindings/emi/scenario/scena13/00/symbols.c",
     "src/bof3/scenario/armEffectGroupRecords.c",
     "src/bof3/scenario/stateTintArmCountdown.c",
     "src/bof3/scenario/callPrimaryStateHandler3.c",
@@ -63,9 +64,9 @@ support_sources = [
     "src/bof3/scenario/noopHandler211.c",
     "src/bof3/scenario/requestPrimaryStateSubstate2.c",
     "src/bof3/scenario/requestPrimaryState6Substate19.c",
-    "src/bof3/support/scena13_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/scena13_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena13/00/symbols.c"
 
 [[matching.section_placements]]
 function = 0x801F84B8

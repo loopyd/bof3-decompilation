@@ -11,8 +11,9 @@ sources = [
     "src/bof3/bmagic/initializeViewBuildReverse.c",
     "src/bof3/bmagic/dispatchWorkStep20.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic064_03_symbols.c",
+    "out/bindings/emi/bmagic/magic064/03/symbols.c",
     "src/bof3/bmagic/stateInvokeHelperNo.c",
     "src/bof3/bmagic/dispatchWorkHandlerService4.c",
     "src/bof3/bmagic/advancePairedWorkStates.c",
@@ -30,7 +31,6 @@ support_sources = [
     "src/bof3/bmagic/callSharedRoutine15.c",
     "src/bof3/bmagic/noopHandler2.c",
     "src/bof3/bmagic/noopHandler.c",
-    "src/bof3/support/magic064_03_psyq.c",
     "src/bof3/bmagic/callWorkRecordHandler.c",
     "src/bof3/bmagic/callDispatchWorkHandler.c",
     "src/bof3/bmagic/incrementWorkGlobalWork.c",
@@ -39,4 +39,5 @@ support_sources = [
     "src/bof3/bmagic/publishSelectedHelperReady.c",
     "src/bof3/bmagic/publishLevelPiecesStream.c",
 ]
-psyq_source = "src/bof3/support/magic064_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic064/03/symbols.c"

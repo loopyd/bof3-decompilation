@@ -14,20 +14,21 @@ sources = [
     "src/bof3/world/clearUiSelectionState.c",
     "src/bof3/world/stateFrontendSelection.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world03/area131/13/symbols.c",
     "src/bof3/world/stateCounterAdvance0a2.c",
     "src/bof3/world/advanceCounter2By22.c",
     "src/bof3/world/advanceCounter2By30.c",
     "src/bof3/world/stateCopyMode.c",
     "src/bof3/world/stateCounterRetreat0a2.c",
     "src/bof3/world/retreatCounterBy8002.c",
-    "src/bof3/support/emi_world03_area131_13_symbols.c",
     "src/bof3/world/retreatCounter26.c",
     "src/bof3/world/stateSetSelector.c",
     "src/bof3/world/advanceCounter27.c",
-    "src/bof3/support/area131_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area131_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area131/13/symbols.c"
 headers = [
     "include/bof3/world/area13113_internal.h",
 ]

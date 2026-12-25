@@ -1,4 +1,4 @@
-"""PsyQ-backed symbol command handlers (import, bindings, report, dedupe).
+"""PsyQ-backed symbol command handlers (import, report).
 
 Algorithms live in ``analysis.psyq.bindings`` and ``domain.symbols``; this module
 only adapts parsed arguments, prints, and maps exit codes.
@@ -45,24 +45,6 @@ def run_import_psyq(args: argparse.Namespace) -> int:
     for message in messages:
         emit_text(message)
     return 1 if changed and not args.write else 0
-
-
-def run_psyq_bindings(args: argparse.Namespace) -> int:
-    """Generate each target's claimed PsyQ weak-binding source from the SDK map."""
-    root = _root(args)
-    manifests = load_target_manifests(root)
-    bindings = PsyqBindings(root, manifests)
-    for target in _targets(root, args.target):
-        manifest = manifests[target]
-        content = bindings.weak_bindings(manifest)
-        output = root / manifest.psyq_source
-        if args.write:
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(content, encoding="utf-8")
-            emit_text(output.relative_to(root))
-        else:
-            emit_text(content, end="")
-    return 0
 
 
 def run_psyq_report(args: argparse.Namespace) -> int:

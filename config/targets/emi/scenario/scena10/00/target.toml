@@ -10,10 +10,12 @@ load_address = 0x801F6C00
 sources = [
     "src/bof3/scenario/callWorkReset13.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scena10_00_psyq.c",
+    "out/bindings/emi/scenario/scena10/00/symbols.c",
 ]
-psyq_source = "src/bof3/support/scena10_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena10/00/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA10.EMI#0", payload_sha256 = "1cb55f792d0f258110d9defb8f3ff3bcd97b498a46e1370caa5edc96d6e435ee", load_address = 0x801f6c00, size = 32224 }

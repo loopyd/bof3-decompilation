@@ -26,11 +26,11 @@ sources = [
     "src/bof3/world/renderProjectedTileQuads.c",
     "src/bof3/world/renderMoveBlockAdvance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area048_13_symbols.c",
+    "out/bindings/emi/world01/area048/13/symbols.c",
     "src/bof3/world/callWorkReset.c",
     "src/bof3/world/area04813DispatchTables.c",
-    "src/bof3/support/area048_13_psyq.c",
     "src/bof3/world/stateFlagClearMode.c",
     "src/bof3/world/renderTileBatchPair.c",
     "src/bof3/world/renderTexturedTileBatches.c",
@@ -39,7 +39,8 @@ support_sources = [
     "src/bof3/world/renderBatchesColumnWrap.c",
     "src/bof3/world/queueFrontFrontSide.c",
 ]
-psyq_source = "src/bof3/support/area048_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area048/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA048.EMI#13", payload_sha256 = "1934eb77aba1c0313b9d86db7b2fe6843f462fe795f0cb95c53dca1cd748267d", load_address = 0x801f2c00, size = 14328 }

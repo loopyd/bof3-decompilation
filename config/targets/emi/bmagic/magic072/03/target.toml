@@ -12,10 +12,11 @@ sources = [
     "src/bof3/bmagic/stateFlagCountdownAdvance5.c",
     "src/bof3/bmagic/stateCounterRecordAdvance4.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic072_03_symbols.c",
-    "src/bof3/support/magic072_03_psyq.c",
+    "out/bindings/emi/bmagic/magic072/03/symbols.c",
     "src/bof3/bmagic/callWorkStepTable7.c",
     "src/bof3/bmagic/forwardBattleIdleFlag12.c",
 ]
-psyq_source = "src/bof3/support/magic072_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic072/03/symbols.c"

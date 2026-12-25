@@ -16,8 +16,9 @@ sources = [
     "src/bof3/bmagic/callActingEnemyScript.c",
     "src/bof3/bmagic/clearRecordFlagAdvance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic001_00_symbols.c",
+    "out/bindings/emi/bmagic/magic001/00/symbols.c",
     "src/bof3/bmagic/callHelpersRetreatReady.c",
     "src/bof3/bmagic/stateSelectedBattlerRaise.c",
     "src/bof3/bmagic/stateIntegrateMotionPublish.c",
@@ -28,9 +29,9 @@ support_sources = [
     "src/bof3/bmagic/dispatchWorkStep2.c",
     "src/bof3/bmagic/dispatchWorkStep.c",
     "src/bof3/bmagic/integrateGrowHeadingForward.c",
-    "src/bof3/support/magic001_00_psyq.c",
     "src/bof3/bmagic/magic00100DispatchTables.c",
     "src/bof3/bmagic/subtractFadeCopyTriplet.c",
     "src/bof3/bmagic/workAccumulateIntoAdjust.c",
 ]
-psyq_source = "src/bof3/support/magic001_00_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic001/00/symbols.c"

@@ -17,13 +17,13 @@ sources = [
     "src/bof3/world/renderPhasedFlatLine.c",
     "src/bof3/world/syncAgainstBoundsMirror2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area117_13_symbols.c",
+    "out/bindings/emi/world03/area117/13/symbols.c",
     "src/bof3/world/stampMapCellsDraw.c",
     "src/bof3/world/seedSlot2Kind3Record5.c",
     "src/bof3/world/stateStatusEntryGate.c",
     "src/bof3/world/setProgress5GateClear.c",
-    "src/bof3/support/area117_13_psyq.c",
     "src/bof3/world/area11713DispatchTables.c",
     "src/bof3/world/queryPositionBoundsIndex.c",
     "src/bof3/world/decrementBelowMinusDraw.c",
@@ -33,7 +33,8 @@ support_sources = [
     "src/bof3/world/publishModeStatusProgress.c",
     "src/bof3/world/publishModeStatusFrom.c",
 ]
-psyq_source = "src/bof3/support/area117_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area117/13/symbols.c"
 
 # The reviewed switch below dispatches the shared mode byte 0x801490C7 through a
 # six-entry table that the original placed in this payload's leading table data

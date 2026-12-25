@@ -10,8 +10,9 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/renderTrianglesTintedTimes.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic125_03_symbols.c",
+    "out/bindings/emi/bmagic/magic125/03/symbols.c",
     "src/bof3/bmagic/resourceClaimRecordBatch.c",
     "src/bof3/bmagic/forwardBattleIdleFlag4.c",
     "src/bof3/bmagic/decrementDownOddFrames.c",
@@ -20,7 +21,7 @@ support_sources = [
     "src/bof3/bmagic/decrementTripletTintFields.c",
     "src/bof3/bmagic/stateClearWorkHead12.c",
     "src/bof3/bmagic/stateCountdownOffsetPosition.c",
-    "src/bof3/support/magic125_03_psyq.c",
     "src/bof3/bmagic/magic12503DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic125_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic125/03/symbols.c"

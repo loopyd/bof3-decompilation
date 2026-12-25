@@ -24,7 +24,6 @@ from ..analysis.psyq.cli import (
     _root,
     _targets,
     run_import_psyq,
-    run_psyq_bindings,
     run_psyq_report,
 )
 
@@ -65,9 +64,33 @@ def run_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_generated_bindings(root: Path, manifests) -> list[str]:
+    """Return generated binding paths differing from a fresh regeneration."""
+    drift = []
+    for target in _targets(root, None, manifests=manifests):
+        output = root / OUT_ROOT / "bindings" / target / "symbols.c"
+        content = weak_bindings_c(
+            load_target_symbols(root, target, manifests=manifests)
+        )
+        current = output.read_text(encoding="utf-8") if output.is_file() else None
+        if current != content:
+            drift.append(output.relative_to(root).as_posix())
+    return drift
+
+
 def run_bindings(args: argparse.Namespace) -> int:
     root = _root(args)
     manifests = load_target_manifests(root)
+    if args.check:
+        drift = check_generated_bindings(root, manifests)
+        if drift:
+            raise ValueError(
+                "generated bindings drifted; regenerate with "
+                "'bin/harness source symbols bindings --write': "
+                + "; ".join(drift)
+            )
+        emit_text("symbol bindings: OK")
+        return 0
     for target in _targets(root, args.target, manifests=manifests):
         output = root / OUT_ROOT / "bindings" / target / "symbols.c"
         content = weak_bindings_c(
@@ -134,14 +157,12 @@ def build_parser() -> argparse.ArgumentParser:
     bindings = sub.add_parser("bindings", help="generate target weak bindings")
     bindings.add_argument("target", nargs="?")
     bindings.add_argument("--write", action="store_true")
-    bindings.set_defaults(handler=run_bindings)
-    psyq_bindings = sub.add_parser(
-        "psyq-bindings",
-        help="generate each target's manifest-owned psyq_source bindings from the SDK map",
+    bindings.add_argument(
+        "--check",
+        action="store_true",
+        help="fail when on-disk bindings drift from a fresh regeneration",
     )
-    psyq_bindings.add_argument("target", nargs="?")
-    psyq_bindings.add_argument("--write", action="store_true")
-    psyq_bindings.set_defaults(handler=run_psyq_bindings)
+    bindings.set_defaults(handler=run_bindings)
     psyq_report = sub.add_parser(
         "psyq-report",
         help="report which SDK symbols each target's game code references",

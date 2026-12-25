@@ -15,11 +15,12 @@ sources = [
     "src/bof3/bmagic/renderTilePrimitivesPad.c",
     "src/bof3/bmagic/copyTripletStorePointer.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic068_03_symbols.c",
-    "src/bof3/support/magic068_03_psyq.c",
+    "out/bindings/emi/bmagic/magic068/03/symbols.c",
     "src/bof3/bmagic/magic06803DispatchTables.c",
     "src/bof3/bmagic/decrementWorkReloadAdvance.c",
     "src/bof3/bmagic/copyRecordArmCounters.c",
 ]
-psyq_source = "src/bof3/support/magic068_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic068/03/symbols.c"

@@ -17,8 +17,9 @@ sources = [
     "src/bof3/bmagic/stateCountdownGlobalStep8.c",
     "src/bof3/bmagic/stateCountdownRelease.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic111_03_symbols.c",
+    "out/bindings/emi/bmagic/magic111/03/symbols.c",
     "src/bof3/bmagic/callForwardBattle.c",
     "src/bof3/bmagic/dispatchDrawActive.c",
     "src/bof3/bmagic/workAdvanceAt105.c",
@@ -27,7 +28,6 @@ support_sources = [
     "src/bof3/bmagic/callSharedRoutine18.c",
     "src/bof3/bmagic/magic11103DispatchTables.c",
     "src/bof3/bmagic/setConstantAndAdvance.c",
-    "src/bof3/support/emi_bmagic_magic111_03_symbols.c",
-    "src/bof3/support/magic111_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic111_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic111/03/symbols.c"

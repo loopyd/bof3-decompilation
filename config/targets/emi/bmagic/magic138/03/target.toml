@@ -12,18 +12,19 @@ sources = [
     "src/bof3/bmagic/statePoseTableAdvance.c",
     "src/bof3/bmagic/stateDeltaTablesHeader.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic138_03_symbols.c",
+    "out/bindings/emi/bmagic/magic138/03/symbols.c",
     "src/bof3/bmagic/dispatchWorkStep36.c",
     "src/bof3/bmagic/callSharedRoutine20.c",
     "src/bof3/bmagic/magic13803DispatchTables.c",
-    "src/bof3/support/magic138_03_psyq.c",
     "src/bof3/bmagic/decrementGlobalStateFlush9.c",
     "src/bof3/bmagic/stateHeaderSelectorParity.c",
     "src/bof3/bmagic/publishPointerUpdateForward.c",
     "src/bof3/bmagic/callDispatchFlagService.c",
 ]
-psyq_source = "src/bof3/support/magic138_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic138/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC138.EMI#3", payload_sha256 = "ab7bdc553e7d5f60617260967a9e64509dc057141ac64ee6a53e36776b8c6474", load_address = 0x801eec00, size = 2868 }

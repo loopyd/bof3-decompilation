@@ -15,8 +15,9 @@ sources = [
     "src/bof3/plchar/dispatchWorkStep3.c",
     "src/bof3/plchar/dispatchWorkStep4.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp025_00_symbols.c",
+    "out/bindings/emi/plchar/plp025/00/symbols.c",
     "src/bof3/plchar/routeSampleProbeSequence3.c",
     "src/bof3/plchar/claimFrontRecordRow2.c",
     "src/bof3/plchar/claimMapCellRecord3.c",
@@ -32,9 +33,9 @@ support_sources = [
     "src/bof3/plchar/stepClearReportsDone2.c",
     "src/bof3/plchar/checkRecordWorkBounds2.c",
     "src/bof3/plchar/checkProjectedWorkRecords2.c",
-    "src/bof3/support/plp025_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/plp025_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp025/00/symbols.c"
 
 
 [[game_residency]]

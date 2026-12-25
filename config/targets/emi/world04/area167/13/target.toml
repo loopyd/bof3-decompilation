@@ -25,8 +25,9 @@ sources = [
     "src/bof3/world/dispatchEntryProgress.c",
     "src/bof3/world/renderLayerPulseQuads.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area167_13_symbols.c",
+    "out/bindings/emi/world04/area167/13/symbols.c",
     "src/bof3/world/stateAdvanceFrontCondition.c",
     "src/bof3/world/copyGlobalWorkTriple3.c",
     "src/bof3/world/stateSharedMode16.c",
@@ -34,10 +35,10 @@ support_sources = [
     "src/bof3/world/stateSharedMode12.c",
     "src/bof3/world/stateSharedMode22.c",
     "src/bof3/world/advanceRecordCoordinateWindow3.c",
-    "src/bof3/support/area167_13_psyq.c",
     "src/bof3/world/stateStoreDistanceTerm.c",
 ]
-psyq_source = "src/bof3/support/area167_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area167/13/symbols.c"
 
 # The reviewed switch at 0x801F4494 dispatches the shared state-entry progress
 # byte 0x801448EC through a 33-entry table that the original placed in this

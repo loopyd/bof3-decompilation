@@ -47,16 +47,17 @@ sources = [
     "src/bof3/scenario/renderSegmentKeyLines.c",
     "src/bof3/scenario/renderWorkRecordSprite.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena04_00_symbols.c",
+    "out/bindings/emi/scenario/scena04/00/symbols.c",
     "src/bof3/scenario/callWorkReset24.c",
     "src/bof3/scenario/callWorkReset7.c",
     "src/bof3/scenario/noopHandler25.c",
     "src/bof3/scenario/noopStub4.c",
     "src/bof3/scenario/noopHandler9.c",
-    "src/bof3/support/scena04_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/scena04_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena04/00/symbols.c"
 
 # The switch table of runSubstateController
 # is 31 code words (0x7C bytes) in the original's leading table data at

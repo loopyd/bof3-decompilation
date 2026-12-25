@@ -31,8 +31,9 @@ sources = [
     "src/bof3/scenario/runProgressPartyStages.c",
     "src/bof3/scenario/requestPackedStageCues.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena08_00_symbols.c",
+    "out/bindings/emi/scenario/scena08/00/symbols.c",
     "src/bof3/scenario/stateAngleRandomWalk.c",
     "src/bof3/scenario/tickDistancePairArm.c",
     "src/bof3/scenario/stateSeedTripleQueue.c",
@@ -70,7 +71,6 @@ support_sources = [
     "src/bof3/scenario/stateIdleFlagReset.c",
     "src/bof3/scenario/callWorkStateHandler22.c",
     "src/bof3/scenario/exp10000RecalcLevelRebuild.c",
-    "src/bof3/support/scena08_00_psyq.c",
     "src/bof3/scenario/countdownAdvanceHandler2.c",
     "src/bof3/scenario/armEffectGroupSlots.c",
     "src/bof3/scenario/stateClearTableStep.c",
@@ -117,7 +117,8 @@ support_sources = [
     "src/bof3/scenario/renderTrailFan2.c",
     "src/bof3/scenario/renderRotatingCircleLines.c",
 ]
-psyq_source = "src/bof3/support/scena08_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena08/00/symbols.c"
 
 # The sub-state switch of the entry-4 progress handler at 0x801FB8A0 dispatches
 # eleven values through the eleven-word table the overlay keeps at 0x801F6C8C in

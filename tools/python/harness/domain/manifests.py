@@ -10,7 +10,7 @@ import re
 import tomllib
 from typing import Any, Callable
 
-from harness.common.paths import is_path_within
+from harness.common.paths import OUT_ROOT, is_path_within
 
 from .cache import ClaimFiles
 from .ids import TargetId, normalize_target_id
@@ -484,11 +484,24 @@ def _validate_claim_files(
         "headers": {".h"},
     }
     root_resolved = root.resolve()
+    generated_binding_root = f"{OUT_ROOT}/bindings/"
     for manifest in manifests.values():
+        generated = manifest.psyq_source or ""
         for key in ("sources", "support_sources", "headers"):
             for claimed in getattr(manifest, key):
                 path = canonical.get(claimed)
                 if path is None:
+                    # Generated bindings are build artifacts (design D2): a
+                    # fresh checkout claims them before the generation step
+                    # has produced them. Only the manifest's own canonical
+                    # generated path may be missing here.
+                    if (
+                        key == "support_sources"
+                        and generated
+                        and claimed == generated
+                        and claimed.startswith(generated_binding_root)
+                    ):
+                        continue
                     raise ValueError(
                         f"claimed {key} file missing for {manifest.id.value}: {claimed}"
                     )

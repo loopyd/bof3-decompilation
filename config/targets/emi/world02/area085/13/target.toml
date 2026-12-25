@@ -19,8 +19,9 @@ sources = [
     "src/bof3/world/queueFrontEndMode.c",
     "src/bof3/world/renderFullscreenTintTile2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area085_13_symbols.c",
+    "out/bindings/emi/world02/area085/13/symbols.c",
     "src/bof3/world/stateSetClearRecords.c",
     "src/bof3/world/area08513DispatchTables.c",
     "src/bof3/world/callHelperWithWork.c",
@@ -31,9 +32,9 @@ support_sources = [
     "src/bof3/world/mathPaletteChannelClamp.c",
     "src/bof3/world/stateMainLookupRequest.c",
     "src/bof3/world/publishIndexRowRow.c",
-    "src/bof3/support/area085_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area085_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area085/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA085.EMI#13", payload_sha256 = "c2ce213372c2b298e935ae96edc3e96f2119c1744de572206cfca76da9566016", load_address = 0x801f2c00, size = 5948 }

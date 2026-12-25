@@ -12,8 +12,9 @@ sources = [
     "src/bof3/boss/publishWorkStepHandler3.c",
     "src/bof3/boss/callSecondaryHandler4.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss017_16_symbols.c",
+    "out/bindings/emi/boss/boss017/16/symbols.c",
     "src/bof3/boss/callIndexedHandler10.c",
     "src/bof3/boss/callOwnerRecordFlag2.c",
     "src/bof3/boss/noopStub9.c",
@@ -23,9 +24,9 @@ support_sources = [
     "src/bof3/boss/noopHandler36.c",
     "src/bof3/boss/noopHandler28.c",
     "src/bof3/boss/noopHandler20.c",
-    "src/bof3/support/boss017_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss017_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss017/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS017.EMI#16", payload_sha256 = "20a0d6989d5cfa9ad5787191962c62d01a0a0a6ffd8fb818910606bca60b7ae1", load_address = 0x800c1800, size = 768 }

@@ -25,10 +25,11 @@ sources = [
     "src/bof3/bmagic/forwardBattleRaiseIs.c",
     "src/bof3/bmagic/renderFadedQuadBands.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic078_03_symbols.c",
+    "out/bindings/emi/bmagic/magic078/03/symbols.c",
     "src/bof3/bmagic/stateRampQueueClear.c",
     "src/bof3/bmagic/magic07803DispatchTables.c",
-    "src/bof3/support/magic078_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic078_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic078/03/symbols.c"

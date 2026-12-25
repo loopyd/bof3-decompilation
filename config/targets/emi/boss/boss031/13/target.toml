@@ -14,17 +14,18 @@ sources = [
     "src/bof3/boss/publishWorkStepHandler.c",
     "src/bof3/boss/stateAccumulateEnemyRearm.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/boss/boss031/13/symbols.c",
     "src/bof3/boss/noopStub16.c",
     "src/bof3/boss/noopHandler323.c",
     "src/bof3/boss/noopHandler223.c",
     "src/bof3/boss/noopHandler59.c",
-    "src/bof3/support/boss031_13_psyq.c",
     "src/bof3/boss/publishOwnerRequestResource.c",
     "src/bof3/boss/callIndexedHandler39.c",
-    "src/bof3/support/emi_boss_boss031_13_symbols.c",
 ]
-psyq_source = "src/bof3/support/boss031_13_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss031/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS031.EMI#13", payload_sha256 = "ab9ef0fe48ca740c6acdee49a952c6460b15d66c68d47458366f0d200e6c810a", load_address = 0x800c1800, size = 800 }

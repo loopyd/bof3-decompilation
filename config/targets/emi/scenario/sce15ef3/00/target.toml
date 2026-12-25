@@ -8,8 +8,9 @@ splat = "config/targets/emi/scenario/sce15ef3/00/splat.yaml"
 load_address = 0x801D0C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_sce15ef3_00_symbols.c",
+    "out/bindings/emi/scenario/sce15ef3/00/symbols.c",
     "src/bof3/scenario/stateArmCountdown2.c",
     "src/bof3/scenario/stateCountdownSet.c",
     "src/bof3/scenario/stateClearRecordTable.c",
@@ -25,7 +26,6 @@ support_sources = [
     "src/bof3/scenario/callWorkReset32.c",
     "src/bof3/scenario/callWorkReset23.c",
     "src/bof3/scenario/callWorkReset.c",
-    "src/bof3/support/sce15ef3_00_psyq.c",
     "src/bof3/scenario/stateSeedWorkPosition.c",
     "src/bof3/scenario/tickEllipseStretchWidth.c",
     "src/bof3/scenario/tickEllipseStretchHeight.c",
@@ -39,7 +39,8 @@ support_sources = [
     "src/bof3/scenario/renderWorkEllipseFan.c",
     "src/bof3/scenario/stepRecordTableDecay.c",
 ]
-psyq_source = "src/bof3/support/sce15ef3_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/sce15ef3/00/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCE15EF3.EMI#0", payload_sha256 = "110ab6719b115fca56f0a273e6c344c196da317798e448cddf072429a74ab426", load_address = 0x801d0c00, size = 7192 }

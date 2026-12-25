@@ -16,14 +16,15 @@ sources = [
     "src/bof3/world/requestFrontSelectorSeed2.c",
     "src/bof3/world/stateClearFieldSubmit2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area059_13_symbols.c",
-    "src/bof3/support/area059_13_psyq.c",
+    "out/bindings/emi/world01/area059/13/symbols.c",
     "src/bof3/world/area05913DispatchTables.c",
     "src/bof3/world/setHandlerIndex5Gate9.c",
     "src/bof3/world/setHandlerIndex3Gate8.c",
 ]
-psyq_source = "src/bof3/support/area059_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area059/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA059.EMI#13", payload_sha256 = "a9cb7c818241e8dbf3fb2788e292bf820510c66c5fd0f1443f21a5b9e8484be0", load_address = 0x801f2c00, size = 3116 }

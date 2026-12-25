@@ -12,12 +12,13 @@ sources = [
     "src/bof3/world/stateStatusProgress.c",
     "src/bof3/world/stateClaimFrontRecord.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area078_13_symbols.c",
+    "out/bindings/emi/world02/area078/13/symbols.c",
     "src/bof3/world/stateStatusProgress2Gate.c",
     "src/bof3/world/noopHandler27.c",
     "src/bof3/world/noopHandler18.c",
     "src/bof3/world/stateProgress2bGate.c",
-    "src/bof3/support/area078_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area078_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area078/13/symbols.c"

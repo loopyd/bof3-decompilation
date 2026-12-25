@@ -1,4 +1,5 @@
 {
+  "address_names": [],
   "invalid_semantic_files": [
     "src/bof3/battle/applyModeOffsetPairToWork_battle03.c",
     "src/bof3/battle/broadcastByte9DrawDigitsAndAdvance_battle03.c",
@@ -574,6 +575,7 @@
     "src/bof3/ui/enterPanelModeTen.c",
     "src/bof3/ui/finalizeExit_game01_801D1000.c",
     "src/bof3/ui/finishSelection_game01_801D0E54.c",
+    "src/bof3/ui/func801AEBA0.c",
     "src/bof3/ui/func_80198CAC_game00.c",
     "src/bof3/ui/func_80198F1C_game00.c",
     "src/bof3/ui/func_8019A1D4_game00.c",
@@ -1771,6 +1773,7 @@
     "emi/battle/batl_re2/01:D_80145988",
     "emi/battle/batl_re2/01:D_801462E2",
     "emi/battle/battle/03:D_1F800000",
+    "emi/battle/battle/03:D_1F800044",
     "emi/battle/battle/03:D_80033A08",
     "emi/battle/battle/03:D_800B6178",
     "emi/battle/battle/03:D_800E40CB",
@@ -8443,6 +8446,9 @@
     "emi/etc/game/00:func_801AD6BC",
     "emi/etc/game/00:func_801ADC98",
     "emi/etc/game/00:func_801ADDD4",
+    "emi/etc/game/00:func_801AEBA0",
+    "emi/etc/game/00:func_801AF0F4",
+    "emi/etc/game/00:func_801AF20C",
     "emi/etc/game/00:func_801AF5B0",
     "emi/etc/game/00:func_801B2D90",
     "emi/etc/game/00:func_801B3260",

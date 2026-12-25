@@ -72,11 +72,12 @@ sources = [
     "src/bof3/scenario/renderObjectTrailCell.c",
     "src/bof3/scenario/stateObjectPositionAdvance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scena00_symbols.c",
-    "src/bof3/support/scena00_psyq.c",
+    "out/bindings/emi/scenario/scena00/00/symbols.c",
 ]
-psyq_source = "src/bof3/support/scena00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena00/00/symbols.c"
 headers = [
     "include/bof3/scenario/scena00_internal.h",
 ]

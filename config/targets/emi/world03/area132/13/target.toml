@@ -18,8 +18,9 @@ sources = [
     "src/bof3/world/seedHandler115PairMarked.c",
     "src/bof3/world/renderBlueGradientQuad.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area132_13_symbols.c",
+    "out/bindings/emi/world03/area132/13/symbols.c",
     "src/bof3/world/noopHandler2.c",
     "src/bof3/world/area13213DispatchTables.c",
     "src/bof3/world/stateClearOverlayState.c",
@@ -29,9 +30,9 @@ support_sources = [
     "src/bof3/world/tickDrawActiveRecords.c",
     "src/bof3/world/renderRibbonAlongSpan.c",
     "src/bof3/world/resetScratchSelectMode12.c",
-    "src/bof3/support/area132_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area132_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area132/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA132.EMI#13", payload_sha256 = "a632db802ba4b51bfc6acb03888b68f6dc8964ef55ac03e954f969586bbcfeeb", load_address = 0x801f2c00, size = 7824 }

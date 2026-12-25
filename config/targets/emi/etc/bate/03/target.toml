@@ -9,11 +9,12 @@ load_address = 0x80033a00
 
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bate_03_psyq.c",
-    "src/bof3/support/emi_etc_bate_03_symbols.c",
+    "out/bindings/emi/etc/bate/03/symbols.c",
 ]
-psyq_source = "src/bof3/support/bate_03_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/bate/03/symbols.c"
 headers = []
 
 [[replicas]]

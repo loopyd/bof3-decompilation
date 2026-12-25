@@ -11,8 +11,9 @@ sources = [
     "src/bof3/world/writeGate2Status12Match.c",
     "src/bof3/world/statePublishFrontendRequest.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area056_13_symbols.c",
+    "out/bindings/emi/world01/area056/13/symbols.c",
     "src/bof3/world/dispatchGateFrontendCue.c",
     "src/bof3/world/stateStatusScrollFlag.c",
     "src/bof3/world/stateSeedWorkMotion.c",
@@ -22,6 +23,6 @@ support_sources = [
     "src/bof3/world/callWorkHandlerTable4.c",
     "src/bof3/world/statePastHandConsume.c",
     "src/bof3/world/stateFlag6SetSet.c",
-    "src/bof3/support/area056_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area056_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area056/13/symbols.c"

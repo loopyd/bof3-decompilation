@@ -22,12 +22,12 @@ sources = [
     "src/bof3/world/noopHandler23.c",
     "src/bof3/world/spawnFrontRecord.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area028_13_symbols.c",
-    "src/bof3/support/area02813_symbols.c",
-    "src/bof3/support/area02813_psyq.c",
+    "out/bindings/emi/world00/area028/13/symbols.c",
 ]
-psyq_source = "src/bof3/support/area02813_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area028/13/symbols.c"
 headers = [
     "include/bof3/world/area02813_internal.h",
 ]

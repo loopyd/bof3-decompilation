@@ -10,9 +10,9 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/stateStoreCursorDistance6.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area146_13_symbols.c",
-    "src/bof3/support/area146_13_psyq.c",
+    "out/bindings/emi/world03/area146/13/symbols.c",
     "src/bof3/world/requestFrontSelectorContext4.c",
     "src/bof3/world/area14613DispatchTables.c",
     "src/bof3/world/setupFrontendState2C.c",
@@ -20,7 +20,8 @@ support_sources = [
     "src/bof3/world/drawWorkCursorQuad4.c",
     "src/bof3/world/stateClearWorkSubmit2.c",
 ]
-psyq_source = "src/bof3/support/area146_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area146/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA146.EMI#13", payload_sha256 = "5cbc3e527b9c44c8202394bb3021f055adc2e2b3e84e6e70adf329024abf401c", load_address = 0x801f2c00, size = 3848 }

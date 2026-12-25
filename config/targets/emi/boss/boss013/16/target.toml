@@ -8,8 +8,9 @@ splat = "config/targets/emi/boss/boss013/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss013_16_symbols.c",
+    "out/bindings/emi/boss/boss013/16/symbols.c",
     "src/bof3/boss/callIndexedHandler6.c",
     "src/bof3/boss/noopStub6.c",
     "src/bof3/boss/setupBattleModeProgress.c",
@@ -22,7 +23,6 @@ support_sources = [
     "src/bof3/boss/publishBattleHooksMode32.c",
     "src/bof3/boss/publishWorkStepResource.c",
     "src/bof3/boss/raiseActingBattlerExpiry.c",
-    "src/bof3/support/boss013_16_psyq.c",
     "src/bof3/boss/publishHooksSeedCountdown.c",
     "src/bof3/boss/stateClearOwnerFlag2.c",
     "src/bof3/boss/stateMainLookupRequest.c",
@@ -38,7 +38,8 @@ support_sources = [
     "src/bof3/boss/dispatchBattleHookMode.c",
     "src/bof3/boss/setupBattleOwnerRecords.c",
 ]
-psyq_source = "src/bof3/support/boss013_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss013/16/symbols.c"
 
 # dispatchBattleHookMode's mode switch emits a six-entry `.rodata` jump table
 # that the original overlay links at 0x800C1804, inside the payload's leading

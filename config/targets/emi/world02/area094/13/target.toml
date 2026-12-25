@@ -25,9 +25,10 @@ sources = [
     "src/bof3/world/publishStatusPrimaryPrimary.c",
     "src/bof3/world/publishStatusRequestPrimary.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area094_13_symbols.c",
-    "src/bof3/support/area094_13_psyq.c",
+    "out/bindings/emi/world02/area094/13/symbols.c",
     "src/bof3/world/statePublishExternalValue.c",
 ]
-psyq_source = "src/bof3/support/area094_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area094/13/symbols.c"

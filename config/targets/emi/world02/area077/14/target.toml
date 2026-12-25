@@ -19,8 +19,9 @@ sources = [
     "src/bof3/world/seedEffectEntryRotation.c",
     "src/bof3/world/renderJitteredWorkLine.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area077_14_symbols.c",
+    "out/bindings/emi/world02/area077/14/symbols.c",
     "src/bof3/world/publishBaseSeedFront.c",
     "src/bof3/world/selectPaletteBlocksMatch.c",
     "src/bof3/world/copyPaletteBlocksMatch.c",
@@ -53,7 +54,6 @@ support_sources = [
     "src/bof3/world/stepRampedBlocksCadence.c",
     "src/bof3/world/renderFadingTrailRange.c",
     "src/bof3/world/stateDistancePairArm.c",
-    "src/bof3/support/area077_14_psyq.c",
     "src/bof3/world/incrementStepSharedSet.c",
     "src/bof3/world/markSelectedActiveValue.c",
     "src/bof3/world/seedSlot0Kind4Record.c",
@@ -67,7 +67,8 @@ support_sources = [
     "src/bof3/world/seedSlot0Kind3Record.c",
     "src/bof3/world/stateMatchedTriggerFlag.c",
 ]
-psyq_source = "src/bof3/support/area077_14_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area077/14/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA077.EMI#14", payload_sha256 = "0987764aeff328845033df60674008b12b1af555fe888c68445459964c292e9e", load_address = 0x801f2c00, size = 16248 }

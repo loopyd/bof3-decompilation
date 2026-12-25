@@ -17,8 +17,9 @@ sources = [
     "src/bof3/world/callTimingStarterKind.c",
     "src/bof3/world/stateFrontEndSelector.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area130_13_symbols.c",
+    "out/bindings/emi/world03/area130/13/symbols.c",
     "src/bof3/world/requestSlot0Sequence.c",
     "src/bof3/world/audioStopSelectionEffect3.c",
     "src/bof3/world/stateTickCountdown.c",
@@ -27,13 +28,13 @@ support_sources = [
     "src/bof3/world/callWorkReset14.c",
     "src/bof3/world/seedSlot1Kind1Record.c",
     "src/bof3/world/armCountdownClearSeed.c",
-    "src/bof3/support/area130_13_psyq.c",
     "src/bof3/world/publishSeedClearFlags.c",
     "src/bof3/world/seedSlot2Kind1Record2.c",
     "src/bof3/world/stateFrontEndPosition.c",
     "src/bof3/world/renderTriangleOffsetsBlue.c",
 ]
-psyq_source = "src/bof3/support/area130_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area130/13/symbols.c"
 
 # The compiler-emitted six-entry switch table of
 # stateEquipmentNameSelector

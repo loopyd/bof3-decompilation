@@ -17,10 +17,10 @@ sources = [
     "src/bof3/bmagic/stateSpawnPoolRecords.c",
     "src/bof3/bmagic/renderTintRingQuads.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic053_03_symbols.c",
-    "src/bof3/support/emi_bmagic_magic053_03_symbols.c",
-    "src/bof3/support/magic053_03_psyq.c",
+    "out/bindings/emi/bmagic/magic053/03/symbols.c",
     "src/bof3/bmagic/magic05303DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic053_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic053/03/symbols.c"

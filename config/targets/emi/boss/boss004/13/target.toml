@@ -22,8 +22,9 @@ sources = [
     "src/bof3/boss/stateBattleModeSwitch3.c",
     "src/bof3/boss/setupOwner4PairRecord.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss004_13_symbols.c",
+    "out/bindings/emi/boss/boss004/13/symbols.c",
     "src/bof3/boss/publishBattleHooksIndex.c",
     "src/bof3/boss/publishBattleHooks2.c",
     "src/bof3/boss/publishBattleHooks12.c",
@@ -32,9 +33,9 @@ support_sources = [
     "src/bof3/boss/noopHandler214.c",
     "src/bof3/boss/noopHandler13.c",
     "src/bof3/boss/callIndexedHandler5.c",
-    "src/bof3/support/boss004_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss004_13_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss004/13/symbols.c"
 
 # The three hook-mode dispatchers of this overlay each lower their seven-case
 # switch into a `.rodata` jump table that the original build linked into the

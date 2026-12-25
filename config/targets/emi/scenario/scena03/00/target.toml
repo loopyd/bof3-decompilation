@@ -20,8 +20,9 @@ sources = [
     "src/bof3/scenario/runPrimaryState6Selector.c",
     "src/bof3/scenario/runPrimaryState8Camera.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena03_00_symbols.c",
+    "out/bindings/emi/scenario/scena03/00/symbols.c",
     "src/bof3/scenario/renderGouraudFanTriangles.c",
     "src/bof3/scenario/requestRoute63FrontEnd.c",
     "src/bof3/scenario/tickCountdownIndexedRect.c",
@@ -65,7 +66,6 @@ support_sources = [
     "src/bof3/scenario/stateFlagSetBit13.c",
     "src/bof3/scenario/dispatchRouteHandler.c",
     "src/bof3/scenario/submitWorkRecordPair2.c",
-    "src/bof3/support/scena03_00_psyq.c",
     "src/bof3/scenario/armCountdownQueue.c",
     "src/bof3/scenario/projectSharedCoordinatesInto.c",
     "src/bof3/scenario/requestFlagSubstateCountdown.c",
@@ -94,7 +94,8 @@ support_sources = [
     "src/bof3/scenario/runPrimaryState7Countdown.c",
     "src/bof3/scenario/runPrimaryState4Selector.c",
 ]
-psyq_source = "src/bof3/support/scena03_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena03/00/symbols.c"
 
 # The sub-state switch of the primary-state 7 handler at 0x801FB268 dispatches
 # through the fourteen-word absolute jump table at 0x801F6DE4 in this

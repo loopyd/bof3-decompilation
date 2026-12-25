@@ -8,7 +8,9 @@ splat = "config/targets/emi/plchar/plp567/00/splat.yaml"
 load_address = 0x801CE400
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/plchar/plp567/00/symbols.c",
     "src/bof3/plchar/callWorkTable078.c",
     "src/bof3/plchar/adjustEvenSampleProbe.c",
     "src/bof3/plchar/stateLayerProbeStep6.c",
@@ -47,9 +49,9 @@ support_sources = [
     "src/bof3/plchar/selectArrivalSequenceUnoccupied4.c",
     "src/bof3/plchar/checkProjectedMapCode9.c",
     "src/bof3/plchar/claimSizeItemName7.c",
-    "src/bof3/support/plp567_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/plp567_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp567/00/symbols.c"
 
 
 [[game_residency]]

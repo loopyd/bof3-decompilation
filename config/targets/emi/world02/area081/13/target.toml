@@ -12,10 +12,11 @@ sources = [
     "src/bof3/world/stateStatusOr2Gate.c",
     "src/bof3/world/stateStatusGateGate.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area081_13_symbols.c",
+    "out/bindings/emi/world02/area081/13/symbols.c",
     "src/bof3/world/retreatCounterStep.c",
     "src/bof3/world/stateClearCounter9.c",
-    "src/bof3/support/area081_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area081_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area081/13/symbols.c"

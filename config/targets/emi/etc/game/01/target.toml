@@ -29,11 +29,12 @@ sources = [
     "src/bof3/ui/updatePrompt.c",
     "src/bof3/ui/updateWindows.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/game01_symbols.c",
-    "src/bof3/support/game01_psyq.c",
+    "out/bindings/emi/etc/game/01/symbols.c",
 ]
-psyq_source = "src/bof3/support/game01_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/game/01/symbols.c"
 headers = [
     "include/bof3/ui/game01_internal.h",
 ]

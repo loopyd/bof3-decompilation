@@ -214,7 +214,8 @@ bin/harness psyq proposal --all
 
 # Apply reviewed provenance, then regenerate and audit bindings
 bin/harness source symbols import-psyq out/psyq/proposal.json --all-qualified --write
-bin/harness source symbols psyq-bindings --write          # regenerate manifest-owned psyq_source bindings
+bin/harness source symbols bindings --write               # full composed bindings -> out/bindings/<target>/symbols.c
+bin/harness source symbols bindings --check               # drift gate (source validate / just check run it)
 bin/harness source symbols psyq-report TARGET             # which SDK symbols the code references
 ```
 
@@ -225,12 +226,13 @@ verified location:
 rand = exe/slus_004_22@0x8017E3D4, emi/bmagic/magic216/00@0x801EF03C
 ```
 
-`import-psyq` appends the proposing target's own `target@address`; `psyq-bindings`
-projects the map to the image it describes, keeping a target-local copy over the
-resident one, and rewrites the manifest-owned `psyq_source` (e.g.
-`src/bof3/support/slus_psyq.c`). Splat receives the same projection from the
-adapter, so reviewed `splat.yaml` lists only the shared and target maps. Nothing
-edits the map without `--write`.
+`import-psyq` appends the proposing target's own `target@address`.
+`bindings --write` renders each target's full composed binding — shared map +
+SDK projection (a target-local copy wins over the resident one) + target-local
+map — into `out/bindings/<target>/symbols.c`. The build regenerates it before
+any compile; `bindings --check` fails on drift or a hand-edit. Splat receives
+the same projection from the adapter, so reviewed `splat.yaml` lists only the
+shared and target maps. Nothing edits the map without `--write`.
 
 ### 3b. Target analysis (freshness → rebuild → query)
 
@@ -495,7 +497,7 @@ not establish an end-to-end status speedup.
 | `bin/harness build` | compile all, one target, or one function | `build/` |
 | `bin/harness source splat` | regenerate reviewed segment output | `out/splat/` |
 | `bin/harness analysis spimdisasm` | disassemble MIPS images directly | terminal output or explicit destination |
-| `bin/harness source symbols` | map check/normalize, bindings, PsyQ import/bindings/report | explicit subcommand |
+| `bin/harness source symbols` | map check/normalize/baseline, full binding generation + drift check, PsyQ import/report | explicit subcommand |
 | `bin/harness analysis rizin` | pinned local Rizin analyzer | terminal output only |
 | `bin/harness analysis rz-project` | isolated Rizin analyze/status/open | `out/reverse/snapshots/` on analyze |
 | `bin/harness analysis index` | rebuild the fresh cross-target query cache | `out/index/` |

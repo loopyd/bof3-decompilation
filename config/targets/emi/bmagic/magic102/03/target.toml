@@ -8,11 +8,12 @@ splat = "config/targets/emi/bmagic/magic102/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic102_03_symbols.c",
-    "src/bof3/support/magic102_03_psyq.c",
+    "out/bindings/emi/bmagic/magic102/03/symbols.c",
     "src/bof3/bmagic/stateFramesSignedRamp.c",
     "src/bof3/bmagic/sampleNegatedMirroredAxes.c",
     "src/bof3/bmagic/renderCornerSampledHeights.c",
 ]
-psyq_source = "src/bof3/support/magic102_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic102/03/symbols.c"

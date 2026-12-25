@@ -8,9 +8,10 @@ splat = "config/targets/emi/world00/area029/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area029_13_symbols.c",
+    "out/bindings/emi/world00/area029/13/symbols.c",
     "src/bof3/world/invokeHelper5.c",
-    "src/bof3/support/area029_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area029_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area029/13/symbols.c"

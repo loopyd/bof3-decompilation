@@ -8,9 +8,9 @@ splat = "config/targets/emi/bmagic/magic044/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic044_03_symbols.c",
-    "src/bof3/support/magic044_03_psyq.c",
+    "out/bindings/emi/bmagic/magic044/03/symbols.c",
     "src/bof3/bmagic/magic04403DispatchTables.c",
     "src/bof3/bmagic/insertEmptyShiftUp.c",
     "src/bof3/bmagic/dispatchSubstepDraw.c",
@@ -24,4 +24,5 @@ support_sources = [
     "src/bof3/bmagic/renderTexturedScaledTimes.c",
     "src/bof3/bmagic/renderShadedBandQuad.c",
 ]
-psyq_source = "src/bof3/support/magic044_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic044/03/symbols.c"

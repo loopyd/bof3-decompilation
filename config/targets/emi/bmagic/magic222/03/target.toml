@@ -25,9 +25,9 @@ sources = [
     "src/bof3/bmagic/projectAngleCountdownRelease.c",
     "src/bof3/bmagic/renderFixedTexturedQuad.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic222_03_symbols.c",
-    "src/bof3/support/magic222_03_psyq.c",
+    "out/bindings/emi/bmagic/magic222/03/symbols.c",
     "src/bof3/bmagic/stateCountdownRadiusGlobal.c",
     "src/bof3/bmagic/magic22203DispatchTables.c",
     "src/bof3/bmagic/workAdvanceAt102.c",
@@ -40,4 +40,5 @@ support_sources = [
     "src/bof3/bmagic/stateRaiseFlagRearm.c",
     "src/bof3/bmagic/stateCountdownGlobalStep11.c",
 ]
-psyq_source = "src/bof3/support/magic222_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic222/03/symbols.c"

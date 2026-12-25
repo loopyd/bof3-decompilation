@@ -29,12 +29,12 @@ sources = [
     "src/bof3/world/runFlag1Startup.c",
     "src/bof3/world/runFlag0Startup.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area027_13_symbols.c",
-    "src/bof3/support/area02713_symbols.c",
-    "src/bof3/support/area02713_psyq.c",
+    "out/bindings/emi/world00/area027/13/symbols.c",
 ]
-psyq_source = "src/bof3/support/area02713_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area027/13/symbols.c"
 headers = [
     "include/bof3/world/area02713_internal.h",
 ]

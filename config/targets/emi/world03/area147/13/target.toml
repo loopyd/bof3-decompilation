@@ -11,11 +11,12 @@ sources = [
     "src/bof3/world/stateTablesStampInside2.c",
     "src/bof3/world/advanceRecordCoordinateWindow10.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area147_13_symbols.c",
-    "src/bof3/support/area147_13_psyq.c",
+    "out/bindings/emi/world03/area147/13/symbols.c",
     "src/bof3/world/area14713DispatchTables.c",
     "src/bof3/world/stateAdvanceDrawPhase.c",
     "src/bof3/world/drawLayeredTexturedQuad.c",
 ]
-psyq_source = "src/bof3/support/area147_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area147/13/symbols.c"

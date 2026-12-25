@@ -8,14 +8,15 @@ splat = "config/targets/emi/bmagic/magic043/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic043_03_symbols.c",
+    "out/bindings/emi/bmagic/magic043/03/symbols.c",
     "src/bof3/bmagic/decrementCountersQueueAction.c",
     "src/bof3/bmagic/reserveClearFlagSlot.c",
     "src/bof3/bmagic/workMotionPairIncrement.c",
-    "src/bof3/support/magic043_03_psyq.c",
     "src/bof3/bmagic/magic04303DispatchTables.c",
     "src/bof3/bmagic/incrementVelocityPair.c",
     "src/bof3/bmagic/workMotionPairGlobal.c",
 ]
-psyq_source = "src/bof3/support/magic043_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic043/03/symbols.c"

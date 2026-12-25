@@ -20,14 +20,14 @@ sources = [
     "src/bof3/bmagic/renderFadingTriangleFan.c",
     "src/bof3/bmagic/renderBandsThirtyQuads.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic056_03_symbols.c",
+    "out/bindings/emi/bmagic/magic056/03/symbols.c",
     "src/bof3/bmagic/stateTimerClampAdvance.c",
     "src/bof3/bmagic/callSharedRoutine13.c",
     "src/bof3/bmagic/stateCountdownTintFade.c",
     "src/bof3/bmagic/magic05603DispatchTables.c",
     "src/bof3/bmagic/stateCopyRecordAdvance.c",
-    "src/bof3/support/magic056_03_psyq.c",
     "src/bof3/bmagic/copyTripletClear.c",
     "src/bof3/bmagic/copyTripletClear2.c",
     "src/bof3/bmagic/stateTimerStopAdvance.c",
@@ -40,7 +40,8 @@ support_sources = [
     "src/bof3/bmagic/dispatchWorkHandlerService3.c",
     "src/bof3/bmagic/decrementPointerResourceScript.c",
 ]
-psyq_source = "src/bof3/support/magic056_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic056/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC056.EMI#3", payload_sha256 = "797566842914555eb83671a1282158fa7058efacf55e31ec1c67015880016f52", load_address = 0x801eec00, size = 7024 }

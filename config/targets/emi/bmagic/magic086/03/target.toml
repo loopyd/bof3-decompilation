@@ -25,12 +25,13 @@ sources = [
     "src/bof3/bmagic/initWorkActionSlots2.c",
     "src/bof3/bmagic/decrementRecordCountersSubmit2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic086_03_symbols.c",
+    "out/bindings/emi/bmagic/magic086/03/symbols.c",
     "src/bof3/bmagic/dispatchWorkStep25.c",
     "src/bof3/bmagic/incrementWorkStep2.c",
     "src/bof3/bmagic/stateIncrementStepIndex12.c",
-    "src/bof3/support/magic086_03_psyq.c",
     "src/bof3/bmagic/magic08603DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic086_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic086/03/symbols.c"

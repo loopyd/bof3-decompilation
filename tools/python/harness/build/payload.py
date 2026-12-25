@@ -355,6 +355,11 @@ def build_payload(root: Path, target: str, output: Path) -> dict:
                 members = capture_members(root, name)
                 if members["target"] != manifest.id.value:
                     raise ValueError("payload member belongs to a different target")
+                if not members["functions"]:
+                    # Proposed-only source: every member lacks a reviewed
+                    # boundary, so there is no native image to capture or
+                    # compare; it contributes no candidate range.
+                    continue
                 _bind_states(batch, pins, members["inputs"])
                 candidates.append(name)
             if include_sources:

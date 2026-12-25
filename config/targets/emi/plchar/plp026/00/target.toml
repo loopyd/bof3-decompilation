@@ -10,8 +10,9 @@ load_address = 0x801CE400
 sources = [
     "src/bof3/plchar/dispatchWorkStep32.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp026_00_symbols.c",
+    "out/bindings/emi/plchar/plp026/00/symbols.c",
     "src/bof3/plchar/callStateTable0.c",
     "src/bof3/plchar/dispatchWorkStep5.c",
     "src/bof3/plchar/dispatchWorkStep22.c",
@@ -26,7 +27,6 @@ support_sources = [
     "src/bof3/plchar/refreshSelectSequence.c",
     "src/bof3/plchar/clearGatedRowState2.c",
     "src/bof3/plchar/adjustNeighbourTestReads2.c",
-    "src/bof3/support/plp026_00_psyq.c",
     "src/bof3/plchar/requestResourceHelperReady6.c",
     "src/bof3/plchar/claimRecordDistanceMarked2.c",
     "src/bof3/plchar/selectSequenceReadyWork.c",
@@ -37,7 +37,8 @@ support_sources = [
     "src/bof3/plchar/queueCueSeedRow.c",
     "src/bof3/plchar/claimCodesStageName.c",
 ]
-psyq_source = "src/bof3/support/plp026_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp026/00/symbols.c"
 
 
 [[game_residency]]

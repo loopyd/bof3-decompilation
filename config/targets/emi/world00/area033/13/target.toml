@@ -22,8 +22,9 @@ sources = [
     "src/bof3/world/initializeWorkCycle2.c",
     "src/bof3/world/renderMarkerSpritePair.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area033_13_symbols.c",
+    "out/bindings/emi/world00/area033/13/symbols.c",
     "src/bof3/world/scratchStateDefaults.c",
     "src/bof3/world/area03313DispatchTables.c",
     "src/bof3/world/dispatchWorkStep3Handler.c",
@@ -36,9 +37,9 @@ support_sources = [
     "src/bof3/world/stateShrinkGateDraw.c",
     "src/bof3/world/stateAdvanceRampExpiry.c",
     "src/bof3/world/stateSeedEntryReset.c",
-    "src/bof3/support/area033_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area033_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area033/13/symbols.c"
 
 
 [[game_residency]]

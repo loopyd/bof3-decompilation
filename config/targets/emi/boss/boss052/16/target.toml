@@ -13,8 +13,9 @@ sources = [
     "src/bof3/boss/claimSlotHeadStamp.c",
     "src/bof3/boss/refreshPartyModeStep.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss052_16_symbols.c",
+    "out/bindings/emi/boss/boss052/16/symbols.c",
     "src/bof3/boss/callIndexedHandler36.c",
     "src/bof3/boss/callWorkStepTable210.c",
     "src/bof3/boss/publishBattleHooks26.c",
@@ -23,9 +24,9 @@ support_sources = [
     "src/bof3/boss/noopStub35.c",
     "src/bof3/boss/noopHandler233.c",
     "src/bof3/boss/noopHandler120.c",
-    "src/bof3/support/boss052_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss052_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss052/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS052.EMI#16", payload_sha256 = "9e02269cbb22696b6d3b7dfd290a4faf3b003672b083e1a662a05be9c2cbf567", load_address = 0x800c1800, size = 1960 }

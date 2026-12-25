@@ -12,9 +12,9 @@ sources = [
     "src/bof3/bmagic/runEachActiveStep.c",
     "src/bof3/bmagic/decrementGlobalStateFlush6.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic058_03_symbols.c",
-    "src/bof3/support/magic058_03_psyq.c",
+    "out/bindings/emi/bmagic/magic058/03/symbols.c",
     "src/bof3/bmagic/magic05803DispatchTables.c",
     "src/bof3/bmagic/statePoolPosePointer.c",
     "src/bof3/bmagic/stateClearWorkHead5.c",
@@ -28,4 +28,5 @@ support_sources = [
     "src/bof3/bmagic/reservePool36.c",
     "src/bof3/bmagic/stateSeedBattlePosition.c",
 ]
-psyq_source = "src/bof3/support/magic058_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic058/03/symbols.c"

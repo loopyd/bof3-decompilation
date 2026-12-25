@@ -12,8 +12,9 @@ sources = [
     "src/bof3/plchar/callWorkTablefb08.c",
     "src/bof3/plchar/callWorkTablefb10.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp247_00_symbols.c",
+    "out/bindings/emi/plchar/plp247/00/symbols.c",
     "src/bof3/plchar/adjustEvenSampleProbe2.c",
     "src/bof3/plchar/claimRecordDistance3.c",
     "src/bof3/plchar/claimSizeItemRecord.c",
@@ -27,9 +28,9 @@ support_sources = [
     "src/bof3/plchar/stateRouteWalkAdvance3.c",
     "src/bof3/plchar/stepClearReportsB.c",
     "src/bof3/plchar/checkProjectedMapCode3.c",
-    "src/bof3/support/plp247_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/plp247_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp247/00/symbols.c"
 
 
 [[game_residency]]

@@ -14,9 +14,10 @@ sources = [
     "src/bof3/bmagic/renderDecimalPairDecrement.c",
     "src/bof3/bmagic/renderGlyphMatchDpad.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic003_03_symbols.c",
-  "src/bof3/bmagic/renderGreyDecimalLeft.c",
+    "out/bindings/emi/bmagic/magic003/03/symbols.c",
+    "src/bof3/bmagic/renderGreyDecimalLeft.c",
     "src/bof3/bmagic/renderPixelGlyphScreen.c",
     "src/bof3/bmagic/integrateHeadingSubmit.c",
     "src/bof3/bmagic/decrementCopyHeaderResource.c",
@@ -35,7 +36,6 @@ support_sources = [
     "src/bof3/bmagic/stateClearWorkHead2.c",
     "src/bof3/bmagic/dispatchLocalHandlers4.c",
     "src/bof3/bmagic/dispatchRecordStep.c",
-    "src/bof3/support/emi_bmagic_magic003_03_symbols.c",
-    "src/bof3/support/magic003_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic003_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic003/03/symbols.c"

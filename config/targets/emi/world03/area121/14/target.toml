@@ -12,8 +12,9 @@ sources = [
     "src/bof3/world/dispatchEntryMode5.c",
     "src/bof3/world/drawMaskedMarkerLayers4.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area121_14_symbols.c",
+    "out/bindings/emi/world03/area121/14/symbols.c",
     "src/bof3/world/claimFrontEndHandler.c",
     "src/bof3/world/stateHoldGatedDraw.c",
     "src/bof3/world/stateDescendDraw.c",
@@ -37,7 +38,6 @@ support_sources = [
     "src/bof3/world/stateTurnAccumulateStep.c",
     "src/bof3/world/copySharedPositionExpires.c",
     "src/bof3/world/turnTowardSavedOutcome.c",
-    "src/bof3/support/area121_14_psyq.c",
     "src/bof3/world/alignFacingPublishPosition.c",
     "src/bof3/world/stateRaiseGatedDraw.c",
     "src/bof3/world/renderShadedMeterDepleting.c",
@@ -63,7 +63,8 @@ support_sources = [
     "src/bof3/world/stateRotatedTexturedDiamond.c",
     "src/bof3/world/stateSetLowerRecord.c",
 ]
-psyq_source = "src/bof3/support/area121_14_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area121/14/symbols.c"
 
 
 [[game_residency]]

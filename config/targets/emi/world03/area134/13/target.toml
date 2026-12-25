@@ -46,8 +46,9 @@ sources = [
     "src/bof3/world/selectStatusWorkState2.c",
     "src/bof3/world/stateGatedStepAdvance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area134_13_symbols.c",
+    "out/bindings/emi/world03/area134/13/symbols.c",
     "src/bof3/world/selectWorkState3.c",
     "src/bof3/world/selectWorkState2.c",
     "src/bof3/world/selectWorkState.c",
@@ -85,7 +86,6 @@ support_sources = [
     "src/bof3/world/advanceCounter2By8.c",
     "src/bof3/world/retreatCounter2By8.c",
     "src/bof3/world/clearWorkTableAt800.c",
-    "src/bof3/support/area134_13_psyq.c",
     "src/bof3/world/countdownScratchMode2.c",
     "src/bof3/world/stateClearStatusGate.c",
     "src/bof3/world/advanceScratchStateMode7.c",
@@ -94,7 +94,8 @@ support_sources = [
     "src/bof3/world/selectWorkState5.c",
     "src/bof3/world/seedSlot2Kind3Record6.c",
 ]
-psyq_source = "src/bof3/support/area134_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area134/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA134.EMI#13", payload_sha256 = "14f4b26b842335fbbbb5364d5dfcf85fba3c7416d670fa4a87a1b6e89c24f8b3", load_address = 0x801f2c00, size = 14264 }

@@ -8,7 +8,9 @@ splat = "config/targets/emi/plchar/plp457/00/splat.yaml"
 load_address = 0x801CE400
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/plchar/plp457/00/symbols.c",
     "src/bof3/plchar/stepClearReportsDone5.c",
     "src/bof3/plchar/callWorkTablef9002.c",
     "src/bof3/plchar/selectArrivalSequenceUnoccupied3.c",
@@ -26,7 +28,6 @@ support_sources = [
     "src/bof3/plchar/checkProjectedMapCode6.c",
     "src/bof3/plchar/stateLayerProbeStep5.c",
     "src/bof3/plchar/adjustEvenProbeLayers.c",
-    "src/bof3/support/plp457_00_psyq.c",
     "src/bof3/plchar/callWorkTablef902.c",
     "src/bof3/plchar/callWorkTablef918.c",
     "src/bof3/plchar/callWorkTablef93.c",
@@ -34,7 +35,8 @@ support_sources = [
     "src/bof3/plchar/pickNearerRouteSign3.c",
     "src/bof3/plchar/stateRouteWalkAdvance.c",
 ]
-psyq_source = "src/bof3/support/plp457_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp457/00/symbols.c"
 
 
 [[game_residency]]

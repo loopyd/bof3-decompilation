@@ -14,9 +14,9 @@ sources = [
     "src/bof3/world/renderCellOrientedQuad.c",
     "src/bof3/world/renderRecordFlatLine.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area118_13_symbols.c",
-    "src/bof3/support/area118_13_psyq.c",
+    "out/bindings/emi/world03/area118/13/symbols.c",
     "src/bof3/world/stateCoordinateTablesHalf.c",
     "src/bof3/world/area11813DispatchTables.c",
     "src/bof3/world/findWorkPositionBounds.c",
@@ -39,7 +39,8 @@ support_sources = [
     "src/bof3/world/decrementSemiTransFlat.c",
     "src/bof3/world/stateResetPhaseCounter.c",
 ]
-psyq_source = "src/bof3/support/area118_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area118/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA118.EMI#13", payload_sha256 = "c532fee2f8fc52320d8000f09ed6f390bfb8fbb32526bff5552ca006aed2ccb9", load_address = 0x801f2c00, size = 11760 }

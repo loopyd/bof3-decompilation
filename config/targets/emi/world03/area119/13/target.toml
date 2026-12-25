@@ -16,8 +16,9 @@ sources = [
     "src/bof3/world/renderRampQuadLayers.c",
     "src/bof3/world/stateCountdownSeedRecord.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area119_13_symbols.c",
+    "out/bindings/emi/world03/area119/13/symbols.c",
     "src/bof3/world/stateWorkSharedSet.c",
     "src/bof3/world/stateRouteCameraDraw.c",
     "src/bof3/world/incrementNonNegativeDraw3.c",
@@ -31,7 +32,6 @@ support_sources = [
     "src/bof3/world/callSharedValuePair.c",
     "src/bof3/world/stateFlagBit3Queue.c",
     "src/bof3/world/countdownScratchMode.c",
-    "src/bof3/support/area119_13_psyq.c",
     "src/bof3/world/stateRetreatWorkStep.c",
     "src/bof3/world/armCountdownClearShared.c",
     "src/bof3/world/stateStatusOr14Gate.c",
@@ -39,7 +39,8 @@ support_sources = [
     "src/bof3/world/decrementMinusFfDraw2.c",
     "src/bof3/world/incrementCountdownUpAdvance.c",
 ]
-psyq_source = "src/bof3/support/area119_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area119/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA119.EMI#13", payload_sha256 = "b78bc0fe42dcb3d15a1612381650a2c58b4bf9a9234270f48dccec94879fa8b4", load_address = 0x801f2c00, size = 10080 }

@@ -20,8 +20,9 @@ sources = [
     "src/bof3/world/advanceWorkCellColumn.c",
     "src/bof3/world/retreatWorkCellColumn.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area052_13_symbols.c",
+    "out/bindings/emi/world01/area052/13/symbols.c",
     "src/bof3/world/claimRecordPhases.c",
     "src/bof3/world/claimFixedStoreDistance.c",
     "src/bof3/world/stateModeWorkPosition.c",
@@ -31,10 +32,10 @@ support_sources = [
     "src/bof3/world/area05213DispatchTables.c",
     "src/bof3/world/stateRecordsClearActive2.c",
     "src/bof3/world/stateSharedFlagBit25.c",
-    "src/bof3/support/area052_13_psyq.c",
     "src/bof3/world/probeLeftColumnCodes.c",
 ]
-psyq_source = "src/bof3/support/area052_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area052/13/symbols.c"
 
 # The reviewed switch at 0x801F3F34 dispatches the shared mode byte 0x801448EC
 # through a 48-entry table that the original placed in this payload's leading

@@ -8,9 +8,9 @@ splat = "config/targets/emi/world04/area157/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area157_13_symbols.c",
-    "src/bof3/support/area157_13_psyq.c",
+    "out/bindings/emi/world04/area157/13/symbols.c",
     "src/bof3/world/area15713DispatchTables.c",
     "src/bof3/world/stateAdvanceOnThreshold.c",
     "src/bof3/world/advanceRecordCoordinateWindow2.c",
@@ -20,4 +20,5 @@ support_sources = [
     "src/bof3/world/stateSeedPairInside.c",
     "src/bof3/world/stateAdvanceOutsideWindow.c",
 ]
-psyq_source = "src/bof3/support/area157_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area157/13/symbols.c"

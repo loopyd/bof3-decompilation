@@ -123,6 +123,7 @@ querySharedSelector = 0x80166140;
 setSlotGroupValue = 0x801665A0;
 selectedRecordPointerTable = 0x8017F974;
 fieldRecordIndexTable = 0x80181B10;
+D_8018E260 = shopValueSelectionState;
 shopValueSelectionState = 0x8018E260;
 saveSlotEntryTable = 0x8018E990;
 drawFramedTexturedPanel = 0x801AE3F0;

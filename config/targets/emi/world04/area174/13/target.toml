@@ -31,8 +31,9 @@ sources = [
     "src/bof3/world/stepClaimedWorkRecords.c",
     "src/bof3/world/renderRotatedRecordFan.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area174_13_symbols.c",
+    "out/bindings/emi/world04/area174/13/symbols.c",
     "src/bof3/world/callWorkLocalHandlers.c",
     "src/bof3/world/decrementScratchLevelTriple.c",
     "src/bof3/world/noopStub.c",
@@ -41,14 +42,14 @@ support_sources = [
     "src/bof3/world/clearWorkTableField.c",
     "src/bof3/world/stateStatusGateElse0.c",
     "src/bof3/world/stateFrontEndRecord.c",
-    "src/bof3/support/area174_13_psyq.c",
     "src/bof3/world/stateTripleLevelTriple.c",
     "src/bof3/world/stepBehindRequirementSnap.c",
     "src/bof3/world/stepDownLevelTriple.c",
     "src/bof3/world/stateAdvanceWorkCall3958.c",
     "src/bof3/world/cycleThroughUntilCommand.c",
 ]
-psyq_source = "src/bof3/support/area174_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area174/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD04/AREA174.EMI#13", payload_sha256 = "d9127467e419aa9d31b95082f2ca05b5761ebaf61f2ca8b1cf4d447e9422806f", load_address = 0x801f2c00, size = 15204 }

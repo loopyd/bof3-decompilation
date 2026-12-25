@@ -6,7 +6,7 @@ source_dir = "src/exe/slus_004_22"
 binary = "out/binaries/exe/slus_004_22.bin"
 splat = "config/targets/exe/slus_004_22/splat.yaml"
 load_address = 0x80096800
-psyq_source = "src/bof3/support/slus_psyq.c"
+psyq_source = "out/bindings/exe/slus_004_22/symbols.c"
 
 sources = [
     "src/bof3/io/beginEmiLoaderTransfer.c",
@@ -69,8 +69,9 @@ sources = [
     "src/bof3/boot/initMainLookupState.c",
     "src/bof3/audio/updateMainWorkVoice.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/slus_004_22_symbols.c",
+    "out/bindings/exe/slus_004_22/symbols.c",
     "src/bof3/support/slus_buildEmiEntryLbas.c",
     "src/bof3/support/slus_emiSlotToLba.c",
     "src/bof3/support/slus_isEmiHeaderValid.c",
@@ -79,12 +80,8 @@ support_sources = [
     "src/bof3/support/slus_slot_table_find.c",
     "src/bof3/support/slus_slot_table_logo_str.c",
     "src/bof3/support/slus_startup.s",
-    "src/bof3/support/slus_symbols.c",
-    "src/bof3/support/slus_files.c",
-    "src/bof3/support/slus_functions.c",
-    "src/bof3/support/slus_psyq.c",
-    "src/bof3/support/slus_variables.c",
 ]
+
 headers = [
     "include/bof3/core/slus_internal.h",
     "include/bof3/core/slus_files.h",

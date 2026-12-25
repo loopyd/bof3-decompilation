@@ -27,9 +27,10 @@ sources = [
     "src/bof3/bmagic/stateIncrementStepIndex3.c",
     "src/bof3/bmagic/stateRampPairAdvance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic126_03_symbols.c",
-    "src/bof3/support/magic126_03_psyq.c",
+    "out/bindings/emi/bmagic/magic126/03/symbols.c",
     "src/bof3/bmagic/magic12603DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic126_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic126/03/symbols.c"

@@ -17,14 +17,15 @@ sources = [
     "src/bof3/bmagic/stateAdvanceSampledPosition.c",
     "src/bof3/bmagic/stateFinishSampledMotion.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic223_03_symbols.c",
+    "out/bindings/emi/bmagic/magic223/03/symbols.c",
     "src/bof3/bmagic/renderFullscreenVerticesMirrored.c",
     "src/bof3/bmagic/resourceClaimFreeRecord4.c",
     "src/bof3/bmagic/stateResetSeedAdvance3.c",
     "src/bof3/bmagic/stateClearWorkHead17.c",
-    "src/bof3/support/magic223_03_psyq.c",
     "src/bof3/bmagic/magic22303DispatchTables.c",
     "src/bof3/bmagic/stateIncrementStepIndex5.c",
 ]
-psyq_source = "src/bof3/support/magic223_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic223/03/symbols.c"

@@ -27,8 +27,9 @@ sources = [
     "src/bof3/scenario/statePrimary8Stages.c",
     "src/bof3/scenario/requestSubstate1EReset.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena11_00_symbols.c",
+    "out/bindings/emi/scenario/scena11/00/symbols.c",
     "src/bof3/scenario/callSecondaryState.c",
     "src/bof3/scenario/callRecordCallback3.c",
     "src/bof3/scenario/stateInertStep.c",
@@ -36,7 +37,6 @@ support_sources = [
     "src/bof3/scenario/noopHandler37.c",
     "src/bof3/scenario/noopHandler29.c",
     "src/bof3/scenario/noopHandler15.c",
-    "src/bof3/support/scena11_00_psyq.c",
     "src/bof3/scenario/armEffectBank.c",
     "src/bof3/scenario/callHelperArg4Pair4.c",
     "src/bof3/scenario/callHelperArg2Helper3.c",
@@ -66,7 +66,8 @@ support_sources = [
     "src/bof3/scenario/statePrimary9Stages.c",
     "src/bof3/scenario/statePrimary3Stages.c",
 ]
-psyq_source = "src/bof3/support/scena11_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena11/00/symbols.c"
 
 # The phase switch of the progress handler at 0x801F72E4 dispatches twelve
 # values through the twelve-word table the overlay keeps at 0x801F6C04 in its

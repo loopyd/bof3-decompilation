@@ -13,8 +13,9 @@ sources = [
     "src/bof3/world/armWithinLimitRetreat2.c",
     "src/bof3/world/dispatchEntryMode6.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area136_13_symbols.c",
+    "out/bindings/emi/world03/area136/13/symbols.c",
     "src/bof3/world/publishModeStatusMode.c",
     "src/bof3/world/publishModeStatusFrom2.c",
     "src/bof3/world/queueSharedUiElement2.c",
@@ -25,9 +26,9 @@ support_sources = [
     "src/bof3/world/seedSlot1Kind2Record.c",
     "src/bof3/world/publishFromModeTable3.c",
     "src/bof3/world/seedSlot1Kind3Record4.c",
-    "src/bof3/support/area136_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area136_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area136/13/symbols.c"
 
 # The reviewed switch below dispatches the shared mode byte 0x801448EC through
 # a 14-entry table that the original placed in this payload's leading table data

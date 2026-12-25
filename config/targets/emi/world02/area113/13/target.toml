@@ -12,10 +12,12 @@ sources = [
     "src/bof3/world/stateStatus4ModeClone.c",
     "src/bof3/world/stateStatusModeGate5.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/area113_13_psyq.c",
+    "out/bindings/emi/world02/area113/13/symbols.c",
     "src/bof3/world/initStateSelectorPair.c",
     "src/bof3/world/setHandlerIndex3Gate.c",
     "src/bof3/world/setHandlerIndex5Gate.c",
 ]
-psyq_source = "src/bof3/support/area113_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area113/13/symbols.c"

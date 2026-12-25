@@ -14,8 +14,9 @@ sources = [
     "src/bof3/boss/stateCountdownEffectAdvance.c",
     "src/bof3/boss/stateQueueActingEnemy.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss036_16_symbols.c",
+    "out/bindings/emi/boss/boss036/16/symbols.c",
     "src/bof3/boss/publishBattleHooks32.c",
     "src/bof3/boss/stateClearRequestAdvance.c",
     "src/bof3/boss/initModeSubstate5.c",
@@ -30,7 +31,6 @@ support_sources = [
     "src/bof3/boss/noopHandler328.c",
     "src/bof3/boss/noopHandler228.c",
     "src/bof3/boss/callIndexedHandler35.c",
-    "src/bof3/support/boss036_16_psyq.c",
     "src/bof3/boss/callStateTable2080Boss.c",
     "src/bof3/boss/publishStepDataFlag3.c",
     "src/bof3/boss/advanceStepEnemyReady.c",
@@ -38,7 +38,8 @@ support_sources = [
     "src/bof3/boss/callStateTable2064Boss.c",
     "src/bof3/boss/callStateTable20Boss.c",
 ]
-psyq_source = "src/bof3/support/boss036_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss036/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS036.EMI#16", payload_sha256 = "5acb0d08de9885683c556cb5b991b0a78580364552ed1d96ad615c6eaeac384d", load_address = 0x800c1800, size = 2240 }

@@ -25,8 +25,9 @@ sources = [
     "src/bof3/boss/workPreviousBelowThat.c",
     "src/bof3/boss/raiseAllocatorEnemyReady.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss028_16_symbols.c",
+    "out/bindings/emi/boss/boss028/16/symbols.c",
     "src/bof3/boss/callIndexedHandler32.c",
     "src/bof3/boss/callOwnerRecordHead3.c",
     "src/bof3/boss/callSharedRoutine2.c",
@@ -37,10 +38,10 @@ support_sources = [
     "src/bof3/boss/noopHandler51.c",
     "src/bof3/boss/publishBattleHooks20.c",
     "src/bof3/boss/dispatchWorkStep.c",
-    "src/bof3/support/boss028_16_psyq.c",
     "src/bof3/boss/dispatchWorkStepTail.c",
 ]
-psyq_source = "src/bof3/support/boss028_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss028/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS028.EMI#16", payload_sha256 = "44ce5e483cdbda04b24d2531aa4611957e35619ad22cb4e4c67a0ada649e9b9d", load_address = 0x800c1800, size = 2504 }

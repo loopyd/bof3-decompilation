@@ -19,9 +19,10 @@ sources = [
     "src/bof3/bmagic/renderArgumentGreyCentre.c",
     "src/bof3/bmagic/stateFlagCountdownAdvance6.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic082_03_symbols.c",
-    "src/bof3/support/magic082_03_psyq.c",
+    "out/bindings/emi/bmagic/magic082/03/symbols.c",
     "src/bof3/bmagic/magic08203DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic082_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic082/03/symbols.c"

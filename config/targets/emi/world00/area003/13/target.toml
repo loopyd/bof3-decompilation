@@ -13,11 +13,13 @@ sources = [
     "src/bof3/world/queueUiBlock.c",
     "src/bof3/world/queueUiBlockSized.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/area003_13_psyq.c",
+    "out/bindings/emi/world00/area003/13/symbols.c",
     "src/bof3/world/stateStatus44ModeGate.c",
     "src/bof3/world/setHandlerIndex5Gate4.c",
     "src/bof3/world/initFrontendStateSelector.c",
     "src/bof3/world/setHandlerIndex3Gate3.c",
 ]
-psyq_source = "src/bof3/support/area003_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area003/13/symbols.c"

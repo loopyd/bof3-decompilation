@@ -10,18 +10,19 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/dispatchWorkStep28.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic104_03_symbols.c",
+    "out/bindings/emi/bmagic/magic104/03/symbols.c",
     "src/bof3/bmagic/renderShadedQuadRing.c",
     "src/bof3/bmagic/renderThirtySampledRadii.c",
     "src/bof3/bmagic/renderThirtyTrianglesSampled.c",
     "src/bof3/bmagic/decrementAfterHelpersPublish.c",
     "src/bof3/bmagic/decrementInvokeHelperParity.c",
-    "src/bof3/support/magic104_03_psyq.c",
     "src/bof3/bmagic/incrementTintRampPublish.c",
     "src/bof3/bmagic/magic10403DispatchTables.c",
     "src/bof3/bmagic/incrementRampClearTint.c",
     "src/bof3/bmagic/stateCountdownRearmAdvance.c",
     "src/bof3/bmagic/stateThresholdAdvance.c",
 ]
-psyq_source = "src/bof3/support/magic104_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic104/03/symbols.c"

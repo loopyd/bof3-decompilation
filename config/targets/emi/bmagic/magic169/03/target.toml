@@ -18,16 +18,17 @@ sources = [
     "src/bof3/bmagic/decrementCountersSubmitRecord.c",
     "src/bof3/bmagic/stateSeedRandomMotion.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic169_03_symbols.c",
+    "out/bindings/emi/bmagic/magic169/03/symbols.c",
     "src/bof3/bmagic/growProjectDecayAccumulate2.c",
     "src/bof3/bmagic/decrementSubmitIndexedStore.c",
     "src/bof3/bmagic/stateIncrementCountersInvoke.c",
     "src/bof3/bmagic/stateSeedCountdownAdvance5.c",
     "src/bof3/bmagic/stateClearWorkHead14.c",
     "src/bof3/bmagic/dispatchWorkHandler8.c",
-    "src/bof3/support/magic169_03_psyq.c",
     "src/bof3/bmagic/magic16903DispatchTables.c",
     "src/bof3/bmagic/stateResetRecordPool.c",
 ]
-psyq_source = "src/bof3/support/magic169_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic169/03/symbols.c"

@@ -11,12 +11,13 @@ sources = [
     "src/bof3/bmagic/clearActiveRecordFlags.c",
     "src/bof3/bmagic/copySavedPointerAll.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic116_03_symbols.c",
+    "out/bindings/emi/bmagic/magic116/03/symbols.c",
     "src/bof3/bmagic/activateUpFreeRecords.c",
     "src/bof3/bmagic/dispatchWorkStep32.c",
     "src/bof3/bmagic/queryFreeRecord.c",
     "src/bof3/bmagic/raiseHelperNoActive.c",
-    "src/bof3/support/magic116_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic116_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic116/03/symbols.c"

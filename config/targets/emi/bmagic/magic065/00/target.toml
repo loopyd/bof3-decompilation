@@ -12,10 +12,11 @@ sources = [
     "src/bof3/bmagic/stateSeedWorkReturn2.c",
     "src/bof3/bmagic/copyEquipmentObjectName.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic065_00_symbols.c",
+    "out/bindings/emi/bmagic/magic065/00/symbols.c",
     "src/bof3/bmagic/callSharedRoutine16.c",
     "src/bof3/bmagic/magic06500DispatchTables.c",
-    "src/bof3/support/magic065_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic065_00_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic065/00/symbols.c"

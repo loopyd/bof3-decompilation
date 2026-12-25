@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from harness.common.paths import OUT_ROOT
 from harness.domain.claims import manifest_source_paths
 from harness.domain.ids import parse_function_id
 
@@ -13,8 +14,22 @@ from .shape import same_shape
 
 
 def source_parents(root: Path, manifest) -> frozenset[Path]:
-    """A shared source parent permits comparison but does not prove kinship."""
-    return frozenset(path.parent for path in manifest_source_paths(root, manifest))
+    """A shared source parent permits comparison but does not prove kinship.
+
+    Generated bindings live one leaf per target under ``out/bindings/``, but
+    every target's binding is produced by the same generation step in the same
+    tree, so the shared ``out/bindings`` root is the comparison parent. That
+    preserves the connectivity the former committed ``src/bof3/support/``
+    binding hub provided to sibling and ordinal-shape comparison.
+    """
+    binding_root = root / OUT_ROOT / "bindings"
+    parents = set()
+    for path in manifest_source_paths(root, manifest):
+        parent = path.parent
+        if binding_root in parent.parents:
+            parent = binding_root
+        parents.add(parent)
+    return frozenset(parents)
 
 
 def sibling_relationship(root: Path, left: str, right: str) -> Relationship:

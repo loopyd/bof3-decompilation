@@ -50,8 +50,9 @@ sources = [
     "src/bof3/scenario/statePendingWorldSetupCopy.c",
     "src/bof3/scenario/statePrimary16Steps.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena05_00_symbols.c",
+    "out/bindings/emi/scenario/scena05/00/symbols.c",
     "src/bof3/scenario/callClearStepHandler.c",
     "src/bof3/scenario/callCallbackTable.c",
     "src/bof3/scenario/addId0ToParty.c",
@@ -71,7 +72,6 @@ support_sources = [
     "src/bof3/scenario/noopHandler10.c",
     "src/bof3/scenario/callConstantArgPair2.c",
     "src/bof3/scenario/incrementSetCounter.c",
-    "src/bof3/support/scena05_00_psyq.c",
     "src/bof3/scenario/incrementClearCounter.c",
     "src/bof3/scenario/tearEffectCommitSingle.c",
     "src/bof3/scenario/tearEffectCommitSingle22.c",
@@ -82,7 +82,8 @@ support_sources = [
     "src/bof3/scenario/armEffectGroupTear.c",
     "src/bof3/scenario/armEffectGroupTear2.c",
 ]
-psyq_source = "src/bof3/support/scena05_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena05/00/symbols.c"
 
 # The jump-table switch of audioStartAction23Phase (0x801F96E0) dispatches five
 # values through the five-word table the overlay keeps at 0x801F6DCC in its

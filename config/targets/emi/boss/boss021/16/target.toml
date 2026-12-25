@@ -13,8 +13,9 @@ sources = [
     "src/bof3/boss/callWorkStepTable24.c",
     "src/bof3/boss/raiseActiveBattlerFlag.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss021_16_symbols.c",
+    "out/bindings/emi/boss/boss021/16/symbols.c",
     "src/bof3/boss/publishBattleHooks16.c",
     "src/bof3/boss/callIndexedHandler14.c",
     "src/bof3/boss/publishNoopStepData.c",
@@ -27,10 +28,10 @@ support_sources = [
     "src/bof3/boss/callIndexedHandler23.c",
     "src/bof3/boss/setupTupleFlagProgress.c",
     "src/bof3/boss/clearBattleState.c",
-    "src/bof3/support/boss021_16_psyq.c",
     "src/bof3/boss/publishOwnerRequestOwner.c",
 ]
-psyq_source = "src/bof3/support/boss021_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss021/16/symbols.c"
 
 # raiseActiveBattlerFlag emits a six-entry `.rodata` jump table that the
 # original overlay links inside its leading table data at 0x800C1804, which the

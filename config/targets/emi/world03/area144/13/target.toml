@@ -23,7 +23,9 @@ sources = [
     "src/bof3/world/stateScaledViewBand.c",
     "src/bof3/world/stateScaledViewMode.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world03/area144/13/symbols.c",
     "src/bof3/world/copyWorkIncrementWork.c",
     "src/bof3/world/claimStoreIndexLower.c",
     "src/bof3/world/stateAdvanceDispatch42.c",
@@ -34,6 +36,6 @@ support_sources = [
     "src/bof3/world/stateAdvanceDispatch.c",
     "src/bof3/world/publishViewViewRecompute.c",
     "src/bof3/world/stateStatusUnlessGate.c",
-    "src/bof3/support/area144_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area144_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area144/13/symbols.c"

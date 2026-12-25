@@ -8,8 +8,9 @@ splat = "config/targets/emi/boss/boss007/16/splat.yaml"
 load_address = 0x800C1800
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss007_16_symbols.c",
+    "out/bindings/emi/boss/boss007/16/symbols.c",
     "src/bof3/boss/callIndexedHandler13.c",
     "src/bof3/boss/setupBitEffectBank.c",
     "src/bof3/boss/publishStepDataClear.c",
@@ -26,9 +27,9 @@ support_sources = [
     "src/bof3/boss/noopHandler22.c",
     "src/bof3/boss/noopHandler14.c",
     "src/bof3/boss/callWorkStepTable.c",
-    "src/bof3/support/boss007_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss007_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss007/16/symbols.c"
 
 # dispatchHookMode lowers its seven-case switch into a `.rodata` jump table the
 # original build linked at 0x800C1804 inside this payload's leading table data,

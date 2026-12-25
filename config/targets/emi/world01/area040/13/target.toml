@@ -12,8 +12,9 @@ sources = [
     "src/bof3/world/stepFrontendProgress.c",
     "src/bof3/world/updateMarkerBlock.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area040_13_symbols.c",
+    "out/bindings/emi/world01/area040/13/symbols.c",
     "src/bof3/world/stateWorkBy8000Work.c",
     "src/bof3/world/stateUiBlocksModes.c",
     "src/bof3/world/queueSharedUiMode.c",
@@ -21,10 +22,10 @@ support_sources = [
     "src/bof3/world/queueUiBlockFill.c",
     "src/bof3/world/setProgress5GateClear6.c",
     "src/bof3/world/queueShiftedInsideBlock.c",
-    "src/bof3/support/area040_13_psyq.c",
     "src/bof3/world/setEntryGateClear5.c",
 ]
-psyq_source = "src/bof3/support/area040_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area040/13/symbols.c"
 
 
 [[game_residency]]

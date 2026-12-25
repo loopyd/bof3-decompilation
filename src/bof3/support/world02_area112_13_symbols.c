@@ -1,9 +1,0 @@
-#include "bof3/symbols.h"
-WEAK_SYMBOL_AT(startPriorityPartyAction, 0x801f366c);
-WEAK_SYMBOL_AT(seedNegativeOffsetCue, 0x801f2d18);
-WEAK_SYMBOL_AT(seedPositiveOffsetCue, 0x801f2e14);
-WEAK_SYMBOL_AT(clearFlagGroupCue, 0x801f3898);
-WEAK_SYMBOL_AT(selectFlaggedQuadStep, 0x801f2c5c);
-WEAK_SYMBOL_AT(submitFlaggedVariant, 0x801f3558);
-WEAK_SYMBOL_AT(checkFlagPairBounds, 0x801f3944);
-WEAK_SYMBOL_AT(accumulateOffsetStep, 0x801f2da0);

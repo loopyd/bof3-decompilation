@@ -14,8 +14,9 @@ sources = [
     "src/bof3/boss/dispatchHookMode4.c",
     "src/bof3/boss/setupOwner6PairRecord.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss001_13_symbols.c",
+    "out/bindings/emi/boss/boss001/13/symbols.c",
     "src/bof3/boss/callStateTable2264Boss.c",
     "src/bof3/boss/publishBattleHooks.c",
     "src/bof3/boss/invokeSharedHelper2.c",
@@ -28,11 +29,11 @@ support_sources = [
     "src/bof3/boss/noopHandler.c",
     "src/bof3/boss/callIndexedHandler2.c",
     "src/bof3/boss/callStateTable224Boss.c",
-    "src/bof3/support/boss001_13_psyq.c",
     "src/bof3/boss/callIndexedHandler.c",
     "src/bof3/boss/callSecondaryHandler.c",
 ]
-psyq_source = "src/bof3/support/boss001_13_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss001/13/symbols.c"
 
 # The hook-mode dispatcher lowers its seven-case switch into a `.rodata` jump
 # table the original build linked at 0x800C1804 inside this payload's leading

@@ -30,8 +30,9 @@ sources = [
     "src/bof3/bmagic/stateHelperReady22.c",
     "src/bof3/bmagic/addTintDecrementCall2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic015_00_symbols.c",
+    "out/bindings/emi/bmagic/magic015/00/symbols.c",
     "src/bof3/bmagic/incrementMotionPairTint.c",
     "src/bof3/bmagic/workColorTripletGlobal.c",
     "src/bof3/bmagic/statePartyEnemyTriplet.c",
@@ -42,7 +43,6 @@ support_sources = [
     "src/bof3/bmagic/callSharedRoutine22.c",
     "src/bof3/bmagic/callWorkStepTable.c",
     "src/bof3/bmagic/callSharedRoutine7.c",
-    "src/bof3/support/magic015_00_psyq.c",
     "src/bof3/bmagic/stateMotionFieldsGlobal.c",
     "src/bof3/bmagic/stepMotionAdjustPair.c",
     "src/bof3/bmagic/decrementMotionAdjustMotion.c",
@@ -53,7 +53,8 @@ support_sources = [
     "src/bof3/bmagic/projectInstallHalfNegated.c",
     "src/bof3/bmagic/renderOriginRadiusTimes.c",
 ]
-psyq_source = "src/bof3/support/magic015_00_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic015/00/symbols.c"
 
 [[replicas]]
 disc_id = "BIN/BMAGIC/MAGIC016.EMI#3"

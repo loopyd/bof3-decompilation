@@ -7,7 +7,10 @@ and link bindings cannot each grow a subtly different spelling rule.
 
 from __future__ import annotations
 
-from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
+from harness.common.paths import (
+    TARGETS_ROOT,
+    TARGET_SYMBOLS_NAME,
+)
 
 from harness.common.models import HarnessRecord, dataclass
 from harness.repository.memory import InMemoryCache
@@ -259,7 +262,9 @@ def load_target_symbols(
 ) -> list[MapSymbol]:
     """Compose shared base + PSX SDK (projected for this target) + local symbols.
 
-    Local wins on conflict. Bulk callers pass the already-loaded PsyQ space.
+    Local wins on conflict; reviewed curated-delta overrides are appended last
+    as weak aliases of their composed address owners. Bulk callers pass the
+    already-loaded PsyQ space.
     """
     from ..domain.manifests import load_target_manifests
 

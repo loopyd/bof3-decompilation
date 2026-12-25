@@ -17,12 +17,13 @@ sources = [
     "src/bof3/bmagic/stateReadinessCountdownAdvance.c",
     "src/bof3/bmagic/renderGradedDarkType.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic161_03_symbols.c",
+    "out/bindings/emi/bmagic/magic161/03/symbols.c",
     "src/bof3/bmagic/callHelperDrawRun.c",
     "src/bof3/bmagic/callSharedRoutine25.c",
     "src/bof3/bmagic/dispatchWorkStep40.c",
     "src/bof3/bmagic/magic16103DispatchTables.c",
-    "src/bof3/support/magic161_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic161_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic161/03/symbols.c"

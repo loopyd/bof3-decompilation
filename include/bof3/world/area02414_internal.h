@@ -131,7 +131,6 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 u16  func_8017A6F0(s32 arg0, s32 arg1);
 u16  func_8017A620(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void seedTrianglePrimitive(void* arg0);
-void func_8017A904(void* arg0, s32 arg1);
 void func_8017A9B8(void* arg0);
 void func_8017AAE8(void* arg0);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

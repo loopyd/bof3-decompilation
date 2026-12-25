@@ -8,9 +8,9 @@ splat = "config/targets/emi/bmagic/magic121/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic121_03_symbols.c",
-    "src/bof3/support/magic121_03_psyq.c",
+    "out/bindings/emi/bmagic/magic121/03/symbols.c",
     "src/bof3/bmagic/magic12103DispatchTables.c",
     "src/bof3/bmagic/stateSubstepCounterAdvance.c",
     "src/bof3/bmagic/stateSubstepRampAdvance2.c",
@@ -19,4 +19,5 @@ support_sources = [
     "src/bof3/bmagic/renderDashesPerpendicularDrifting.c",
     "src/bof3/bmagic/renderDriftingSizedCounted.c",
 ]
-psyq_source = "src/bof3/support/magic121_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic121/03/symbols.c"

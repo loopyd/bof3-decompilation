@@ -13,7 +13,9 @@ sources = [
     "src/bof3/world/stateProgress0bGate.c",
     "src/bof3/world/queueUiBlock3.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/area022_13_psyq.c",
+    "out/bindings/emi/world00/area022/13/symbols.c",
 ]
-psyq_source = "src/bof3/support/area022_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area022/13/symbols.c"

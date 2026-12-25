@@ -11,12 +11,12 @@ sources = [
     "src/bof3/bmagic/stateWorkAdvance.c",
     "src/bof3/bmagic/stateAdvancePairedCounters.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic059_03_symbols.c",
+    "out/bindings/emi/bmagic/magic059/03/symbols.c",
     "src/bof3/bmagic/mathIncrementGlobalClear.c",
     "src/bof3/bmagic/stateClearWorkHead6.c",
     "src/bof3/bmagic/copyTripletStepClear.c",
-    "src/bof3/support/magic059_03_psyq.c",
     "src/bof3/bmagic/magic05903DispatchTables.c",
     "src/bof3/bmagic/incrementReachA0.c",
     "src/bof3/bmagic/incrementPairReachLimit.c",
@@ -27,4 +27,5 @@ support_sources = [
     "src/bof3/bmagic/callProjectPairActive.c",
     "src/bof3/bmagic/copyPositionInstallTransform.c",
 ]
-psyq_source = "src/bof3/support/magic059_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic059/03/symbols.c"

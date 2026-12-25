@@ -19,10 +19,9 @@ sources = [
     "src/bof3/world/seedPatternGridRecords.c",
     "src/bof3/world/stepRenderPatternRecords.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area120_13_symbols.c",
-    "src/bof3/support/area120_13_psyq.c",
-    "src/bof3/support/area12013_symbols.c",
+    "out/bindings/emi/world03/area120/13/symbols.c",
     "src/bof3/world/area12013DispatchTables.c",
     "src/bof3/world/stateMatchAdvanceSpread.c",
     "src/bof3/world/stateStatusGate.c",
@@ -35,7 +34,8 @@ support_sources = [
     "src/bof3/world/renderProjectedDotTile.c",
     "src/bof3/world/stateStatusGateElse28.c",
 ]
-psyq_source = "src/bof3/support/area120_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area120/13/symbols.c"
 
 [[matching.section_placements]]
 function = 0x801F36B0

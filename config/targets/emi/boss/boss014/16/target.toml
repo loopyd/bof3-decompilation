@@ -11,8 +11,9 @@ sources = [
     "src/bof3/boss/callWorkStepTable4.c",
     "src/bof3/boss/callWorkStepTable22.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss014_16_symbols.c",
+    "out/bindings/emi/boss/boss014/16/symbols.c",
     "src/bof3/boss/callOwnerRecordHead2.c",
     "src/bof3/boss/noopHandler712.c",
     "src/bof3/boss/noopStub23.c",
@@ -26,11 +27,11 @@ support_sources = [
     "src/bof3/boss/callIndexedHandler9.c",
     "src/bof3/boss/publishBattleHooks8.c",
     "src/bof3/boss/initModeByFlag.c",
-    "src/bof3/support/boss014_16_psyq.c",
     "src/bof3/boss/callIndexedHandler8.c",
     "src/bof3/boss/publishBattleHooks7.c",
 ]
-psyq_source = "src/bof3/support/boss014_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss014/16/symbols.c"
 
 [[replicas]]
 disc_id = "BIN/BOSS/BOSS046.EMI#16"

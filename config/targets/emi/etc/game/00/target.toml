@@ -257,11 +257,12 @@ sources = [
     "src/bof3/ui/queryTileBoundaryUniform.c",
     "src/bof3/ui/stepWorkMotionState.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/game00_symbols.c",
-    "src/bof3/support/game00_psyq.c",
+    "out/bindings/emi/etc/game/00/symbols.c",
 ]
-psyq_source = "src/bof3/support/game00_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/game/00/symbols.c"
 headers = [
     "include/bof3/ui/game00_internal.h",
     "include/game/workarea.h",

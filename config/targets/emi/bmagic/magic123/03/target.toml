@@ -11,11 +11,12 @@ sources = [
     "src/bof3/bmagic/stateCountdownClearRedraw.c",
     "src/bof3/bmagic/incrementSampledPlaySound.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic123_03_symbols.c",
+    "out/bindings/emi/bmagic/magic123/03/symbols.c",
     "src/bof3/bmagic/stateClearWorkHead10.c",
-    "src/bof3/support/magic123_03_psyq.c",
     "src/bof3/bmagic/magic12303DispatchTables.c",
     "src/bof3/bmagic/decrementGlobalStateFlush8.c",
 ]
-psyq_source = "src/bof3/support/magic123_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic123/03/symbols.c"

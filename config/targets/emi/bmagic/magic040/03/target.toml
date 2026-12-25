@@ -11,13 +11,14 @@ sources = [
     "src/bof3/bmagic/dispatchWorkStep12.c",
     "src/bof3/bmagic/stateAdvancePairedCounters2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic040_03_symbols.c",
+    "out/bindings/emi/bmagic/magic040/03/symbols.c",
     "src/bof3/bmagic/renderGreyCircleLines.c",
     "src/bof3/bmagic/callWorkStepHandler2.c",
     "src/bof3/bmagic/copyRecordTripletCall.c",
-    "src/bof3/support/magic040_03_psyq.c",
     "src/bof3/bmagic/callWorkStepTable4.c",
     "src/bof3/bmagic/stateCounterLimitAdvance.c",
 ]
-psyq_source = "src/bof3/support/magic040_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic040/03/symbols.c"

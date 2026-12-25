@@ -8,8 +8,9 @@ splat = "config/targets/emi/bmagic/magic046/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic046_03_symbols.c",
+    "out/bindings/emi/bmagic/magic046/03/symbols.c",
     "src/bof3/bmagic/statePoolPoseHalf.c",
     "src/bof3/bmagic/dispatchWorkHandler22.c",
     "src/bof3/bmagic/dispatchWorkHandler.c",
@@ -21,9 +22,9 @@ support_sources = [
     "src/bof3/bmagic/publishSampledTurnDrift.c",
     "src/bof3/bmagic/projectInstallTransform.c",
     "src/bof3/bmagic/reservePool48.c",
-    "src/bof3/support/magic046_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic046_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic046/03/symbols.c"
 
 [[replicas]]
 disc_id = "BIN/BMAGIC/MAGIC047.EMI#3"

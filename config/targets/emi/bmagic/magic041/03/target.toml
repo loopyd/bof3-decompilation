@@ -13,14 +13,14 @@ sources = [
     "src/bof3/bmagic/renderGradedWhiteWeighted.c",
     "src/bof3/bmagic/renderRandProfileGraded.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic041_03_symbols.c",
+    "out/bindings/emi/bmagic/magic041/03/symbols.c",
     "src/bof3/bmagic/forwardBattleIdleFlag8.c",
     "src/bof3/bmagic/stateCountdownGlobalStep2.c",
     "src/bof3/bmagic/decrementSubmitStoreEffect.c",
     "src/bof3/bmagic/callProjectTrianglesPop.c",
     "src/bof3/bmagic/stateWorkCountAdvance.c",
-    "src/bof3/support/magic041_03_psyq.c",
     "src/bof3/bmagic/magic04103DispatchTables.c",
     "src/bof3/bmagic/workAdvanceAt104.c",
     "src/bof3/bmagic/copyWorkTriplet.c",
@@ -33,4 +33,5 @@ support_sources = [
     "src/bof3/bmagic/dispatchWorkStep13.c",
     "src/bof3/bmagic/decrementCopyTriplet.c",
 ]
-psyq_source = "src/bof3/support/magic041_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic041/03/symbols.c"

@@ -12,10 +12,10 @@ sources = [
     "src/bof3/bmagic/runEachOccupiedStep.c",
     "src/bof3/bmagic/stateRaiseFlagInvoke3.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic013_03_symbols.c",
+    "out/bindings/emi/bmagic/magic013/03/symbols.c",
     "src/bof3/bmagic/renderRadialTranslucentQuads.c",
-    "src/bof3/support/magic013_03_psyq.c",
     "src/bof3/bmagic/magic01303DispatchTables.c",
     "src/bof3/bmagic/stateSubstepRampAdvance.c",
     "src/bof3/bmagic/callHandlerDrawPop.c",
@@ -24,4 +24,5 @@ support_sources = [
     "src/bof3/bmagic/projectInstallTransformAngle.c",
     "src/bof3/bmagic/projectInstallTransformAxis.c",
 ]
-psyq_source = "src/bof3/support/magic013_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic013/03/symbols.c"

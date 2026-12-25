@@ -8,15 +8,15 @@ splat = "config/targets/emi/bmagic/magic107/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic107_03_symbols.c",
+    "out/bindings/emi/bmagic/magic107/03/symbols.c",
     "src/bof3/bmagic/renderAlongZDepth.c",
     "src/bof3/bmagic/renderSkippingMiddleSlices.c",
     "src/bof3/bmagic/forwardBattleRaiseIs3.c",
     "src/bof3/bmagic/stateClearAdvance.c",
     "src/bof3/bmagic/incrementAdvanceAtC0.c",
     "src/bof3/bmagic/incrementPairResetGlobal.c",
-    "src/bof3/support/magic107_03_psyq.c",
     "src/bof3/bmagic/projectTransformQuarterTurn.c",
     "src/bof3/bmagic/renderFadingQuadSweep.c",
     "src/bof3/bmagic/renderSteppingSixtyFading.c",
@@ -24,4 +24,5 @@ support_sources = [
     "src/bof3/bmagic/projectAxisSampleTransform.c",
     "src/bof3/bmagic/renderGradedDiscFan.c",
 ]
-psyq_source = "src/bof3/support/magic107_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic107/03/symbols.c"

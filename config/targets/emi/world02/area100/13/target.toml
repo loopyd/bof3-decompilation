@@ -24,16 +24,17 @@ sources = [
     "src/bof3/world/renderOffsetQuadRing.c",
     "src/bof3/world/publishModeStatusFlags.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area100_13_symbols.c",
+    "out/bindings/emi/world02/area100/13/symbols.c",
     "src/bof3/world/stateClearCounter.c",
     "src/bof3/world/area10013DispatchTables.c",
     "src/bof3/world/noopHandler20.c",
     "src/bof3/world/stateCounterAdvance42.c",
     "src/bof3/world/stateCounterRetreat42.c",
-    "src/bof3/support/area100_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area100_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area100/13/symbols.c"
 
 # The reviewed switch in stateModeStepAdvance
 # dispatches the shared mode byte 0x801448EC through the five-entry table the

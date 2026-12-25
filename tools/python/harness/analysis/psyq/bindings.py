@@ -1,4 +1,4 @@
-"""PsyQ SDK map operations: provenance import, bindings, and reference reports."""
+"""PsyQ SDK map operations: provenance import and reference reports."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from harness.domain.sdk_map import (
     sdk_map_path,
     write_sdk_map,
 )
-from harness.domain.symbols import MapSymbol, weak_bindings_c
+from harness.domain.symbols import MapSymbol
 
 from .models import PsyqFindMatch
 
@@ -142,23 +142,6 @@ class PsyqBindings:
             write_sdk_map(path, existing + added)
             return True, [f"wrote {path.relative_to(self.root)}"]
         return True, [f"would write {path.relative_to(self.root)}"]
-
-    def weak_bindings(self, manifest: Any) -> str:
-        """Render one target's claimed PsyQ weak-binding source from the SDK map."""
-
-        content = weak_bindings_c(
-            project_symbols(
-                load_sdk_map(sdk_map_path(self.root)),
-                target=manifest.id.value,
-                space=manifest.psyq_space,
-                manifests=self.manifests,
-            )
-        )
-        if not manifest.psyq_source:
-            raise ValueError(
-                f"target {manifest.id.value} must declare psyq_source in its manifest"
-            )
-        return content
 
     def references(self, target: str) -> tuple[str, list[MapSymbol], int]:
         """Return (psyq space, sorted referenced SDK symbols, total) for one target."""

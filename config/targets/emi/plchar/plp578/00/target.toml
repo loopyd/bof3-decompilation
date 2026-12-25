@@ -28,11 +28,12 @@ sources = [
     "src/bof3/plchar/callWorkTablefaf4.c",
     "src/bof3/plchar/dispatchWorkSlot25.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp578_00_symbols.c",
-    "src/bof3/support/plp578_00_psyq.c",
+    "out/bindings/emi/plchar/plp578/00/symbols.c",
 ]
-psyq_source = "src/bof3/support/plp578_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp578/00/symbols.c"
 
 
 [[game_residency]]

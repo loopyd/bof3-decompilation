@@ -14,13 +14,15 @@ sources = [
     "src/bof3/world/selectStepFrameParity.c",
     "src/bof3/world/advanceSelectionCountdown.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world00/area015/13/symbols.c",
     "src/bof3/world/stateClearCounter4.c",
     "src/bof3/world/selectSequenceFrameParity.c",
     "src/bof3/world/stateArmEffectBank.c",
     "src/bof3/world/retreatCounter22.c",
     "src/bof3/world/advanceCounter22.c",
     "src/bof3/world/stateStatusOr65Gate.c",
-    "src/bof3/support/area015_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area015_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area015/13/symbols.c"

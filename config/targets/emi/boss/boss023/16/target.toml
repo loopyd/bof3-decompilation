@@ -11,8 +11,9 @@ sources = [
     "src/bof3/boss/callWorkStepTable8.c",
     "src/bof3/boss/publishWorkStepState.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss023_16_symbols.c",
+    "out/bindings/emi/boss/boss023/16/symbols.c",
     "src/bof3/boss/callIndexedHandler16.c",
     "src/bof3/boss/noopStub11.c",
     "src/bof3/boss/noopHandler317.c",
@@ -20,6 +21,6 @@ support_sources = [
     "src/bof3/boss/noopHandler40.c",
     "src/bof3/boss/stateOwnerRecordHeads.c",
     "src/bof3/boss/publishBattleHooks19.c",
-    "src/bof3/support/boss023_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss023_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss023/16/symbols.c"

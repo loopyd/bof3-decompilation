@@ -118,6 +118,25 @@ add_custom_target(bof3_inventory
           --expected-sha256 "${BOF3_INVENTORY_SHA256}"
   WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" VERBATIM)
 
+# D1/D2 build-time generation: render each target's full symbol binding — the
+# composed shared+SDK+local map through weak_bindings_c — into
+# out/bindings/<target>/symbols.c. These generated .c files are git-ignored
+# artifacts under out/ (AGENTS.md: generated bindings are not reviewed truth);
+# they replace the former committed src/bof3/support/*_psyq.c and *_symbols.c
+# binding files. Regenerate whenever a symbol map changes.
+file(GLOB_RECURSE BOF3_SYMBOL_MAP_INPUTS CONFIGURE_DEPENDS
+     "${CMAKE_SOURCE_DIR}/config/sdk/psyq.txt"
+     "${CMAKE_SOURCE_DIR}/config/targets/*/symbols.txt")
+set(BOF3_BINDINGS_STAMP "${CMAKE_CURRENT_BINARY_DIR}/bof3-symbol-bindings.stamp")
+add_custom_command(
+  OUTPUT "${BOF3_BINDINGS_STAMP}"
+  COMMAND "${CMAKE_SOURCE_DIR}/bin/harness" "source" "symbols" "bindings" "--write"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${BOF3_BINDINGS_STAMP}"
+  DEPENDS ${BOF3_SYMBOL_MAP_INPUTS}
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" VERBATIM)
+add_custom_target(bof3_symbol_bindings
+  DEPENDS "${BOF3_BINDINGS_STAMP}")
+
 include("${BOF3_OBJECT_FLAGS_FILE}" OPTIONAL)
 
 # Target metadata roots: every manifest's source_dir.
@@ -306,6 +325,16 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
 endforeach()
 
 list(REMOVE_DUPLICATES BOF3_SOURCE_DIRECTORIES)
+# Binding-only targets (every claim under out/bindings/) group no src/ file,
+# but payload builds still reference the group target by source_dir. Give
+# every manifest source_dir a target — empty when nothing groups under it.
+foreach(source_directory IN LISTS BOF3_MANIFEST_SOURCE_DIRS)
+  list(FIND BOF3_SOURCE_DIRECTORIES "${source_directory}" _already_grouped)
+  if(_already_grouped EQUAL -1)
+    list(APPEND BOF3_SOURCE_DIRECTORIES "${source_directory}")
+  endif()
+endforeach()
+list(REMOVE_DUPLICATES BOF3_SOURCE_DIRECTORIES)
 foreach(source_directory IN LISTS BOF3_SOURCE_DIRECTORIES)
   string(SHA1 directory_hash "${source_directory}")
   string(SUBSTRING "${directory_hash}" 0 16 directory_hash)
@@ -314,6 +343,9 @@ foreach(source_directory IN LISTS BOF3_SOURCE_DIRECTORIES)
 endforeach()
 
 add_custom_target(lifts ALL DEPENDS ${BOF3_LIFT_TARGETS})
+# Regenerate out/bindings as part of every build so the generated full bindings
+# are fresh before any consumer compiles them (D2).
+add_dependencies(lifts bof3_symbol_bindings)
 
 execute_process(
   COMMAND ${BOF3_ADAPTER_COMMAND} inventory --snapshot "${BOF3_INVENTORY_FILE}"

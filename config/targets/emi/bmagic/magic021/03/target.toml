@@ -14,8 +14,9 @@ sources = [
     "src/bof3/bmagic/stateSeedWorkReturn.c",
     "src/bof3/bmagic/stateHelperFlagAdvance2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic021_03_symbols.c",
+    "out/bindings/emi/bmagic/magic021/03/symbols.c",
     "src/bof3/bmagic/setupPoolRecordPair.c",
     "src/bof3/bmagic/forwardBattleHelperReady.c",
     "src/bof3/bmagic/callHelpersNonzero.c",
@@ -26,6 +27,6 @@ support_sources = [
     "src/bof3/bmagic/decrementRecordAdvance.c",
     "src/bof3/bmagic/magic02103DispatchTables.c",
     "src/bof3/bmagic/reservePoolSlot.c",
-    "src/bof3/support/magic021_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic021_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic021/03/symbols.c"

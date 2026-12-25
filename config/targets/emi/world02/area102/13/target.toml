@@ -15,12 +15,13 @@ sources = [
     "src/bof3/world/renderLevelBandQuads.c",
     "src/bof3/world/renderLevelSteppedQuads.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area102_13_symbols.c",
-    "src/bof3/support/area102_13_psyq.c",
+    "out/bindings/emi/world02/area102/13/symbols.c",
     "src/bof3/world/area10213DispatchTables.c",
     "src/bof3/world/renderLevelMarkerReset.c",
     "src/bof3/world/renderLevelRearmSaved.c",
     "src/bof3/world/selectLsbsOffsetCompare.c",
 ]
-psyq_source = "src/bof3/support/area102_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area102/13/symbols.c"

@@ -8,8 +8,9 @@ splat = "config/targets/emi/world03/area145/14/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area145_14_symbols.c",
+    "out/bindings/emi/world03/area145/14/symbols.c",
     "src/bof3/world/renderBeamRotatedBody.c",
     "src/bof3/world/stateMotionReleaseConsume.c",
     "src/bof3/world/stateStatusProgress8Gate.c",
@@ -26,7 +27,6 @@ support_sources = [
     "src/bof3/world/renderExtentReturnNext.c",
     "src/bof3/world/renderAnchorDelegateWalk.c",
     "src/bof3/world/stateSeedCursorTriple2.c",
-    "src/bof3/support/area145_14_psyq.c",
     "src/bof3/world/statePublishedSharedIs.c",
     "src/bof3/world/claimEndPointPair.c",
     "src/bof3/world/stepSpanDelegateWalk.c",
@@ -45,7 +45,8 @@ support_sources = [
     "src/bof3/world/stateMotionReleaseSeed.c",
     "src/bof3/world/stateMatchedRowScript.c",
 ]
-psyq_source = "src/bof3/support/area145_14_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area145/14/symbols.c"
 
 # The compiler-emitted 35-entry switch jump table of stateMatchedRowScript
 # (0x801F45EC) is this payload's whole leading tabledata header at 0x801F2C04

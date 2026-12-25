@@ -11,13 +11,14 @@ sources = [
     "src/bof3/world/stateAdvanceChannel.c",
     "src/bof3/world/audioStopSelectionEffect.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area019_13_symbols.c",
+    "out/bindings/emi/world00/area019/13/symbols.c",
     "src/bof3/world/callResetSelector4.c",
     "src/bof3/world/callResetSelector32.c",
     "src/bof3/world/callResetSelector22.c",
     "src/bof3/world/callResetSelector12.c",
     "src/bof3/world/stateRetreatChannel.c",
-    "src/bof3/support/area019_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area019_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area019/13/symbols.c"

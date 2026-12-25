@@ -13,8 +13,9 @@ sources = [
     "src/bof3/plchar/callWorkTable0648.c",
     "src/bof3/plchar/callWorkTable0654.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp016_00_symbols.c",
+    "out/bindings/emi/plchar/plp016/00/symbols.c",
     "src/bof3/plchar/claimMapCodesCue.c",
     "src/bof3/plchar/queueFoundSearchC.c",
     "src/bof3/plchar/adjustNeighbourSequence.c",
@@ -33,7 +34,6 @@ support_sources = [
     "src/bof3/plchar/claimRecordDistanceMarked.c",
     "src/bof3/plchar/selectArrivalCentralPair2.c",
     "src/bof3/plchar/stepClearReportsDone.c",
-    "src/bof3/support/plp016_00_psyq.c",
     "src/bof3/plchar/markAnimationBitExpires9.c",
     "src/bof3/plchar/requestRouteResource2.c",
     "src/bof3/plchar/selectSequenceReadyRow3.c",
@@ -41,7 +41,8 @@ support_sources = [
     "src/bof3/plchar/passThroughResourceDone2.c",
     "src/bof3/plchar/checkProjectedMapCodes.c",
 ]
-psyq_source = "src/bof3/support/plp016_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp016/00/symbols.c"
 
 
 [[game_residency]]

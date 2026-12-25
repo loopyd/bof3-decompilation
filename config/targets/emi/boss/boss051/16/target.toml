@@ -15,8 +15,9 @@ sources = [
     "src/bof3/boss/stateClassRowOffset.c",
     "src/bof3/boss/callSlotAllocatorReset.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss051_16_symbols.c",
+    "out/bindings/emi/boss/boss051/16/symbols.c",
     "src/bof3/boss/callStateTable1804Boss.c",
     "src/bof3/boss/noopHandler67.c",
     "src/bof3/boss/noopStub34.c",
@@ -25,12 +26,12 @@ support_sources = [
     "src/bof3/boss/noopHandler332.c",
     "src/bof3/boss/noopHandler232.c",
     "src/bof3/boss/callSecondaryHandler11.c",
-    "src/bof3/support/boss051_16_psyq.c",
     "src/bof3/boss/stateRaiseFlagCall2.c",
     "src/bof3/boss/publishWorkStepFlag2.c",
     "src/bof3/boss/pollBattleReadyRequest.c",
 ]
-psyq_source = "src/bof3/support/boss051_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss051/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS051.EMI#16", payload_sha256 = "0f7d75876b2e7cf03254574f30501a0bd6554195a5ec91e4a55fd0f44bc0561c", load_address = 0x800c1800, size = 1544 }

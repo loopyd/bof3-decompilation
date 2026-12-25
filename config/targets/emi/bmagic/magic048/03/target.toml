@@ -10,14 +10,15 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/publishAverageEligibleDistance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic048_03_symbols.c",
+    "out/bindings/emi/bmagic/magic048/03/symbols.c",
     "src/bof3/bmagic/dispatchWorkStep15.c",
     "src/bof3/bmagic/decrementCallAdvance.c",
     "src/bof3/bmagic/forwardBattleIdleFlag10.c",
-    "src/bof3/support/magic048_03_psyq.c",
     "src/bof3/bmagic/magic04803DispatchTables.c",
     "src/bof3/bmagic/projectInstallTransformHeading.c",
 ]
+
 headers = ["include/bof3/bmagic/magic04803_internal.h"]
-psyq_source = "src/bof3/support/magic048_03_psyq.c"
+psyq_source = "out/bindings/emi/bmagic/magic048/03/symbols.c"

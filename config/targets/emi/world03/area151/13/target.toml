@@ -24,17 +24,18 @@ sources = [
     "src/bof3/world/loadEquipNameEntries2.c",
     "src/bof3/world/renderSpriteMainRam2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area151_13_symbols.c",
+    "out/bindings/emi/world03/area151/13/symbols.c",
     "src/bof3/world/stateArmGatedRecord9.c",
     "src/bof3/world/scratchStateDefaults8.c",
     "src/bof3/world/area15113DispatchTables.c",
     "src/bof3/world/callSharedRoutinePair9.c",
     "src/bof3/world/dispatchAdvanceStates3.c",
     "src/bof3/world/setWorkState2To32.c",
-    "src/bof3/support/area151_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area151_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area151/13/symbols.c"
 
 
 [[game_residency]]

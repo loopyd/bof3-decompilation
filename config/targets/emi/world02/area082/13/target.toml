@@ -12,7 +12,9 @@ sources = [
     "src/bof3/world/stateModeFieldSequence.c",
     "src/bof3/world/renderScreenGradientDrift.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world02/area082/13/symbols.c",
     "src/bof3/world/stateSweepRandomizeOffsets.c",
     "src/bof3/world/renderWhiteRestoreBias.c",
     "src/bof3/world/initializeFieldsQueueDraw.c",
@@ -47,11 +49,11 @@ support_sources = [
     "src/bof3/world/renderScreenRampColor.c",
     "src/bof3/world/stateVectorsFillGradient.c",
     "src/bof3/world/renderRampDimBias.c",
-    "src/bof3/support/area082_13_psyq.c",
     "src/bof3/world/spawnEntryOddFrame.c",
     "src/bof3/world/renderCornerQuadBands.c",
 ]
-psyq_source = "src/bof3/support/area082_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area082/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA082.EMI#13", payload_sha256 = "413688d72703b4fe244571188490b770d68bf1b32f8a6006bafc0bc63c49e9ba", load_address = 0x801f2c00, size = 14060 }

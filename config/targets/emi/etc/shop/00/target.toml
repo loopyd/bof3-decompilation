@@ -188,11 +188,12 @@ sources = [
     "src/bof3/ui/drawShopItemDetail.c",
     "src/bof3/ui/drawShopItemValue.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/shop00_symbols.c",
-    "src/bof3/support/shop00_psyq.c",
+    "out/bindings/emi/etc/shop/00/symbols.c",
 ]
-psyq_source = "src/bof3/support/shop00_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/shop/00/symbols.c"
 headers = [
     "include/bof3/ui/shop00_internal.h",
 ]

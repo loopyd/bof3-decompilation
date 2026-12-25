@@ -242,7 +242,9 @@ def symbol_findings(
                 }
             )
         )
-        by_address = {symbol.address: symbol for symbol in composed}
+        by_address: dict[int, set[str]] = {}
+        for symbol in composed:
+            by_address.setdefault(symbol.address, set()).add(symbol.canonical_name)
         source_dir = root / manifest.source_dir
         try:
             layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
@@ -297,17 +299,16 @@ def symbol_findings(
             top_level = source_dir / "symbols.c"
             if top_level.is_file():
                 lenient_files.append(top_level)
+        support_texts = {}
         for binding in strict_files:
-            for name, address in parse_weak_symbol_bindings(
-                binding.read_text(encoding="utf-8")
-            ).items():
-                expected = by_address.get(address)
-                if expected is None or expected.canonical_name != name:
+            text = binding.read_text(encoding="utf-8")
+            support_texts[binding] = text
+            for name, address in parse_weak_symbol_bindings(text).items():
+                if name not in by_address.get(address, ()):
                     errors.append(
                         f"binding/map drift: {binding.relative_to(root)} "
                         f"has {name} at 0x{address:08X}"
                     )
-        support_texts = {}
         for top_level in lenient_files:
             text = top_level.read_text(encoding="utf-8")
             support_texts[top_level] = text

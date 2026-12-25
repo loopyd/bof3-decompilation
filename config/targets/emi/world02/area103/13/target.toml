@@ -31,8 +31,9 @@ sources = [
     "src/bof3/world/renderRotatingQuadFade.c",
     "src/bof3/world/renderIndexedQuadPass.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area103_13_symbols.c",
+    "out/bindings/emi/world02/area103/13/symbols.c",
     "src/bof3/world/stateClampAdvanceStep.c",
     "src/bof3/world/stateSlideWorkDiagonal.c",
     "src/bof3/world/stateRaiseWorkHeight.c",
@@ -51,9 +52,9 @@ support_sources = [
     "src/bof3/world/renderBandCycleClose.c",
     "src/bof3/world/renderBandCycleWrap.c",
     "src/bof3/world/stateLateralLimitGate.c",
-    "src/bof3/support/area103_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area103_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area103/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA103.EMI#13", payload_sha256 = "3f969839e02e65841d78941be3478406197a8128944bfef9dd64136ccc324e2c", load_address = 0x801f2c00, size = 12656 }

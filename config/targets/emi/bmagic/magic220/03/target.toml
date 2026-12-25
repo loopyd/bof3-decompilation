@@ -19,11 +19,11 @@ sources = [
     "src/bof3/bmagic/mathAngleRecordAccumulate.c",
     "src/bof3/bmagic/renderFixedTintedQuad.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic220_03_symbols.c",
+    "out/bindings/emi/bmagic/magic220/03/symbols.c",
     "src/bof3/bmagic/mathAngleAccumulateAdvance.c",
     "src/bof3/bmagic/dispatchDrawPop3.c",
-    "src/bof3/support/magic220_03_psyq.c",
     "src/bof3/bmagic/resourceReserveFreeRecord14.c",
     "src/bof3/bmagic/magic22003DispatchTables.c",
     "src/bof3/bmagic/stateClearWorkHead18.c",
@@ -31,7 +31,8 @@ support_sources = [
     "src/bof3/bmagic/copyFrameParityDelta.c",
     "src/bof3/bmagic/mathAngleAccumulateClear.c",
 ]
-psyq_source = "src/bof3/support/magic220_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic220/03/symbols.c"
 
 [[replicas]]
 disc_id = "BIN/BMAGIC/MAGIC221.EMI#3"

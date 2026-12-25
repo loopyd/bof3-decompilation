@@ -37,8 +37,9 @@ sources = [
     "src/bof3/world/stepCounterArmAttempt.c",
     "src/bof3/world/stepCachedPanSnap.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area068_13_symbols.c",
+    "out/bindings/emi/world01/area068/13/symbols.c",
     "src/bof3/world/noopHandler92.c",
     "src/bof3/world/area06813DispatchTables.c",
     "src/bof3/world/noopHandler82.c",
@@ -51,9 +52,9 @@ support_sources = [
     "src/bof3/world/noopHandler17.c",
     "src/bof3/world/stateClearWorkFlags.c",
     "src/bof3/world/setHandlerIndex3Gate10.c",
-    "src/bof3/support/area068_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area068_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area068/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA068.EMI#13", payload_sha256 = "853b956114d596e0e30af0865d602eee880cb5ae504e10f48d96b44f1baad05c", load_address = 0x801f2c00, size = 8728 }

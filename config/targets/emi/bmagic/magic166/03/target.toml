@@ -8,14 +8,15 @@ splat = "config/targets/emi/bmagic/magic166/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic166_03_symbols.c",
+    "out/bindings/emi/bmagic/magic166/03/symbols.c",
     "src/bof3/bmagic/dispatchDrawPop2.c",
     "src/bof3/bmagic/reserveFreeRecord3.c",
     "src/bof3/bmagic/stateSeedPoseTint.c",
     "src/bof3/bmagic/stateStepPoseCountdown.c",
     "src/bof3/bmagic/projectInstallTransformParity.c",
-    "src/bof3/support/magic166_03_psyq.c",
     "src/bof3/bmagic/magic16603DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic166_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic166/03/symbols.c"

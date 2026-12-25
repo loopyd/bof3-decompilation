@@ -44,12 +44,12 @@ sources = [
     "src/bof3/bmagic/renderGreyTexPage.c",
     "src/bof3/bmagic/renderRippledSectorsRipple.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic131_03_symbols.c",
-    "src/bof3/support/emi_bmagic_magic131_03_symbols.c",
-    "src/bof3/support/magic131_03_psyq.c",
+    "out/bindings/emi/bmagic/magic131/03/symbols.c",
 ]
-psyq_source = "src/bof3/support/magic131_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic131/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC131.EMI#3", payload_sha256 = "c42833816d38a5747d41550f2750653aca9b30258505f80ec06dd8c0917b18e1", load_address = 0x801eec00, size = 14564 }

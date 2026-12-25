@@ -14,8 +14,9 @@ sources = [
     "src/bof3/world/queueSharedUiRow.c",
     "src/bof3/world/transitionSharedFlags.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area049_14_symbols.c",
+    "out/bindings/emi/world01/area049/14/symbols.c",
     "src/bof3/world/stateCounterRetreat4.c",
     "src/bof3/world/stateClearCounter22.c",
     "src/bof3/world/stateClearCounter6.c",
@@ -23,7 +24,6 @@ support_sources = [
     "src/bof3/world/flagSlot1Member4Match.c",
     "src/bof3/world/setConditionalSceneFlag.c",
     "src/bof3/world/advanceCounter24.c",
-    "src/bof3/support/area049_14_psyq.c",
     "src/bof3/world/queryPositionBounds.c",
     "src/bof3/world/seedSlot2Kind4Record.c",
     "src/bof3/world/requestSubstate5Startup.c",
@@ -38,7 +38,8 @@ support_sources = [
     "src/bof3/world/stateFlagBit3.c",
     "src/bof3/world/publishModeStatusFlag.c",
 ]
-psyq_source = "src/bof3/support/area049_14_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area049/14/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA049.EMI#14", payload_sha256 = "44dc07b5e3a690a9c3fcd254531a507108f3cc9a4c7d16dbdee9200003477986", load_address = 0x801f2c00, size = 12544 }

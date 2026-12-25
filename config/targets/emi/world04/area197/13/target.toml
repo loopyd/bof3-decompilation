@@ -21,8 +21,9 @@ sources = [
     "src/bof3/world/stepWorkTableCountdowns.c",
     "src/bof3/world/stateSelectRegionMode.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area197_13_symbols.c",
+    "out/bindings/emi/world04/area197/13/symbols.c",
     "src/bof3/world/clearWorkTableAt8003.c",
     "src/bof3/world/stateAdvanceRecordStep.c",
     "src/bof3/world/area19713DispatchTables.c",
@@ -31,9 +32,9 @@ support_sources = [
     "src/bof3/world/stateStepPhaseDelta.c",
     "src/bof3/world/claimIndexedRecord.c",
     "src/bof3/world/stateCallPartyMatch12.c",
-    "src/bof3/support/area197_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area197_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area197/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD04/AREA197.EMI#13", payload_sha256 = "f5c7236a3c50b4fc997824b4177f00942a75acae58b0c8efed2ca4c124f851c2", load_address = 0x801f2c00, size = 7832 }

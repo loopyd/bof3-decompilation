@@ -13,8 +13,9 @@ sources = [
     "src/bof3/world/renderRotatedQuadBand.c",
     "src/bof3/world/stateGateCodeStatus.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area041_13_symbols.c",
+    "out/bindings/emi/world01/area041/13/symbols.c",
     "src/bof3/world/stateAccumulatorStepConsume.c",
     "src/bof3/world/renderTickQuadSpread.c",
     "src/bof3/world/renderGridColumnsCommand.c",
@@ -40,6 +41,6 @@ support_sources = [
     "src/bof3/world/stateAccumulatorTripleConsume.c",
     "src/bof3/world/setHandlerIndex5Gate6.c",
     "src/bof3/world/setupFrontendCursorRow.c",
-    "src/bof3/support/area041_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area041_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area041/13/symbols.c"

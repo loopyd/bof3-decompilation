@@ -8,16 +8,17 @@ splat = "config/targets/emi/bmagic/magic118/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic118_03_symbols.c",
+    "out/bindings/emi/bmagic/magic118/03/symbols.c",
     "src/bof3/bmagic/renderTintedEdgeRing.c",
     "src/bof3/bmagic/renderThirtyFanTriangles.c",
     "src/bof3/bmagic/renderWorkObjectMatrix8.c",
     "src/bof3/bmagic/setupActionSlotsBands.c",
-    "src/bof3/support/magic118_03_psyq.c",
     "src/bof3/bmagic/incrementWorkStep4.c",
     "src/bof3/bmagic/stateCountdownStepAdvance2.c",
     "src/bof3/bmagic/mathAccumulateWorkStep.c",
     "src/bof3/bmagic/decrementCopyTripletReset.c",
 ]
-psyq_source = "src/bof3/support/magic118_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic118/03/symbols.c"

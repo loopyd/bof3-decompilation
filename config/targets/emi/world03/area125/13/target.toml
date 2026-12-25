@@ -14,7 +14,9 @@ sources = [
     "src/bof3/world/stateFlagsNoActive.c",
     "src/bof3/world/spawnShuffledRingRecords.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world03/area125/13/symbols.c",
     "src/bof3/world/stateWorkTableAdvance.c",
     "src/bof3/world/queryFreeWorkSlot2.c",
     "src/bof3/world/stateWeightedOthersDistance.c",
@@ -25,12 +27,12 @@ support_sources = [
     "src/bof3/world/area12513DispatchTables.c",
     "src/bof3/world/claimFreeRingDirection.c",
     "src/bof3/world/stageRingSpawnsElapsed.c",
-    "src/bof3/support/area125_13_psyq.c",
     "src/bof3/world/renderSemiTransparentQuad.c",
     "src/bof3/world/armCountdownAdvanceState.c",
     "src/bof3/world/claimRingFixedSlots.c",
 ]
-psyq_source = "src/bof3/support/area125_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area125/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA125.EMI#13", payload_sha256 = "59e702a7a634538fcbd9658580aaea424026e86eca85beaf4b95b59dcc4ce936", load_address = 0x801f2c00, size = 3128 }

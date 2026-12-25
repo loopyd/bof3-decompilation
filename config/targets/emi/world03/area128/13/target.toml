@@ -11,16 +11,17 @@ sources = [
     "src/bof3/world/stateAdvanceModeCounter.c",
     "src/bof3/world/renderIndexedRibbonQuads.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area128_13_symbols.c",
+    "out/bindings/emi/world03/area128/13/symbols.c",
     "src/bof3/world/releaseFrontendSetProgress.c",
     "src/bof3/world/stateProgressGateStatus.c",
     "src/bof3/world/stateEntry38AdvanceWork.c",
     "src/bof3/world/stateSelectingYFacing.c",
     "src/bof3/world/stateStatusProgressGate.c",
-    "src/bof3/support/area128_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area128_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area128/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA128.EMI#13", payload_sha256 = "e1dacdf637c20514ac0f8227c306b819c17bc30d5b476bbc35d66d90f9f7b906", load_address = 0x801f2c00, size = 4588 }

@@ -10,15 +10,16 @@ load_address = 0x801F2C00
 sources = [
     "src/bof3/world/selectCoordinateMask.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area095_13_symbols.c",
-    "src/bof3/support/area095_13_psyq.c",
+    "out/bindings/emi/world02/area095/13/symbols.c",
     "src/bof3/world/area09513DispatchTables.c",
     "src/bof3/world/stateToggleAlternate.c",
     "src/bof3/world/stateInvokeHelperAdvance.c",
     "src/bof3/world/claimQueueFlagLower.c",
 ]
-psyq_source = "src/bof3/support/area095_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area095/13/symbols.c"
 
 
 [[game_residency]]

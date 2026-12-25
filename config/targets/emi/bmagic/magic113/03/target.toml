@@ -10,8 +10,9 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/stateClaimPoseSlot.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic113_03_symbols.c",
+    "out/bindings/emi/bmagic/magic113/03/symbols.c",
     "src/bof3/bmagic/renderPartialStarEdges.c",
     "src/bof3/bmagic/renderPartialFlatLines.c",
     "src/bof3/bmagic/stateModeRestoreMode.c",
@@ -24,7 +25,6 @@ support_sources = [
     "src/bof3/bmagic/incrementDecrementGlobalHelper2.c",
     "src/bof3/bmagic/incrementDecrementGlobalHelper.c",
     "src/bof3/bmagic/callCueSubstepAdvance.c",
-    "src/bof3/support/magic113_03_psyq.c",
     "src/bof3/bmagic/incrementSetGlobal.c",
     "src/bof3/bmagic/decrementCountdownAdvanceStep3.c",
     "src/bof3/bmagic/magic11303DispatchTables.c",
@@ -33,4 +33,5 @@ support_sources = [
     "src/bof3/bmagic/incrementGlobalAt842.c",
     "src/bof3/bmagic/stateGuardPublishAdvance.c",
 ]
-psyq_source = "src/bof3/support/magic113_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic113/03/symbols.c"

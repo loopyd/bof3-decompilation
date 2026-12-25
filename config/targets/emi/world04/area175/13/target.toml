@@ -18,8 +18,9 @@ sources = [
     "src/bof3/world/renderGouraudFan.c",
     "src/bof3/world/playScriptCueStep.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area175_13_symbols.c",
+    "out/bindings/emi/world04/area175/13/symbols.c",
     "src/bof3/world/stateAdvanceScaledOffsets.c",
     "src/bof3/world/stateIncrementGateClear.c",
     "src/bof3/world/stateGateDualStore.c",
@@ -46,10 +47,10 @@ support_sources = [
     "src/bof3/world/stateWorkClearTint.c",
     "src/bof3/world/stateStatusGateElse3.c",
     "src/bof3/world/callWorkStepHandler4.c",
-    "src/bof3/support/area175_13_psyq.c",
     "src/bof3/world/stateStatusGateBound.c",
 ]
-psyq_source = "src/bof3/support/area175_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area175/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD04/AREA175.EMI#13", payload_sha256 = "4bde785ff82220bdd609debc17d0b79d3ebc52b3db858b95a291054b9f4d8fdc", load_address = 0x801f2c00, size = 10128 }

@@ -29,8 +29,9 @@ sources = [
     "src/bof3/scenario/runSeedEndSelector.c",
     "src/bof3/scenario/requestWorldRouteStates.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena01_00_symbols.c",
+    "out/bindings/emi/scenario/scena01/00/symbols.c",
     "src/bof3/scenario/stateObjectClearTable.c",
     "src/bof3/scenario/requestState23Sub2.c",
     "src/bof3/scenario/requestState23Sub5.c",
@@ -61,7 +62,6 @@ support_sources = [
     "src/bof3/scenario/noopHandler4.c",
     "src/bof3/scenario/callHelperArg4Pair.c",
     "src/bof3/scenario/stateResetNoEntry.c",
-    "src/bof3/support/scena01_00_psyq.c",
     "src/bof3/scenario/requestState17Sub2.c",
     "src/bof3/scenario/requestState17Sub5.c",
     "src/bof3/scenario/clearProgressRequestState.c",
@@ -72,7 +72,8 @@ support_sources = [
     "src/bof3/scenario/stateMirrorFacingPrimary.c",
     "src/bof3/scenario/stateFacingSub13Request.c",
 ]
-psyq_source = "src/bof3/support/scena01_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena01/00/symbols.c"
 
 # runPhaseGateSequence (0x801FC6B4) carries its six-word switch table on
 # D_80146875 in the leading table data at 0x801F70DC (payload offset 0x4DC).

@@ -361,12 +361,12 @@ sources = [
     "src/bof3/battle/runBattleEntryFrame.c",
     "src/bof3/battle/dispatchBattleModeHandler.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/battle_battle_03_symbols.c",
-    "src/bof3/support/battle03_symbols.c",
-    "src/bof3/support/battle03_psyq.c",
+    "out/bindings/emi/battle/battle/03/symbols.c",
 ]
-psyq_source = "src/bof3/support/battle03_psyq.c"
+
+psyq_source = "out/bindings/emi/battle/battle/03/symbols.c"
 headers = [
     "include/bof3/battle/battle03_internal.h",
 ]

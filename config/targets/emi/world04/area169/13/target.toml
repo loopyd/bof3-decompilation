@@ -15,12 +15,13 @@ sources = [
     "src/bof3/world/renderScreenTintFrame2.c",
     "src/bof3/world/syncBoundsMirrorChange2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area169_13_symbols.c",
-    "src/bof3/support/area169_13_psyq.c",
+    "out/bindings/emi/world04/area169/13/symbols.c",
     "src/bof3/world/area16913DispatchTables.c",
     "src/bof3/world/advanceRecordCoordinateWindow5.c",
     "src/bof3/world/stateFrontSideClear.c",
     "src/bof3/world/renderMirroredGraphType.c",
 ]
-psyq_source = "src/bof3/support/area169_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area169/13/symbols.c"

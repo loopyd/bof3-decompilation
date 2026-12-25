@@ -36,8 +36,9 @@ sources = [
     "src/bof3/scenario/initWorkCursorMotion.c",
     "src/bof3/scenario/advanceWorkCursorMotion.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena06_00_symbols.c",
+    "out/bindings/emi/scenario/scena06/00/symbols.c",
     "src/bof3/scenario/armEffectTearCommit.c",
     "src/bof3/scenario/armEffectTearPair.c",
     "src/bof3/scenario/stateRequestPrimary4.c",
@@ -50,7 +51,6 @@ support_sources = [
     "src/bof3/scenario/noopStub6.c",
     "src/bof3/scenario/noopHandler27.c",
     "src/bof3/scenario/noopHandler11.c",
-    "src/bof3/support/scena06_00_psyq.c",
     "src/bof3/scenario/tearEffectCommitSingle23.c",
     "src/bof3/scenario/callHelperArg2Helper.c",
     "src/bof3/scenario/stateSetFlag.c",
@@ -87,7 +87,8 @@ support_sources = [
     "src/bof3/scenario/stateProgressSubstateWorld.c",
     "src/bof3/scenario/statePendingIdSetup.c",
 ]
-psyq_source = "src/bof3/support/scena06_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena06/00/symbols.c"
 
 [[matching.section_placements]]
 function = 0x801F7A44

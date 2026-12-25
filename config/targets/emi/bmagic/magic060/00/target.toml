@@ -15,9 +15,9 @@ sources = [
     "src/bof3/bmagic/renderPartyEnemyTarget.c",
     "src/bof3/bmagic/decrementGlobalRecordCall.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic060_00_symbols.c",
-    "src/bof3/support/magic060_00_psyq.c",
+    "out/bindings/emi/bmagic/magic060/00/symbols.c",
     "src/bof3/bmagic/magic06000DispatchTables.c",
     "src/bof3/bmagic/queuePointerTargetKind.c",
     "src/bof3/bmagic/clearCountdownAdvance.c",
@@ -43,4 +43,5 @@ support_sources = [
     "src/bof3/bmagic/renderStringPixelPen.c",
     "src/bof3/bmagic/renderAsciiCellsPen.c",
 ]
-psyq_source = "src/bof3/support/magic060_00_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic060/00/symbols.c"

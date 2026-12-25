@@ -27,12 +27,12 @@ sources = [
     "src/bof3/scenario/statePrimary3Steps.c",
     "src/bof3/scenario/advanceScenarioStateEvents.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena14_00_symbols.c",
+    "out/bindings/emi/scenario/scena14/00/symbols.c",
     "src/bof3/scenario/stateSeedState14.c",
     "src/bof3/scenario/noopHandler212.c",
     "src/bof3/scenario/noopHandler18.c",
-    "src/bof3/support/scena14_00_psyq.c",
     "src/bof3/scenario/callStateHandler4.c",
     "src/bof3/scenario/requestPrimaryStateSubstate3.c",
     "src/bof3/scenario/callPrimaryStateHandler4.c",
@@ -55,7 +55,8 @@ support_sources = [
     "src/bof3/scenario/statePrimary5Steps.c",
     "src/bof3/scenario/statePrimary7Steps.c",
 ]
-psyq_source = "src/bof3/support/scena14_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena14/00/symbols.c"
 
 # The reviewed switch dispatches the shared secondary sub-state byte 0x80146875
 # through a 26-entry table that the original placed in this payload's leading

@@ -41,10 +41,12 @@ sources = [
     "src/bof3/ui/drawWindowTilePiece.c",
     "src/bof3/ui/renderEntryListScreen.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/etc/commu01/07/symbols.c",
     "src/bof3/ui/callScreenStepTable.c",
     "src/bof3/ui/dispatchListInput.c",
     "src/bof3/ui/callRequestStepTable.c",
-    "src/bof3/support/commu01_07_psyq.c",
 ]
-psyq_source = "src/bof3/support/commu01_07_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/commu01/07/symbols.c"

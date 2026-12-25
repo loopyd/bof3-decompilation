@@ -8,15 +8,16 @@ splat = "config/targets/emi/world04/area193/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area193_13_symbols.c",
-    "src/bof3/support/area193_13_psyq.c",
+    "out/bindings/emi/world04/area193/13/symbols.c",
     "src/bof3/world/stateEffectBankShared.c",
     "src/bof3/world/stateClearBitStartup.c",
     "src/bof3/world/stateStartArgsMatch.c",
     "src/bof3/world/dispatchEntryMode7.c",
 ]
-psyq_source = "src/bof3/support/area193_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area193/13/symbols.c"
 
 # The reviewed switch at 0x801F2EA0 dispatches the shared state-entry byte
 # 0x801448EC through a 23-entry table that the original placed in this

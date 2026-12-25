@@ -19,8 +19,9 @@ sources = [
     "src/bof3/bmagic/stateBandsActingHead.c",
     "src/bof3/bmagic/renderFullscreenVerticesMirrored2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic067_03_symbols.c",
+    "out/bindings/emi/bmagic/magic067/03/symbols.c",
     "src/bof3/bmagic/dispatchWorkStep6.c",
     "src/bof3/bmagic/callHandlerPopNonzero.c",
     "src/bof3/bmagic/checkCountdownGlobalStep2.c",
@@ -34,9 +35,9 @@ support_sources = [
     "src/bof3/bmagic/dispatchWorkHandler3.c",
     "src/bof3/bmagic/magic06703DispatchTables.c",
     "src/bof3/bmagic/callSharedRoutine17.c",
-    "src/bof3/support/magic067_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic067_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic067/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC067.EMI#3", payload_sha256 = "0c2c55455d30d8a02fccc6683ac65a1b14be326c69c1922da80fb9276ecac950", load_address = 0x801eec00, size = 6384 }

@@ -2,6 +2,7 @@ commu00ScratchTask = 0x1F800044;
 frontModeGate = 0x80143C40;
 uiMode = 0x801448EB;
 fairyProgress = 0x801448EC;
+fairyProgressScalarState = fairyProgress;
 fairySlotIndex = 0x801448ED;
 uiMode23Issued = 0x801448F2;
 exeFlagBank = 0x80144F28;

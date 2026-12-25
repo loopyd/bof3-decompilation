@@ -8,9 +8,9 @@ splat = "config/targets/emi/bmagic/magic172/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic172_03_symbols.c",
-    "src/bof3/support/magic172_03_psyq.c",
+    "out/bindings/emi/bmagic/magic172/03/symbols.c",
     "src/bof3/bmagic/magic17203DispatchTables.c",
     "src/bof3/bmagic/forwardBattleIdleFlag2.c",
     "src/bof3/bmagic/mathAddPairCountdown.c",
@@ -29,4 +29,5 @@ support_sources = [
     "src/bof3/bmagic/renderGouraudOuterTint.c",
     "src/bof3/bmagic/renderGouraudInnerTint.c",
 ]
-psyq_source = "src/bof3/support/magic172_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic172/03/symbols.c"

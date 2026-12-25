@@ -25,16 +25,17 @@ sources = [
     "src/bof3/world/renderProjectedTrail.c",
     "src/bof3/world/stepActiveTrailRecords.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area080_13_symbols.c",
+    "out/bindings/emi/world02/area080/13/symbols.c",
     "src/bof3/world/stateClearCounter8.c",
     "src/bof3/world/retreatCounter25.c",
     "src/bof3/world/area08013DispatchTables.c",
     "src/bof3/world/stateClearBaseRecord.c",
     "src/bof3/world/queryFreeRecord.c",
-    "src/bof3/support/area080_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area080_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area080/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA080.EMI#13", payload_sha256 = "95949490eeb122f343278bc61673cf6bbbf3200c9163c20b24fd4d46462413fb", load_address = 0x801f2c00, size = 6316 }

@@ -17,8 +17,9 @@ sources = [
     "src/bof3/world/renderWorkRecordTile.c",
     "src/bof3/world/renderStaggeredRingBands.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area143_13_symbols.c",
+    "out/bindings/emi/world03/area143/13/symbols.c",
     "src/bof3/world/draw32TexturedRingStrips.c",
     "src/bof3/world/spawnPairsActiveCountdowns.c",
     "src/bof3/world/initialize16RecordsSignedPairs.c",
@@ -35,10 +36,10 @@ support_sources = [
     "src/bof3/world/setHandlerIndex3Gate2.c",
     "src/bof3/world/setHandlerIndex5Gate3.c",
     "src/bof3/world/setEntryGateClear.c",
-    "src/bof3/support/area143_13_psyq.c",
     "src/bof3/world/mathPaletteBlocksChannels.c",
 ]
-psyq_source = "src/bof3/support/area143_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area143/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA143.EMI#13", payload_sha256 = "aa8f06d9a361c394fba75cda7e4c6e93bd66cf1a069d7287cc63f0326226908b", load_address = 0x801f2c00, size = 10004 }

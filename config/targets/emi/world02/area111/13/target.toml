@@ -8,7 +8,9 @@ splat = "config/targets/emi/world02/area111/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world02/area111/13/symbols.c",
     "src/bof3/world/renderPartsCountdownExpiry.c",
     "src/bof3/world/dispatchSharedMode.c",
     "src/bof3/world/stateClearStepGate.c",
@@ -19,7 +21,6 @@ support_sources = [
     "src/bof3/world/decrementUnlessPublishedSlot.c",
     "src/bof3/world/selectScrollCellEnter.c",
     "src/bof3/world/stateClearFlagsDraw.c",
-    "src/bof3/support/area111_13_psyq.c",
     "src/bof3/world/publishCodeScrollOrdinal.c",
     "src/bof3/world/requestRouteOffsetCell.c",
     "src/bof3/world/walkUntilBlockedCount.c",
@@ -35,9 +36,9 @@ support_sources = [
     "src/bof3/world/walkRouteDrawCells.c",
     "src/bof3/world/seedWorkStepVector.c",
     "src/bof3/world/queueCellBlock.c",
-    "src/bof3/support/emi_world02_area111_13_symbols.c",
 ]
-psyq_source = "src/bof3/support/area111_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area111/13/symbols.c"
 
 # The reviewed switch below dispatches the shared mode byte 0x801448EC through a
 # 24-entry table that the original placed in this payload's leading table data

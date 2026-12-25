@@ -10,8 +10,9 @@ load_address = 0x800C1800
 sources = [
     "src/bof3/boss/callWorkStepTable10.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss029_16_symbols.c",
+    "out/bindings/emi/boss/boss029/16/symbols.c",
     "src/bof3/boss/publishBattleHooks34.c",
     "src/bof3/boss/callOwnerRecordHead.c",
     "src/bof3/boss/noopStub14.c",
@@ -19,6 +20,6 @@ support_sources = [
     "src/bof3/boss/noopHandler221.c",
     "src/bof3/boss/noopHandler54.c",
     "src/bof3/boss/callIndexedHandler34.c",
-    "src/bof3/support/boss029_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss029_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss029/16/symbols.c"

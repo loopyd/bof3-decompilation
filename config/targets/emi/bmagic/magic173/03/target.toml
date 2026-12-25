@@ -8,10 +8,10 @@ splat = "config/targets/emi/bmagic/magic173/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic173_03_symbols.c",
+    "out/bindings/emi/bmagic/magic173/03/symbols.c",
     "src/bof3/bmagic/callDispatchStepService.c",
-    "src/bof3/support/magic173_03_psyq.c",
     "src/bof3/bmagic/magic17303DispatchTables.c",
     "src/bof3/bmagic/stateInsertRecordRow.c",
     "src/bof3/bmagic/stateHeaderTintResource.c",
@@ -27,4 +27,5 @@ support_sources = [
     "src/bof3/bmagic/renderDualBandQuad.c",
     "src/bof3/bmagic/renderShadedCircleFan.c",
 ]
-psyq_source = "src/bof3/support/magic173_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic173/03/symbols.c"

@@ -14,13 +14,14 @@ sources = [
     "src/bof3/world/queueAdvanceWorkPrimary.c",
     "src/bof3/world/advanceWorkShiftDraw.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area105_13_symbols.c",
-    "src/bof3/support/area105_13_psyq.c",
+    "out/bindings/emi/world02/area105/13/symbols.c",
     "src/bof3/world/area10513DispatchTables.c",
     "src/bof3/world/setupFrontMode9.c",
 ]
-psyq_source = "src/bof3/support/area105_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area105/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA105.EMI#13", payload_sha256 = "909167dcce9f894e7a34a864d4446a877bbf1fb67020bcf8bcb3bf492b1809e3", load_address = 0x801f2c00, size = 2160 }

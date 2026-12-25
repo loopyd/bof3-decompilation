@@ -16,8 +16,9 @@ sources = [
     "src/bof3/plchar/callWorkTablef6.c",
     "src/bof3/plchar/dispatchWorkStep25.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp478_00_symbols.c",
+    "out/bindings/emi/plchar/plp478/00/symbols.c",
     "src/bof3/plchar/claimRecordDistance9.c",
     "src/bof3/plchar/clearFreeRowState4.c",
     "src/bof3/plchar/dispatchWorkSlot23.c",
@@ -27,9 +28,9 @@ support_sources = [
     "src/bof3/plchar/dispatchWorkStep35.c",
     "src/bof3/plchar/queryClearRow7.c",
     "src/bof3/plchar/pickNearerSignChosen10.c",
-    "src/bof3/support/plp478_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/plp478_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp478/00/symbols.c"
 
 
 [[game_residency]]

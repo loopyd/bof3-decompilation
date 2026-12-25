@@ -20,7 +20,9 @@ sources = [
     "src/bof3/scenario/noopHandler216.c",
     "src/bof3/scenario/stateSeedRecord.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scena19_00_psyq.c",
+    "out/bindings/emi/scenario/scena19/00/symbols.c",
 ]
-psyq_source = "src/bof3/support/scena19_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena19/00/symbols.c"

@@ -20,8 +20,9 @@ sources = [
     "src/bof3/bmagic/stateOffsetRearmFields.c",
     "src/bof3/bmagic/stateSlotsActingHead.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic137_03_symbols.c",
+    "out/bindings/emi/bmagic/magic137/03/symbols.c",
     "src/bof3/bmagic/stateStepPositionPair2.c",
     "src/bof3/bmagic/stateResetSeedAdvance2.c",
     "src/bof3/bmagic/stateCountdownGlobalStep10.c",
@@ -30,9 +31,9 @@ support_sources = [
     "src/bof3/bmagic/callHandlerInvokeNonzero.c",
     "src/bof3/bmagic/callSharedRoutine19.c",
     "src/bof3/bmagic/magic13703DispatchTables.c",
-    "src/bof3/support/magic137_03_psyq.c",
 ]
-psyq_source = "src/bof3/support/magic137_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic137/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC137.EMI#3", payload_sha256 = "3733d497ebbe91121716ba54ab36ebe0de1141191f7c4902040cedb0e225d3c9", load_address = 0x801eec00, size = 5412 }

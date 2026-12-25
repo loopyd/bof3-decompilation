@@ -28,8 +28,9 @@ sources = [
     "src/bof3/scenario/checkBackwardBand18000.c",
     "src/bof3/scenario/stateProgressArm.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena02_00_symbols.c",
+    "out/bindings/emi/scenario/scena02/00/symbols.c",
     "src/bof3/scenario/requestState19Clear.c",
     "src/bof3/scenario/requestSceneWithProgress.c",
     "src/bof3/scenario/requestState11Sub2.c",
@@ -67,7 +68,6 @@ support_sources = [
     "src/bof3/scenario/requestPrimarySubstate10.c",
     "src/bof3/scenario/requestPrimarySubstate19.c",
     "src/bof3/scenario/callHelperArg4Pair2.c",
-    "src/bof3/support/scena02_00_psyq.c",
     "src/bof3/scenario/callProgressChainHandler.c",
     "src/bof3/scenario/requestPrimarySubstate5.c",
     "src/bof3/scenario/callPrimaryStateHandler.c",
@@ -99,7 +99,8 @@ support_sources = [
     "src/bof3/scenario/runSeedPublishSubstates.c",
     "src/bof3/scenario/dispatchScenarioEvent.c",
 ]
-psyq_source = "src/bof3/support/scena02_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena02/00/symbols.c"
 headers = ["include/bof3/scenario/scena02_state.h"]
 
 [[matching.section_placements]]

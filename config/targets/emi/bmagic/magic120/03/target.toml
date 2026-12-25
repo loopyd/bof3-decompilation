@@ -17,20 +17,21 @@ sources = [
     "src/bof3/bmagic/incrementStepSetGlobal.c",
     "src/bof3/bmagic/stateStepRaiseFlag.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic120_03_symbols.c",
+    "out/bindings/emi/bmagic/magic120/03/symbols.c",
     "src/bof3/bmagic/renderGreyQuadFade.c",
     "src/bof3/bmagic/projectInstallAxisTurn.c",
     "src/bof3/bmagic/renderWorkObjectMatrix9.c",
     "src/bof3/bmagic/stateDrawModeHandler.c",
-    "src/bof3/support/magic120_03_psyq.c",
     "src/bof3/bmagic/statePublishCountdownExpire.c",
     "src/bof3/bmagic/magic12003DispatchTables.c",
     "src/bof3/bmagic/incrementWorkAdvanceWork4.c",
     "src/bof3/bmagic/runSlotGridDraw.c",
     "src/bof3/bmagic/stateUpdatePairCountdown.c",
 ]
-psyq_source = "src/bof3/support/magic120_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic120/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC120.EMI#3", payload_sha256 = "e44fa385fc6b33c9b56bfb046c9ab1ee67e258c1b0daad201c8e93a725d9769b", load_address = 0x801eec00, size = 8468 }

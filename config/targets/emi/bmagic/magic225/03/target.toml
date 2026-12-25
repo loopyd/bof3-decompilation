@@ -8,8 +8,9 @@ splat = "config/targets/emi/bmagic/magic225/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic225_03_symbols.c",
+    "out/bindings/emi/bmagic/magic225/03/symbols.c",
     "src/bof3/bmagic/checkDownHeadingHeader.c",
     "src/bof3/bmagic/stepPositionPairGrow.c",
     "src/bof3/bmagic/stepPositionPairRamp.c",
@@ -17,7 +18,6 @@ support_sources = [
     "src/bof3/bmagic/callDispatchIndexService4.c",
     "src/bof3/bmagic/resourceClaimFreeRecord5.c",
     "src/bof3/bmagic/stateClearWorkHead19.c",
-    "src/bof3/support/magic225_03_psyq.c",
     "src/bof3/bmagic/magic22503DispatchTables.c",
     "src/bof3/bmagic/stateArmStepAdvance.c",
     "src/bof3/bmagic/initWorkPoolSpans.c",
@@ -27,7 +27,8 @@ support_sources = [
     "src/bof3/bmagic/renderTintedDiscRing.c",
     "src/bof3/bmagic/renderFullscreenTintQuad.c",
 ]
-psyq_source = "src/bof3/support/magic225_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic225/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC225.EMI#3", payload_sha256 = "8672c00c3ce7abb7428dba390778b941da50f0ca656c484451ad869a8e76dec5", load_address = 0x801eec00, size = 9916 }

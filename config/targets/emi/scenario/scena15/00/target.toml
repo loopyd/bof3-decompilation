@@ -44,8 +44,9 @@ sources = [
     "src/bof3/scenario/routeStageWaitChain.c",
     "src/bof3/scenario/snapshotPartyEffectGroup.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena15_00_symbols.c",
+    "out/bindings/emi/scenario/scena15/00/symbols.c",
     "src/bof3/scenario/tintScreenMarkRecords.c",
     "src/bof3/scenario/tintScreenAndParty.c",
     "src/bof3/scenario/stateSeedState15.c",
@@ -57,9 +58,9 @@ support_sources = [
     "src/bof3/scenario/callProgressHandler4.c",
     "src/bof3/scenario/callProgressHandler5.c",
     "src/bof3/scenario/callRecordCallback5.c",
-    "src/bof3/support/scena15_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/scena15_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena15/00/symbols.c"
 
 # The reviewed switch of statePrimary1ChainSteps (0x801FA9DC) dispatches the shared
 # sub-state byte D_80146875 through the 26-slot table the original placed in

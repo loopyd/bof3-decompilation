@@ -33,17 +33,18 @@ sources = [
     "src/bof3/world/drawEffectEntryPass.c",
     "src/bof3/world/requestFrontSelectionOnce.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area098_13_symbols.c",
+    "out/bindings/emi/world02/area098/13/symbols.c",
     "src/bof3/world/stateSeedCountdownAdvance.c",
     "src/bof3/world/stateClearEntryTable.c",
     "src/bof3/world/area09813DispatchTables.c",
     "src/bof3/world/stateClearTableHead.c",
     "src/bof3/world/setHandlerIndex3Gate12.c",
     "src/bof3/world/setHandlerIndex5Gate13.c",
-    "src/bof3/support/area098_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area098_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area098/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD02/AREA098.EMI#13", payload_sha256 = "0773430c566cbaf0a18371b12d0681036b75c1601a77307df3cf4697d0e23a92", load_address = 0x801f2c00, size = 14628 }

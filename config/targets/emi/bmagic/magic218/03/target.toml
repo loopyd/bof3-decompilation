@@ -8,9 +8,9 @@ splat = "config/targets/emi/bmagic/magic218/03/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic218_03_symbols.c",
-    "src/bof3/support/magic218_03_psyq.c",
+    "out/bindings/emi/bmagic/magic218/03/symbols.c",
     "src/bof3/bmagic/magic21803DispatchTables.c",
     "src/bof3/bmagic/recordWithinPositionRadius2.c",
     "src/bof3/bmagic/forwardBattleIdleFlag6.c",
@@ -20,4 +20,5 @@ support_sources = [
     "src/bof3/bmagic/stateScanNearbySlots.c",
     "src/bof3/bmagic/renderTexturedQuadBands.c",
 ]
-psyq_source = "src/bof3/support/magic218_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic218/03/symbols.c"

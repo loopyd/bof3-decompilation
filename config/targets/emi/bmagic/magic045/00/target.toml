@@ -10,8 +10,9 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/stateRaiseFlagInvoke5.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic045_00_symbols.c",
+    "out/bindings/emi/bmagic/magic045/00/symbols.c",
     "src/bof3/bmagic/decrementGlobalStateFlush4.c",
     "src/bof3/bmagic/dispatchLocalHandlers2.c",
     "src/bof3/bmagic/publishDispatchService.c",
@@ -19,10 +20,10 @@ support_sources = [
     "src/bof3/bmagic/copyQueuedDistanceIs.c",
     "src/bof3/bmagic/workAngleAccumulateInto.c",
     "src/bof3/bmagic/decrementGlobalStateFlush22.c",
-    "src/bof3/support/magic045_00_psyq.c",
     "src/bof3/bmagic/magic04500DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic045_00_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic045/00/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC045.EMI#0", payload_sha256 = "882ef1225d2f79fb0d5d7a2ff5a49b3bbb796b0a81bfb658a3f1e695d1060cf6", load_address = 0x801eec00, size = 3328 }

@@ -8,7 +8,9 @@ splat = "config/targets/emi/world02/area099/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world02/area099/13/symbols.c",
     "src/bof3/world/stepCueSequenceClaim.c",
     "src/bof3/world/callWorkStepTable13.c",
     "src/bof3/world/callWorkStepTable28.c",
@@ -18,7 +20,6 @@ support_sources = [
     "src/bof3/world/stateFlagBit1.c",
     "src/bof3/world/armWorkMotionPhase.c",
     "src/bof3/world/stepWorkMotionPhase.c",
-    "src/bof3/support/area099_13_psyq.c",
-    "src/bof3/support/emi_world02_area099_13_symbols.c",
 ]
-psyq_source = "src/bof3/support/area099_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area099/13/symbols.c"

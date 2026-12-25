@@ -23,8 +23,9 @@ sources = [
     "src/bof3/boss/stateAccumulateRearm2.c",
     "src/bof3/boss/stateBattlePhaseHook.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss025_13_symbols.c",
+    "out/bindings/emi/boss/boss025/13/symbols.c",
     "src/bof3/boss/callEnemyCountDown.c",
     "src/bof3/boss/accumulateCountersFlagsHook.c",
     "src/bof3/boss/callStateTable3274Boss.c",
@@ -43,7 +44,6 @@ support_sources = [
     "src/bof3/boss/publishBattleHooksCounters.c",
     "src/bof3/boss/publishBattleHooks28.c",
     "src/bof3/boss/publishStepDataCall.c",
-    "src/bof3/support/boss025_13_psyq.c",
     "src/bof3/boss/callStateTable3244Boss.c",
     "src/bof3/boss/callStateTable327Boss.c",
     "src/bof3/boss/callStateTable32Boss.c",
@@ -54,7 +54,8 @@ support_sources = [
     "src/bof3/boss/raiseFlagsStartHook.c",
     "src/bof3/boss/publishBattleHooksBackup.c",
 ]
-psyq_source = "src/bof3/support/boss025_13_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss025/13/symbols.c"
 
 # raiseFlagsStartHook's mode switch
 # emits a six-entry `.rodata` jump table that the original overlay links at

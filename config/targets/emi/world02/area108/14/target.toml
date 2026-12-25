@@ -21,8 +21,9 @@ sources = [
     "src/bof3/world/claimCueRecordRow.c",
     "src/bof3/world/advanceFrontendMode.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world02_area108_14_symbols.c",
+    "out/bindings/emi/world02/area108/14/symbols.c",
     "src/bof3/world/stateFlagScratchMapped.c",
     "src/bof3/world/setupQuadMotionRecords.c",
     "src/bof3/world/raiseTintTripletConsume.c",
@@ -39,7 +40,6 @@ support_sources = [
     "src/bof3/world/stateClearBitPair2.c",
     "src/bof3/world/stateClearBitPair3.c",
     "src/bof3/world/noopHandler.c",
-    "src/bof3/support/area108_14_psyq.c",
     "src/bof3/world/stateApplyWorkRow.c",
     "src/bof3/world/stateApplyWorkRow2.c",
     "src/bof3/world/stateStatusGateEntry.c",
@@ -56,7 +56,8 @@ support_sources = [
     "src/bof3/world/stateStatusFlagFrontend.c",
     "src/bof3/world/stateEveryLiveLocal.c",
 ]
-psyq_source = "src/bof3/support/area108_14_psyq.c"
+
+psyq_source = "out/bindings/emi/world02/area108/14/symbols.c"
 
 # The two reviewed switches below dispatch on table-selected indices through
 # jump tables the original placed in this payload's leading table data at

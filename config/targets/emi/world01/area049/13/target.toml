@@ -18,8 +18,9 @@ sources = [
     "src/bof3/world/runClaimedRecordPass.c",
     "src/bof3/world/stateSpawnBandRecords.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area049_13_symbols.c",
+    "out/bindings/emi/world01/area049/13/symbols.c",
     "src/bof3/world/callWorkStepTable.c",
     "src/bof3/world/claimRecordSeedPosition.c",
     "src/bof3/world/stateFlagsNoHandled.c",
@@ -28,14 +29,14 @@ support_sources = [
     "src/bof3/world/callWorkStepTable26.c",
     "src/bof3/world/callWorkStepTable32.c",
     "src/bof3/world/mathKeepGreenUnscaled.c",
-    "src/bof3/support/area049_13_psyq.c",
     "src/bof3/world/stepVelocityDecayDown.c",
     "src/bof3/world/stepDoubledVelocityDown.c",
     "src/bof3/world/callRunRecordPass.c",
     "src/bof3/world/bootCoordinateTripleRecords.c",
     "src/bof3/world/raiseFlagReseedRecords.c",
 ]
-psyq_source = "src/bof3/support/area049_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area049/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA049.EMI#13", payload_sha256 = "412b91adfec968abe50f08dd5b0b0e6eef8984fd988c4a3baa57d48aafdbc06e", load_address = 0x80117000, size = 4576 }

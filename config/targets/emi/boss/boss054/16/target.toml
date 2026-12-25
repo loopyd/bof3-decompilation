@@ -17,8 +17,9 @@ sources = [
     "src/bof3/boss/advanceBattlerStep.c",
     "src/bof3/boss/stateSeedBattlerPosition.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss054_16_symbols.c",
+    "out/bindings/emi/boss/boss054/16/symbols.c",
     "src/bof3/boss/callLocalHandlerBoss.c",
     "src/bof3/boss/publishBattleHooks27.c",
     "src/bof3/boss/noopHandler426.c",
@@ -28,9 +29,9 @@ support_sources = [
     "src/bof3/boss/noopHandler234.c",
     "src/bof3/boss/noopHandler121.c",
     "src/bof3/boss/callStateTable2090Boss.c",
-    "src/bof3/support/boss054_16_psyq.c",
 ]
-psyq_source = "src/bof3/support/boss054_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss054/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS054.EMI#16", payload_sha256 = "7363d414a871292236705250abe56846be262b65f14b473671f9381970d24bf6", load_address = 0x800c1800, size = 2252 }

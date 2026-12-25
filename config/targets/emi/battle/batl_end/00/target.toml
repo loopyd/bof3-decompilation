@@ -8,8 +8,9 @@ splat = "config/targets/emi/battle/batl_end/00/splat.yaml"
 load_address = 0x801EEC00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/battle_batl_end_00_symbols.c",
+    "out/bindings/emi/battle/batl_end/00/symbols.c",
     "src/bof3/battle/stateAccumulatedAmountSubstate.c",
     "src/bof3/battle/stateRunLoaderReady.c",
     "src/bof3/battle/advanceTaskState.c",
@@ -34,6 +35,6 @@ support_sources = [
     "src/bof3/battle/drainAccumulatedAmountSubstate.c",
     "src/bof3/battle/renderAmountStrip.c",
     "src/bof3/battle/renderBattlerExpList.c",
-    "src/bof3/support/batl_end_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/batl_end_00_psyq.c"
+
+psyq_source = "out/bindings/emi/battle/batl_end/00/symbols.c"

@@ -15,11 +15,11 @@ sources = [
     "src/bof3/bmagic/incrementGlobalStateFlush.c",
     "src/bof3/bmagic/publishSavedReadinessStage.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic057_03_symbols.c",
+    "out/bindings/emi/bmagic/magic057/03/symbols.c",
     "src/bof3/bmagic/callSharedRoutine24.c",
     "src/bof3/bmagic/callSharedRoutine14.c",
-    "src/bof3/support/magic057_03_psyq.c",
     "src/bof3/bmagic/stateObjectDecrementedDistance.c",
     "src/bof3/bmagic/dispatchWorkStep22.c",
     "src/bof3/bmagic/stateClearEqual.c",
@@ -32,4 +32,5 @@ support_sources = [
     "src/bof3/bmagic/callDownStageTimer.c",
     "src/bof3/bmagic/raiseForwardBattleHelper.c",
 ]
-psyq_source = "src/bof3/support/magic057_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic057/03/symbols.c"

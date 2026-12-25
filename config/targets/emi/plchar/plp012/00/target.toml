@@ -16,8 +16,9 @@ sources = [
     "src/bof3/plchar/dispatchProjectedCue2.c",
     "src/bof3/plchar/clearFreeRowState2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp012_00_symbols.c",
+    "out/bindings/emi/plchar/plp012/00/symbols.c",
     "src/bof3/plchar/claimMapCellRecord.c",
     "src/bof3/plchar/routeSampleProbeSequence2.c",
     "src/bof3/plchar/commitProjectedCueSlot.c",
@@ -32,10 +33,10 @@ support_sources = [
     "src/bof3/plchar/checkRecordWorkBounds.c",
     "src/bof3/plchar/checkProjectedWorkRecords.c",
     "src/bof3/plchar/stepRouteArrivalSequence.c",
-    "src/bof3/support/plp012_00_psyq.c",
     "src/bof3/plchar/checkProjectedMapCode.c",
 ]
-psyq_source = "src/bof3/support/plp012_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp012/00/symbols.c"
 
 
 [[game_residency]]

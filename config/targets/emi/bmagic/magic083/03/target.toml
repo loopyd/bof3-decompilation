@@ -20,9 +20,10 @@ sources = [
     "src/bof3/bmagic/decrementCountersSubmitBattler.c",
     "src/bof3/bmagic/renderFansOppositeDepths2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic083_03_symbols.c",
-    "src/bof3/support/magic083_03_psyq.c",
+    "out/bindings/emi/bmagic/magic083/03/symbols.c",
     "src/bof3/bmagic/magic08303DispatchTables.c",
 ]
-psyq_source = "src/bof3/support/magic083_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic083/03/symbols.c"

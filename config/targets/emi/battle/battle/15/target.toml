@@ -320,12 +320,12 @@ sources = [
     "src/bof3/battle/panelStepRightCall2.c",
     "src/bof3/battle/armCursorSlotKind.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/battle_battle_15_symbols.c",
-    "src/bof3/support/battle15_symbols.c",
-    "src/bof3/support/battle15_psyq.c",
+    "out/bindings/emi/battle/battle/15/symbols.c",
 ]
-psyq_source = "src/bof3/support/battle15_psyq.c"
+
+psyq_source = "out/bindings/emi/battle/battle/15/symbols.c"
 headers = [
     "include/bof3/battle/battle15_internal.h",
     "include/bof3/battle/battle15_dispatch_internal.h",

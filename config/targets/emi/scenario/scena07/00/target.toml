@@ -80,8 +80,9 @@ sources = [
     "src/bof3/scenario/armEffectGroupCount2.c",
     "src/bof3/scenario/initializeConsecutiveTrio.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena07_00_symbols.c",
+    "out/bindings/emi/scenario/scena07/00/symbols.c",
     "src/bof3/scenario/callWorkStage.c",
     "src/bof3/scenario/callWorkSubState.c",
     "src/bof3/scenario/callPrimaryStateHandler2.c",
@@ -101,7 +102,6 @@ support_sources = [
     "src/bof3/scenario/callStateHandler.c",
     "src/bof3/scenario/incrementWorkSetCounter.c",
     "src/bof3/scenario/callEffectTearShared.c",
-    "src/bof3/support/scena07_00_psyq.c",
     "src/bof3/scenario/stateWorkTable.c",
     "src/bof3/scenario/queryFreeEffectRecord.c",
     "src/bof3/scenario/stateNoCallbackRan.c",
@@ -118,7 +118,8 @@ support_sources = [
     "src/bof3/scenario/stateSignedStepAdvance.c",
     "src/bof3/scenario/average12BitValues2.c",
 ]
-psyq_source = "src/bof3/support/scena07_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena07/00/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA07.EMI#0", payload_sha256 = "539106328e1c09be8c87512e2720272349983d16edc631f99c62f04b9ec525df", load_address = 0x801f6c00, size = 29644 }

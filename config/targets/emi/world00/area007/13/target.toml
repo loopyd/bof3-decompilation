@@ -8,8 +8,9 @@ splat = "config/targets/emi/world00/area007/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world00_area007_13_symbols.c",
+    "out/bindings/emi/world00/area007/13/symbols.c",
     "src/bof3/world/callResetSelectorInitial.c",
     "src/bof3/world/stateClearCounter2.c",
     "src/bof3/world/audioStopSelectionEffect2.c",
@@ -18,6 +19,6 @@ support_sources = [
     "src/bof3/world/callResetSelector3.c",
     "src/bof3/world/callResetSelector2.c",
     "src/bof3/world/callResetSelector1.c",
-    "src/bof3/support/area007_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area007_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world00/area007/13/symbols.c"

@@ -13,10 +13,11 @@ sources = [
     "src/bof3/bmagic/stateFlagCountdownAdvance8.c",
     "src/bof3/bmagic/reserveFreeRecord4.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic168_03_symbols.c",
-    "src/bof3/support/magic168_03_psyq.c",
+    "out/bindings/emi/bmagic/magic168/03/symbols.c",
     "src/bof3/bmagic/callWorkStepTable12.c",
     "src/bof3/bmagic/callRecordDrawStep2.c",
 ]
-psyq_source = "src/bof3/support/magic168_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic168/03/symbols.c"

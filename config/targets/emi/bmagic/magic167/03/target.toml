@@ -14,16 +14,17 @@ sources = [
     "src/bof3/bmagic/renderGradedQuadRibbon.c",
     "src/bof3/bmagic/renderSpiralTintPrimitives.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic167_03_symbols.c",
+    "out/bindings/emi/bmagic/magic167/03/symbols.c",
     "src/bof3/bmagic/renderGradedFanTriangles.c",
     "src/bof3/bmagic/decrementSubmitCellStore.c",
     "src/bof3/bmagic/callInvokePairPop.c",
     "src/bof3/bmagic/stateRampClimbStep3.c",
     "src/bof3/bmagic/stateRampFallStep3.c",
-    "src/bof3/support/magic167_03_psyq.c",
     "src/bof3/bmagic/magic16703DispatchTables.c",
     "src/bof3/bmagic/stateIncrementHandlerIndex7.c",
     "src/bof3/bmagic/stateIncrementStepIndex4.c",
 ]
-psyq_source = "src/bof3/support/magic167_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic167/03/symbols.c"

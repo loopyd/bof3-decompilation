@@ -12,8 +12,9 @@ sources = [
     "src/bof3/boss/callWorkStepTable26.c",
     "src/bof3/boss/publishWorkStepData2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss030_16_symbols.c",
+    "out/bindings/emi/boss/boss030/16/symbols.c",
     "src/bof3/boss/dispatchIndexTable.c",
     "src/bof3/boss/publishWorkStepData.c",
     "src/bof3/boss/noopStub15.c",
@@ -25,10 +26,10 @@ support_sources = [
     "src/bof3/boss/noopHandler222.c",
     "src/bof3/boss/noopHandler55.c",
     "src/bof3/boss/dispatchIndexTable2.c",
-    "src/bof3/support/boss030_16_psyq.c",
     "src/bof3/boss/publishHooksOwnerHeads.c",
 ]
-psyq_source = "src/bof3/support/boss030_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss030/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS030.EMI#16", payload_sha256 = "28ab9d417d6d482f2ace274c8748d7084e2ec2a37e101ad5baa9d0e358596aa6", load_address = 0x800c1800, size = 852 }

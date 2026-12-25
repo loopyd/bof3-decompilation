@@ -15,11 +15,11 @@ sources = [
     "src/bof3/bmagic/stateHeaderClearRequest.c",
     "src/bof3/bmagic/stateAdvanceCountdownInvoke.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic110_03_symbols.c",
+    "out/bindings/emi/bmagic/magic110/03/symbols.c",
     "src/bof3/bmagic/renderWideTintingOuter.c",
     "src/bof3/bmagic/callStateTable0478.c",
-    "src/bof3/support/magic110_03_psyq.c",
     "src/bof3/bmagic/dispatchProjectPop.c",
     "src/bof3/bmagic/magic11003DispatchTables.c",
     "src/bof3/bmagic/stateSeedChannelMotion.c",
@@ -31,4 +31,5 @@ support_sources = [
     "src/bof3/bmagic/stateRandomNearBelow.c",
     "src/bof3/bmagic/renderSixtyRadiusTimes.c",
 ]
-psyq_source = "src/bof3/support/magic110_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic110/03/symbols.c"

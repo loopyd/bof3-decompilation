@@ -14,9 +14,9 @@ sources = [
     "src/bof3/bmagic/stateHeaderUnitMotion.c",
     "src/bof3/bmagic/stateHeaderTintGroup.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic115_03_symbols.c",
-    "src/bof3/support/magic115_03_psyq.c",
+    "out/bindings/emi/bmagic/magic115/03/symbols.c",
     "src/bof3/bmagic/magic11503DispatchTables.c",
     "src/bof3/bmagic/storeDoubleTriplet.c",
     "src/bof3/bmagic/stateTintFadeAdvance.c",
@@ -24,7 +24,8 @@ support_sources = [
     "src/bof3/bmagic/callDispatchIndexService22.c",
     "src/bof3/bmagic/stateTintOrbitAdvance.c",
 ]
-psyq_source = "src/bof3/support/magic115_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic115/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC115.EMI#3", payload_sha256 = "1ba525bf9adf70feb09d75e1e53694d0a1751e0e3998f7d17cf37e80ebf4a59e", load_address = 0x801eec00, size = 3300 }

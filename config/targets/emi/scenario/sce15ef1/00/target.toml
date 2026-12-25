@@ -44,13 +44,14 @@ sources = [
     "src/bof3/scenario/stateOriginTripleArm.c",
     "src/bof3/scenario/callHeadPairStep.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_sce15ef1_00_symbols.c",
+    "out/bindings/emi/scenario/sce15ef1/00/symbols.c",
     "src/bof3/scenario/callWorkReset22.c",
     "src/bof3/scenario/callWorkReset4.c",
-    "src/bof3/support/sce15ef1_00_psyq.c",
 ]
-psyq_source = "src/bof3/support/sce15ef1_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/sce15ef1/00/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCE15EF1.EMI#0", payload_sha256 = "0af89b01778db26d220b3fe5975f766edf0b798c96dc6df1c82031fb9cbea361", load_address = 0x801d0c00, size = 13496 }

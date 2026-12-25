@@ -16,9 +16,9 @@ sources = [
     "src/bof3/world/renderRadialTriangleFan2.c",
     "src/bof3/world/renderWorkVectorQuads2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world01_area047_13_symbols.c",
-    "src/bof3/support/area047_13_psyq.c",
+    "out/bindings/emi/world01/area047/13/symbols.c",
     "src/bof3/world/renderPositionGouraudDisc.c",
     "src/bof3/world/area04713DispatchTables.c",
     "src/bof3/world/stateRecordsClearActive.c",
@@ -27,7 +27,8 @@ support_sources = [
     "src/bof3/world/armWorkAdvanceState.c",
     "src/bof3/world/renderFadingGouraudRing.c",
 ]
-psyq_source = "src/bof3/support/area047_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area047/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD01/AREA047.EMI#13", payload_sha256 = "aa39746341df499fd40e7277d0433d666467e73ea39f9afb0ab80479045ee307", load_address = 0x801f2c00, size = 4776 }

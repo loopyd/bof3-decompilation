@@ -16,8 +16,9 @@ sources = [
     "src/bof3/world/renderRadialRingBurst.c",
     "src/bof3/world/renderRadialRingBand.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area199_13_symbols.c",
+    "out/bindings/emi/world04/area199/13/symbols.c",
     "src/bof3/world/renderScrolledBackgroundTiled.c",
     "src/bof3/world/renderBackgroundUnscrolled.c",
     "src/bof3/world/seedOverlayTriplets.c",
@@ -25,6 +26,6 @@ support_sources = [
     "src/bof3/world/renderRadialSixtyBlack.c",
     "src/bof3/world/renderPairsAdvancedClock.c",
     "src/bof3/world/stateGateFieldUpdate.c",
-    "src/bof3/support/area199_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area199_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area199/13/symbols.c"

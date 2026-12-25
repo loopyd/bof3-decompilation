@@ -12,8 +12,9 @@ sources = [
     "src/bof3/bmagic/stateRaiseFlagCall11.c",
     "src/bof3/bmagic/forwardBattleAdvance2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic103_03_symbols.c",
+    "out/bindings/emi/bmagic/magic103/03/symbols.c",
     "src/bof3/bmagic/renderFadeTexturedQuads.c",
     "src/bof3/bmagic/callHandlerPopSet2.c",
     "src/bof3/bmagic/stateTimerClampAdvance2.c",
@@ -22,11 +23,11 @@ support_sources = [
     "src/bof3/bmagic/callSubtractHalfPrevious.c",
     "src/bof3/bmagic/callWorkHandlerSet2.c",
     "src/bof3/bmagic/decrementIndexedTripletClear.c",
-    "src/bof3/support/magic103_03_psyq.c",
     "src/bof3/bmagic/magic10303DispatchTables.c",
     "src/bof3/bmagic/copyRotationTriplet.c",
     "src/bof3/bmagic/copyTripletClear3.c",
     "src/bof3/bmagic/mathIncrementWorkAdvance2.c",
     "src/bof3/bmagic/stateAdvancePairedCounters3.c",
 ]
-psyq_source = "src/bof3/support/magic103_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic103/03/symbols.c"

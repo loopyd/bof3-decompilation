@@ -8,8 +8,9 @@ splat = "config/targets/emi/world04/area196/13/splat.yaml"
 load_address = 0x801F2C00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area196_13_symbols.c",
+    "out/bindings/emi/world04/area196/13/symbols.c",
     "src/bof3/world/stateSharedMode13.c",
     "src/bof3/world/area19613DispatchTables.c",
     "src/bof3/world/stateAdvanceStepDraw.c",
@@ -17,14 +18,14 @@ support_sources = [
     "src/bof3/world/stateCallPartyMatch2.c",
     "src/bof3/world/emitMoveOffsetHalf.c",
     "src/bof3/world/decreaseWorkCounter.c",
-    "src/bof3/support/area196_13_psyq.c",
     "src/bof3/world/stateAdvanceCounterEmit.c",
     "src/bof3/world/stateResetCounterEmit.c",
     "src/bof3/world/stateStepPhaseDraw.c",
     "src/bof3/world/renderRotatedPanelGrid.c",
     "src/bof3/world/renderOverlayPanelLayers.c",
 ]
-psyq_source = "src/bof3/support/area196_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area196/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD04/AREA196.EMI#13", payload_sha256 = "16eb417ce7f68d250a9da9c73082f12ba6c261df5d465379f3727d8fbe278b0c", load_address = 0x801f2c00, size = 5900 }

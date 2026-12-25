@@ -8,10 +8,12 @@ splat = "config/targets/emi/battle/batl_re2/01/splat.yaml"
 load_address = 0x80036e00
 
 sources = []
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/batl_re2_01_psyq.c",
+    "out/bindings/emi/battle/batl_re2/01/symbols.c",
 ]
-psyq_source = "src/bof3/support/batl_re2_01_psyq.c"
+
+psyq_source = "out/bindings/emi/battle/batl_re2/01/symbols.c"
 headers = []
 
 [[replicas]]

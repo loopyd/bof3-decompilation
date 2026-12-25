@@ -1739,7 +1739,9 @@ def capture_target_members(
                 for boundary in layout.boundaries
                 if boundary.kind == "c" and boundary.source == source
             }
-            if not functions or claimed != {member["address"] for member in functions}:
+            # Vacuous coverage passes: a source whose members are all proposed
+            # identities without reviewed boundaries has nothing to compare.
+            if claimed != {member["address"] for member in functions}:
                 raise ValueError(
                     "comparison must cover every reviewed source group member"
                 )

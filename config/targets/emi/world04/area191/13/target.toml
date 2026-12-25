@@ -17,13 +17,13 @@ sources = [
     "src/bof3/world/stateStatusPrimaryGate.c",
     "src/bof3/world/stateColorTripletRamp.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area191_13_symbols.c",
+    "out/bindings/emi/world04/area191/13/symbols.c",
     "src/bof3/world/invokeHelper12.c",
     "src/bof3/world/renderFullscreenColorTile.c",
     "src/bof3/world/stateStepDispatch2.c",
     "src/bof3/world/area19113DispatchTables.c",
-    "src/bof3/support/area191_13_psyq.c",
     "src/bof3/world/stateStatusGateElse68.c",
     "src/bof3/world/stateStatusGateElse6.c",
     "src/bof3/world/queryRowLevelEntry.c",
@@ -37,7 +37,8 @@ support_sources = [
     "src/bof3/world/dispatchEntryMode3.c",
     "src/bof3/world/stateColorTripletArm.c",
 ]
-psyq_source = "src/bof3/support/area191_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area191/13/symbols.c"
 
 # The reviewed switch below dispatches the shared mode byte 0x801448EC through a
 # 31-entry table that the original placed in this payload's leading table data

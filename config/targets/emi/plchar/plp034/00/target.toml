@@ -13,8 +13,9 @@ sources = [
     "src/bof3/plchar/callWorkTable030.c",
     "src/bof3/plchar/callWorkTable0318.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/plchar_plp034_00_symbols.c",
+    "out/bindings/emi/plchar/plp034/00/symbols.c",
     "src/bof3/plchar/pickNearerSignRoute.c",
     "src/bof3/plchar/callWorkTable0340.c",
     "src/bof3/plchar/queryClearRow.c",
@@ -25,7 +26,6 @@ support_sources = [
     "src/bof3/plchar/stateDropSelectionBack3.c",
     "src/bof3/plchar/clearUnseededRow.c",
     "src/bof3/plchar/queueCueSelectSequence.c",
-    "src/bof3/support/plp034_00_psyq.c",
     "src/bof3/plchar/requestResourceHelperReady2.c",
     "src/bof3/plchar/claimRecordDistanceMarked3.c",
     "src/bof3/plchar/probeNeighbourCueSign.c",
@@ -33,7 +33,8 @@ support_sources = [
     "src/bof3/plchar/tickFoundSearchMark.c",
     "src/bof3/plchar/checkProjectedMapCodes3.c",
 ]
-psyq_source = "src/bof3/support/plp034_00_psyq.c"
+
+psyq_source = "out/bindings/emi/plchar/plp034/00/symbols.c"
 
 
 [[game_residency]]

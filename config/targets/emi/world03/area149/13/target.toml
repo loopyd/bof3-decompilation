@@ -16,16 +16,17 @@ sources = [
     "src/bof3/world/scrollFrontendRecords.c",
     "src/bof3/world/advanceFrontendScrollMode.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area149_13_symbols.c",
+    "out/bindings/emi/world03/area149/13/symbols.c",
     "src/bof3/world/invokeHelper8.c",
     "src/bof3/world/area14913DispatchTables.c",
     "src/bof3/world/copyGlobalWorkTriple2.c",
     "src/bof3/world/requestStepHelperDecrement.c",
     "src/bof3/world/requestWhileCoordBelow.c",
-    "src/bof3/support/area149_13_psyq.c",
 ]
-psyq_source = "src/bof3/support/area149_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area149/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA149.EMI#13", payload_sha256 = "f29a6c640155bcf6dc05a4b3256657fe3a3377f8f771f36df4decb1bc6ef7f56", load_address = 0x801f2c00, size = 6544 }

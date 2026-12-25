@@ -11,9 +11,10 @@ sources = [
     "src/bof3/world/callWorkStepTable5.c",
     "src/bof3/world/stateAdvancePhaseDelta.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/world01/area069/13/symbols.c",
     "src/bof3/world/armPhase64ConsumeCountdown.c",
-    "src/bof3/support/area069_13_psyq.c",
-    "src/bof3/support/area069_13_symbols.c",
 ]
-psyq_source = "src/bof3/support/area069_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world01/area069/13/symbols.c"

@@ -38,8 +38,9 @@ sources = [
     "src/bof3/scenario/renderTintedLineBetween.c",
     "src/bof3/scenario/requestPrimaryWorldZone2.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena12_00_symbols.c",
+    "out/bindings/emi/scenario/scena12/00/symbols.c",
     "src/bof3/scenario/stateSeedState13.c",
     "src/bof3/scenario/callWorkReset11.c",
     "src/bof3/scenario/noopHandler102.c",
@@ -52,7 +53,6 @@ support_sources = [
     "src/bof3/scenario/noopHandler38.c",
     "src/bof3/scenario/noopHandler210.c",
     "src/bof3/scenario/noopHandler16.c",
-    "src/bof3/support/scena12_00_psyq.c",
     "src/bof3/scenario/callCoordinateRecordSelect.c",
     "src/bof3/scenario/stateClearPartySelect.c",
     "src/bof3/scenario/queueFrontCue.c",
@@ -79,7 +79,8 @@ support_sources = [
     "src/bof3/scenario/stateRequest30SubClear.c",
     "src/bof3/scenario/stateClearProgressPrimary.c",
 ]
-psyq_source = "src/bof3/support/scena12_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena12/00/symbols.c"
 
 [[matching.section_placements]]
 function = 0x801F7F78

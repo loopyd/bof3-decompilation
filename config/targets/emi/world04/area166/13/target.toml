@@ -13,10 +13,11 @@ sources = [
     "src/bof3/world/renderRecordTexturedQuad.c",
     "src/bof3/world/stateSeedStepInside.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area166_13_symbols.c",
-    "src/bof3/support/area166_13_psyq.c",
+    "out/bindings/emi/world04/area166/13/symbols.c",
     "src/bof3/world/area16613DispatchTables.c",
     "src/bof3/world/setEntryGateClear2.c",
 ]
-psyq_source = "src/bof3/support/area166_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area166/13/symbols.c"

@@ -11,19 +11,20 @@ sources = [
     "src/bof3/bmagic/dispatchWorkStep9.c",
     "src/bof3/bmagic/stateTintCountdownAdvance.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic017_03_symbols.c",
+    "out/bindings/emi/bmagic/magic017/03/symbols.c",
     "src/bof3/bmagic/copyActingOrdinalStat.c",
     "src/bof3/bmagic/incrementPublishedVerticalRearm.c",
     "src/bof3/bmagic/callBattleHelpersGlobal.c",
     "src/bof3/bmagic/stateHelperFlagAdvance.c",
     "src/bof3/bmagic/callSharedRoutine8.c",
     "src/bof3/bmagic/callWorkStepTable2.c",
-    "src/bof3/support/magic017_03_psyq.c",
     "src/bof3/bmagic/addTintCountdownAdvance.c",
     "src/bof3/bmagic/seedCountdownWhenReady.c",
     "src/bof3/bmagic/subtractColorTripletTriplet.c",
     "src/bof3/bmagic/decrementActingScriptColor.c",
     "src/bof3/bmagic/advanceWorkPositionTint.c",
 ]
-psyq_source = "src/bof3/support/magic017_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic017/03/symbols.c"

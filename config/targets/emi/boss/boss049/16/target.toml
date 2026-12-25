@@ -13,8 +13,9 @@ sources = [
     "src/bof3/boss/publishStepSetup42.c",
     "src/bof3/boss/publishStepSetup32.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss049_16_symbols.c",
+    "out/bindings/emi/boss/boss049/16/symbols.c",
     "src/bof3/boss/noopHandler85.c",
     "src/bof3/boss/noopStub210.c",
     "src/bof3/boss/noopHandler76.c",
@@ -26,12 +27,12 @@ support_sources = [
     "src/bof3/boss/noopHandler230.c",
     "src/bof3/boss/noopHandler50.c",
     "src/bof3/boss/dispatchIndexedHandler42.c",
-    "src/bof3/support/boss049_16_psyq.c",
     "src/bof3/boss/dispatchIndexedHandler52.c",
     "src/bof3/boss/publishEarlyHooks2.c",
     "src/bof3/boss/publishLateHooks2.c",
 ]
-psyq_source = "src/bof3/support/boss049_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss049/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS049.EMI#16", payload_sha256 = "707b85b3885725d33c421fd9809494cc2201db5436801ecce89fb89932220f39", load_address = 0x800c1800, size = 936 }

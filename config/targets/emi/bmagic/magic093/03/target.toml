@@ -14,8 +14,9 @@ sources = [
     "src/bof3/bmagic/stateCountdownGlobalCall.c",
     "src/bof3/bmagic/raiseFlagInvokeHelper.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic093_03_symbols.c",
+    "out/bindings/emi/bmagic/magic093/03/symbols.c",
     "src/bof3/bmagic/renderSampledRadiusFan.c",
     "src/bof3/bmagic/renderWorkObjectMatrix7.c",
     "src/bof3/bmagic/forwardSubmitSelectedGlobal.c",
@@ -26,9 +27,9 @@ support_sources = [
     "src/bof3/bmagic/stateAdvanceCountdownClear.c",
     "src/bof3/bmagic/resourceReserveFreeRecord7.c",
     "src/bof3/bmagic/stateClearWorkHead9.c",
-    "src/bof3/support/magic093_03_psyq.c",
     "src/bof3/bmagic/magic09303DispatchTables.c",
     "src/bof3/bmagic/stateSubstepRampAdvance4.c",
     "src/bof3/bmagic/stateRecordGatedAdvance.c",
 ]
-psyq_source = "src/bof3/support/magic093_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic093/03/symbols.c"

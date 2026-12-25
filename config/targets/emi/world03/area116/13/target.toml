@@ -15,16 +15,17 @@ sources = [
     "src/bof3/world/stateFrontendStartupSelect.c",
     "src/bof3/world/stateStoreCursorDistance5.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world03_area116_13_symbols.c",
-    "src/bof3/support/area116_13_psyq.c",
+    "out/bindings/emi/world03/area116/13/symbols.c",
     "src/bof3/world/area11613DispatchTables.c",
     "src/bof3/world/stateStatus4ModeGate.c",
     "src/bof3/world/stateGateStatusMode2.c",
     "src/bof3/world/setHandlerIndex3Gate13.c",
     "src/bof3/world/setHandlerIndex5Gate2.c",
 ]
-psyq_source = "src/bof3/support/area116_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world03/area116/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD03/AREA116.EMI#13", payload_sha256 = "3bb74f5bda3db1ae9fa59202be1027d9028c24e940f56524d73fc8b1884b630c", load_address = 0x801f2c00, size = 2288 }

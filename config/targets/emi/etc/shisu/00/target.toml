@@ -43,15 +43,16 @@ sources = [
     "src/bof3/ui/renderTexturedWindowFrame.c",
     "src/bof3/ui/computeWorkRampValues.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
+    "out/bindings/emi/etc/shisu/00/symbols.c",
     "src/bof3/ui/stateResetPanelStates.c",
     "src/bof3/ui/dispatchStateStepRun.c",
     "src/bof3/ui/dispatchStateHandlerRun.c",
     "src/bof3/ui/initializeUiRecordState.c",
-    "src/bof3/support/shisu_00_psyq.c",
-    "src/bof3/support/emi_etc_shisu_00_symbols.c",
 ]
-psyq_source = "src/bof3/support/shisu_00_psyq.c"
+
+psyq_source = "out/bindings/emi/etc/shisu/00/symbols.c"
 
 # renderEquipCategoryList dispatches on the task state byte
 # through a six-entry `.rodata` jump table the compiler emits, and the original

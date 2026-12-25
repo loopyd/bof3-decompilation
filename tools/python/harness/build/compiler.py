@@ -294,7 +294,15 @@ def resolve_compiler_settings(
     object_compilers: dict[str, str],
 ) -> CompilerSettings:
     """Resolve attached metadata, then path overrides, then project defaults."""
-    key = sanitize_identifier(Path(source).relative_to(SOURCE_ROOT).as_posix())
+    source_path = Path(source)
+    try:
+        source_relative = source_path.relative_to(SOURCE_ROOT).as_posix()
+    except ValueError:
+        # Generated bindings live under out/ (not src/); they carry no per-object
+        # compiler overrides, so fall back to a key that matches no override and
+        # let the project defaults apply.
+        source_relative = source_path.as_posix()
+    key = sanitize_identifier(source_relative)
     compiler_id = object_compilers.get(key)
     defaults = CompilerSettings(
         None if compiler_id == DEFAULT_COMPILER_ID else compiler_id,

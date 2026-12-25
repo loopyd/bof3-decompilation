@@ -12,8 +12,9 @@ sources = [
     "src/bof3/boss/publishExpiryBattleState.c",
     "src/bof3/boss/latchStartHookBit.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/boss_boss002_16_symbols.c",
+    "out/bindings/emi/boss/boss002/16/symbols.c",
     "src/bof3/boss/callStateTable1Boss.c",
     "src/bof3/boss/callSecondaryHandler2.c",
     "src/bof3/boss/callIndexedHandler1.c",
@@ -29,7 +30,6 @@ support_sources = [
     "src/bof3/boss/noopHandler313.c",
     "src/bof3/boss/noopHandler213.c",
     "src/bof3/boss/noopHandler135.c",
-    "src/bof3/support/boss002_16_psyq.c",
     "src/bof3/boss/callIndexedTable2084.c",
     "src/bof3/boss/publishBattleHooksFlag.c",
     "src/bof3/boss/publishBattleHooks3.c",
@@ -47,7 +47,8 @@ support_sources = [
     "src/bof3/boss/raiseExpiryFlag.c",
     "src/bof3/boss/requestAdvanceWorkBoss.c",
 ]
-psyq_source = "src/bof3/support/boss002_16_psyq.c"
+
+psyq_source = "out/bindings/emi/boss/boss002/16/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS002.EMI#16", payload_sha256 = "4b32b48dc941d1d691cd5277342657319e0e5f144460c966e7e3759f1d14ea8a", load_address = 0x800c1800, size = 2192 }

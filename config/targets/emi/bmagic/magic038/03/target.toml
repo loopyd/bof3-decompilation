@@ -12,14 +12,15 @@ sources = [
     "src/bof3/bmagic/checkCountdownGlobalStep.c",
     "src/bof3/bmagic/stepProjectionCountersReaches.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic038_03_symbols.c",
-    "src/bof3/support/magic038_03_psyq.c",
+    "out/bindings/emi/bmagic/magic038/03/symbols.c",
     "src/bof3/bmagic/magic03803DispatchTables.c",
     "src/bof3/bmagic/decrementGlobalStateFlush3.c",
     "src/bof3/bmagic/callArgsSetStep.c",
 ]
-psyq_source = "src/bof3/support/magic038_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic038/03/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/BMAGIC/MAGIC038.EMI#3", payload_sha256 = "2e32acffa5f0201528e0b311aedd409b082e0557ea07fe2b572d01c02cf9da3f", load_address = 0x801eec00, size = 3544 }

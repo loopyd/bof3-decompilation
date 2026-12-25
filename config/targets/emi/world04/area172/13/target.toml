@@ -22,8 +22,9 @@ sources = [
     "src/bof3/world/renderRecordWedgeFan.c",
     "src/bof3/world/renderClampedShadeTile.c"
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/world04_area172_13_symbols.c",
+    "out/bindings/emi/world04/area172/13/symbols.c",
     "src/bof3/world/audioPackedCommandMode.c",
     "src/bof3/world/stateSetAt191Draw.c",
     "src/bof3/world/armWorkLevelTriple.c",
@@ -36,7 +37,6 @@ support_sources = [
     "src/bof3/world/invokeHelperArgHelper.c",
     "src/bof3/world/stateClearSharedFlag.c",
     "src/bof3/world/queueSharedMarkerElement.c",
-    "src/bof3/support/area172_13_psyq.c",
     "src/bof3/world/stepActiveActiveRecords.c",
     "src/bof3/world/armScratchWorkLevel.c",
     "src/bof3/world/disarmScratchLevelTriple.c",
@@ -58,9 +58,10 @@ support_sources = [
     "src/bof3/world/renderSlantedSubtractiveBand.c",
     "src/bof3/world/renderRadialArcShade.c",
     "src/bof3/world/renderTranslucentGouraudTriangle.c",
-    "src/bof3/world/stateScratchLevelTriple.c"
+    "src/bof3/world/stateScratchLevelTriple.c",
 ]
-psyq_source = "src/bof3/support/area172_13_psyq.c"
+
+psyq_source = "out/bindings/emi/world04/area172/13/symbols.c"
 
 [[game_residency]]
 caller = { disc_id = "BIN/WORLD04/AREA172.EMI#13", payload_sha256 = "468df494b216f8d2fbba0d8a043e7d596d859d9156181e17f7b49e7d3704d9ab", load_address = 0x801f2c00, size = 15260 }

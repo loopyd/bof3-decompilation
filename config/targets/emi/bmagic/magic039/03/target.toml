@@ -12,15 +12,15 @@ sources = [
     "src/bof3/bmagic/stateIncrementHandlerIndex2.c",
     "src/bof3/bmagic/incrementCountersCounterIs.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/bmagic_magic039_03_symbols.c",
+    "out/bindings/emi/bmagic/magic039/03/symbols.c",
     "src/bof3/bmagic/workAdvanceAt80.c",
     "src/bof3/bmagic/workRampClearAdvance.c",
     "src/bof3/bmagic/dispatchWorkStep11.c",
     "src/bof3/bmagic/queryKindResultCode.c",
     "src/bof3/bmagic/magic03903DispatchTables.c",
     "src/bof3/bmagic/incrementRampRecordCounters.c",
-    "src/bof3/support/magic039_03_psyq.c",
     "src/bof3/bmagic/addCountdownDecrementCall2.c",
     "src/bof3/bmagic/callHelpersPopActive.c",
     "src/bof3/bmagic/incrementSubmitStoreEffect.c",
@@ -29,4 +29,5 @@ support_sources = [
     "src/bof3/bmagic/renderGradedBlackScaled.c",
     "src/bof3/bmagic/renderSteppingRandProfile.c",
 ]
-psyq_source = "src/bof3/support/magic039_03_psyq.c"
+
+psyq_source = "out/bindings/emi/bmagic/magic039/03/symbols.c"

@@ -22,8 +22,9 @@ sources = [
     "src/bof3/scenario/armEffectCommitPair.c",
     "src/bof3/scenario/waitRequestPrimaryProgress.c",
 ]
+# Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
-    "src/bof3/support/scenario_scena09_00_symbols.c",
+    "out/bindings/emi/scenario/scena09/00/symbols.c",
     "src/bof3/scenario/callClearUnless.c",
     "src/bof3/scenario/callCoordinateLookup2.c",
     "src/bof3/scenario/initializeRecordBankArm.c",
@@ -51,7 +52,6 @@ support_sources = [
     "src/bof3/scenario/callHelperArgs4And8.c",
     "src/bof3/scenario/waitRequestPrimaryFlag.c",
     "src/bof3/scenario/checkFlagSub1Enter.c",
-    "src/bof3/support/scena09_00_psyq.c",
     "src/bof3/scenario/stateNoRecordActive.c",
     "src/bof3/scenario/requestPrimaryStateClear.c",
     "src/bof3/scenario/requestPrimaryState4.c",
@@ -100,7 +100,8 @@ support_sources = [
     "src/bof3/scenario/waitPartyProbe2.c",
     "src/bof3/scenario/statePendingIdSteps.c",
 ]
-psyq_source = "src/bof3/support/scena09_00_psyq.c"
+
+psyq_source = "out/bindings/emi/scenario/scena09/00/symbols.c"
 
 headers = ["include/bof3/scenario/scena09_state.h"]
 
