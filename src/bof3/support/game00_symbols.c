@@ -18,6 +18,10 @@ WEAK_SYMBOL_AT(mapHeightState, 0x80104001);
 
 /* ---- Palette work data ---- */
 
+/* Shared clut bank byte of the resident executable; read signed by the
+ * overlay UI (lb) and bound here so isolated gates and builds resolve. */
+WEAK_SYMBOL_AT(clutBank, 0x80144952);
+
 WEAK_SYMBOL_AT(D_80037800, 0x80037800);
 WEAK_SYMBOL_AT(workRecordCursorState, 0x80146884);
 WEAK_SYMBOL_AT(workRecordTable, 0x80146888);

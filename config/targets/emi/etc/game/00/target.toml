@@ -195,6 +195,7 @@ sources = [
     "src/bof3/ui/dispatchMainStateHandler.c",
     "src/bof3/ui/readBitmapPixel.c",
     "src/bof3/ui/getSpriteRectEntry.c",
+    "src/bof3/ui/func801AEBA0.c",
     "src/bof3/ui/loadScene.c",
     "src/bof3/ui/locatePaletteColor.c",
     "src/bof3/ui/requestOverlay.c",

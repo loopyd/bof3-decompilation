@@ -1248,6 +1248,20 @@ segments:
   - - 101360
     - asm
     - drawFramedTexturedPanel
+  - - 103328
+    - c
+    - func_801AEBA0
+    - '@source: src/bof3/ui/func801AEBA0.c'
+    - '@behavior: draws the four edge segments of one rectangle border in the shared CLUT colour selected by clutBank, alternating the two texture-page draw modes chosen from the low bit of its flag argument; each edge is queued through the overlay line submitter at 0x801AF0F4.'
+  - - 103764
+    - asm
+    - func_801AED54
+  - - 104692
+    - asm
+    - func_801AF0F4
+  - - 104972
+    - asm
+    - func_801AF20C
   - - 105072
     - c
     - getSpriteRectEntry
