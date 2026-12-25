@@ -186,6 +186,33 @@ Named extern-array indexing can emit folded `lw table(index)` and assembler
 operand order. Neither representation universally wins. Known RAM pointer-valued
 global needs narrow evidenced local extern, not anonymous macro hiding ownership.
 
+## Sibling seeding and clone proof
+
+When a span can seed from a sibling function, these rules govern the seed, the clone proof and the shape evidence. Classify the span before the first edit; the [eligible-condition levers](match-loop.md#eligible-condition-levers) and [terminal ladder](match-loop.md#terminal-ladder) route the rest:
+
+| Sibling condition | Lever and action |
+| --- | --- |
+| Byte-identical sibling in another target, already lifted | Route to clone dry-run. |
+| Discriminating immediate appears only in this target's own binaries | No byte-identical sibling exists anywhere; decline without an adapter call. |
+| Byte-identical twin whose own row is still `asm` | No source to clone: prove the span equality with one payload `cmp`, decline the adapter, and seed from the nearest exact sibling, whose body differs only in that discriminating immediate. |
+| Twin inside an uncarved `bin` segment | No function row or asm extract; compare its payload words at `address - load` to establish the family statement order. |
+| Near-identical sibling | Supplies shape evidence, not clone proof. |
+| Sibling differs only in stored literals, the `sll`/`srl` count of a value expansion, the constants its calls pass, a referenced symbol's address (one `0x8000` page: only that address's `%lo` word differs), a pointer-cell/record byte offset, its test (equality on a re-read cell versus an unsigned bound on the value just stored), or its own `j`/`jal` immediate at another address | Those absolute words differ by exactly the offset delta between the two spans — relative branches and every other word stay equal. Equal deltas across every differing word prove one body; an absolute word that does not shift by the delta names a different callee. Copy its statement order, operand forms, offset-local spelling and declaration style; write this function's own literals, passed constants, shift counts and symbol bindings from the original bytes. |
+| Stored handler-address immediates change by different amounts | Verify each reconstructed address against the payload; such installers supply a statement-shape seed, not byte-identity or clone proof. |
+| Diff reaches a relative branch, the loop test or the tail | A different walk of the same record; yields shape and naming only. |
+| Sibling differs in its returned value, a store's source expression, the order two adjacent stores take, or calls/stores only one side has at their own positions | Take a site's store sequence from this span's own bytes where the sibling's two adjacent stores are swapped; take that one statement in the direction the original shows, adding the call or store it has or dropping the one only the seed carries. |
+| Sibling differs only in its frame reservation | Still seeds: transcribe it and restore the size with the one unused local of the missing size. |
+| Several siblings each show one region | Take each region from the exact sibling that shows it (a saved-state group from one, a guarded tail from another), writing this function's own literals in both; never force one sibling's whole body. |
+| An operation no exact sibling carries | Take it from a sibling still on its `asm` row — that disassembly is original bytes, so its shape is proof rather than a claim, unlike a partial lift whose spelling may be the residual itself. |
+| Choosing among donors | Pick by shape at the site that differs, not address proximity. A same-target copy reaching a shared call from the untaken side of the branch while this span takes it is shape evidence only: transcribe the sibling whose arm direction matches; with no matching donor, keep the order and write that one test's polarity from this span's own bytes (the span equality still proves the body; the inverted site bars clone alone). |
+| A site's branch triple | `beq`/`beq`/`j` is a two-case `switch`; a lone `bne` is an `if`/`else`. One target can hold both variants and a nearer sibling can carry topology this span does not have. |
+| Mirror sibling (inverse operation, inverted constants) | Qualifies on the same terms: copy its statement order, operand forms, offset spelling and declaration style; write this function's own operator and constants from the original bytes. |
+| Measurements carried in the sibling's own metadata | They are that sibling's: take your own live diff before the first edit and ledger it as the baseline. |
+| A sibling comment's list of further carriers | Re-prove each named span with your own payload `cmp` or leave it out; a copied list the bytes contradict costs a comment-only edit and a fresh gate. Verify each cited sibling's branch instructions too. |
+| An exported pointer run | Proves entry order, not guard equivalence; a zero test and a comparison against a nonzero literal are different shapes. |
+| An exact body whose entry names this span | A seed to prove with one `cmp` of the two spans; a twin that recorded this span supplied the statement order, operand forms and name of a first-gate exact. Write each entry as the `cmp` that proved the spans equal, never as a lift status, which the next lift falsifies and returns as a comment-only edit. |
+| A draft calling one callee with two arities | It reports the live registers at the wider site, not parameters: take the narrow arity the exact body declares, because those extra words are values the block already holds and a widened prototype still matches every byte. |
+
 ## Control flow
 
 Interpret every delay slot on both paths before changing equal-valued arms; slot

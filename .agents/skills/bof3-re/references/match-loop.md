@@ -257,7 +257,7 @@ Three attributable variants that each moved a different residual are the point t
 those axes in one sweep instead of composing two at a time: the deciding axis can be two
 at once, and four of ten rows in one grid measured exact, so gate a grid hit natively
 rather than attributing it to a single class.
-Compare the full result, not score alone. Restore neutral/regressive probes.
+Compare the full result, not score alone. Restore neutral/regressive probes. Stop a probe family after two flat batches; change the hypothesis, not the spelling, and require new first-divergence or compiler-pass evidence before expanding it. Budget each submission for admission wait plus measured seconds per variant, and carry the mission `probe_deadline` on every sweep. Prefer independent controls and justified pairs over speculative Cartesian grids.
 Retain a strict coherent partial improvement only after semantic review and truthful
 metadata; retention is not exact acceptance or exhaustion. Near-exact allocation
 differences trigger compiler evidence, not another spelling batch.

@@ -32,7 +32,7 @@ Lift one target-qualified BOF3 function with live byte evidence.
 
 ## Rules
 
-- Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector. Reuse the prefill and supplied evidence. Request only missing or stale facts.
+- Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector. Reuse the prefill, the lane brief and supplied evidence; request only missing or stale facts. Batch independent lookups, save each refill and filter it locally; before another search, name the missing fact and stop when answered. Reuse supplied inspection evidence only for the same target, selectors and unchanged source, header, map, layout and compiler generation; reacquire on drift.
 - Use `m2c`/`m2ctx` only for a named gap; search owned paths before bounded siblings, never repository-root generated/session trees. Classify applicable data, carve, and clone levers before editing.
 - Use `bin/objdump` for PSX/EMI disassembly; host `objdump` cannot decode MIPS ELF and `find /` or home/tmp-wide searches are prohibited. Use bounded repo-relative paths only; harness source, for a named harness defect, lives under `tools/python/harness/`. Report missing tools or paths to the supervisor instead of searching the filesystem.
 - Edit mission source, target declarations/bindings, map, Splat boundary, and shared config when boundary, residency, compiler-flag, or naming-gap evidence requires it; use `edit` for existing files and `write` for new source. Report every shared-config change. Preserve dirty work; no installs, Git writes, publication, or children. Ordinary lifting does not authorize naming audits or identity transactions.

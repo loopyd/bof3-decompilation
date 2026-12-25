@@ -41,6 +41,7 @@ Lift, audit, review, or repair target-qualified BOF3 functions. Work from origin
 - Parent commits only with explicit approval. Workers return proposals; they do not refresh pinned inputs or self-accept. Commit tooling tests only when explicitly requested.
 - Before first native build, read [native execution](references/native-execution.md). Before stalled sweeps read [compiler evidence](references/matching-knowledge.md#compiler-evidence); before boolean return changes read [boolean return expansion](references/matching-knowledge.md#boolean-return-expansion); before shared narrow loads read [narrow load sharing](references/matching-knowledge.md#narrow-load-sharing-and-real-value-reuse).
 - Complete the live gate once per edited candidate; use mission `just check` and [$bof3-harness `lift status`](../bof3-harness/references/lift.md#status) only for explicit requests or parent-owned tooling/config work. Return tool count, wall time, method, actual evidence, and remaining obligations.
+- Preflight a batch of source edits before applying: confirm every anchor is unique (`text.count(anchor) == 1`), sort the `(start, end, replacement)` spans, reject overlaps and apply in reverse order; repeat the preflight against the new intermediate for dependent edits, and recheck generated paths and the baseline digest before submission.
 
 ## Scope
 
