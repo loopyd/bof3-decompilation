@@ -100,7 +100,12 @@ def list_report(
     try:
         targets = None if kind in {"byte-repeats", "all"} else (target,)
         with closing(
-            connect_fresh(root, opener=connect, targets=targets)
+            connect_fresh(
+                root,
+                opener=connect,
+                targets=targets,
+                retain_macro_layout=kind == "byte-repeats",
+            )
         ) as connection:
             target = _target(connection, target)
             if kind in {"definitions", "all"}:
@@ -199,32 +204,17 @@ def check_report(
             # the macros its functions consume. Shared macros owned elsewhere are
             # checked where they are owned; counting their corpus-wide uses here
             # made every target look like it needed all 395 sibling targets.
-            definitions = [
-                row
-                for row in macros_payload(
-                    connection,
-                    target=target,
-                    pattern=None,
-                    classification=None,
-                    limit=0,
-                )
-                if row["owner_target"] == target
-            ]
-            owned_ids = {row["id"] for row in definitions}
             uses = macro_uses_payload(
-                connection, target=target, pattern=None, limit=0, generated=False
+                connection,
+                target=target,
+                pattern=None,
+                limit=0,
+                generated=False,
+                function_ids=sorted(consumers) if selected else None,
             )
-            if selected:
-                ids = {
-                    row["definition_id"]
-                    for row in uses
-                    if row["function_id"]
-                    and parse_function_id(row["function_id"]) in selected
-                }
-            else:
-                ids = owned_ids | {
-                    row["definition_id"] for row in uses if row["function_id"]
-                }
+            ids = {row["definition_id"] for row in uses if row["function_id"]}
+            if not selected:
+                ids.update(connection.owned_macro_ids(target))
             impact = definition_impact_payload(connection, ids)
             definitions = impact["definitions"]
             for row in definitions:
@@ -256,6 +246,9 @@ def check_report(
                             "message": f"duplicate macro parameters: {row['name']}",
                         }
                     )
+            owned_ids = {
+                row["id"] for row in definitions if row["owner_target"] == target
+            }
             foreign = set()
             for use in impact["uses"]:
                 if use["generated"] or use["use_context"] == "definition_body":

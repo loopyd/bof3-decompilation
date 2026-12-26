@@ -38,24 +38,11 @@ def decode_envelope(envelope, stderr):
     if status == "ok":
         result = envelope.get("result")
         return True, result if result is not None else envelope.get("stdout"), detail
-    return False, envelope.get("stdout"), detail or (stderr or "")[-300:]
-
-
-def decode_action(stdout, stderr):
-    """Unwrap one ActionOutput envelope.
-
-    Returns ``(ok, payload, detail)``. With ``decode_json`` the harness moves a
-    valid stdout into ``result``; otherwise payload falls back to raw stdout text.
-    """
-    try:
-        envelope = json.loads(stdout)
-    except Exception:
-        return False, None, (stderr or stdout)[-300:]
-    if isinstance(envelope, list):
-        envelope = envelope[0] if envelope else {}
-    if not isinstance(envelope, dict):
-        return False, None, (stderr or stdout)[-300:]
-    return decode_envelope(envelope, stderr)
+    return (
+        False,
+        envelope.get("stdout"),
+        detail or (envelope.get("stderr") or stderr or "harness action failed")[-500:],
+    )
 
 
 def decode_envelopes(stdout, stderr, count):
@@ -73,12 +60,6 @@ def decode_envelopes(stdout, stderr, count):
     if len(envelopes) < count:
         envelopes.extend([{}] * (count - len(envelopes)))
     return [decode_envelope(envelope, stderr) for envelope in envelopes[:count]]
-
-
-def decode_request(request):
-    """Run one harness action and decode its ActionOutput envelope."""
-    stdout, stderr, _code = run_harness([request])
-    return decode_action(stdout, stderr)
 
 
 def macros_request(command, target, **fields):
@@ -165,22 +146,18 @@ def state_candidates(state_path):
     """Recorded candidates from every checkpoint finished-row in a state file."""
     if not state_path:
         return []
-    try:
-        data = json.loads(Path(state_path).read_text())
-    except Exception:
-        return []
+    data = json.loads(Path(state_path).read_text())
+    checkpoint = data.get("bof3-lift-lanes-wave-v1") if isinstance(data, dict) else None
+    if not isinstance(checkpoint, dict) or not isinstance(
+        checkpoint.get("finished"), list
+    ):
+        raise ValueError("missing lift-lanes checkpoint finished rows")
     leads = []
-    if not isinstance(data, dict):
-        return leads
-    for _key, value in data.items():
-        if not isinstance(value, dict):
+    for row in checkpoint["finished"]:
+        if not isinstance(row, dict) or row.get("macro") != "candidate":
             continue
-        for row in value.get("finished") or []:
-            if not isinstance(row, dict):
-                continue
-            candidate = _coerce_candidate(row.get("candidate"))
-            if not candidate:
-                continue
+        candidate = _coerce_candidate(row.get("candidate"))
+        if candidate:
             lead = _lead_from_candidate(row.get("lane"), candidate)
             if lead:
                 leads.append(lead)
@@ -193,14 +170,16 @@ def recorded_candidates(state_path):
     A candidate is a recorded macro opportunity awaiting combiner resolution;
     membership in one is the fast-path coverage signal.
     """
-    return ledger_candidates() + state_candidates(state_path)
+    return state_candidates(state_path) + ledger_candidates()
 
 
 def candidate_covers(leads, selector):
     """Return the lead whose recorded member set contains ``selector``."""
     target = normalize_selector(selector)
     for lead in leads:
-        if any(normalize_selector(member) == target for member in lead.get("members") or []):
+        if any(
+            normalize_selector(member) == target for member in lead.get("members") or []
+        ):
             return lead
     return None
 

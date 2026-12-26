@@ -1,147 +1,191 @@
 #!/usr/bin/env python3
-"""Fast combiner validation bundle: check a family/grouped unit in one call.
-
-Compacts the bof3-combiner step-5 / Macro-families protocol (combiner list ->
-combiner check over the full selector set -> lift gate) into one
-conclusion-ready bundle, so per-member verification stops eating tool calls.
-Run it once per grouped unit; requery the harness only for a distinct gap.
-
-usage:
-  combiner-validate.py TARGET --selectors SEL1 SEL2 ... [--limit N]
-"""
+"""Inspect a checkpoint family or validate a complete target-local selector set."""
 
 from __future__ import annotations
 
+import argparse
 import json
-import subprocess
+import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-HARNESS = ROOT / "bin" / "harness"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bof3-macros" / "scripts"))
+from macro_common import normalize_selector, run_harness, state_candidates
 
 
-def _run(actions):
-    proc = subprocess.run(
-        [str(HARNESS)], input=json.dumps(actions), capture_output=True, text=True
-    )
-    return proc.stdout, proc.stderr, proc.returncode
+def request(command, target, **fields):
+    return {
+        "combiner": {
+            "command": command,
+            "target": target,
+            "json": True,
+            "decode_json": True,
+            **fields,
+        }
+    }
 
 
-def _decode(stdout, stderr, _rc=None):
+def execute(actions):
+    stdout, stderr, code = run_harness(actions)
     try:
-        envelope = json.loads(stdout)
-    except Exception:
-        return False, None, (stderr or stdout)[-300:]
-    if isinstance(envelope, list):
-        envelope = envelope[0] if envelope else {}
-    if not isinstance(envelope, dict):
-        return False, None, (stderr or stdout)[-300:]
-    status = envelope.get("status")
-    detail = envelope.get("detail")
-    # The harness moves valid stdout into `result` even on failure; a failed
-    # validation (status="error", passed=False) still carries a usable result.
-    result = envelope.get("result")
-    if result is None:
-        result = envelope.get("stdout")
-    return status == "ok", result, detail
+        rows = json.loads(stdout)
+    except ValueError as error:
+        raise ValueError(
+            (stderr or stdout or "empty harness response")[-600:]
+        ) from error
+    if not isinstance(rows, list) or len(rows) != len(actions):
+        raise ValueError("incomplete harness response")
+    if code and all(row.get("status") == "ok" for row in rows):
+        raise ValueError(stderr or f"harness exited {code}")
+    return rows
 
 
-def _request(command, target, **fields):
-    request = {"command": command, "target": target, "json": True, "decode_json": True}
-    request.update(fields)
-    return {"combiner": request}
+def unpack(bundle, label, row):
+    payload = row.get("result")
+    if (
+        row.get("status") != "ok"
+        or row.get("exit_code") != 0
+        or not isinstance(payload, dict)
+        or payload.get("passed") is not True
+        or payload.get("incomplete")
+    ):
+        message = row.get("detail") or row.get("stderr") or row.get("stdout")
+        if not message and isinstance(payload, dict):
+            message = str(payload.get("findings") or "failed; see member evidence")
+        bundle["errors"].append(f"{label}: {(message or 'invalid response')[-600:]}")
+    return payload if isinstance(payload, dict) else {}
+
+
+def membership(bundle, row):
+    payload = unpack(bundle, "combiner list", row)
+    bundle["families"] = {
+        key: payload.get(key)
+        for key in (
+            "invocation_families",
+            "family_total",
+            "families_truncated",
+            "passed",
+            "findings",
+            "truncated",
+        )
+    }
+    records = payload.get("records") or []
+    selected = {normalize_selector(s) for s in bundle["selectors"]}
+    sources = {
+        r["source"]
+        for r in records
+        if normalize_selector(r.get("selector")) in selected
+    }
+    bundle["source_members"] = [
+        {
+            key: r.get(key)
+            for key in ("selector", "source", "claim", "reviewed_size", "profile")
+        }
+        for r in records
+        if r["source"] in sources
+    ]
+    if payload.get("truncated") or payload.get("families_truncated"):
+        bundle["errors"].append("truncated membership; request the complete listing")
+        return
+    missing = selected - {normalize_selector(r.get("selector")) for r in records}
+    if missing:
+        bundle["errors"].append(
+            "missing authored members: " + ", ".join(sorted(missing))
+        )
+
+
+def inspect_family(state, lane):
+    matches = [lead for lead in state_candidates(state) if lead["lane"] == lane]
+    if len(matches) != 1:
+        raise ValueError("expected one macro candidate decision for the requested lane")
+    lead = matches[0]
+    groups = defaultdict(list)
+    for selector in lead["members"]:
+        if not isinstance(selector, str) or not re.fullmatch(
+            r"[^@\s]+@(?:0x)?[0-9a-fA-F]{8}", selector
+        ):
+            raise ValueError(f"invalid candidate member: {selector}")
+        groups[selector.split("@")[0]].append(selector)
+    if set(groups) != set(lead["targets"] or ()) or not lead["shape"]:
+        raise ValueError("incomplete candidate shape or target coverage")
+    rows = execute([request("list", target) for target in groups])
+    units = []
+    for (target, selectors), row in zip(groups.items(), rows, strict=True):
+        unit = {"target": target, "selectors": selectors, "errors": []}
+        membership(unit, row)
+        units.append(unit)
+    return {
+        "lane": lane,
+        "shape": lead["shape"],
+        "units": units,
+        "blocked": any(unit["errors"] for unit in units),
+    }
 
 
 def validate(target, selectors, limit):
     bundle = {"target": target, "selectors": selectors, "errors": []}
-
-    ok, payload, detail = _decode(*_run([_request("list", target, limit=limit)]))
-    if isinstance(payload, dict):
-        bundle["families"] = {
-            "invocation_families": payload.get("invocation_families"),
-            "family_total": payload.get("family_total"),
-            "families_truncated": payload.get("families_truncated"),
-            "passed": payload.get("passed"),
-        }
-    else:
-        bundle["errors"].append(f"combiner list: {detail}")
-
-    ok, payload, detail = _decode(
-        *_run([_request("check", target, selectors=selectors)])
-    )
-    if isinstance(payload, dict):
-        bundle["check"] = {
-            "passed": payload.get("passed"),
-            "total": payload.get("total"),
-            "profiles": payload.get("profiles"),
-            "records": len(payload.get("records") or []),
-            "findings": payload.get("findings"),
-        }
-    else:
-        bundle["errors"].append(f"combiner check: {detail}")
-
-    ok, payload, detail = _decode(
-        *_run(
-            [
-                {
-                    "lift gate": {
-                        "target_id": target,
-                        "selectors": selectors,
-                        "json": True,
-                        "generation": True,
-                        "decode_json": True,
-                    }
+    listing, check, gate = execute(
+        [
+            request("list", target, **({"limit": limit} if limit is not None else {})),
+            request("check", target, selectors=selectors),
+            {
+                "lift gate": {
+                    "target_id": target,
+                    "selectors": selectors,
+                    "json": True,
+                    "generation": True,
+                    "decode_json": True,
                 }
-            ]
-        )
+            },
+        ]
     )
-    if isinstance(payload, dict):
-        bundle["gate"] = {
-            "passed": payload.get("passed"),
-            "diff_check": payload.get("diff_check"),
-            "members": payload.get("members"),
-        }
-    else:
-        bundle["errors"].append(f"lift gate: {detail}")
-
+    membership(bundle, listing)
+    payload = unpack(bundle, "combiner check", check)
+    bundle["check"] = {
+        key: payload.get(key)
+        for key in ("passed", "total", "profiles", "findings", "consumers")
+    }
+    bundle["check"]["records"] = len(payload.get("records") or [])
+    bundle["gate"] = unpack(bundle, "lift gate", gate)
+    required = {normalize_selector(r["selector"]) for r in bundle["source_members"]}
+    requested = {normalize_selector(s) for s in selectors}
+    measured = {
+        normalize_selector(r.get("selector")) for r in bundle["gate"].get("members", [])
+    }
+    if required - requested:
+        bundle["errors"].append(
+            "missing sibling selectors: " + ", ".join(sorted(required - requested))
+        )
+    if requested - measured:
+        bundle["errors"].append(
+            "missing gate members: " + ", ".join(sorted(requested - measured))
+        )
+    bundle["passed"] = not bundle["errors"]
     return bundle
 
 
 def main():
-    args = sys.argv[1:]
-    selectors = []
-    limit = 10
-    positional = []
-    index = 0
-    while index < len(args):
-        arg = args[index]
-        if arg == "--selectors":
-            index += 1
-            while index < len(args) and not args[index].startswith("--"):
-                selectors.append(args[index])
-                index += 1
-            index -= 1
-        elif arg == "--limit":
-            index += 1
-            try:
-                limit = int(args[index]) if index < len(args) else 10
-            except ValueError:
-                limit = 10
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", nargs="?")
+    parser.add_argument("--selectors", nargs="+")
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--state", type=Path)
+    parser.add_argument("--lane")
+    args = parser.parse_args()
+    try:
+        if args.state and args.lane and not (args.target or args.selectors):
+            bundle = inspect_family(args.state, args.lane)
+            failed = bundle["blocked"]
+        elif args.target and args.selectors and not (args.state or args.lane):
+            bundle = validate(args.target, args.selectors, args.limit)
+            failed = not bundle["passed"]
         else:
-            positional.append(arg)
-        index += 1
-    if not positional:
-        print(
-            "usage: combiner-validate.py TARGET --selectors SEL1 SEL2 ... [--limit N]",
-            file=sys.stderr,
-        )
-        return 2
-    if not selectors:
-        print("error: --selectors requires at least one selector", file=sys.stderr)
-        return 2
-    print(json.dumps(validate(positional[0], selectors, limit), indent=1))
-    return 0
+            parser.error("use --state PATH --lane KEY or TARGET --selectors SEL ...")
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
+    print(json.dumps(bundle, indent=1))
+    return int(failed)
 
 
 if __name__ == "__main__":

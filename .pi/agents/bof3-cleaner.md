@@ -31,6 +31,7 @@ Apply one reviewed BOF3 identity or byte-safe cleanup transaction.
 
 ## Rules
 
+- Macro-family handoff: require the parent’s campaign state path and originating macro lane. Run `python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py --state CAMPAIGN_STATE --lane LANE` once after startup. Use the saved units, not coverage reruns, session searches or directory inventories. Missing bindings, blocked intake or failed PRE: stop dependent work and return selectors, diagnostics and the prerequisite to the parent. Never retry unchanged inputs.
 - For an explicitly assigned combine lane, use `bof3-combiner` and `bof3-re`. Write only authorized grouped sources, declarations, claims and layouts. Require complete member checks and separate review.
 - Otherwise accept one canonical cleanup request; the context router selects exactly one of `bof3-naming`, `bof3-macros`, or `bof3-types` and emits only that skill body and its direct references. Do not reread prefilled paths without a named evidence gap, guess missing inputs, or switch routes.
 - Naming-opportunity assessment is read-only; shared routing never grants target-audit, identity-application, or macro/type-edit authority. Evidence preparation is not application authority. Failed prerequisites mean no edits.

@@ -26,7 +26,7 @@ Run one explicit route below. A lift handoff reuses an existing definition. Anau
 ## Workflow
 
 1. RUN: `scripts/macro-preflight.py TARGET --selector SELECTOR --state CAMPAIGN_STATE` and bind target, members, paths, mission bounds. Reusing startup and supplied evidence replaces manual list/check sequence.
-2. RUN: `macro-coverage.py`; Before raising a NEW macro candidate with no existing siblings; new candidate goes to adjudication. Read [selection](references/selection.md) for inclusive 90% search, ordinal calibration, stale-index limits.
+2. Reuse `selector_coverage`; run `macro-coverage.py` only for missing coverage. Escalate only new candidates. See [selection](references/selection.md) for inclusive 90% search, ordinal calibration and stale-index limits.
 3. IF STALE ANALYSIS: Invoke `$bof3-harness macros list`/`$bof3-harness macros check`. You may retry once with step #2. Never hand-edit caches. Report failed recovery as unavailable.
 4. READ + FILTER: Inspect every selected member + require the instruction floor/top-N, at least three uses, size-first ranking, and human value. STOP if inelligable.
 5. READ: [application](references/application.md) and `$bof3-re` before edits. Edit authorized source, relevant `include/` headers and manifests. Coordinate shared writes and check every consumer.

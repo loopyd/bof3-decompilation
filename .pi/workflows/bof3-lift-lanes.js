@@ -408,15 +408,17 @@ const namingBrief = (lane, liftText, liftModel) =>
     .filter((line, position, all) => !(line === "" && all[position - 1] === ""))
     .join("\n");
 
+const campaignState = args.campaignState
+  ? `'${String(args.campaignState).replaceAll("'", "'\\''")}'`
+  : null;
 const macroBrief = (lane, liftText, liftModel) => [
   `BOF3 macro handoff for lane '${lane.key}' — target '${lane.target}'.`,
   ``,
   `The body below passed its live gate on model '${liftModel}'. Decide ONE thing: does an existing macro already emit this body? Follow the bof3-macros skill route; you may edit only the invocation that replaces this body, nothing else moves.`,
   ``,
-  `FIRST ACTION — RUN the skill's invocations once each; save the bundle as evidence and work from it; do not re-run it or re-read skill files in fragments:`,
-  `python3 .agents/skills/bof3-macros/scripts/macro-preflight.py ${lane.target} --selector ${lane.refs[0]} --limit 40`,
-  `python3 .agents/skills/bof3-macros/scripts/macro-coverage.py ${lane.refs[0]}`,
-  `macro-coverage.py reads the ledger out/macro-candidates.json. fast-path-covered (an existing definition or recorded candidate already represents the shape): record the coverage and move on. Only a first-discovery escalates. Requery $bof3-harness only for a distinct gap the bundle misses. Gate when you apply: ${gatePipe(lane)}`,
+  `Run preflight once; save the bundle. It includes coverage.`,
+  `python3 .agents/skills/bof3-macros/scripts/macro-preflight.py ${lane.target} --selector ${lane.refs[0]} --limit 40${campaignState ? ` --state ${campaignState}` : ""}`,
+  `Errors block. For recorded-candidate with no applicable definition, return no-match and cite recorded_lane in mapping; no new candidate or discovery. Only first discovery supplies candidate. Gate when you apply: ${gatePipe(lane)}`,
   ``,
   `Return one JSON object (plain or in one json fence):`,
   `{workflow:"macro",lane:"${lane.key}",target:"${lane.target}",selector:"<ref>",`,
@@ -434,10 +436,10 @@ const macroBrief = (lane, liftText, liftModel) => [
 
 const macroCandidateLines = (board) =>
   board
-    .filter((row) => row && row.candidate)
+    .filter((row) => row?.macro === "candidate" && row.candidate)
     .map(
       (row) =>
-        `  - ${row.target} ${row.lane}: ${JSON.stringify(row.candidate).slice(0, 500)}`,
+        `  - ${row.target} ${row.lane}: ${JSON.stringify(row.candidate).slice(0, 500)}; python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py --state ${campaignState || "CAMPAIGN_STATE"} --lane ${row.lane}`,
     )
     .join("\n") || "  (none)";
 
@@ -1224,7 +1226,7 @@ const macroStage = (lane, liftText, liftModel, liftRung) => {
         key: macroKey,
         definition: macroReport.definition || "",
         mapping: macroReport.mapping || "",
-        candidate: macroReport.candidate || null,
+        candidate: verdict === "candidate" ? macroReport.candidate || null : null,
       });
     },
     (error) => ({

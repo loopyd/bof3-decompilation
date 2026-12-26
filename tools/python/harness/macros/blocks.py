@@ -35,8 +35,11 @@ def validate_minimum(value: object) -> int:
 
 def _corpus(connection: ReverseIndexRepository, root: Path, minimum: int):
     root = root.resolve()
-    manifests = load_target_manifests(root)
-    sdk_map = load_sdk_map(sdk_map_path(root))
+    captured = connection.macro_layout
+    manifests = captured.manifests if captured else load_target_manifests(root)
+    sdk_map = load_sdk_map(
+        sdk_map_path(root), read_file=captured.files.read if captured else None
+    )
     source_hashes = {}
     current_target = None
     functions = []
@@ -57,7 +60,11 @@ def _corpus(connection: ReverseIndexRepository, root: Path, minimum: int):
             payload = payload_for(
                 binary, manifest.load_address, binary_name=manifest.binary
             )
-            layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+            layout = (
+                captured.splats[target]
+                if captured
+                else parse_splat_layout(root / manifest.splat, manifest.load_address)
+            )
             boundaries = {row.virtual_start: row for row in reversed(layout.boundaries)}
             sdk = frozenset(
                 symbol.address

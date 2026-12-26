@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import struct
 from harness.common.models import HarnessRecord, dataclass
+from harness.repository.memory import InMemoryCache
 
 
 def pointer_load(words, register, *, scratch=True):
@@ -98,15 +99,24 @@ _IMMEDIATE_OPS = frozenset(range(0x08, 0x10)) | frozenset(range(0x20, 0x40))
 _ADDRESS_OPS = frozenset({0x02, 0x03})
 
 
+_STREAMS = InMemoryCache[bytes, NormalizedInstructionStream](
+    "harness.macros.streams", maxsize=16384
+)
+
+
 def normalized_instruction_stream(data: bytes) -> NormalizedInstructionStream:
     """Normalize immediate/address operands without erasing instruction shape."""
+    if len(data) > 4096 or not isinstance(data, bytes):
+        return _normalize(data)
+    return _STREAMS.get_or_load(data, lambda: _normalize(data))
 
+
+def _normalize(data: bytes) -> NormalizedInstructionStream:
     if len(data) % 4:
         raise ValueError("MIPS instruction stream size must be a multiple of four")
     words: list[int] = []
     parameters: list[tuple[int, str, int]] = []
-    for index in range(len(data) // 4):
-        (word,) = struct.unpack_from("<I", data, index * 4)
+    for index, (word,) in enumerate(struct.iter_unpack("<I", data)):
         opcode = word >> 26
         if opcode in _ADDRESS_OPS:
             parameters.append((index, "address26", word & 0x03FFFFFF))

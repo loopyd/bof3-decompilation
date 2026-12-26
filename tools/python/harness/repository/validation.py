@@ -14,6 +14,7 @@ from harness.repository.sqlite_reader import open_reader
 
 if TYPE_CHECKING:
     from ..domain.manifests import TargetManifest
+    from ..domain.repository_layout import RepositoryLayout
 
 
 def _require_connection(connection: sqlite3.Connection) -> sqlite3.Connection:
@@ -260,7 +261,7 @@ def validate_index(
     manifests: Mapping[str, TargetManifest] | None = None,
     manifest_loader=None,
     targets: Sequence[str] | None = None,
-) -> None:
+) -> RepositoryLayout:
     """Validate index structure and the input fingerprints in scope.
 
     ``targets`` limits the per-target work to the named targets, which is what a
@@ -344,6 +345,7 @@ def validate_index(
                 raise ValueError("stale reverse index target coverage; run just index")
         elif not scope <= seen:
             raise ValueError("stale reverse index target coverage; run just index")
+        return repository
     except (sqlite3.DatabaseError, ValueError, KeyError) as exc:
         if isinstance(exc, SnapshotBinaryError):
             raise ValueError(

@@ -21,14 +21,14 @@ A rejected candidate stays a recorded lead, not deleted.
 
 ## Family handoff fast path
 
-An approved family handoff resolves with baked invocations; work from the
-bundles, rederive nothing:
+The parent supplies the checkpoint path and originating macro lane. After startup, save one intake:
 
-1. Coverage: macro-coverage.py with every member selector (above).
-2. Membership and claims — one batched harness call; pipe a JSON array of
-   `[{"combiner":{"command":"list","target":"T","limit":10,"json":true}}]`,
-   one entry per member target, into `bin/harness` once; save the output.
-3. Per grouped unit: `python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py T --selectors SEL...`
-   bundles combiner list, check and the lift gate for the full selector set.
+    python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py --state CAMPAIGN_STATE --lane LANE
 
-Requery the harness only for a distinct gap the bundles do not answer.
+Use the finished `macro: candidate` decision, target groups, claims, profiles and siblings. Never rebuild membership from transcripts or repeat coverage. Missing or ambiguous state, unauthored members, truncation or failed intake blocks the dependent group. Report exact selectors and diagnostics; never drop members or claim a partial family passed.
+
+For authorized complete units, inspect bodies and consumers, then save PRE and POST separately:
+
+    python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py TARGET --selectors SEL...
+
+Include every sibling. Failed PRE stops edits. Return linker or binding failures to the parent, not a new search. On POST failure follow owned recovery. Requery only a named gap or changed inputs.

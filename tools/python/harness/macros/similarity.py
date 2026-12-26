@@ -238,12 +238,9 @@ class SimilaritySearch:
             name: (self.root / path, load)
             for name, path, load in self.repository.target_rows()
         }
-        rows = self.repository.near_duplicate_functions(self.target)
+        rows = self.repository.near_duplicate_functions(self.target, member_id)
         self.groups.clear()
         self.generated.clear()
-        if member_id is not None:
-            metrics = {row[5:-1] for row in rows if row[0] == member_id}
-            rows = [row for row in rows if row[5:-1] in metrics]
         for target, batch in groupby(rows, key=lambda row: row[1]):
             for shape, member in self._target_members(
                 target, list(batch), *targets[target]

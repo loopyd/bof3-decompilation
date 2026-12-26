@@ -6,10 +6,7 @@ Run discovery bundle once per macro stage; save it as the stage evidence.
 
 Example: `scripts/macro-preflight.py TARGET --selector SELECTOR --state CAMPAIGN_STATE --limit 40`
 
-One bundle collapses definitions, ranked byte-repeat families, the selector check
-and recorded-candidate coverage into conclusion-ready JSON. Before raising a
-candidate run the coverage lookup; only a first discovery of a new macro
-opportunity goes to parent adjudication:
+Preflight checks definitions and the selector. Recorded membership skips byte-repeat ranking; otherwise rank the selected member. Errors block. Reuse `selector_coverage`; only first discovery reaches the parent. For a missing coverage result use:
 
 `scripts/macro-coverage.py --state CAMPAIGN_STATE SELECTOR[@ADDR]`
 

@@ -60,6 +60,8 @@ class ReverseIndexRepository(
 ):
     """SQLAlchemy repository for out/index/reverse.sqlite."""
 
+    macro_layout = None
+
     # Lifecycle ---------------------------------------------------------
 
     @classmethod
@@ -1066,7 +1068,9 @@ class ReverseIndexRepository(
         )
 
     def export_call_edges(self) -> list[dict[str, Any]]:
-        return self.rows("SELECT caller, callee, callsite FROM calls ORDER BY caller, callsite")
+        return self.rows(
+            "SELECT caller, callee, callsite FROM calls ORDER BY caller, callsite"
+        )
 
     def export_unresolved_calls(self) -> list[dict[str, Any]]:
         return self.rows(
@@ -1254,6 +1258,7 @@ def open_index_repository(
     manifests: Mapping[str, Any] | None = None,
     targets: Sequence[str] | None = None,
     validate_status: bool = False,
+    retain_macro_layout: bool = False,
     manifest_loader=None,
 ) -> ReverseIndexRepository:
     """Open and validate a reverse index repository."""
@@ -1270,6 +1275,7 @@ def open_index_repository(
     connection = open_reader(path, shared=shared)
     try:
         connection.row_factory = sqlite3.Row
+        layout = None
         if allow_stale:
             validate_structure(connection)
         elif validate_status:
@@ -1279,14 +1285,19 @@ def open_index_repository(
                 from harness.domain.manifests import load_target_manifests
 
                 manifest_loader = load_target_manifests
-            validate_index(
+            layout = validate_index(
                 connection,
                 root,
                 manifests=manifests,
                 manifest_loader=manifest_loader,
                 targets=targets,
             )
-        return ReverseIndexRepository(connection, root=root, owned=True, read_only=True)
+        repository = ReverseIndexRepository(
+            connection, root=root, owned=True, read_only=True
+        )
+        if retain_macro_layout and targets is None:
+            repository.macro_layout = layout
+        return repository
     except BaseException:
         connection.close()
         raise

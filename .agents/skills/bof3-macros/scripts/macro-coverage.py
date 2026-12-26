@@ -7,9 +7,8 @@ into one call. Only the FIRST discovery of a new macro opportunity runs through
 parent adjudication; a selector already represented by a recorded candidate lead
 or an existing definition is ``fast-path-covered`` and skips adjudication.
 
-Each selector's two harness actions (check + byte-repeats index) run as one
-paired subprocess and selectors run concurrently, so a whole family resolves
-in seconds instead of minutes.
+Recorded membership answers discovery only. Unrecorded selectors require
+live checks and member-specific byte repeats.
 
 usage:
   macro-coverage.py [--state PATH] SELECTOR[@ADDR] [more selectors...]
@@ -52,6 +51,7 @@ def coverage_for(selector, leads):
         "evidence": {},
     }
     if not target:
+        result["recommendation"] = "blocked"
         result["evidence"]["error"] = "selector must be target@addr"
         return result
 
@@ -64,16 +64,20 @@ def coverage_for(selector, leads):
             "members_count": len(lead.get("members") or []),
             "shape": lead.get("shape"),
         }
+        result["recommendation"] = "fast-path-covered"
+        return result
 
     stdout, stderr, _code = run_harness(
         [
             macros_request("check", target, selectors=[selector]),
-            macros_request("list", target, kind="byte-repeats", member=selector, limit=5),
+            macros_request(
+                "list", target, kind="byte-repeats", member=selector, limit=5
+            ),
         ]
     )
-    (check_ok, check_payload, check_detail), (
-        list_ok, list_payload, _list_detail
-    ) = decode_envelopes(stdout, stderr, 2)
+    (check_ok, check_payload, check_detail), (list_ok, list_payload, list_detail) = (
+        decode_envelopes(stdout, stderr, 2)
+    )
     if check_ok and isinstance(check_payload, dict):
         definitions = check_payload.get("definitions") or []
         total = check_payload.get("total")
@@ -112,7 +116,14 @@ def coverage_for(selector, leads):
             for family in rank_families(list_payload.get("records"))
         ]
 
-    if result["covered"]:
+    else:
+        result["evidence"]["list_error"] = list_detail or "invalid listing"
+    if not all(
+        ok and isinstance(payload, dict) and payload.get("passed") is True
+        for ok, payload in ((check_ok, check_payload), (list_ok, list_payload))
+    ):
+        result["recommendation"] = "blocked"
+    elif result["covered"]:
         result["recommendation"] = "fast-path-covered"
     return result
 
@@ -135,11 +146,17 @@ def main():
             file=sys.stderr,
         )
         return 2
-    leads = recorded_candidates(state_path)
+    try:
+        leads = recorded_candidates(state_path)
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 2
     with ThreadPoolExecutor(max_workers=min(WORKERS, len(selectors))) as pool:
-        results = list(pool.map(lambda selector: coverage_for(selector, leads), selectors))
+        results = list(
+            pool.map(lambda selector: coverage_for(selector, leads), selectors)
+        )
     print(json.dumps(results[0] if len(results) == 1 else results, indent=1))
-    return 0
+    return int(any(row["recommendation"] == "blocked" for row in results))
 
 
 if __name__ == "__main__":

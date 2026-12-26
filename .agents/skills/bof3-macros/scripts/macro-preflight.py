@@ -19,7 +19,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from macro_common import (  # noqa: E402
     candidate_covers,
-    decode_request,
+    decode_envelopes,
+    run_harness,
     macros_request,
     rank_families,
     recorded_candidates,
@@ -29,9 +30,24 @@ from macro_common import (  # noqa: E402
 def preflight(target, selector, state_path, limit):
     bundle = {"target": target, "selector": selector, "limit": limit, "errors": []}
 
-    ok, payload, detail = decode_request(
-        macros_request("list", target, kind="definitions", limit=limit)
-    )
+    leads = recorded_candidates(state_path)
+    recorded = candidate_covers(leads, selector) if selector else None
+    actions = [macros_request("list", target, kind="definitions", limit=limit)]
+    if not recorded:
+        actions.append(
+            macros_request(
+                "list",
+                target,
+                kind="byte-repeats",
+                limit=limit,
+                **({"member": selector} if selector else {}),
+            )
+        )
+    if selector:
+        actions.append(macros_request("check", target, selectors=[selector]))
+    stdout, stderr, _ = run_harness(actions)
+    results = iter(decode_envelopes(stdout, stderr, len(actions)))
+    ok, payload, detail = next(results)
     if ok and isinstance(payload, dict):
         bundle["definitions_total"] = payload.get("total")
         bundle["definitions"] = [
@@ -46,16 +62,15 @@ def preflight(target, selector, state_path, limit):
     else:
         bundle["errors"].append(f"definitions: {detail}")
 
-    ok, payload, detail = decode_request(
-        macros_request("list", target, kind="byte-repeats", limit=limit)
-    )
-    if ok and isinstance(payload, dict):
-        bundle["byte_repeats_total"] = payload.get("total")
-        bundle["families"] = rank_families(payload.get("records"))[:limit]
+    if not recorded:
+        ok, payload, detail = next(results)
+        if ok and isinstance(payload, dict):
+            bundle["byte_repeats_total"] = payload.get("total")
+            bundle["families"] = rank_families(payload.get("records"))[:limit]
+        else:
+            bundle["errors"].append(f"byte-repeats: {detail}")
     else:
-        bundle["errors"].append(f"byte-repeats: {detail}")
-
-    leads = recorded_candidates(state_path)
+        bundle["recorded_lane"] = recorded["lane"]
     bundle["recorded_candidates"] = [
         {
             "lane": lead.get("lane"),
@@ -66,9 +81,7 @@ def preflight(target, selector, state_path, limit):
     ]
 
     if selector:
-        ok, payload, detail = decode_request(
-            macros_request("check", target, selectors=[selector])
-        )
+        ok, payload, detail = next(results)
         if ok and isinstance(payload, dict):
             definitions = payload.get("definitions") or []
             bundle["selector_check"] = {
@@ -82,7 +95,7 @@ def preflight(target, selector, state_path, limit):
             }
             if definitions and payload.get("total"):
                 bundle["selector_coverage"] = "definition"
-            elif candidate_covers(leads, selector):
+            elif recorded:
                 bundle["selector_coverage"] = "recorded-candidate"
             else:
                 bundle["selector_coverage"] = "first-discovery"
@@ -122,8 +135,9 @@ def main():
             file=sys.stderr,
         )
         return 2
-    print(json.dumps(preflight(positional[0], selector, state_path, limit), indent=1))
-    return 0
+    bundle = preflight(positional[0], selector, state_path, limit)
+    print(json.dumps(bundle, indent=1))
+    return int(bool(bundle["errors"]))
 
 
 if __name__ == "__main__":

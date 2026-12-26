@@ -4,6 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy import select
+from sqlalchemy.orm import aliased
+
+from harness.repository.models import Function, MacroDefinition
+
 
 _DEFINITION_COLUMNS = (
     "id, owner_target, name, source_path, source_line, parameters, body, "
@@ -60,6 +65,10 @@ class MacroRepositoryMixin:
                 )
 
     # Query payload rows -------------------------------------------------
+
+    def owned_macro_ids(self, target: str) -> list[str]:
+        query = select(MacroDefinition.id).where(MacroDefinition.owner_target == target)
+        return [row["id"] for row in self.query(query)]
 
     def query_macros(
         self,
@@ -247,29 +256,51 @@ class MacroRepositoryMixin:
             for row in self.rows("SELECT id, binary, load_address FROM targets")
         ]
 
-    def near_duplicate_functions(self, target: str | None) -> list[tuple[Any, ...]]:
-        clauses = [
-            "reviewed = 1",
-            "reviewed_size = size",
-            "reviewed_sha256 IS NOT NULL",
-            "analyzer_sha256 = reviewed_sha256",
-            "trivial_kind IS NULL",
-            "contains_data = 0",
-            "instruction_count >= 3",
-            "basic_blocks IS NOT NULL",
-            "cfg_edges IS NOT NULL",
-            "cyclomatic_complexity IS NOT NULL",
-        ]
-        params: list[object] = []
+    def near_duplicate_functions(
+        self, target: str | None, member: str | None
+    ) -> list[tuple[Any, ...]]:
+        def eligible(f):
+            return (
+                f.reviewed == 1,
+                f.reviewed_size == f.size,
+                f.analyzer_sha256 == f.reviewed_sha256,
+                f.trivial_kind.is_(None),
+                f.contains_data == 0,
+                f.instruction_count >= 3,
+                f.basic_blocks.is_not(None),
+                f.cfg_edges.is_not(None),
+                f.cyclomatic_complexity.is_not(None),
+            )
+
+        f = Function
+        statement = select(
+            f.id,
+            f.target_id,
+            f.address,
+            f.size,
+            f.reviewed_sha256,
+            f.instruction_count,
+            f.basic_blocks,
+            f.cfg_edges,
+            f.cyclomatic_complexity,
+            f.loops,
+            f.source,
+        ).where(*eligible(f))
         if target:
-            clauses.append("target_id = ?")
-            params.append(target)
-        rows = self.rows(
-            "SELECT id, target_id, address, size, reviewed_sha256, instruction_count, "
-            "basic_blocks, cfg_edges, cyclomatic_complexity, loops, source FROM functions "
-            f"WHERE {' AND '.join(clauses)} ORDER BY target_id, address",
-            params,
-        )
+            statement = statement.where(f.target_id == target)
+        if member is not None:
+            anchor = aliased(Function)
+            statement = statement.join(anchor, anchor.id == member).where(
+                *eligible(anchor),
+                f.instruction_count == anchor.instruction_count,
+                f.basic_blocks == anchor.basic_blocks,
+                f.cfg_edges == anchor.cfg_edges,
+                f.cyclomatic_complexity == anchor.cyclomatic_complexity,
+                f.loops.is_not_distinct_from(anchor.loops),
+            )
+            if target:
+                statement = statement.where(anchor.target_id == target)
+        rows = self.query(statement.order_by(f.target_id, f.address))
         return [
             (
                 row["id"],

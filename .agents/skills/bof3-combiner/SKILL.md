@@ -35,11 +35,11 @@ Combine or clean up BOF3 source files: meaningful grouping, direct claim/layout 
 
 ## Macro families
 
-After naming, lifting and macro review, use `bof3-cleaner` for authorized grouping. Reuse the supplied pool or pipe `[{"combiner":{"command":"list","target":"TARGET","limit":10,"json":true}}]` to `bin/harness`. Inspect `invocation_families`, `family_total` and `families_truncated` separately from record truncation. A family is a lead, never approval.
+After naming, lifting and macro review, use `bof3-cleaner` for authorized grouping. For a campaign candidate, follow [state intake](references/discovery.md#family-handoff-fast-path) once; blocked intake stops dependent edits. Otherwise reuse the supplied pool or pipe `[{"combiner":{"command":"list","target":"TARGET","limit":10,"json":true}}]` to `bin/harness`. Inspect `invocation_families`, `family_total` and `families_truncated` separately from record truncation. A family is a lead, never approval.
 
 Partition by target, bound definition and effective compiler profile. Verify every `source_members` entry, including siblings outside the family. Check `variant_candidates` against the definition and original accesses. Follow `src/bof3/battle/battle03DispatchTables.c`: one cohesive file per compatible family, one metadata block per standalone invocation, named variant enumerators, separate shapes for different control flow. Preserve order and placement. Keep incompatible groups separate. Do not rewrite an `already_grouped` family without a concrete improvement.
 
-Invoke `scripts/combiner-validate.py TARGET --selectors …` with the full selector set to collapse the combiner-check and lift-gate sequence into one bundle; one guarded compilation compares all members of a grouped unit. Check every affected consumer and reviewed data section, then run the scoped native gate. Send verified corrections to the parent for skill and Hindsight updates.
+Use step 5 once per complete unit per generation. The bundle includes the scoped gate. Check every affected consumer and reviewed data section. Report failed PRE immediately with member diagnostics; do not retry unchanged inputs. Send verified corrections to the parent for skill and Hindsight updates.
 
 ## Obligations
 

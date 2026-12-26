@@ -33,6 +33,7 @@ def connect(
     manifests: Mapping[str, TargetManifest] | None = None,
     shared: bool = False,
     allow_stale: bool = False,
+    retain_macro_layout: bool = False,
     targets: Sequence[str] | None = None,
 ) -> ReverseIndexRepository:
     # Read-only ranking queries only need the cached index. Skipping the
@@ -47,6 +48,7 @@ def connect(
             root,
             shared=shared,
             allow_stale=allow_stale,
+            retain_macro_layout=retain_macro_layout,
             manifests=manifests,
             targets=targets,
             manifest_loader=load_target_manifests,
