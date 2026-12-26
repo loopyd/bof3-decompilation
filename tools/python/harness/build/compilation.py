@@ -78,19 +78,23 @@ def _output_lock(output: Path):
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
-def _file_identity(root: Path, path: Path) -> str:
-    with InputBatch(root) as batch:
-        state, content = batch.read(
-            path, max_bytes=64 << 20, include_metadata=True, single_link=True
-        )
+def _file_identity(root: Path, path: Path, *, batch=None) -> str:
+    if batch is None:
+        with InputBatch(root) as inputs:
+            return _file_identity(root, path, batch=inputs)
+    state, content = batch.read(
+        path, max_bytes=64 << 20, include_metadata=True, single_link=True
+    )
     if not content:
         raise ValueError(f"missing or empty compiler artifact: {path}")
     return json_sha256(state)
 
 
-def configured_inputs(root, source, output):
+def configured_inputs(root, source, output, *, batch=None):
     arguments, environment = configured_command(root, source, output)
-    return json_sha256([arguments, environment, _file_identity(root, source)])
+    return json_sha256(
+        [arguments, environment, _file_identity(root, source, batch=batch)]
+    )
 
 
 @dataclass(frozen=True)
@@ -102,9 +106,12 @@ class ProducedObject(HarnessRecord):
 
     @classmethod
     def capture(cls, root, source, output, inputs):
-        if configured_inputs(root, source, output) != inputs:
-            raise ValueError(f"compiler inputs changed: {source}")
-        return cls(source, output, inputs, _file_identity(root, output))
+        with InputBatch(root) as batch:
+            if configured_inputs(root, source, output, batch=batch) != inputs:
+                raise ValueError(f"compiler inputs changed: {source}")
+            return cls(
+                source, output, inputs, _file_identity(root, output, batch=batch)
+            )
 
     def verify(self, root, source, output):
         if self != self.capture(root, source, output, self.inputs):

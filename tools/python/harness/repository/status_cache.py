@@ -14,6 +14,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import Integer, Text
 
 from harness.repository.core import SqliteRepository
+from harness.repository.memory import InMemoryCache
 from harness.repository.paths import status_cache_path
 from harness.repository.sqlite_reader import open_reader
 
@@ -67,6 +68,9 @@ class StatusCacheRepository(SqliteRepository):
         self.root = root
         self.read_only = read_only
         self._pending_inspections: dict[str, str] = {}
+        self._inspections = InMemoryCache[str, str | None](
+            "status.inspections", maxsize=1024
+        )
         self.path = status_cache_path(root)
         if read_only:
             connection = open_reader(self.path)
@@ -117,14 +121,31 @@ class StatusCacheRepository(SqliteRepository):
         records = self.records(CacheMetadata, CacheMetadata.key == "schema")
         return None if not records else records[0].value
 
+    def prefetch_inspections(self, keys: Iterable[str]) -> None:
+        missing = [key for key in dict.fromkeys(keys) if key not in self._inspections]
+        for start in range(0, len(missing), 500):
+            batch = missing[start : start + 500]
+            rows = self.query(
+                select(CacheInspection.key, CacheInspection.value).where(
+                    CacheInspection.key.in_(batch)
+                )
+            )
+            found = {
+                row.key: row.value for row in self.validated_many(CacheInspection, rows)
+            }
+            for key in batch:
+                self._inspections.set(key, found.get(key))
+
     def get_inspection(self, key: str) -> dict[str, Any] | None:
         if key in self._pending_inspections:
             return json.loads(self._pending_inspections[key])
-        records = self.records(CacheInspection, CacheInspection.key == key)
-        if not records:
+        if key not in self._inspections:
+            self.prefetch_inspections([key])
+        raw = self._inspections.get(key)
+        if raw is None:
             return None
         try:
-            value = json.loads(records[0].value)
+            value = json.loads(raw)
         except ValueError:
             return None
         return value if isinstance(value, dict) else None
@@ -133,6 +154,7 @@ class StatusCacheRepository(SqliteRepository):
         if self.read_only:
             return
         self._pending_inspections[key] = json.dumps(value, sort_keys=True)
+        self._inspections.set(key, self._pending_inspections[key])
         if len(self._pending_inspections) >= 64:
             self._flush_inspections()
 
@@ -243,16 +265,13 @@ class StatusCacheRepository(SqliteRepository):
             ):
                 raise ValueError("status cache record differs from function identity")
             rows.append(
-                self.validated(
-                    CacheResult,
-                    {
-                        "target": target,
-                        "source": source,
-                        "address": address,
-                        "fingerprint": fingerprint,
-                        "record": json.dumps(record, sort_keys=True),
-                    },
-                )
+                {
+                    "target": target,
+                    "source": source,
+                    "address": address,
+                    "fingerprint": fingerprint,
+                    "record": json.dumps(record, sort_keys=True),
+                }
             )
         if not rows:
             return
@@ -268,7 +287,7 @@ class StatusCacheRepository(SqliteRepository):
                     where=(CacheResult.fingerprint != statement.excluded.fingerprint)
                     | (CacheResult.record != statement.excluded.record),
                 ),
-                rows,
+                [row.model_dump() for row in self.validated_many(CacheResult, rows)],
             )
 
     def close(self) -> None:

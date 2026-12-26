@@ -205,6 +205,8 @@ class StatusPrograms:
         self.root = root
         self.inspections = inspections
         self.environment = dict(os.environ)
+        self._environment_digest = digest(self.environment)
+        self._prepared: dict[Path, str] = {}
         self.snapshots: dict[str, tuple[dict, ProgramSnapshot, dict]] = {}
         self.watch = PathWatch({root / name for name in _INPUTS})
         try:
@@ -229,28 +231,33 @@ class StatusPrograms:
             self.snapshots[key] = (inputs, snapshot, description)
         return self.snapshots[key][2]
 
-    def _inspection(self, source: Path) -> dict:
-        """Reuse a recorded inspection while its material inputs are unchanged.
-
-        The inspection is a read-only bootstrap query. Its answer depends on the
-        source bytes, the resolved ordered arguments and the captured tool identity,
-        all of which enter the key; a miss always recomputes.
-        """
+    def _inspection_key(self, source: Path) -> str:
         output = (
             self.root / BUILD_ROOT / source.relative_to(self.root).with_suffix(".o")
         )
         arguments, environment = configured_command(
             self.root, source, output, allow_grouped=True
         )
-        key = digest(
+        return digest(
             {
                 "source": source.relative_to(self.root).as_posix(),
                 "source_sha256": file_sha256(source),
                 "arguments": arguments,
                 "tools": self._tool_key,
-                "environment": digest(environment),
+                "environment": self._environment_digest
+                if environment == self.environment
+                else digest(environment),
             }
         )
+
+    def prefetch(self, sources: list[Path]) -> None:
+        self.watch.validate()
+        keys = {source: self._inspection_key(source) for source in sources}
+        self.inspections.prefetch_inspections(keys.values())
+        self._prepared = keys
+
+    def _inspection(self, source: Path) -> dict:
+        key = self._prepared.pop(source, None) or self._inspection_key(source)
         cached = (
             self.inspections.get_inspection(key)
             if self.inspections is not None

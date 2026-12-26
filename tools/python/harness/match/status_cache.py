@@ -194,10 +194,23 @@ class MatchStatusCache(StatusCacheRepository):
         self.programs: StatusPrograms | None = None
         super().__init__(root, read_only=read_only)
 
-    def _tool_fingerprint(self, source: Path) -> str:
+    def _programs(self) -> StatusPrograms:
         if self.programs is None:
             self.programs = StatusPrograms(self.root, inspections=self)
-        return self.programs.fingerprint(source)
+        return self.programs
+
+    def prefetch(self, sources: list[Path]) -> None:
+        if len(sources) < 2:
+            return
+        try:
+            self._programs().prefetch(sources)
+        except ProcessCleanupError:
+            raise
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError):
+            return
+
+    def _tool_fingerprint(self, source: Path) -> str:
+        return self._programs().fingerprint(source)
 
     def fingerprint(self, source: Path, target_key: str) -> str:
         """Unsupported or absent producer identity disables lookup and insertion."""

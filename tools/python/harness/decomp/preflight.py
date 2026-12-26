@@ -13,8 +13,11 @@ import re
 from typing import Any, Callable, Iterable
 
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 
+from harness.common import profiling
+from harness.common.resources import cpu_capacity
 from harness.common.process import ProcessCleanupError
 from harness.domain.functions import FunctionRecord, parse_function_records
 from harness.domain.tags import count_function_metadata
@@ -373,18 +376,25 @@ def _build_preflight(
             source_name = source.relative_to(root).as_posix()
             if cache is not None and target_key is None:
                 target_key = target_fingerprint(root, manifest)
-            key = cache.fingerprint(source, target_key) if cache is not None else ""
-            ordinary.append((target, source, address, source_name, key, manifest))
+            ordinary.append((target, source, address, source_name, "", manifest))
 
-        members = {(item[3], item[2]) for item in ordinary if item[4]}
+        if cache is not None and ordinary:
+            cache.prefetch([item[1] for item in ordinary])
+        members = {(item[3], item[2]) for item in ordinary}
         receipts = cache.observations(target, members) if cache and members else {}
         for item in ordinary:
-            _, _, address, source_name, key, _ = item
+            _, source, address, source_name, _, _ = item
+            key = cache.fingerprint(source, target_key) if cache is not None else ""
             stored, record = receipts.get((source_name, address), (None, None))
-            if key and key == stored and record is not None:
+            hit = bool(key and key == stored and record is not None)
+            if hit:
                 ready.append(record)
             else:
-                worklist.setdefault(target, []).append(item)
+                worklist.setdefault(target, []).append(
+                    (target, source, address, source_name, key, manifest)
+                )
+            if work := profiling.active:
+                work.add("status_hits" if hit else "status_misses")
 
     return ready, worklist
 
@@ -495,6 +505,37 @@ def _run_grouped_misses(
     ]
 
 
+def _compare_produced(root, repo, manifests, produced, entry):
+    item, request, resolved = entry
+    target, source, address, source_name, _, _ = item
+    try:
+        proof = produced[source]
+        proof.verify(root, source, resolved["object_path"])
+        result = _asm_diff_compare(repo, request, resolved, manifests=manifests)
+        proof.verify(root, source, resolved["object_path"])
+    except ProcessCleanupError:
+        raise
+    except (FileNotFoundError, RuntimeError, ValueError) as exc:
+        return _invalid_record(root, target, source, _failure_detail(exc), address)
+    return _batch_result(root, target, source, address, source_name, result)
+
+
+def _build_batches(worklist, *, combine):
+    batch = {}
+    paths = set()
+    for target, items in worklist.items():
+        sources = {item[1] for item in items}
+        if batch and (
+            not combine or paths & sources or len(paths) + len(sources) > 128
+        ):
+            yield batch
+            batch, paths = {}, set()
+        batch[target] = items
+        paths.update(sources)
+    if batch:
+        yield batch
+
+
 def _run_batch_misses(
     root: Path,
     worklist: dict[str, list[_WorkItem]],
@@ -502,15 +543,16 @@ def _run_batch_misses(
     cache: MatchStatusCache | None,
 ) -> list[_Record]:
     """
-    Phase 2.3.2 — build selected source objects once per target.
+    Batch disjoint ordinary misses and keep comparisons target-local.
 
     Ordinary misses compile freshly and compare once, with per-source
     fallback after failure. Groups use fresh complete-group comparison for every
     selected member, without object or summary reuse.
     """
-    records: list[_Record] = []
-    repo = repo_layout(root)
+    from harness.match.asm_diff import run_asm_diff_one
 
+    records: list[_Record] = []
+    ordinary = {}
     for target, items in worklist.items():
         counts = Counter(item[1] for item in items)
         grouped_sources = {source for source, count in counts.items() if count > 1}
@@ -525,35 +567,42 @@ def _run_batch_misses(
         grouped = [item for item in items if item[1] in grouped_sources]
         records.extend(_run_grouped_misses(root, grouped, diff_runner))
         items = [item for item in items if item[1] not in grouped_sources]
-        if not items:
-            continue
-        sources = [item[1] for item in items]
+        if items:
+            ordinary[target] = items
 
-        # Every ordinary miss executes bin/cc. Timestamp-based build edges do
-        # not establish freshness after compiler or environment changes.
-        try:
-            produced = compile_sources(root, sources)
-        except ProcessCleanupError:
-            raise
-        except (OSError, RuntimeError, ValueError):
-            produced = {}
+    for batch in _build_batches(ordinary, combine=diff_runner is run_asm_diff_one):
+        records.extend(_compare_batch(root, batch, diff_runner, cache))
+    return records
 
-        try:
-            manifests = load_target_manifests(root)
-        except ProcessCleanupError:
-            raise
-        except (OSError, RuntimeError, ValueError) as error:
-            for _, source, address, _, _, _manifest in items:
-                records.append(
-                    _invalid_record(
-                        root,
-                        target,
-                        source,
-                        f"target metadata unavailable after build: {error}",
-                        address,
-                    )
-                )
-            continue
+
+def _compare_batch(root, batch, diff_runner, cache):
+    records = []
+    repo = repo_layout(root)
+    sources = [item[1] for items in batch.values() for item in items]
+    jobs = min(9, cpu_capacity(), len(sources))
+    try:
+        produced = compile_sources(root, sources)
+    except ProcessCleanupError:
+        raise
+    except (OSError, RuntimeError, ValueError):
+        produced = {}
+    try:
+        manifests = load_target_manifests(root)
+    except ProcessCleanupError:
+        raise
+    except (OSError, RuntimeError, ValueError) as error:
+        return [
+            _invalid_record(
+                root,
+                target,
+                source,
+                f"target metadata unavailable after build: {error}",
+                address,
+            )
+            for items in batch.values()
+            for target, source, address, _, _, _ in items
+        ]
+    for target, items in batch.items():
         current_manifest = manifests.get(target)
         current_items = []
         for item in items:
@@ -577,12 +626,14 @@ def _run_batch_misses(
         # Attribute compiler failures before comparing freshly produced objects.
         resolved_items: list[tuple[_WorkItem, AsmDiffRequest, dict[str, Any]]] = []
         stale_items: list[_WorkItem] = []
+        bindings = None
         for item in items:
             _, source, address, _, _, _manifest = item
             try:
-                bindings = load_target_bindings(
-                    root, current_manifest, manifests=manifests
-                )
+                if bindings is None:
+                    bindings = load_target_bindings(
+                        root, current_manifest, manifests=manifests
+                    )
                 request = _request_for_source(
                     root, source, address, current_manifest, bindings=bindings
                 )
@@ -617,24 +668,16 @@ def _run_batch_misses(
                 pending.append((item, record))
             records.append(record)
 
-        for item, request, resolved in resolved_items:
-            _, source, address, source_name, key, _manifest = item
-            try:
-                proof = produced[source]
-                proof.verify(root, source, resolved["object_path"])
-                result = _asm_diff_compare(repo, request, resolved, manifests=manifests)
-                proof.verify(root, source, resolved["object_path"])
-            except ProcessCleanupError:
-                raise
-            except (FileNotFoundError, RuntimeError, ValueError) as exc:
-                records.append(
-                    _invalid_record(root, target, source, _failure_detail(exc), address)
-                )
-                continue
-            record = _batch_result(root, target, source, address, source_name, result)
-            if key:
-                pending.append((item, record))
-            records.append(record)
+        def compare(entry):
+            return _compare_produced(root, repo, manifests, produced, entry)
+
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            for (item, _, _), record in zip(
+                resolved_items, pool.map(compare, resolved_items), strict=True
+            ):
+                if item[4] and record["status"] != "invalid":
+                    pending.append((item, record))
+                records.append(record)
 
         if cache is not None and pending:
             current_key = target_fingerprint(root, current_manifest)
