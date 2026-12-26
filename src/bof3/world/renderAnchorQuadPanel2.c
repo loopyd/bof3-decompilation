@@ -39,17 +39,9 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size);
  *           lands at the point they name. Queues the 0x24-byte primitive through
  *           the shared append helper under ordering-table index 1 and pops the
  *           matrix stack. Takes a signed screen anchor and returns nothing.
- * @status partial
- * @match 96.83
- * @residual 122 of 126 original instructions match at the original 504-byte
- *           size. After projection the original materialises the append size 0x24
- *           (a1) directly after the append index and the 0xFF colour into a2
- *           before the corner 0 y load, while this source keeps 0xFF in v0,
- *           groups the corner 3 blue store beside the corner 0 red store, and
- *           places both the y load and the 0x24 constant after that group.
- *           Every other instruction, the frame, both matrix pairs, the twelve
- *           scratchpad seeds, the projection, all eight corner coordinates and
- *           the tail match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   MATRIX matrix;
@@ -96,15 +88,15 @@ void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &depth, &flag);
 
-  prim->r1 = 0x80;
-  prim->b1 = 0x80;
-  prim->r2 = 0x80;
-  prim->b2 = 0x80;
   prim->r0 = 0xff;
   prim->g0 = 0;
   prim->b0 = 0;
+  prim->r1 = 0x80;
   prim->g1 = 0;
+  prim->b1 = 0x80;
+  prim->r2 = 0x80;
   prim->g2 = 0;
+  prim->b2 = 0x80;
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0xff;

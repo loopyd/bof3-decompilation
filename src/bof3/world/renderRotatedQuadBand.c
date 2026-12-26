@@ -55,12 +55,9 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           five saved registers at 0x60 through 0x70, the translation at 0x28,
  *           the rotation at 0x30, the matrix at 0x38, the flag at 0x58 and the
  *           projection depth at 0x5C.
- * @status partial
- * @match 98.26
- * @residual 113 of 115 instructions at 460 of 460 bytes. Before the queue
- *           call, the compiler loads y before x and adds the band offset to y
- *           before biasing and shifting x. The original loads x first and
- *           finishes scaling x before adding the band offset to y.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Naming evidence: both in-overlay callers name this span as the rotated quad
  * band helper - renderTickQuadSpread passes the band selector byte from
@@ -97,13 +94,14 @@ void renderRotatedQuadBand(s32 arg0) {
   SetTransMatrix(&matrix);
   vec = scratchpadVectors;
   for (; i < 2; i++) {
-    s32 x, y;
+    s32 x, y, edge;
 
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
     vec[0].vy = vec[2].vy = (i + 1) << 7;
-    vec[1].vy = vec[3].vy = i << 7;
+    edge = i << 7;
+    vec[1].vy = vec[3].vy = edge;
     vec[0].vz = vec[1].vz = -0x180;
     vec[0].vx = vec[1].vx = vec[2].vx = vec[3].vx = 0;
     vec[2].vz = vec[3].vz = 0;
@@ -113,8 +111,8 @@ void renderRotatedQuadBand(s32 arg0) {
     func_80155560(D_801F42D4[i], (void*)prim, 1);
     x = *(s32*)(D_1F800044 + 0x34);
     y = *(s32*)(D_1F800044 + 0x38);
-    y += i << 7;
-    linkGridPrimitive((x + 0x4000) << 9, (y + 0x4040) << 9, 2, 0x28);
+    edge = (y + edge + 0x4040) << 9;
+    linkGridPrimitive((x + 0x4000) << 9, edge, 2, 0x28);
   }
   PopMatrix();
 }
