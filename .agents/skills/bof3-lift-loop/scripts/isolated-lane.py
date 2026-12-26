@@ -124,7 +124,11 @@ def main():
         if not prior.is_dir():
             continue
         directory(prior)
-        for file in [prior / "report.json", *sorted(prior.glob("*.response.json"))]:
+        for file in [
+            prior / "report.json",
+            *sorted(prior.glob("parent-*-report.json")),
+            *sorted(prior.glob("*.response.json")),
+        ]:
             if file.is_file():
                 history.append(str(file.relative_to(root)))
     for name in dict.fromkeys([args.admission, review, *history]):

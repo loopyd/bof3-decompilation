@@ -862,7 +862,8 @@ const gatePins = (report) => {
 };
 
 const checkpointResult = (key, result) => {
-  if (!result?.runId || key.startsWith("performance-")) return result;
+  if (!result?.runId) return result;
+  if (key.startsWith("performance-")) return compactAssessment(key, result);
   if (key.startsWith("knowledge-harvest-")) return { ok: result.ok, runId: result.runId, output: result.output.slice(0, 600) };
   if (!/-lift-\d+$/.test(key)) return { ok: result.ok, runId: result.runId, output: result.output };
   const parsed = parseReport(result.output);
@@ -901,18 +902,20 @@ for (const row of checkpoint.finished) {
   compactFinished(row);
   if (checkpoint.macroRetries) delete checkpoint.macroRetries[row.lane];
 }
-for (const [key, stage] of Object.entries(checkpoint.stages)) {
+const compactAssessment = (key, result) => {
   const assessment = /^performance-(\d+)(?:-continuation)?$/.exec(key);
-  if (assessment && stage.status === "complete" && stage.result?.runId) {
-    const {runId, output} = stage.result;
-    const report = parseReport(output);
-    if (Number(assessment[1]) <= checkpoint.assessed) stage.result = {ok:true, runId, output:""};
-    else if (report?.coverage && Array.isArray(report.issues) && !stage.result.artifact) {
-      const artifact = `.pi/sessions/subagent-artifacts/${runId}_bof3-performance_output.md`;
-      const issues = report.issues.map(issue => Object.fromEntries(["id","owner","evidence","cause","fix","verification"].map(field => [field, typeof issue?.[field] === "string" ? issue[field].slice(0,field === "id" ? 256 : 160) : ""])));
-      stage.result = {ok:true,runId,artifact,output:JSON.stringify({status:report.status,coverage:report.coverage,summary:typeof report.summary === "string" ? report.summary.slice(0,320) : "",issues})};
-    }
-  }
+  if (!assessment || !result?.runId || !result.ok) return result;
+  const {runId, output} = result;
+  if (Number(assessment[1]) <= checkpoint.assessed) return {ok:true, runId, output:""};
+  if (result.artifact) return result;
+  const report = parseReport(output);
+  const artifact = `.pi/sessions/subagent-artifacts/${runId}_bof3-performance_output.md`;
+  if (!report?.coverage || !Array.isArray(report.issues)) return {ok:true,runId,artifact,output:""};
+  const issues = report.issues.map(issue => Object.fromEntries(["id","owner","evidence","cause","fix","verification"].map(field => [field, typeof issue?.[field] === "string" ? issue[field].slice(0,field === "id" ? 256 : 100) : ""])));
+  return {ok:true,runId,artifact,output:JSON.stringify({status:report.status,coverage:report.coverage,summary:typeof report.summary === "string" ? report.summary.slice(0,320) : "",issues})};
+};
+for (const [key, stage] of Object.entries(checkpoint.stages)) {
+  if (key.startsWith("performance-") && stage.status === "complete") stage.result = compactAssessment(key, stage.result);
 }
 
 const unsettled = Object.entries(checkpoint.stages)
@@ -1699,7 +1702,7 @@ if (args.recoverReturns === true) {
     const path = `out/lift-batches/${key}/out`;
     const isolated = `python3 .agents/skills/bof3-lift-loop/scripts/isolated-lane.py ${suffix ? `--retry ${item.interruptions.length} ` : ""}${admission.path} ${item.selector}`;
     const task = [
-      `Parent recovery evidence only: ${item.selector}. No tracked edits, Git, shared writes or other targets. After admission read out/live.json fields and history_index. Only use the private paths listed there. Never repeat closed shapes. Missing history: report the gap and stop. No contact_supervisor.`,
+      `Parent recovery evidence only: ${item.selector}. No tracked edits, Git, shared writes or other targets. After admission use the wrapped python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py --show out/live.json. Use its private history paths. POSIX shell: spell out paths without braces. ctx_search takes queries, not limit. Reuse startup. Never repeat closed shapes. Missing history: report the gap and stop. No contact_supervisor.`,
       `Use Bash. After read-only startup, run this once: ${isolated} init && ${isolated} prepare && ${isolated} sh -c 'python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py --verify out/private-admission.json --selectors ${item.selector} >out/live.json'`,
       `On nonzero exit return {"verdict":"refused","error":"diagnostic"} immediately. Do not parse empty output. Prefix EVERY subsequent command with ${isolated} . Inside the sandbox use out/ for variants, live.json and report.json. Outside, ${path}/ is read-only. No direct write/edit tools. Never run a native command outside this sandbox.`,
       `Follow the recovery packet and lane protocol. No compiler/config changes. Stop on refusal, exact candidate or exhausted evidence. Save report.json with pins, residual, measurements, sweep_batches, candidate path, history and symbol findings. Parent alone integrates, gates and accepts. Return concise JSON with report path and verdict.`,

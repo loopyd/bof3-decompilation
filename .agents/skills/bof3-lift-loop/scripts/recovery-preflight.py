@@ -170,8 +170,30 @@ def verify(path, selector):
     return 0
 
 
+def show_packet(path):
+    packet = json.loads(path.read_text())
+    diff = packet["diff"]
+    print(diff["selector"], diff["source"], diff["first_mismatch"])
+    for row in diff["window"]["rows"][:64]:
+        if row["differs"]:
+            print(
+                row["index"],
+                row.get("original") or "<absent>",
+                "=>",
+                row.get("current") or "<absent>",
+            )
+    for name, evidence in diff["compiler"]["passes"].items():
+        lines = evidence.get("lines", [])
+        print(name, "available:", evidence.get("available"), "lines:", len(lines))
+        for line in lines[:8]:
+            print(line["line"], line["text"][:180])
+    print("history:", json.dumps(packet.get("history_index", [])))
+    print("sweep:", json.dumps(packet["sweep"]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--show", type=Path)
     parser.add_argument("state", type=Path, nargs="?")
     parser.add_argument("--verify", type=Path)
     parser.add_argument(
@@ -186,6 +208,12 @@ def main():
     )
     parser.add_argument("--selectors", nargs="+")
     args = parser.parse_args()
+    if args.show:
+        try:
+            show_packet(args.show)
+        except (KeyError, TypeError, ValueError, OSError, AttributeError) as error:
+            parser.error(f"invalid recovery packet: {error}")
+        return 0
     if args.verify:
         if (
             args.state

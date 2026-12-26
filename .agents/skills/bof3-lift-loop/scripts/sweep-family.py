@@ -22,16 +22,17 @@ def preflight(root, source, variants, baseline):
     original = read_file(root, validate_repo_path(source), max_bytes=4 << 20)
     if hashlib.sha256(original).hexdigest() != baseline:
         raise ValueError("source differs from the measured baseline")
-    seen = {baseline: source}
+    seen = {baseline: [source]}
     for path in variants:
         if not path.startswith("out/") or not path.endswith(".c"):
             raise ValueError("variants must be .c files under out/")
         data = read_file(root, validate_repo_path(path), max_bytes=4 << 20)
         digest = hashlib.sha256(data).hexdigest()
-        if digest in seen:
-            raise ValueError(f"{path}: duplicates {seen[digest]}")
-        seen[digest] = path
+        seen.setdefault(digest, []).append(path)
         validate_matching_text(data.decode("utf-8"))
+    duplicates = [paths for paths in seen.values() if len(paths) > 1]
+    if duplicates:
+        raise ValueError(f"duplicate candidate groups: {json.dumps(duplicates)}")
     arguments, _ = configured_command(
         root, root / source, root / BUILD_ROOT / Path(source).with_suffix(".o")
     )
@@ -46,6 +47,7 @@ def preflight(root, source, variants, baseline):
             "-target",
             "mipsel-none-elf",
             "-std=gnu89",
+            "-D_LANGUAGE_C=1",
             "-fsyntax-only",
             "-Wno-everything",
             "-Werror=declaration-after-statement",
