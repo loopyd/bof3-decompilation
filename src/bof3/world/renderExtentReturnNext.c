@@ -56,21 +56,19 @@ s32 claimEndPointPair(
  *           while the elapsed value stays under the stage length and the next
  *           stage code once it does not, so the walker keeps this stage until it
  *           expires. The 0x20-byte frame keeps $ra, $s0 and $s1.
- * @status partial
- * @match 66.67
- * @residual 54 of 81 instructions match; the build is 316 of 324 bytes.
- *           At offset 0x48 the build shifts the selector in the branch delay
- *           slot instead of shifting it separately in each table arm. Clamp
- *           conversions, register allocation and the order of the coordinate
- *           loads and products also differ.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
-u8 renderExtentReturnNext(s32 elapsed, s32 stageCode) {
+s32 renderExtentReturnNext(s32 elapsed, s32 stageCode) {
   StageEntry* stage;
   s32 sel;
+  s32 units;
+  s32 off;
   u16 t;
+  u32 limit;
   s32 mx;
   s32 my;
-  s32 off;
   s32 dx;
   s32 dy;
   s32 x;
@@ -82,24 +80,24 @@ u8 renderExtentReturnNext(s32 elapsed, s32 stageCode) {
   } else {
     stage = D_801F5D0C + sel;
   }
-  elapsed -= 0xA;
-  t = (u16)elapsed;
-  off = (stageCode & 0xFF) * 0x98;
-  dx = walkStepXTable[stage->route * 2] << 16;
+  elapsed -= 10;
   mx = elapsed;
-  if (stage->length < t) {
-    mx = stage->length;
+  t = (u16)elapsed;
+  units = (stageCode & 0xFF) * 19;
+  off = units << 3;
+  limit = stage->length;
+  dx = walkStepXTable[stage->route * 2] << 16;
+  if (limit < t) {
+    mx = limit;
   }
-  x = dx * (u16)mx;
-  dy = walkStepYTable[stage->route * 2] << 16;
+  x = *(s32*)((u8*)&D_80147A8C + off) + dx * (u16)mx;
   my = elapsed;
-  if (stage->length < t) {
-    my = stage->length;
+  dy = walkStepYTable[stage->route * 2] << 16;
+  if (limit < t) {
+    my = limit;
   }
-  y = dy * (u16)my;
+  y = *(s32*)((u8*)&D_80147A90 + off) + dy * (u16)my;
   claimEndPointPair(
-      *(s32*)((u8*)&D_80147A8C + off), *(s32*)((u8*)&D_80147A90 + off),
-      *(s32*)((u8*)&D_80147A8C + off) + x,
-      *(s32*)((u8*)&D_80147A90 + off) + y);
+      *(s32*)((u8*)&D_80147A8C + off), *(s32*)((u8*)&D_80147A90 + off), x, y);
   return t < stage->length ? 1 : stage->next;
 }

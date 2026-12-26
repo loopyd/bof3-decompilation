@@ -11,23 +11,20 @@
  * with one 32x32 texel cell at (0xe0, 0x30), coloured from the record's `+0x03`
  * byte and handed to linkGridPrimitive at 0x28 bytes.
  * @source 0x801F2DF8
- * @status partial
- * @match 93.28
- * @residual 111/119 instructions, 476 -> 472 bytes. The original stores tpage
- * immediately after GetTPage and reuses v0 for all three colour loads. This build
- * delays the tpage store until after both position loads, uses v1 for colour and
- * fills one extra load delay. The final call's delay slot matches.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void projectSpriteEffect(const void* arg0) {
   World00Area024ScreenPoint       screen[4];
-  const volatile World00Area024SpriteWork* work;
+  volatile World00Area024SpriteWork* work;
   const void*                     object;
   POLY_FT4*                       prim;
   u16                             size;
   volatile POLY_FT4*              packet;
   u8                              color;
 
-  work = (const World00Area024SpriteWork*)arg0;
+  work = (World00Area024SpriteWork*)arg0;
   object = (const void*)((const u8*)arg0 + 4u);
   prim = (POLY_FT4*)(u32)WORLD00_AREA024_PRIMITIVE_PTR;
 
