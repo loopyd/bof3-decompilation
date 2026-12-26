@@ -76,7 +76,12 @@ manifest claim, declarations/bindings and `c` boundary. The manifest claim is a 
 that already holds an exact lift, take that C89 from the sibling's body
 ([reverse protocol](reverse/mission-protocol.md)): where the twin differed only in
 relocation words it measured first-gate exact, owed no sweep variant and left no
-prototype or cell to declare, so `m2c`/`m2ctx` is not the next rung. A body no single
+prototype or cell to declare, so `m2c`/`m2ctx` is not the next rung. The sibling's
+body carries the sibling's own handler symbol names and comment addresses: before
+the first gate, rebind each carried name to this target's `symbols.txt` row and each
+carried comment address to this span's own bytes. An `undefined reference` link stop
+on a seeded family member names exactly those carried-over symbols; the rebind is a
+name-only repair that leaves the measured body intact and re-gates exact. A body no single
 sibling spans composes the same way: take each region from the exact sibling whose own
 bytes carry it. Proven regions can be whole record arms or single statements.
 Combining an exact donor's gate test with another's masked update measured exact at the
