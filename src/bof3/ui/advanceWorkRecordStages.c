@@ -13,9 +13,9 @@
  * short-circuits to 1; otherwise returns 1 only when every record step byte
  * at 0x0B reads 2.
  * @source 0x801BF11C
- * @status partial
- * @match 99.51
- * @residual Stage constant loads after the palette bases instead of before them.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 u8 advanceWorkRecordStages(void) {
   u8* sourcePalette;
@@ -32,6 +32,9 @@ u8 advanceWorkRecordStages(void) {
   workPositionXState = renderPairXState + ((s32)D_801CD458[D_801462EC * 2] << 16);
   workPositionYState = D_8014930C + ((s32)D_801CD459[D_801462EC * 2] << 16);
   for (index = 0; index < D_80146254; index++) {
+    u8 nextStage = 1;
+    s32 paletteStage = nextStage;
+
     offset = index * 0x140;
     destinationPalette = (u8*)0x80039600u;
     sourcePalette = (u8*)0x80035600u;
@@ -51,9 +54,9 @@ u8 advanceWorkRecordStages(void) {
         g_game_work->counter_3E = (u16)func_80154F28(g_game_work->coord_x_34,
                                                     g_game_work->coord_y_38);
         g_game_work->pad_40[8] = 0;
-        g_game_work->field_0B = 1;
+        g_game_work->field_0B = nextStage;
       }
-    } else if (g_game_work->field_0B == 1) {
+    } else if (g_game_work->field_0B == paletteStage) {
       if ((u8)raiseWorkTintChannels(8) != 0) {
         struct GameWorkArea* work = g_game_work;
         for (i = 0; i < 0x20; i++) {
