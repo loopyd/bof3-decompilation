@@ -1,22 +1,22 @@
 # Breath of Fire III decompilation
 
 This project reconstructs the PlayStation version of *Breath of Fire III* as
-readable C code. The goal is to rebuild the game's code and data so they match
-the original game byte for byte, while documenting how the game works.
+readable C code. The goal is to rebuild the game's code and data to match the
+original byte for byte, and to document how the game works.
 
 The work targets the US release. It covers the main executable and the modules
-the game loads while running, including code for battles, menus, world areas,
-audio and other systems. Reconstruction is ongoing.
+the game loads at runtime, including battles, menus, world areas, audio and
+other systems. Reconstruction is ongoing.
 
 ## How it works
 
 The original game binaries are the reference. We recover C89 source, compile it
-with GCC 2.7.2-PSX and maspsx, and compare the result with the original bytes.
-Emulator observations and analysis of the original code help establish what
-each function does and which names and types are justified.
+with GCC 2.7.2-PSX and maspsx, and compare the result against the original
+bytes. Emulator observation and analysis of the original code establish what
+each function does and justify its names and types.
 
-The game loads separate modules into memory, sometimes reusing the same
-addresses. Each function therefore belongs to a specific game image as well as
+The game loads separate modules into memory and sometimes reuses the same
+addresses, so each function belongs to a specific game image as well as
 an address. The [matching guide](docs/agents/matching.md) explains how to work on
 a function and verify it against the right image.
 
@@ -26,11 +26,11 @@ a function and verify it against the right image.
   [include/bof3/](include/bof3/) and image layouts and symbols in
   [config/targets/](config/targets/).
 - Notes on the game's file formats, data and behavior in [docs/specs/](docs/specs/).
-- Tools for code analysis, decompilation, compilation and byte comparison,
-  together with tools for inspecting and editing game
+- Tools for code analysis, decompilation, compilation and byte comparison, plus
+  utilities for inspecting and editing game
   [text](tools/rust/bof3-text/README.md),
   [audio](tools/rust/bof3-audio/README.md),
-  [AREA objects](tools/rust/bof3-objects/README.md), and
+  [AREA objects](tools/rust/bof3-objects/README.md) and
   [graphics](tools/rust/bof3-textures/README.md).
 - [PCSX-Redux Agentic](third_party/pcsx-redux-agentic/README.md), our Linux
   PlayStation emulator fork, for debugging the running game and capturing
@@ -39,8 +39,11 @@ a function and verify it against the right image.
 ## Prerequisites
 
 Use Linux on x86_64, as required by the managed historical compiler binaries.
-You also need your own licensed US game disc image as a complete CUE/BIN set.
-The first setup needs internet access to download toolchains and dependencies.
+You also need your own licensed US game disc image as a complete CUE/BIN set,
+and a PlayStation BIOS for emulator missions; the
+[emulator integration guide](docs/agents/pcsx-redux-agentic.md) covers its
+inputs and setup. The first setup needs internet access to download toolchains
+and dependencies.
 
 <details>
 <summary>Build tools and native dependencies</summary>
@@ -56,10 +59,6 @@ The first setup needs internet access to download toolchains and dependencies.
   [emulator build guide](third_party/pcsx-redux-agentic/README.md#build-locally).
 
 </details>
-
-Emulator missions also need a PlayStation BIOS. The
-[emulator integration guide](docs/agents/pcsx-redux-agentic.md) covers its inputs
-and setup.
 
 ## Getting started
 
