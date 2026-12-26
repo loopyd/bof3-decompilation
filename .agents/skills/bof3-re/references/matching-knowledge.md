@@ -552,7 +552,9 @@ hoisting the full stride does not. Prove unsigned range, shifts and equivalence 
 preserve original post-store rereads. Do not add volatility to force them.
 
 For preheader or delay-slot order, test block-local initialization or evidenced
-[operation-scope placement](#operation-scopes-and-loop-note-dependencies).
+[operation-scope placement](#operation-scopes-and-loop-note-dependencies). If a constant loads
+after the base instead of before it, initialize a byte local for the store and
+promote it to a word local for the comparison before assigning the base.
 
 Write a two-sided range guard as the inclusion conjunction the original branches on,
 `(x >= lo && x <= hi)`, not the exclusion disjunction `(x < lo || x > hi)`: the
@@ -1141,7 +1143,10 @@ The qualifier is not neutral once the reloads are already forced by an interveni
 store or call: the plain cell also leaves a re-arm constant free to fill the delay
 slot of the test that follows it, while the volatile spelling keeps that slot `nop`,
 so a body one instruction short at a filled branch delay slot on a re-armed cell is
-this declaration, not a scheduling rung.
+this declaration, not a scheduling rung. If the original reads a shared work pointer
+before a setup store, capture it first. When either volatile qualifier alone
+fails to preserve that order, test both the pointer cell and the setup store.
+Keep later reads plain unless the original requires otherwise.
 
 Signedness belongs to the use site, not the cell: read it off that site's load. One
 byte cell can need `*(s8*)&cell` where the original emits `lb` in a branch test and an
@@ -2032,7 +2037,10 @@ with the index initialized first or last.
 If a scaled offset and work pointer still use the wrong registers after fixing
 the slot mask, test where the arms rejoin. Repeating the last record stores
 in each arm left the same mismatch. Keeping the following pointer reload in
-each arm matched; publication and increment could stay shared.
+each arm matched; publication and increment could stay shared. If the slot mask
+moves ahead of two pointer stores, compute the slot address and publish both
+pointers in each arm. Share only the queue initialization. Moving just one
+store into each arm left the mask early.
 
 Same-CFG near match plus narrow probe causing spills/frame/size/save-register/
 prologue changes indicates allocation sensitivity. Follow the match-loop ledger
