@@ -659,8 +659,7 @@ const isExactVerdict = (verdict) => {
   return (
     value === "exact-all" ||
     value === "exact-named" ||
-    value === "repaired-exact" ||
-    value.startsWith("exact-naming-")
+    value === "repaired-exact"
   );
 };
 
@@ -866,7 +865,7 @@ const checkpointResult = (key, result) => {
   const rows = results.map((row) => {
     const { selector, outcome, source_path, source_sha256, snapshot_path, match_percent, residual, next_fix, changed_evidence, undefined_symbols } = row;
     const gate = { verdict: row.gate?.verdict, match_percent: row.gate?.match_percent };
-    return { selector, outcome, source_path, source_sha256, snapshot_path, match_percent, residual, next_fix, changed_evidence, undefined_symbols, gate };
+    return { selector, outcome, source_path, source_sha256, snapshot_path, match_percent, residual, next_fix, changed_evidence, undefined_symbols, gate, input_generation: row.input_generation ?? row.gate?.input_generation };
   });
   const output = JSON.stringify({ lane, target, results: rows, undefined_symbols, ladder_exhausted,
     batch_count: parsed.sweep_batches?.length, ledger_count: parsed.ledger?.length,
@@ -879,7 +878,10 @@ const checkpointResult = (key, result) => {
   return { ok: result.ok, runId: result.runId, output, pins: gatePins(parsed) };
 };
 
+const needsParent = (row) => row.kind !== "naming" &&
+  !(row.state === "complete" && isExactVerdict(row.verdict));
 const compactFinished = (row) => {
+  if (needsParent(row)) return;
   for (const key of row.reportKeys) {
     const stage = checkpoint.stages[key];
     if (!stage?.result?.runId) continue;
@@ -1472,6 +1474,63 @@ const routeDebt = (lane, row) => {
 };
 
 const completed = new Map(checkpoint.finished.map((row) => [row.lane, row]));
+delete checkpoint.reconciliation;
+const recovery = checkpoint.parentRecovery ??= {};
+const trackRecovery = (lane, row) => {
+  if (!needsParent(row)) return;
+  for (const ref of lane.refs) {
+    const address = ref.split("@").pop().toLowerCase().replace(/^0x/, "");
+    if (!/^[0-9a-f]{8}$/.test(address)) throw Error(`Invalid recovery selector: ${ref}`);
+    const selector = `${lane.target}@${address}`;
+    recovery[selector] ??= { lane: lane.key, selector, report: row.reportUnavailable ? null : laneReportPath(lane), history: [] };
+  }
+};
+for (const lane of lanes) {
+  const row = completed.get(lane.key);
+  if (row) trackRecovery(lane, row);
+}
+if (args.importPartials !== undefined) {
+  if (!args.resumeQueue || !Array.isArray(args.importPartials) || !hasText(args.inventory))
+    throw Error("Import requires a resumed queue and a measured inventory path");
+  for (const { lane, selector, report } of args.importPartials) {
+    if (!hasText(lane) || !hasText(report) || !/^[a-z0-9_/-]+@[0-9a-f]{8}$/.test(selector))
+      throw Error("Invalid prior partial identity");
+    const existing = recovery[selector];
+    if (existing && existing.lane !== lane) throw Error(`Conflicting lane for ${selector}`);
+    recovery[selector] ??= { lane, selector, report, history: [] };
+    if (completed.get(lane)?.reportUnavailable) recovery[selector].report = report;
+    if (args.inventory !== checkpoint.recoveryInventory && checkpoint.recoveryInventory) throw Error("Retain original recovery inventory");
+    checkpoint.recoveryInventory = args.inventory;
+  }
+}
+const openRecovery = () => Object.values(recovery).filter(item => !item.verified);
+if (args.parentResult) {
+  const result = args.parentResult;
+  const item = recovery[result.selector];
+  const pin = result.gate?.input_generation;
+  if (!args.resumeQueue || !item || item.verified || item.lane !== result.lane ||
+      !hasText(result.evidence) || !hasText(result.residual) || !hasText(result.report) ||
+      result.gate?.selector !== item.selector || !/^[a-f0-9]{64}$/.test(pin?.source) ||
+      !/^[a-f0-9]{64}$/.test(pin?.target_inputs) || !/^v1:[a-f0-9]{64}$/.test(pin?.compiler))
+    throw Error("Parent recovery needs an open selector, history and current native pins");
+  if (result.gate.bytes === "MATCH") {
+    if (result.gate.exit_code !== 0 || result.passed !== true || result.diff_check !== 0 ||
+        result.match_percent !== 100 || !hasText(result.symbols) || !hasText(result.review) ||
+        result.source_sha256 !== pin.source || result.residual !== "none")
+      throw Error("Incomplete exact parent verification");
+    item.verified = true;
+  } else if (result.gate.bytes !== "DIFFER" || result.passed !== false) {
+    throw Error("Unmeasured parent result");
+  }
+  if (!item.history.includes(result.report)) item.history.push(result.report);
+}
+if (args.inspectRecovery || args.importPartials || args.parentResult) {
+  const open = openRecovery();
+  const selected = args.inspectRecovery === true ? open.slice(0, 10) : Object.values(recovery).filter(item => item.selector === args.inspectRecovery);
+  await state.set(checkpointKey, checkpoint);
+  return { pending: open.length > 0 || completed.size < lanes.length || failedStages().length > 0 || deferred.size > 0,
+    unresolved: open.length, verified: Object.keys(recovery).length - open.length, selected, launched: 0 };
+}
 const recoveryTargets = () => new Set(failedStages().map(({ key }) => {
   const owner = lanes.find((lane) => key.startsWith(`${lane.key}-`));
   return owner ? targetKey(owner) : null;
@@ -1590,9 +1649,10 @@ const runNextLane = () => {
         });
       }
       checkpointWrites = checkpointWrites.then(() => {
-        compactFinished({ reportKeys });
+        compactFinished({ ...row, kind: lane.kind, reportKeys });
         checkpoint.finished.push({ ...row, kind: lane.kind, reportKeys, recorded_at: Date.now(),
           ...(infraClass ? { failureClass: infraClass, escalated: alreadyRedelivered } : {}) });
+        trackRecovery(lane, { ...row, kind: lane.kind });
         completed.set(lane.key, row);
         if (infraClass && alreadyRedelivered) escalations.push({ lane: lane.key, target: lane.target, failureClass: infraClass });
         return state.set(checkpointKey, checkpoint);
@@ -1620,7 +1680,7 @@ while (true) {
   const held = recoveryTargets();
   if (!canLaunch() || deferred.size || held.has(null) || !queue.some((lane) => !held.has(targetKey(lane)))) break;
   available = boundary - finishedCount();
-  await Promise.all(Array.from({ length: Math.min(5, queue.length) }, runNextLane));
+  await Promise.all(Array.from({ length: Math.min(10, queue.length) }, runNextLane));
   await checkpointWrites;
 }
 scheduleHarvest(completed.size === lanes.length && !performanceBlocked);
@@ -1632,8 +1692,10 @@ const reconciliation = lanes.map((lane) => {
   const receipt = checkpoint.laneReceipts && checkpoint.laneReceipts[lane.key];
   let failureClass = receipt ? receipt.failureClass : null;
   let disposition;
-  if (row && row.state === "complete") {
-    disposition = isExactVerdict(row.verdict) ? "exact-committed" : "completed-awaiting-commit";
+  if (row && needsParent(row) && !openRecovery().some(item => item.lane === lane.key)) {
+    disposition = "parent-verified";
+  } else if (row && row.state === "complete") {
+    disposition = isExactVerdict(row.verdict) ? "exact-awaiting-verification" : "completed-awaiting-commit";
   } else {
     disposition = "stopped-partial";
     const failedStage = Object.entries(checkpoint.stages).find(([k, s]) => k.startsWith(`${lane.key}-`) && s.status === "failed" && !s.recovery);
@@ -1649,12 +1711,12 @@ const reconciliation = lanes.map((lane) => {
     reportUnavailable: receipt ? receipt.reportUnavailable : !row,
   };
 });
-checkpoint.reconciliation = { generated_at: Date.now(), lanes: reconciliation };
 await state.set(checkpointKey, checkpoint);
 const board = lanes.map((lane) => completed.get(lane.key) || { lane: lane.key, target: lane.target, state: "pending" });
 return {
   checkpointKey,
-  pending: performanceBlocked || completed.size < lanes.length || deferred.size > 0 || failedStages().length > 0,
+  pending: performanceBlocked || completed.size < lanes.length || deferred.size > 0 || failedStages().length > 0 || openRecovery().length > 0,
+  unresolved: openRecovery().map(item => item.selector),
   recoveryRequired: failedStages(),
   escalations,
   reconciliation,
@@ -1664,7 +1726,7 @@ return {
   finishedFunctions: finishedCount(),
   assessedThrough: checkpoint.assessed || 0,
   confirmationCheckpoints: Object.keys(checkpoint.confirmations).map(Number),
-  remaining: lanes.length - completed.size,
+  remaining: lanes.length - completed.size + openRecovery().length,
   launched: launches,
   lanes: lanes.length,
   complete: board.filter((row) => row.state === "complete").length,

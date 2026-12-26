@@ -53,7 +53,15 @@ source, target and compiler pins with retained evidence. Recheck changed members
 reserve full status for coverage gaps or final reconciliation. Preserve the baseline
 and completed stages. Reconcile interrupted children and verify restoration before
 readmission. `mission:false` is unsupported.
-Require `pending:false` before parent acceptance.
+Returned does not mean exact. On `resumeQueue`, `inspectRecovery: true` lists
+open work; pass a canonical `target@address` instead for one history. Import
+prior `importPartials: [{lane, selector, report}]` with `inventory` path.
+Recheck pins before edits. Save each parent attempt in a fresh report, including
+history, residual, native gate and symbol evidence. Submit `parentResult` with
+`lane`, `selector`, `report`, `evidence`, `residual`, `passed` and pinned gate
+member `gate`. `DIFFER` stays open. `MATCH` also requires `diff_check: 0`,
+`match_percent: 100`, matching `source_sha256`, `symbols`, `review` and
+`residual: "none"`. Require `pending:false` before parent acceptance.
 
 Raise the open-tool notice threshold on every batch: pass
 `options: { control: { activeNoticeAfterMs: 3600000 } }`. The default is four
