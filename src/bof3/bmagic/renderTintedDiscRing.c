@@ -2,10 +2,10 @@
 #include "gpu/prim.h"
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
- * row g_battle_work as the other lifts of this overlay declare it. The body
- * reads the cell once and takes unsigned byte 9 as the tint scale and unsigned
- * byte 0x29 as the primitive-list index of both link calls. */
-extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
+ * row g_battle_work. Each link reads byte 0x29 through a fresh pointer. The
+ * tint pass captures the pointer before storing the inner radius and uses
+ * byte 9 as its scale. */
+extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Scratchpad cells of the two rings. 0x1F800000 holds the inner radius - the
  * signed halfword of the third argument - and 0x1F800004 the outer radius, one
@@ -96,27 +96,17 @@ s32 GetGraphType(void);
  *           measured 278 of 307 because the second loop then reloaded the base
  *           instead of keeping the outer-radius pointer plus the word below it;
  *           a separate `inner` pointer for the setup store and `tint` = outer - 1
- *           for the second loop's colour lanes measured 305 of 307 and 1228 of
- *           1228 bytes, which is this candidate.
- * @status partial
- * @match 99.35
- * @residual Two of 307 instructions differ and every other word, frame, literal,
- *           callee and branch target agrees: the pair `lui $a1,0x1f80` /
- *           `lw $a1,68($a1)` that reads the scratchpad work pointer at the head
- *           of the body is scheduled after `sra $v0,$v0,0x1` and `sw $v1,0($a2)`
- *           here, where the original issues it before them. The load's four
- *           uses, its register and the surrounding stores agree, and moving the
- *           source read of that cell ahead of the inner-radius store, ahead of
- *           the outer-radius expression, or into a direct `g_battle_work[9]`
- *           subscript all measured the same 305 of 307, so the placement is an
- *           instruction-scheduling tie rather than a shape difference.
+ *           for the second loop's colour lanes preserve the two base registers.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
   POLY_G3 *prim;
   POLY_G4 *quad;
   u8 *work;
   s32 *cells;
-  s32 *inner;
+  volatile s32 *inner;
   s32 *outer;
   s32 *tint;
   s16 rad;
@@ -136,9 +126,9 @@ void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
 
   rad = radius;
   inner = &scratchpadTypeFlagsTable;
+  work = g_battle_work;
   *inner = rad;
   scratchpadAngleState = rad + rad / 2;
-  work = g_battle_work;
   scratchpadCentreYState = work[9] << 2;
   index = (colorIndex & 0xFF) * 3;
   turnDeltaPointerState = D_801F038C[index] * work[9];
