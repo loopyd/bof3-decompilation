@@ -101,10 +101,12 @@ class TargetManifest(HarnessRecord):
     psyq_space: str = "slus"
     # Explicit target-qualified source claims. ``sources`` are authored lift
     # translation units, ``support_sources`` generated/helper units the build
-    # must compile, and ``headers`` target-private headers. Claims may point
-    # outside ``source_dir`` (semantic ``src/bof3/<class>/`` folders); when a
-    # target declares no claims, ``source_dir`` remains the inventory root
-    # (legacy compatibility mode).
+    # must compile, and ``headers`` target-private headers. One path may be
+    # claimed by several targets when a combined or overlay-shared translation
+    # unit feeds multiple builds. Claims may point outside ``source_dir``
+    # (semantic ``src/bof3/<class>/`` folders); when a target declares no
+    # claims, ``source_dir`` remains the inventory root (legacy compatibility
+    # mode).
     sources: tuple[str, ...] = ()
     support_sources: tuple[str, ...] = ()
     headers: tuple[str, ...] = ()
@@ -542,21 +544,6 @@ def _validate_section_placements(
                     )
 
 
-def _validate_claimed_paths(manifests: dict[str, TargetManifest]) -> None:
-    """Reject one path claimed by two targets (ownership is target-qualified)."""
-
-    claims: dict[str, str] = {}
-    for manifest in manifests.values():
-        for claimed in manifest.sources + manifest.support_sources + manifest.headers:
-            owner = claims.get(claimed)
-            if owner is not None and owner != manifest.id.value:
-                raise ValueError(
-                    f"claimed source path {claimed} is owned by both "
-                    f"{owner} and {manifest.id.value}"
-                )
-            claims[claimed] = manifest.id.value
-
-
 def load_target_manifests(
     root: Path,
     *,
@@ -668,7 +655,6 @@ def load_manifest_generation(
         _validate_companions(manifests)
         _validate_replicas(manifests)
         _validate_claim_overlap(manifests)
-        _validate_claimed_paths(manifests)
         _validate_claim_files(root, manifests, dict(claims.canonical))
         _validate_section_placements(manifests, claims)
         for manifest in manifests.values():

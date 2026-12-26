@@ -1,8 +1,8 @@
 """Focused tests for explicit target-manifest source claims (migration Phase 1).
 
 Covers: out-of-root claimed sources resolving by ``(target, @source address)``
-and exact manifest-claimed path, duplicate path claims across targets being
-rejected at load, duplicate ``(target, address)`` claims being rejected in the
+and exact manifest-claimed path, one path claimed by several targets loading
+(shared combined/overlay units), duplicate ``(target, address)`` claims being rejected in the
 registry, equal addresses in different targets staying independent, and the
 build command consuming claims (not the legacy ``source_dir`` inventory) when
 a target is migrated.
@@ -188,7 +188,10 @@ def test_owning_manifest_claim_owns_out_of_tree_lift(tmp_path: Path) -> None:
 # -- duplicate claims and address collisions -----------------------------------
 
 
-def test_duplicate_path_claim_across_targets_rejected(tmp_path: Path) -> None:
+def test_shared_path_claim_across_targets_allowed(tmp_path: Path) -> None:
+    # A combined or overlay-shared translation unit is claimed by every target
+    # whose build feeds it; ownership resolution stays deterministic through
+    # owning_manifest.
     _target(
         tmp_path,
         "exe/slus_004_22",
@@ -199,8 +202,10 @@ def test_duplicate_path_claim_across_targets_rejected(tmp_path: Path) -> None:
         "emi/etc/game/00",
         claims='sources = ["src/bof3/io/shared.c"]\n',
     )
-    with pytest.raises(ValueError, match="claimed source path .* owned by both"):
-        load_target_manifests(tmp_path)
+    _write_lift(tmp_path, "src/bof3/io/shared.c", 0x80100010)
+    manifests = load_target_manifests(tmp_path)
+    assert "src/bof3/io/shared.c" in manifests["exe/slus_004_22"].sources
+    assert "src/bof3/io/shared.c" in manifests["emi/etc/game/00"].sources
 
 
 def test_invalid_path_claim_rejected(tmp_path: Path) -> None:
