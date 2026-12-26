@@ -5,6 +5,7 @@ from __future__ import annotations
 from harness.common.paths import SYMBOL_NAMING_BASELINE_RELATIVE, OUT_ROOT
 
 import argparse
+import re
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
@@ -28,6 +29,43 @@ from ..analysis.psyq.cli import (
 )
 
 
+def _normalize_rewrite_events(before: str, after: str) -> list[str]:
+    """Name the symbol rows a normalize rewrite changed.
+
+    The gate's normalize stage rewrites a target's symbols.txt into canonical
+    order; emitting the changed rows lets the owning lane re-validate its
+    bindings against the canonical map instead of discovering a silent rewrite
+    at link time.
+    """
+    def rows(text: str) -> dict[str, str]:
+        found: dict[str, str] = {}
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("#", "//")):
+                continue
+            match = re.match(r"([A-Za-z_]\w*)\s*=", stripped)
+            if match:
+                found[match.group(1)] = stripped
+        return found
+
+    before_rows, after_rows = rows(before), rows(after)
+    events: list[str] = []
+    for name in sorted(set(before_rows) | set(after_rows)):
+        old, new = before_rows.get(name), after_rows.get(name)
+        if old is None:
+            events.append(f"+ {new}")
+        elif new is None:
+            events.append(f"- {name} ({old})")
+        elif old != new:
+            events.append(f"~ {name}: {old} -> {new}")
+    if not events:
+        before_seq = [line.strip() for line in before.splitlines() if line.strip()]
+        after_seq = [line.strip() for line in after.splitlines() if line.strip()]
+        if before_seq != after_seq:
+            events.append(f"~ reordered {len(after_seq)} rows into canonical order (content unchanged)")
+    return events
+
+
 def run_normalize(args: argparse.Namespace) -> int:
     root = _root(args)
     changed = False
@@ -35,7 +73,8 @@ def run_normalize(args: argparse.Namespace) -> int:
         path = map_path(root, target)
         symbols = load_map(path)
         text = format_map(symbols)
-        if path.is_file() and path.read_text(encoding="utf-8") == text:
+        before = path.read_text(encoding="utf-8") if path.is_file() else ""
+        if path.is_file() and before == text:
             emit_text(f"unchanged {path.relative_to(root)}")
             continue
         changed = True
@@ -44,6 +83,8 @@ def run_normalize(args: argparse.Namespace) -> int:
             emit_text(f"wrote {path.relative_to(root)}")
         else:
             emit_text(f"would write {path.relative_to(root)}")
+        for event in _normalize_rewrite_events(before, text):
+            emit_text(f"normalize rewrite [{target}]: {event}")
     return 1 if changed and not args.write else 0
 
 
@@ -61,6 +102,92 @@ def run_check(args: argparse.Namespace) -> int:
     if errors:
         raise ValueError("; ".join(errors))
     emit_text("symbol maps: OK")
+    return 0
+
+
+def run_preflight(args: argparse.Namespace) -> int:
+    """Report external references in candidate sources that lack a symbol binding.
+
+    Compiles each candidate source and reads its undefined symbols with the
+    toolchain nm - the same signal the link stage uses - then reports those the
+    composed target bindings do not resolve, so a lane binds the missing rows
+    before treating a link failure as a matching problem. Advisory by design:
+    the lift gate's link stage remains the authoritative check.
+    """
+    import subprocess
+    from harness.common.io import repo_layout
+    from harness.common.logging import emit_json
+    from harness.domain.symbols import load_target_bindings, resolve_address_symbol
+    from harness.domain.claims import manifest_source_paths
+    from harness.match._asm_resolve import object_path_for_source
+    from harness.build.compilation import compile_object
+
+    root = _root(args)
+    layout = repo_layout(root)
+    manifests = load_target_manifests(root)
+    nm = layout.psyqo_toolchain_root / "bin" / "mipsel-none-elf-nm"
+    if args.source:
+        source_path = (root / args.source).resolve()
+        if not source_path.is_file():
+            raise ValueError(f"--source not found: {args.source}")
+        target = _targets(root, args.target, manifests=manifests)[0]
+        targets = [(target, [source_path])]
+    else:
+        targets = []
+        for target in _targets(root, args.target, manifests=manifests):
+            manifest = manifests[target]
+            sources = [
+                p.resolve()
+                for p in manifest_source_paths(root, manifest)
+                if p.suffix == ".c" and p.is_file()
+            ]
+            targets.append((target, sources))
+    findings: list[dict] = []
+    compiled = 0
+    for target, sources in targets:
+        bindings = load_target_bindings(root, manifests[target])
+        for source in sources:
+            object_path = object_path_for_source(layout, source)
+            try:
+                compile_object(root, source, object_path)
+            except (RuntimeError, ValueError) as exc:
+                findings.append(
+                    {"target": target, "source": str(source), "symbol": None, "compile_error": str(exc)[:200]}
+                )
+                continue
+            compiled += 1
+            result = subprocess.run(
+                [str(nm), "-u", str(object_path)], capture_output=True, text=True, check=False
+            )
+            for line in result.stdout.splitlines():
+                fields = line.split()
+                if len(fields) == 2 and fields[0] == "U":
+                    name = fields[1]
+                    if name not in bindings and resolve_address_symbol(name) is None:
+                        findings.append(
+                            {"target": target, "source": str(source), "symbol": name, "compile_error": None}
+                        )
+    unbound = [item for item in findings if item["symbol"]]
+    errors = [item for item in findings if not item["symbol"]]
+    if getattr(args, "json", False):
+        emit_json(
+            {
+                "schema": "harness.symbol-preflight/v1",
+                "compiled": compiled,
+                "bound": not unbound,
+                "unbound": unbound,
+                "compile_errors": errors,
+            }
+        )
+        return 0
+    for item in unbound:
+        emit_text(f"unbound reference: {item['symbol']} ({item['source']} -> {item['target']})")
+    for item in errors:
+        emit_text(f"compile error: {item['source']}: {item['compile_error']}")
+    if unbound:
+        emit_text(f"preflight: {len(unbound)} unbound external reference(s); {compiled} source(s) compiled")
+    else:
+        emit_text(f"preflight: all external references bound ({compiled} source(s) compiled)")
     return 0
 
 
@@ -148,6 +275,17 @@ def build_parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", help="validate target map(s)")
     check.add_argument("target", nargs="?")
     check.set_defaults(handler=run_check)
+    preflight = sub.add_parser(
+        "preflight",
+        help="report unbound external references in candidate sources before authoring",
+    )
+    preflight.add_argument("target", nargs="?")
+    preflight.add_argument(
+        "--source",
+        help="check this one candidate source against the target's bindings instead of the manifest sources",
+    )
+    preflight.add_argument("--json", action="store_true")
+    preflight.set_defaults(handler=run_preflight)
     baseline = sub.add_parser(
         "baseline",
         help="record current raw-spelling naming debt in the baseline",

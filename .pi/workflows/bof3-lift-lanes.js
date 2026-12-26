@@ -847,16 +847,25 @@ if (args.inspectStage) {
   if (!Object.hasOwn(checkpoint.stages, key)) return { ok: false, error: "Unknown stage" };
   return { checkpointKey, key, stage: checkpoint.stages[key], lane: checkpoint.finished.find((row) => row.reportKeys.includes(key) || row.decisionStage === key) };
 }
+const FAILURE_CLASSES = ["provider-exhausted", "timeout", "crash", "stopped"];
+const classifyFailure = (stage) => {
+  if (!stage || stage.status === "complete") return null;
+  if (stage.status === "running") return "stopped";
+  const error = String(stage.error || "");
+  if (/insufficient_balance|\b50[23]\b|\b429\b/i.test(error)) return "provider-exhausted";
+  if (/timed out|\btimeout\b/i.test(error)) return "timeout";
+  return "crash";
+};
 const failedStages = () => Object.entries(checkpoint.stages)
   .filter(([key, stage]) => stage.status === "failed" && !stage.recovery && !key.startsWith("performance-"))
-  .map(([key, stage]) => ({ key, runId: stage.result?.runId, kind: /insufficient_balance|\b50[23]\b|\b429\b/i.test(stage.error) ? "provider" : "child", error: String(stage.error).slice(0, 100) }));
+  .map(([key, stage]) => ({ key, runId: stage.result?.runId, kind: /insufficient_balance|\b50[23]\b|\b429\b/i.test(stage.error) ? "provider" : "child", failureClass: classifyFailure(stage), error: String(stage.error).slice(0, 100) }));
 if (args.stageRecovery) {
   const { key, runId, evidence, editsChecked, passed } = args.stageRecovery;
   const failed = failedStages().find((item) => item.key === key);
   if (!failed || passed !== true || editsChecked !== true || !hasText(evidence) || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(runId) || runId === failed.runId) {
     return { ok: false, error: "Reconcile one failed stage with checked edits, replacement run ID and evidence" };
   }
-  checkpoint.stages[key].recovery = { runId, evidence };
+  checkpoint.stages[key].recovery = { runId, evidence, recorded_at: Date.now() };
   await state.set(checkpointKey, checkpoint);
 }
 const startedAt = Date.now();
@@ -864,6 +873,7 @@ let launches = 0;
 const remainingMs = () => 29 * 60 * 1000 - (Date.now() - startedAt);
 const canLaunch = () => launches < 64 && remainingMs() >= 15 * 60 * 1000;
 const deferred = new Set();
+const escalations = [];
 
 const compactResult = (result) => ({
   ok: result.ok === true,
@@ -961,9 +971,10 @@ let checkpointWrites = Promise.resolve();
 
 const recordStage = (key, stage) => {
   checkpointWrites = checkpointWrites.then(() => {
-    checkpoint.stages[key] = stage.result
-      ? { ...stage, result: checkpointResult(key, stage.result) }
-      : stage;
+    checkpoint.stages[key] = {
+      ...(stage.result ? { ...stage, result: checkpointResult(key, stage.result) } : stage),
+      recorded_at: Date.now(),
+    };
     return state.set(checkpointKey, checkpoint);
   });
   return checkpointWrites;
@@ -1042,6 +1053,46 @@ const retainReport = (lane, key, result) => {
   });
 };
 
+// The workflow runtime has no shell/filesystem, so a timeout/stop receipt's
+// partial-edit inventory is the lane's static owned-path write set plus whatever
+// its last returned report observed; a killed lane that returned nothing is
+// marked reportUnavailable rather than guessed.
+const laneOwnedPaths = (lane) => {
+  const t = lane.target;
+  const slug = t.replace(/^emi\//, "").replace(/\//g, "-");
+  return [
+    `src/bof3/** (${t})`,
+    `config/targets/${t}/splat.yaml`,
+    `config/targets/${t}/symbols.txt`,
+    `config/targets/${t}/target.toml`,
+    `out/lift-batches/${lane.key}-${slug}-*`,
+  ];
+};
+const laneReceipt = (lane, failureClass) => {
+  const laneReports = reports.filter((entry) => entry.lane === lane.key);
+  let lastVerifiedState = null;
+  let nextSteps = null;
+  for (const entry of laneReports) {
+    const parsed = parseReport(entry.output);
+    for (const row of Array.isArray(parsed?.results) ? parsed.results : []) {
+      if (Number.isFinite(row.match_percent) && (!lastVerifiedState || row.match_percent > lastVerifiedState.match_percent)) {
+        lastVerifiedState = { selector: row.selector ?? null, match_percent: row.match_percent, source_path: row.source_path ?? null, gate: row.gate?.verdict ?? null };
+      }
+      if (hasText(row.next_fix)) nextSteps = row.next_fix;
+    }
+  }
+  return {
+    lane: lane.key,
+    target: lane.target,
+    failureClass,
+    ownedPaths: laneOwnedPaths(lane),
+    lastVerifiedState,
+    nextSteps,
+    reportUnavailable: laneReports.length === 0,
+    recorded_at: Date.now(),
+  };
+};
+
 const liftRung = (lane, index, history = []) => {
   const number = history.length + 1;
   const ladder = laneLadder(lane);
@@ -1087,6 +1138,9 @@ const liftRung = (lane, index, history = []) => {
       }),
       ...reports.filter((entry) => entry.lane === lane.key).map(({ key, outputReference, artifactPaths }) =>
         JSON.stringify({ key, outputReference, artifactPaths })),
+      ...(checkpoint.laneReceipts && checkpoint.laneReceipts[lane.key]
+        ? [`Prior-failure checkpoint receipt — resume from this inspected state; do not re-derive it: ${JSON.stringify(checkpoint.laneReceipts[lane.key])}`]
+        : []),
       task,
     ].join("\n"),
   }).then(
@@ -1551,14 +1605,39 @@ const runNextLane = () => {
     .then((row) => {
       if ([...deferred].some((key) => key.startsWith(`${lane.key}-`))) return;
       const reportKeys = reports.filter((entry) => entry.lane === lane.key).map((entry) => entry.key);
+      const tk = targetKey(lane);
+      const infraClass = row.state === "lane-error" ? classifyFailure({ status: "failed", error: row.error }) : null;
+      checkpoint.redeliveries = checkpoint.redeliveries || {};
+      const alreadyRedelivered = (checkpoint.redeliveries[tk] || 0) >= 1;
+      const canRedeliver = Boolean(infraClass) && !alreadyRedelivered && lane.kind !== "naming";
+      if (infraClass) {
+        checkpoint.laneReceipts = checkpoint.laneReceipts || {};
+        checkpoint.laneReceipts[lane.key] = laneReceipt(lane, infraClass);
+      }
+      if (canRedeliver) {
+        checkpoint.redeliveries[tk] = (checkpoint.redeliveries[tk] || 0) + 1;
+        return checkpointWrites.then(() => {
+          for (const key of Object.keys(checkpoint.stages)) {
+            if (key.startsWith(`${lane.key}-`) && checkpoint.stages[key].status === "failed") delete checkpoint.stages[key];
+          }
+          completed.delete(lane.key);
+          queue.push(lane);
+          return state.set(checkpointKey, checkpoint);
+        }).then(() => {
+          busy.delete(tk);
+          return runNextLane();
+        });
+      }
       checkpointWrites = checkpointWrites.then(() => {
         compactFinished({ reportKeys });
-        checkpoint.finished.push({ ...row, kind: lane.kind, reportKeys });
+        checkpoint.finished.push({ ...row, kind: lane.kind, reportKeys, recorded_at: Date.now(),
+          ...(infraClass ? { failureClass: infraClass, escalated: alreadyRedelivered } : {}) });
         completed.set(lane.key, row);
+        if (infraClass && alreadyRedelivered) escalations.push({ lane: lane.key, target: lane.target, failureClass: infraClass });
         return state.set(checkpointKey, checkpoint);
       });
       return checkpointWrites.then(() => {
-        busy.delete(targetKey(lane));
+        busy.delete(tk);
         scheduleHarvest(false);
         return runNextLane();
       });
@@ -1587,11 +1666,37 @@ scheduleHarvest(completed.size === lanes.length && !performanceBlocked);
 await Promise.all(harvestJobs);
 await Promise.allSettled(childBatches);
 await checkpointWrites;
+const reconciliation = lanes.map((lane) => {
+  const row = completed.get(lane.key);
+  const receipt = checkpoint.laneReceipts && checkpoint.laneReceipts[lane.key];
+  let failureClass = receipt ? receipt.failureClass : null;
+  let disposition;
+  if (row && row.state === "complete") {
+    disposition = isExactVerdict(row.verdict) ? "exact-committed" : "completed-awaiting-commit";
+  } else {
+    disposition = "stopped-partial";
+    const failedStage = Object.entries(checkpoint.stages).find(([k, s]) => k.startsWith(`${lane.key}-`) && s.status === "failed" && !s.recovery);
+    if (!failureClass && failedStage) failureClass = classifyFailure(failedStage[1]);
+    if (!failureClass && row && row.state === "lane-error") failureClass = classifyFailure({ status: "failed", error: row.error });
+  }
+  return {
+    lane: lane.key,
+    target: lane.target,
+    disposition,
+    failureClass,
+    inventory: receipt ? receipt.ownedPaths : laneOwnedPaths(lane),
+    reportUnavailable: receipt ? receipt.reportUnavailable : !row,
+  };
+});
+checkpoint.reconciliation = { generated_at: Date.now(), lanes: reconciliation };
+await state.set(checkpointKey, checkpoint);
 const board = lanes.map((lane) => completed.get(lane.key) || { lane: lane.key, target: lane.target, state: "pending" });
 return {
   checkpointKey,
   pending: performanceBlocked || completed.size < lanes.length || deferred.size > 0 || failedStages().length > 0,
   recoveryRequired: failedStages(),
+  escalations,
+  reconciliation,
   recovered: Object.entries(checkpoint.stages).filter(([, stage]) => stage.recovery).map(([key]) => key),
   performanceBlocked,
   performance: performance.map(({ count, runId, cleared, report, error }) => ({ count, runId, cleared, error: error?.slice(0, 120), issues: Array.isArray(report?.issues) ? report.issues.map((issue) => issue?.id) : undefined })),

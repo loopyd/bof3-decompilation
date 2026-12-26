@@ -49,13 +49,17 @@ map check/normalize, bindings and PsyQ import.
 Owner: `harness.commands.symbols` entry `main` kind `label`.
 
 Fields:
-- `command` (str, required, choices=normalize,check,baseline,bindings,psyq-report,import-psyq)
+- `command` (str, required, choices=normalize,check,preflight,baseline,bindings,psyq-report,import-psyq)
 Subcommands:
 - `normalize`:
   - `target` (str)
   - `write` (flag)
 - `check`:
   - `target` (str)
+- `preflight`:
+  - `target` (str)
+  - `source` (str)
+  - `json` (flag)
 - `baseline`:
   - `write` (flag)
 - `bindings`:

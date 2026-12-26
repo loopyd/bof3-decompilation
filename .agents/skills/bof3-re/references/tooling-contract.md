@@ -116,6 +116,7 @@ gate. Grouped selectors share one guarded compilation. The gate checks progress 
 compiling. Splat rejects a symbol name that two map layers define, even at one
 address, while `composed_map_findings` allows same-address override; the symbol
 check rejects the repeat too, because a map the harness accepts must also build.
+`source symbols preflight` is advisory, not a gate: it compiles candidate sources and reports undefined symbols the composed target bindings do not resolve, so a lane binds missing rows before treating a link failure as a matching problem; the lift gate's link stage stays authoritative. The gate's normalize stage names each rewritten `symbols.txt` row as an event instead of rewriting silently.
 The naming baseline only appends rows, so deleting a renamed file leaves its
 spelling recorded: regenerate it after a rename and expect stale rows to stay.
 

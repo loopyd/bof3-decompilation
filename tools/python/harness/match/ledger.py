@@ -2,8 +2,10 @@
 
 Owns the mechanical shape and legality of one selector's matching
 experiments: typed rows (hypothesis, rung, expected/actual effect,
-retained/reverted state, score, stall accounting), the durable JSONL
-store under ``out/lift-loop/experiment-ledgers/`` (lane-worktree's
+retained/reverted state, score, stall accounting, and a ``recorded_at``
+epoch-ms timestamp the write path stamps so a row scopes to the session
+window that recorded it), the durable JSONL store under
+``out/lift-loop/experiment-ledgers/`` (lane-worktree's
 ``record``/``ledger`` commands stay the write path; this module is the
 typed reader/evaluator), and terminal verdicts.  Agents propose
 experiments; the ledger owns their recorded state — an agent never
@@ -66,6 +68,7 @@ class LedgerRow(HarnessRecord):
     actual_effect: str
     retained_status: str
     variants: tuple[str, ...]
+    recorded_at: int | None = None
 
     @classmethod
     def from_entry(cls, entry: dict[str, Any], lane_key: str | None) -> "LedgerRow":
@@ -112,6 +115,12 @@ class LedgerRow(HarnessRecord):
                 f"{selector} ledger retained_status must be one of {sorted(RETAINED_STATES)}"
             )
         variants = tuple(str(item) for item in row.get("variants", ()))
+        recorded_at = row.get("recorded_at")
+        if recorded_at is not None:
+            if not isinstance(recorded_at, int) or isinstance(recorded_at, bool):
+                raise LedgerError(
+                    f"{selector} ledger row recorded_at must be an integer epoch-ms or absent"
+                )
         key = lane_key or entry.get("lane_key")
         if not isinstance(key, str):
             raise LedgerError("ledger entry requires lane_key")
@@ -127,6 +136,7 @@ class LedgerRow(HarnessRecord):
             actual,
             retained,
             variants,
+            recorded_at,
         )
 
 
@@ -164,6 +174,7 @@ class Ledger(HarnessRecord):
                     "actual_effect": row.actual_effect,
                     "retained_status": row.retained_status,
                     "variants": list(row.variants),
+                    "recorded_at": row.recorded_at,
                 },
             }
             for row in self.rows
@@ -270,6 +281,44 @@ def evaluate_lane_state(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def query_window(
+    store_root: Path,
+    start_ms: int,
+    end_ms: int,
+    selector: str | None = None,
+) -> list[LedgerRow]:
+    """Return durable ledger rows recorded inside a bounded time window.
+
+    Reads every JSONL file under ``store_root`` (a directory) or the single
+    file when ``store_root`` is a file, and returns the rows whose
+    ``recorded_at`` falls within the inclusive ``[start_ms, end_ms]`` window.
+    Rows carrying no integer ``recorded_at`` — legacy entries written before
+    timestamps were required — are excluded from scoping without error, so a
+    window query never fails on an untimestamped ledger. When ``selector`` is
+    given, only rows whose ``TARGET@0xADDRESS`` matches are considered.
+    """
+    files = sorted(store_root.glob("*.jsonl")) if store_root.is_dir() else [store_root]
+    rows: list[LedgerRow] = []
+    for path in files:
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            entry = json.loads(line)
+            if selector is not None and entry.get("selector") != selector:
+                continue
+            row_data = entry.get("row")
+            if not isinstance(row_data, dict):
+                continue
+            recorded_at = row_data.get("recorded_at")
+            if not isinstance(recorded_at, int) or isinstance(recorded_at, bool):
+                continue
+            if start_ms <= recorded_at <= end_ms:
+                rows.append(LedgerRow.from_entry(entry, entry.get("lane_key")))
+    return rows
+
+
 __all__ = [
     "LADDER",
     "Ledger",
@@ -277,4 +326,5 @@ __all__ = [
     "LedgerRow",
     "STALL_LIMIT",
     "evaluate_lane_state",
+    "query_window",
 ]

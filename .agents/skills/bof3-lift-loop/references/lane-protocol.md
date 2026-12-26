@@ -104,11 +104,11 @@ Edit `WORKFLOW_MODELS` in `.pi/workflows/bof3-lift-lanes.js` or override via
 a ladder in JS. Other keys: `review`, `macroReview`, `repair`, `macro`, `naming`,
 `namingDebt`, `undefinedSymbols`, and batch-only `harvest` and `performance`. Keep settings on resume.
 
-The default ladder contains `{provider:"ninerouter",model:"ds-combo",thinking:"medium"}`
-then `{provider:"ninerouter",model:"gpt-combo",thinking:"medium"}`. `args.models` replaces
+The default ladder contains `{provider:"ninerouter",model:"qwen-combo",thinking:"medium"}`
+then `{provider:"ninerouter",model:"qwen-combo",thinking:"medium"}`. `args.models` replaces
 that list; `args.model` selects one entry. A lane's `models` replaces its ladder.
 Entries accept objects with `provider`, `model` and `thinking`, or fully qualified
-strings such as `ninerouter/ds-combo:medium`. Lists may mix both forms. Strings
+strings such as `ninerouter/qwen-combo:medium`. Lists may mix both forms. Strings
 normalize to objects and require an explicit thinking suffix. Thinking is the union
 `"off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max"`. Empty override
 lists and malformed entries fail before launch. Dispatch uses Pi Subagents'
@@ -171,6 +171,26 @@ instead of substituting selectors. Parent chooses follow-up with `lift next TARG
 A gate that answers `no authored source` while the target's config changed means the lane
 turned a row over without finishing it. Revert that target rather than keeping a
 promotion nobody proved, and leave the boundary for a lane that can close it.
+
+## Failure handling and redelivery
+
+The workflow records one class for every non-exact lane termination:
+`provider-exhausted` (retries exhausted on a provider 402/503), `timeout` (the budget
+hit mid-authoring), `crash` (an early non-zero exit with no other evidence), or `stopped`
+(the wave stopped before settlement) - evidence-first from recorded events, never a
+transcript. A timed-out or stopped lane leaves a checkpoint receipt: its owned-path write
+set, last reported verified state, and reported next step (or `reportUnavailable` when it
+returned nothing). The workflow redelivers a failed target once, carrying that receipt in
+the replacement's opening context; resume from the inspected state instead of re-deriving
+it, verify its pins before editing, and never overwrite intervening work. A second failure
+on the same target stops redelivery and records a parent decision request.
+
+Before treating a link failure as a matching problem, run
+`source symbols preflight TARGET [--source PATH]`: it compiles the candidate and reports
+external references the composed bindings do not resolve, so bind the missing `symbols.txt`
+rows first. It is advisory - the lift gate's link stage stays authoritative. The gate's
+normalize stage names each rewritten `symbols.txt` row; re-validate your bindings against
+the canonical order it reports.
 
 ## Routing and evidence
 

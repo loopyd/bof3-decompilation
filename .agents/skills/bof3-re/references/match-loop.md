@@ -72,7 +72,7 @@ comparison views with ad hoc objdump/difflib scripts. Discovery of further actio
 For genuinely absent C, require parent admission for the selected source. Pin original
 bytes/load, reviewed boundary, caller/callee evidence, PRE absence, owned source/
 header/map/layout paths and attempts. Create evidenced C89 with `@source`/`@behavior`,
-manifest claim, declarations/bindings and `c` boundary. For a fresh member of a family
+manifest claim, declarations/bindings and `c` boundary. The manifest claim is a registration, not the whole wire: a source the target's `splat.yaml` already carries as a `c` entry still scores `no authored source` until that same source path appears in `target.toml` `sources[]`, in address order between the neighbouring rows, and no gate runs before that, so register before the first gate. For a fresh member of a family
 that already holds an exact lift, take that C89 from the sibling's body
 ([reverse protocol](reverse/mission-protocol.md)): where the twin differed only in
 relocation words it measured first-gate exact, owed no sweep variant and left no
