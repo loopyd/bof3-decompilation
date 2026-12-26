@@ -7,32 +7,41 @@ into one call. Only the FIRST discovery of a new macro opportunity runs through
 parent adjudication; a selector already represented by a recorded candidate lead
 or an existing definition is ``fast-path-covered`` and skips adjudication.
 
+Each selector's two harness actions (check + byte-repeats index) run as one
+paired subprocess and selectors run concurrently, so a whole family resolves
+in seconds instead of minutes.
+
 usage:
   macro-coverage.py [--state PATH] SELECTOR[@ADDR] [more selectors...]
 
-``--state`` points at a lift-campaign state file so recorded candidate leads are
-consulted; without it only definitions and the indexed opportunity are checked.
+``--state`` points at a lift-campaign state file so recorded candidate leads
+handed off from macro lanes are consulted; without it only the ledger, the
+definitions and the indexed opportunity are checked.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from macro_common import (  # noqa: E402
     candidate_covers,
-    decode_request,
+    decode_envelopes,
     macros_request,
     normalize_selector,
     rank_families,
     recorded_candidates,
+    run_harness,
     split_selector,
 )
 
+WORKERS = 6
 
-def coverage_for(selector, state_path):
+
+def coverage_for(selector, leads):
     target, _address = split_selector(selector)
     result = {
         "selector": selector,
@@ -46,7 +55,6 @@ def coverage_for(selector, state_path):
         result["evidence"]["error"] = "selector must be target@addr"
         return result
 
-    leads = recorded_candidates(state_path)
     lead = candidate_covers(leads, selector)
     if lead:
         result["covered"] = True
@@ -57,17 +65,23 @@ def coverage_for(selector, state_path):
             "shape": lead.get("shape"),
         }
 
-    ok, payload, detail = decode_request(
-        macros_request("check", target, selectors=[selector])
+    stdout, stderr, _code = run_harness(
+        [
+            macros_request("check", target, selectors=[selector]),
+            macros_request("list", target, kind="byte-repeats", member=selector, limit=5),
+        ]
     )
-    if ok and isinstance(payload, dict):
-        definitions = payload.get("definitions") or []
-        total = payload.get("total")
+    (check_ok, check_payload, check_detail), (
+        list_ok, list_payload, _list_detail
+    ) = decode_envelopes(stdout, stderr, 2)
+    if check_ok and isinstance(check_payload, dict):
+        definitions = check_payload.get("definitions") or []
+        total = check_payload.get("total")
         result["evidence"]["check"] = {
             "definitions": len(definitions),
-            "records": len(payload.get("records") or []),
+            "records": len(check_payload.get("records") or []),
             "total": total,
-            "passed": payload.get("passed"),
+            "passed": check_payload.get("passed"),
         }
         # A definition only covers the body when the check reports a matched
         # record; candidate definitions alone are comparison material, not an owner.
@@ -80,13 +94,10 @@ def coverage_for(selector, state_path):
                 "name": owner.get("name"),
                 "owner_target": owner.get("owner_target"),
             }
-    elif detail:
-        result["evidence"]["check_error"] = detail
+    elif check_detail:
+        result["evidence"]["check_error"] = check_detail
 
-    ok, payload, _detail = decode_request(
-        macros_request("list", target, kind="byte-repeats", member=selector, limit=5)
-    )
-    if ok and isinstance(payload, dict):
+    if list_ok and isinstance(list_payload, dict):
         result["evidence"]["indexed_families"] = [
             {
                 "id": family["id"],
@@ -98,7 +109,7 @@ def coverage_for(selector, state_path):
                     for member in family["members"]
                 ),
             }
-            for family in rank_families(payload.get("records"))
+            for family in rank_families(list_payload.get("records"))
         ]
 
     if result["covered"]:
@@ -124,7 +135,9 @@ def main():
             file=sys.stderr,
         )
         return 2
-    results = [coverage_for(selector, state_path) for selector in selectors]
+    leads = recorded_candidates(state_path)
+    with ThreadPoolExecutor(max_workers=min(WORKERS, len(selectors))) as pool:
+        results = list(pool.map(lambda selector: coverage_for(selector, leads), selectors))
     print(json.dumps(results[0] if len(results) == 1 else results, indent=1))
     return 0
 

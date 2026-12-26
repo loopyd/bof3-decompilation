@@ -29,6 +29,18 @@ def run_harness(actions):
     return proc.stdout, proc.stderr, proc.returncode
 
 
+def decode_envelope(envelope, stderr):
+    """Unwrap one ActionOutput envelope dict into ``(ok, payload, detail)``."""
+    if not isinstance(envelope, dict):
+        return False, None, (stderr or "")[-300:]
+    status = envelope.get("status")
+    detail = envelope.get("detail")
+    if status == "ok":
+        result = envelope.get("result")
+        return True, result if result is not None else envelope.get("stdout"), detail
+    return False, envelope.get("stdout"), detail or (stderr or "")[-300:]
+
+
 def decode_action(stdout, stderr):
     """Unwrap one ActionOutput envelope.
 
@@ -43,12 +55,24 @@ def decode_action(stdout, stderr):
         envelope = envelope[0] if envelope else {}
     if not isinstance(envelope, dict):
         return False, None, (stderr or stdout)[-300:]
-    status = envelope.get("status")
-    detail = envelope.get("detail")
-    if status == "ok":
-        result = envelope.get("result")
-        return True, result if result is not None else envelope.get("stdout"), detail
-    return False, envelope.get("stdout"), detail or (stderr or "")[-300:]
+    return decode_envelope(envelope, stderr)
+
+
+def decode_envelopes(stdout, stderr, count):
+    """Decode a multi-action response into exactly ``count`` ordered results.
+
+    The harness emits one envelope per action, in action order; short or
+    unparseable responses pad with failures so callers always index safely.
+    """
+    try:
+        envelopes = json.loads(stdout)
+    except Exception:
+        envelopes = []
+    if not isinstance(envelopes, list):
+        envelopes = [envelopes]
+    if len(envelopes) < count:
+        envelopes.extend([{}] * (count - len(envelopes)))
+    return [decode_envelope(envelope, stderr) for envelope in envelopes[:count]]
 
 
 def decode_request(request):
