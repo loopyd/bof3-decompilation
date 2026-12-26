@@ -2,30 +2,25 @@
 
 ## Fast path
 
-Run the discovery bundle once per macro stage; save it as the stage evidence.
-Requery `$bof3-harness` only for a distinct gap the bundle does not answer:
+Run discovery bundle once per macro stage; save it as the stage evidence.
 
-```sh
-python3 .agents/skills/bof3-macros/scripts/macro-preflight.py TARGET --selector SELECTOR --state CAMPAIGN_STATE --limit 40
-```
+Example: `scripts/macro-preflight.py TARGET --selector SELECTOR --state CAMPAIGN_STATE --limit 40`
 
 One bundle collapses definitions, ranked byte-repeat families, the selector check
 and recorded-candidate coverage into conclusion-ready JSON. Before raising a
 candidate run the coverage lookup; only a first discovery of a new macro
 opportunity goes to parent adjudication:
 
-```sh
-python3 .agents/skills/bof3-macros/scripts/macro-coverage.py --state CAMPAIGN_STATE SELECTOR[@ADDR]
-```
+`scripts/macro-coverage.py --state CAMPAIGN_STATE SELECTOR[@ADDR]`
 
-`fast-path-covered` (an existing definition or recorded candidate already
-represents the shape) skips adjudication. Record the coverage and move on.
-`first-discovery` escalates to the parent. The manual `$bof3-harness` sequence
-below is the fallback for gaps the bundle does not answer.
+Fast Results:
+
+- `fast-path-covered`: an existing definition or recorded candidate already represents the shape + skips adjudication. Record the coverage and continue.
+- `first-discovery` escalates to the parent. The manual sequence below is fallback for gaps the bundle does not answer.
 
 ## Search and calibration
 
-Reuse the parent's fresh ranked pool. Otherwise substitute the assigned target and request `$bof3-harness` once:
+Reuse parent's fresh ranked pool. Otherwise substitute the assigned target and request `$bof3-harness` once:
 
 ```sh
 printf '%s\n' '[{"macros":{"command":"list","target":"TARGET","kind":"byte-repeats","limit":40,"json":true}}]' | bin/harness

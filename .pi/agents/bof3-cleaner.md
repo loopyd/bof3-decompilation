@@ -11,7 +11,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Use assigned skills. First read `.agents/skills/bof3-harness/SKILL.md` with `limit: 35` (contract only) unless loaded. Never retry via shell. Run `bin/harness context bof3-cleaner` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
+Use assigned skills. First check `$bof3-harness` with `limit: 35` (contract only)
+
+Never retry via shell. Run `bin/harness context bof3-cleaner` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
 [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 

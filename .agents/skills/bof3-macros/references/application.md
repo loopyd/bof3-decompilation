@@ -1,9 +1,7 @@
 # Macro application
 
-Read [selection](selection.md) and shared
-`$bof3-re` before edits.
 Capture owned PRE and the adopted dirty/index baseline, then establish current
-native results. Edit the smallest useful extraction directly.
+native results. Edit smallest useful extraction directly.
 
 ## Function families
 
