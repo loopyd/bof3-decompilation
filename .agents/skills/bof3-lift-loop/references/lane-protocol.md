@@ -205,6 +205,8 @@ the canonical order it reports.
   Routing compares content pins; parent/native gates authenticate artifacts,
   eligibility, native fidelity and semantics. Preserve exact/data/no-op/blocked
   rows in membership/history; repair only authored partial candidates.
+- Result rows carry `outcome` exact|partial|data|no-op|blocked; one row per supplied ref, including unchanged exact rows on repair. Gate PASS describes the final live gate; copy `input_generation` from the corresponding lift gate `result.members` entry (generation:true, json:true, decode_json:true); the target_inputs hash covers headers, maps and layout. Include input hashes for source, headers, map, manifest, Splat and compiler inputs used, plus inspection paths and selector-qualified gate results. Missing pins mean recheck, never inferred reuse. Evidence, naming, ordered attempts and lever consumption are other fields, never selector rows.
+- Return `ledger:[{attempt:N,shape,measured,disposition:retained|reverted|superseded}]`: the compact history that travels to the next rung, review and repair; one short factual row per measured shape, including reverted ones.
 - Runtime acceptance stays in separate fence; child `output:false`. Bound output
   files append notice that breaks strict JSON routing. Aggregate retains actual
   reports, run IDs and artifact references.
@@ -256,6 +258,10 @@ later lanes resolve it from the seed.
 5. Naming mode after PASS confirms ownership agreement without rewriting correct
    source. Any later edit invalidates gate and requires another. Request missing
    naming evidence; never invent semantic roles.
+
+## Knowledge harvest
+
+A lesson is kept only when it comes from a lane that ended 100% exact, or from a measured lever that worked or provably does not; it is generic (a condition, a lever and its expected effect another function can use, never a function name, address or batch number), and it is not already stated - extend an existing rule rather than append a near-duplicate. Record nothing from a partial lane, a lane error or an unmeasured proposal; a failed experiment counts only when it names the mechanism and the condition that made it fail. A lane that closed an existing partial on a later rung is prime evidence: record which lever closed which residual class. At most three additions or rewrites per harvest; prefer one sharp sentence over a section; keep every existing contract, threshold, command and literal exact.
 
 ## Cumulative history
 

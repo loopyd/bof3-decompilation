@@ -23,5 +23,6 @@ with the measured difference, not a stretched definition.
 
 Applying an existing macro's invocation is the lane's whole authority here: keep
 the metadata block above it, re-gate every affected selector at 100%, and take the
-wave reviewer's acceptance. A new macro, a shared-definition edit or a
-cross-target extraction is a candidate for the parent, never a lane merge.
+wave reviewer's acceptance. A new macro, a shared-definition edit, a
+cross-target extraction or a rename is a candidate for the parent, never a lane
+merge; the invocation text is the only edit this route authorizes.
