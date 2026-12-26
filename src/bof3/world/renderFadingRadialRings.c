@@ -67,11 +67,9 @@ s32 GetGraphType(void);
  *           overlay state byte when the final pass shade is zero. Takes no
  *           arguments and returns nothing; the 0x48-byte frame keeps ra and
  *           s0 through s7, with the projection scalars at 0x18 and 0x1C.
- * @status partial
- * @match 94.94
- * @residual 244 of 257 instructions match; both spans are 1028 bytes. At
- *           +0x0188 the ring phase shift precedes the primitive helpers.
- *           The mark loop exchanges s0 and s1 for the cursor and phase.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFadingRadialRings(void) {
   u8 *prim;
@@ -83,6 +81,7 @@ void renderFadingRadialRings(void) {
   s32 half;
   s32 page;
   s32 phase;
+  s32 nextPhase;
   s32 phase1;
   s32 sample;
   s32 frame;
@@ -129,15 +128,15 @@ void renderFadingRadialRings(void) {
       sample = mathSineFixed(phase1);
       *(s16 *)(prim + 8) =
           projectedScreenPairState[0] + ((sample * scale) >> 14);
+      i++;
       sample = mathCosineFixed(phase1);
       *(s16 *)(prim + 0xA) =
           projectedScreenPairState[1] + ((sample * scale) >> 15);
-      i++;
-      phase1 = i << 6;
-      sample = mathSineFixed(phase1);
+      nextPhase = i << 6;
+      sample = mathSineFixed(nextPhase);
       *(s16 *)(prim + 0xC) =
           projectedScreenPairState[0] + ((sample * scale) >> 14);
-      sample = mathCosineFixed(phase1);
+      sample = mathCosineFixed(nextPhase);
       work = scratchpadWorkPointer;
       *(s16 *)(prim + 0xE) =
           projectedScreenPairState[1] + ((sample * scale) >> 15);
@@ -147,25 +146,26 @@ void renderFadingRadialRings(void) {
     i = 0;
     half = scale / 2;
     do {
+      u8 *mark;
       u8 *markWork;
 
-      prim = g_PrimCursor;
-      prepareCursorPrimitive(prim);
-      SetSemiTrans(prim, 1);
-      prim[4] = (u8)shade;
-      prim[5] = (u8)shade;
-      prim[6] = (u8)shade;
+      mark = g_PrimCursor;
+      prepareCursorPrimitive(mark);
+      SetSemiTrans(mark, 1);
+      mark[4] = (u8)shade;
+      mark[5] = (u8)shade;
+      mark[6] = (u8)shade;
       phase = i << 8;
       sample = mathSineFixed(
           phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
       frame = D_80143E6C;
-      *(s16 *)(prim + 8) =
+      *(s16 *)(mark + 8) =
           projectedScreenPairState[0] + ((sample * scale) >> 13);
       sample = mathCosineFixed(
           phase + (((frame << 4) & 0xFF) * D_801F3BA4[pass]));
       i++;
       markWork = scratchpadWorkPointer;
-      *(s16 *)(prim + 0xA) =
+      *(s16 *)(mark + 0xA) =
           (projectedScreenPairState[1] + ((sample * scale) >> 14)) - half;
       linkGridPrimitive(*(s32 *)(markWork + 0x34),
                         *(s32 *)(markWork + 0x38), 2, 0xC);

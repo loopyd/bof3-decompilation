@@ -68,13 +68,9 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           it re-reads from the block. Takes no arguments, returns nothing,
  *           keeps a 0x38-byte frame with $ra and five saved registers because
  *           of its calls, and reads and writes no other state.
- * @status partial
- * @match 97.62
- * @residual The loop-entry seed's `(sample * scale) >> 12` store precedes
- *           the entry test's count load and `slt`; the original keeps the
- *           result in $v1 and stores it after that comparison. The draw-mode
- *           selection and the remaining body match. Overall, 164 of 168
- *           instructions match at the original size of 672 bytes.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 /* Representation evidence for the two seed stores and the pass phase. The pass
  * phase is a signed halfword local: with an s32 local the two uses below
@@ -96,6 +92,7 @@ void renderScaledLineCounted(
   s32 graph;
   s16 phase;
   s32 sample;
+  s32 entry;
   long projected;
   long depth;
 
@@ -118,11 +115,16 @@ void renderScaledLineCounted(
   vertex = &scratchpadVectors;
   vertex->vx = 0;
   sample = mathSineFixed(scratchpadParamState);
+  sample = (sample * *base) >> 12;
+  entry = scratchpadWidthState;
   SPAD_REF(s16, 0x18u) = 0;
-  SPAD_REF(s16, 0x16u) = (s16)((sample * *base) >> 12);
+  entry = i < entry;
+  SPAD_REF(s16, 0x16u) = (s16)sample;
   stage = base + 1;
-
-  while (i < stage[3]) {
+  if (!entry) {
+    return;
+  }
+  do {
     prim = (LINE_G2 *)g_PrimCursor;
     stampPrimitiveHeader(prim);
     SetSemiTrans(prim, 1);
@@ -153,5 +155,5 @@ void renderScaledLineCounted(
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x14);
     i++;
-  }
+  } while (i < stage[3]);
 }
