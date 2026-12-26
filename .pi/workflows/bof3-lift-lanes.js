@@ -1567,13 +1567,21 @@ const resumed = new Set(lanes.filter((lane) => lane.retainedFirst).map((lane) =>
 const finishedCount = () => priorFinished + checkpoint.finished.filter((row) => row.kind !== "naming" && !resumed.has(row.lane) &&
   !failedStages().some(({ key }) => key.startsWith(`${row.lane}-`))).length;
 const assess = (count) => {
-  const key = `performance-${count}`;
+  const originalKey = `performance-${count}`;
+  const previous = parseReport(checkpoint.stages[originalKey]?.result?.output || "");
+  const supplement = previous?.coverage?.children === false && hasText(args.continuationSession);
+  const key = supplement ? `${originalKey}-continuation` : originalKey;
   const request = {
     agent: "bof3-performance", model: stageModels.performance, output: false,
     label: `Assess harness performance at ${count} finished functions`,
     task: [
-      `Read the complete parent and child session history through finished item ${count}. Include the tool-call, context discovery and sweep batching counts from the performance context contract in summary. Treat excessive calls and wandering as performance issues even when fast.`,
+      `Use $bof3-performance for checkpoint ${count}. Run ledger.py --details through --until ${new Date().toISOString()} and review.py before investigating gaps. Report tokens, turns, timing, errors, repeats, context discovery and sweep batching. Verify detours even for fast calls.`,
       `Parent session: ${batchArgs.parentSession || "follow your session parentSession field"}.`,
+      ...(args.continuationSession ? [
+        `Continuation parent: ${args.continuationSession}. Include only campaign events and child sessions under its matching directory. The boundary counts ${priorFinished} earlier items, ${checkpoint.finished.length} returned lanes (including interrupted returns handed to parent), then recovery probes. These are workload counts, not accepted matches.`,
+        `Continuation stage IDs: ${JSON.stringify(Object.entries(checkpoint.stages).filter(([,s]) => s.result?.runId).map(([k,s]) => [k,s.result.runId]))}`,
+        `Recovery child IDs: ${JSON.stringify(Object.values(recovery).filter(item => item.probe).map(item => [item.lane,item.probe.runId]))}`,
+      ] : []),
       `Previous confirmations: ${JSON.stringify(checkpoint.confirmations || {})}`,
       `Return only JSON {status:"clear"|"fixes-required",coverage:{parent:true,children:true},summary:"...",issues:[{id,owner,evidence,cause,fix,verification}]}.`,
       `Use nonempty strings for each issue field. If clear, say everything is fine. Otherwise ask the parent to fix and test each issue before queue admission resumes.`,
@@ -1605,6 +1613,57 @@ const assess = (count) => {
     return false;
   });
 };
+if (args.recoverReturns === true) {
+  if (!args.resumeQueue || queue.length || failedStages().length) throw Error("Finish or reconcile dispatch before parent recovery");
+  const priorProbes = Object.values(recovery).filter(item => item.probe).length;
+  const through = finishedCount() + priorProbes;
+  const nextCheck = (checkpoint.assessed || 0) + ASSESS_EVERY;
+  if (through >= nextCheck) {
+    const cleared = await assess(nextCheck);
+    await Promise.allSettled(childBatches);
+    await checkpointWrites;
+    if (!cleared || args.assessOnly) return {pending:true, performanceBlocked:!cleared, performance};
+  }
+  const capacity = (checkpoint.assessed || 0) + ASSESS_EVERY - through;
+  const pending = openRecovery().filter(item => !item.probe && item.report);
+  const active = new Set();
+  const dispatched = [];
+  const saveProbe = (item, value) => {
+    checkpointWrites = checkpointWrites.then(() => {
+      item.probe = value;
+      return state.set(checkpointKey, checkpoint);
+    });
+    return checkpointWrites;
+  };
+  const recoverNext = () => {
+    const index = pending.findIndex(item => !active.has(item.selector.split("@")[0]));
+    if (index < 0 || launches >= capacity || !canLaunch()) return Promise.resolve();
+    const [item] = pending.splice(index, 1);
+    const target = item.selector.split("@")[0];
+    active.add(target);
+    if (!/^[A-Za-z0-9_-]+$/.test(item.lane)) throw Error("Invalid parent lane key");
+    const key = `parent-${item.lane}-${item.selector.split("@")[1]}`;
+    const path = `out/lift-batches/${key}`;
+    const task = [
+      `Parent recovery evidence only: ${item.selector}. No tracked edits, no Git, no other targets. Use only fresh files under ${path}/.`,
+      `Read ${item.report} and any later ${JSON.stringify(item.history)}. Preserve attempts. Never repeat closed shapes.`,
+      `First obtain live pins and diff: mkdir -p ${path} && ${harnessPipe({"lift gate":{target_id:target,selectors:[item.selector],json:true,generation:true,decode_json:true}},{"lift asm-diff":{selectors:[item.selector],passes:true,json:true,decode_json:true}})} > ${path}/live.json\nDIFFER is the expected partial baseline.`,
+      `Use the match playbook and RTL/CSE. For partials only, test a distinct evidence-backed clean C hypothesis via lift sweep without keep_best. No compiler/config changes. Stop on exact candidate, exhausted evidence or input drift. Save report.json with pins, residual, measurements, candidate path, history and symbol findings. Parent alone integrates, gates and accepts. Return concise JSON with report path and verdict.`,
+    ].join("\n");
+    launches++;
+    return saveProbe(item, "running").then(() => runs.all([{key, agent:"bof3-lifter", model:stageModels.repair, task, timeoutMs:remainingMs(), output:false}])).then(
+      ([result]) => saveProbe(item, {runId:result.runId, status:result.ok ? "returned" : "failed"}),
+      () => saveProbe(item, "failed"),
+    ).then(() => {
+      dispatched.push({selector:item.selector, probe:item.probe, report:`${path}/report.json`});
+      active.delete(target);
+      return recoverNext();
+    });
+  };
+  await Promise.all(Array.from({length:Math.min(10,pending.length)},recoverNext));
+  await checkpointWrites;
+  return {pending:openRecovery().length > 0, unresolved:openRecovery().length, dispatched, launched:launches};
+}
 let boundary = (checkpoint.assessed || 0) + ASSESS_EVERY;
 let available = 0;
 const runNextLane = () => {
