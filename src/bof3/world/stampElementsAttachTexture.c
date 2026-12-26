@@ -27,12 +27,6 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u8 mapHeightState;  /* @source 0x80104001 @kind data */
 extern u16 D_80104002; /* @source 0x80104002 @kind data */
 
-/* Per-cell halfword table of the map work block, read at the cell's row-major
- * index scaled by two and biased by four times the bias field; the value it
- * holds selects the cell's entry. The row stride makes the true element type a
- * halfword, so the table is declared as the byte view the original loads from. */
-extern u8 D_8010402C[]; /* @source 0x8010402C @kind table */
-
 /* Per-cell record table the resolved cell index points into, indexed here by
  * its 0x50-byte stride. */
 extern u8 D_8012D880[]; /* @source 0x8012D880 @kind table */
@@ -63,7 +57,7 @@ extern u8 D_801F5990[];              /* @source 0x801F5990 @kind table */
  *           entry array that follows the block's per-cell halfword area: the
  *           block base plus ((stride * rowCount + 1) >> 1) * 4, plus four times
  *           the bias field, plus four times the block's cell halfword
- *           D_8010402C[bias*4 + (row + 0x8E)*stride*2 + col*2]. The upper three
+ *           mapWork + 0x2C + bias*4 + (row + 0x8E)*stride*2 + col*2. The upper three
  *           bytes of that word are kept and its low byte takes the code byte
  *           D_801F57CC[cellValue][row][col], written as a masked store followed
  *           by the code store. Finally func_801558F0 resolves the same
@@ -73,11 +67,9 @@ extern u8 D_801F5990[];              /* @source 0x801F5990 @kind table */
  *           returns nothing; the 0x40-byte frame keeps $ra and the eight saved
  *           registers, and the probed flag byte is spilled once and reloaded per
  *           cell.
- * @status partial
- * @match 99.32
- * @residual 146 of 147 instructions match at the original 596-byte size.
- *           The addition of the cell-table base and its byte offset has
- *           reversed operands at +0x178.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Matching shape: the three banner tables are indexed as subscript chains
  * (plane[first][row][cell]), which is what makes the original add the symbol to
@@ -128,7 +120,7 @@ void stampElementsAttachTexture(
       biasBase = D_80104002 * 4;
       cellOffset = biasBase + (row + 0x8E) * mapWork[0] * 2 + col * 2;
       biasBase += areaBase;
-      entry = (u32*)(biasBase + *(u16*)(D_8010402C + cellOffset) * 4);
+      entry = (u32*)(biasBase + PSX_REF(u16, cellOffset + 0x8010402Cu) * 4);
       *entry &= 0xFFFFFF00;
       *entry |= D_801F57CC[cell][row][col];
 

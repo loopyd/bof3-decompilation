@@ -20,16 +20,12 @@ extern s8            D_80148FC0[];
 /* @behavior selects the next EMI entry, transfers its dispatch metadata into
  * loader state, releases any prior owner, and advances the loader step.
  * @source 0x80162790
- * @status partial
- * @match 68.18
- * @residual instruction schedule and register allocation only: 45/66
- * instructions with the original 264-byte size. The original keeps the
- * prior-owner load/store in source order around the loader-word load and
- * reloads D_80146483 for the release test; the canonical -O2 profile
- * re-schedules both and reuses the narrow local instead.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void selectNextEmiEntry(void) {
-  u8   unused_stack[64];
+  u8   unused_stack[48];
   u32* table_word;
   u16  entry_index;
 
@@ -42,11 +38,11 @@ void selectNextEmiEntry(void) {
     current_word = *table_word;
     D_80146484 = prev_slot;
 
-    entry_index = D_80146780[current_word].index;
+    entry_index = *(u16*)((u8*)&D_80146780 + 12 + current_word * sizeof(EmiAudioEntry));
     D_80146483 = entry_index;
 
-    *table_word = D_80146780[(u8)entry_index].word;
-    D_80146780[(u8)entry_index].state = 0;
+    *table_word = *(u32*)((u8*)&D_80146780 + (u8)entry_index * sizeof(EmiAudioEntry));
+    *(u16*)((u8*)&D_80146780 + 14 + (u8)entry_index * sizeof(EmiAudioEntry)) = 0;
 
     if (D_80148FC0[D_80146483] != -1) {
       SsUtAllKeyOff(0);
