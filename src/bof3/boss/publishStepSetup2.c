@@ -2,6 +2,14 @@
 
 typedef void (*Boss03816StepHandler)(u8 index);
 
+typedef struct {
+  Boss03816StepHandler handler;
+  void *data;
+  void *row;
+  u8 unk_0C[0x14];
+  u32 flags;
+} Boss03816Step;
+
 /* This payload's data row at 0x800C1C10, the 0x8C bytes the Splat `textbin`
  * row places at the end of the code segment: its first 0x14 bytes are the byte
  * and flag run this publisher installs, and the pointer runs it also holds
@@ -47,31 +55,19 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * publishWorkStepHandlerAndDataThenSetStateTo2BossBoss00716_800C1864 only by
  * that +0x104 read-modify-write; both prologue and return path place the
  * boundary.
- * @status partial
- * @match 92.00
- * @residual 23/25 instructions, 100 bytes, first difference at the +0x104 flag
- * read-modify-write: this body emits ori then sw of the flag word before the
- * lui/lw pair that loads the 0x1F800044 pointer cell, and the original has the
- * cell load first and the ori/sw second. Moving the cell read into a pointer
- * local before the flag store puts the load in the original's slot but takes
- * the $a0 the original keeps for the work record, so the three record stores
- * and the state byte then run through $v1 and the cell pointer through $a0
- * (13/25); reading the cell before the +0xE8 store instead hoists the load four
- * slots early into $a1 (22/25), and reading it before the +0xEC store or at the
- * top of the body measures 22/25 at earlier positions. Those are the only
- * positions the store-aliasing rules allow for that cell read, so the residual
- * is the register-allocation order between the two pointers, not another
- * statement shape.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void publishStepSetup2(
     void) {
   u8 *work = battleCurrentEnemyWork;
+  Boss03816Step *step = (Boss03816Step *)(work + 0xE4u);
 
-  FIELD_REF(void *, work, 0xECu) = &tableStepDataRow;
-  FIELD_REF(Boss03816StepHandler, work, 0xE4u) =
-      dispatchIndexedHandler3;
-  FIELD_REF(void *, work, 0xE8u) = &D_800C1C1C;
-  FIELD_REF(u32, work, 0x104u) |= 8u;
+  step->row = &tableStepDataRow;
+  step->handler = dispatchIndexedHandler3;
+  step->data = &D_800C1C1C;
+  step->flags |= 8u;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
   advanceFrontWorkSequence();
 }
