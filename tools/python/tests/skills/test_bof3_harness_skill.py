@@ -60,7 +60,7 @@ def test_combined_references_cover_every_active_registry_node() -> None:
         path = REFERENCES / f"{domain}.md"
         text = path.read_text()
         assert "## ActionInput" not in text and "## ActionOutput" not in text
-        assert "Shared `ActionInput` / `ActionOutput` contract:" in text
+        assert "`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract)." in text
         assert not re.search(r"/mnt/|/home/|/Users/|[A-Za-z]:\\", text)
         anchor = (action_name or domain).lower()
         assert f"references/{domain}.md#{anchor}" in skill_text
