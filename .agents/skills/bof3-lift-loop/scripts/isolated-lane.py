@@ -125,6 +125,7 @@ def main():
             continue
         directory(prior)
         for file in [
+            prior / "live.json",
             prior / "report.json",
             *sorted(prior.glob("parent-*-report.json")),
             *sorted(prior.glob("*.response.json")),

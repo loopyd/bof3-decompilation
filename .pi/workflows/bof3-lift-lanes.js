@@ -790,11 +790,21 @@ if (!priorConfirmations || typeof priorConfirmations !== "object" || Array.isArr
   return { ok: false, error: "Invalid prior checkpoint confirmation evidence" };
 }
 const checkpoint = savedCheckpoint || { identity: batchIdentity, stages: {}, finished: [], assessed: assessedThrough };
+for (const [key, value] of Object.entries(checkpoint.stages)) {
+  if (typeof value === "string") checkpoint.stages[key] = {status:"complete", result:{ok:true, runId:value, output:""}};
+}
 const saveCheckpoint = () => {
-  const encoded = JSON.stringify({[checkpointKey]:checkpoint}, null, 2);
+  const stages = Object.fromEntries(Object.entries(checkpoint.stages).map(([key, stage]) => {
+    const result = stage.result;
+    const compact = stage.status === "complete" && Object.keys(stage).length === 2 &&
+      result?.ok === true && hasText(result.runId) && result.output === "" && Object.keys(result).length === 3;
+    return [key, compact ? result.runId : stage];
+  }));
+  const snapshot = {...checkpoint, stages};
+  const encoded = JSON.stringify({[checkpointKey]:snapshot}, null, 2);
   if (encodeURIComponent(encoded).replace(/%[0-9A-F]{2}/g, "x").length > 260000)
     throw Error("Checkpoint capacity reached; retain reports and compact before dispatch");
-  return state.set(checkpointKey, checkpoint);
+  return state.set(checkpointKey, snapshot);
 };
 checkpoint.confirmations = { ...priorConfirmations, ...checkpoint.confirmations };
 if (args.appendLanes?.length) {
