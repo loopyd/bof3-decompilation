@@ -1659,7 +1659,7 @@ while (true) {
   const held = recoveryTargets();
   if (!canLaunch() || deferred.size || held.has(null) || !queue.some((lane) => !held.has(targetKey(lane)))) break;
   available = boundary - finishedCount();
-  await Promise.all(Array.from({ length: Math.min(10, queue.length) }, runNextLane));
+  await Promise.all(Array.from({ length: Math.min(5, queue.length) }, runNextLane));
   await checkpointWrites;
 }
 scheduleHarvest(completed.size === lanes.length && !performanceBlocked);
