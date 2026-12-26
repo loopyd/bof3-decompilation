@@ -57,14 +57,9 @@ extern s32 GetGraphType(void);
  *           while the state-3 handler at 0x801F2D38 passes work byte 9 after
  *           incrementing it, so the cells and the third quad's slip advance
  *           once per call of that handler.
- * @status partial
- * @match 99.57
- * @residual One scheduled slot: the original materializes the scratchpad
- *           vector base in the loop-entry block before the 4 * argument shift,
- *           while this candidate lets the allocator rematerialize that base
- *           after it. The two instructions swap places; every other
- *           instruction, register and byte of the 932-byte span matches
- *           (232 of 233 instructions).
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderTexturedQuadsShifted(
     s32 shift) {
@@ -98,6 +93,8 @@ void renderTexturedQuadsShifted(
 
   v = scratchpadVectors;
   for (i = 0; i < 3; i++) {
+    SVECTOR *lowerLeft = &v[2];
+
     prim = (POLY_FT4 *)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
@@ -147,7 +144,7 @@ void renderTexturedQuadsShifted(
     prim->g0 = 0x80;
     prim->b0 = 0x80;
 
-    RotTransPers4(v, &v[1], &v[2], &v[3], (long *)&prim->x0,
+    RotTransPers4(v, &v[1], lowerLeft, &v[3], (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3, &p,
                   &flag);
     GpuAppendPrim(5, 0x28);
