@@ -167,7 +167,10 @@ def sweep_rows(output):
                 "[a-f0-9]{64}", row["baseline_sha256"]
             ):
                 continue
-            yield {k: row[k] for k in ("id", "baseline_sha256", *keys)}
+            batch = {k: row[k] for k in ("id", "baseline_sha256", *keys)}
+            if re.fullmatch("[0-9a-f]{64}", str(row.get("response_sha256"))):
+                batch["response_sha256"] = row["response_sha256"]
+            yield batch
         except (ValueError, KeyError, TypeError, SyntaxError):
             continue
 

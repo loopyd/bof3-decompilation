@@ -1633,17 +1633,20 @@ if (args.recoverReturns === true) {
   if (!args.resumeQueue || queue.length || failedStages().length) throw Error("Finish or reconcile dispatch before parent recovery");
   const priorProbes = Object.values(recovery).reduce((count,item) => count + (item.priorReturns || 0) + Number(item.probe?.status === "returned"),0);
   if (args.reconcileProbe) {
-    const {selector, runId, report, cleanupConfirmed} = args.reconcileProbe;
+    const receipts = Array.isArray(args.reconcileProbe) ? args.reconcileProbe : [args.reconcileProbe];
+    if (!receipts.length) throw Error("No probes to reconcile");
+    for (const {selector, runId, report, cleanupConfirmed, disposition} of receipts) {
     const item = recovery[selector];
-    if (!item?.probe || item.verified || (item.probe.status === "returned" && args.reconcileProbe.disposition !== "input-drift") || cleanupConfirmed !== true ||
+    if (!item?.probe || item.verified || (item.probe.status === "returned" && disposition !== "input-drift") || cleanupConfirmed !== true ||
         !hasText(report) || !hasText(runId) || (item.probe.runId && item.probe.runId !== runId))
       throw Error("Reconcile failed probe with its run, confirmed cleanup and report");
     if (item.probe.status === "returned") item.priorReturns = (item.priorReturns || 0) + 1;
     item.history.push(report);
     item.interruptions = [...(item.interruptions || []),runId];
     delete item.probe;
+    }
     await saveCheckpoint();
-    return {pending:true, launched:0, reconciled:selector};
+    return {pending:true, launched:0, reconciled:receipts.map(row => row.selector)};
   }
   const interrupted = openRecovery().filter(item => item.probe && item.probe.status !== "returned");
   if (interrupted.length) return {pending:true, reconciliationRequired:interrupted, launched:0};
@@ -1696,7 +1699,7 @@ if (args.recoverReturns === true) {
     const path = `out/lift-batches/${key}/out`;
     const isolated = `python3 .agents/skills/bof3-lift-loop/scripts/isolated-lane.py ${suffix ? `--retry ${item.interruptions.length} ` : ""}${admission.path} ${item.selector}`;
     const task = [
-      `Parent recovery evidence only: ${item.selector}. No tracked edits, Git, shared writes or other targets. After admission read ${item.report} and ${JSON.stringify(item.history)}. Never repeat closed shapes.`,
+      `Parent recovery evidence only: ${item.selector}. No tracked edits, Git, shared writes or other targets. After admission read out/live.json fields and history_index. Only use the private paths listed there. Never repeat closed shapes. Missing history: report the gap and stop. No contact_supervisor.`,
       `Use Bash. After read-only startup, run this once: ${isolated} init && ${isolated} prepare && ${isolated} sh -c 'python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py --verify out/private-admission.json --selectors ${item.selector} >out/live.json'`,
       `On nonzero exit return {"verdict":"refused","error":"diagnostic"} immediately. Do not parse empty output. Prefix EVERY subsequent command with ${isolated} . Inside the sandbox use out/ for variants, live.json and report.json. Outside, ${path}/ is read-only. No direct write/edit tools. Never run a native command outside this sandbox.`,
       `Follow the recovery packet and lane protocol. No compiler/config changes. Stop on refusal, exact candidate or exhausted evidence. Save report.json with pins, residual, measurements, sweep_batches, candidate path, history and symbol findings. Parent alone integrates, gates and accepts. Return concise JSON with report path and verdict.`,

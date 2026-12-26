@@ -76,6 +76,7 @@ def verify(path, selector):
         raise ValueError("selector not admitted by live preflight")
     if row["status"] == "approved-compiler-rebase" and not row.get("approval"):
         raise ValueError("missing compiler rebase evidence")
+    history = []
     if row["status"] == "reconciled-partial":
         review = json.loads(Path(row["review"]).read_text())[selector]
         if (
@@ -85,6 +86,7 @@ def verify(path, selector):
             or not review.get("previous")
         ):
             raise ValueError("missing or mismatched parent reconciliation")
+        history = review.get("history_index", [])
     target = parse_function_id(selector).target.value
     gate, diff = run_actions(
         Path.cwd(),
@@ -138,6 +140,12 @@ def verify(path, selector):
             {
                 "gate": row["gate"],
                 "diff": member,
+                "history_index": history,
+                "fields": {
+                    "gate": sorted(row["gate"]),
+                    "diff": sorted(member),
+                    "compiler": sorted(member["compiler"]),
+                },
                 "diagnostics": [
                     "gate.evidence",
                     "diff.first_mismatch",

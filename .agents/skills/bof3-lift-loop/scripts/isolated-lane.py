@@ -118,7 +118,16 @@ def main():
     for name in ("out/binaries", "out/bindings"):
         path = directory(root / name)
         cmd.extend(["--ro-bind", path, path])
-    for name in dict.fromkeys([args.admission, review, facts["previous"]]):
+    history = [facts["previous"]]
+    for attempt in range(args.retry):
+        prior = parent / (f"{key}-retry{attempt}" if attempt else key) / "out"
+        if not prior.is_dir():
+            continue
+        directory(prior)
+        for file in [prior / "report.json", *sorted(prior.glob("*.response.json"))]:
+            if file.is_file():
+                history.append(str(file.relative_to(root)))
+    for name in dict.fromkeys([args.admission, review, *history]):
         if not name.startswith("out/"):
             parser.error("expected owned report path")
         checked_file(root, name)
@@ -182,6 +191,31 @@ def main():
             or not re.fullmatch("v1:[a-f0-9]{64}", str(private.get("compiler")))
         ):
             parser.error("private gate differs from parent measurement")
+        index = []
+        for name in history:
+            data = checked_file(root, name)
+            try:
+                record = json.loads(data)
+            except ValueError:
+                record = None
+            entry = {
+                "path": name,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "format": "text",
+            }
+            if isinstance(record, dict):
+                ledger = record.get("ledger")
+                entry.update(
+                    format="report",
+                    fields=sorted(record),
+                    ledger_count=record.get(
+                        "ledger_count",
+                        len(ledger) if isinstance(ledger, list) else None,
+                    ),
+                )
+            elif isinstance(record, list):
+                entry.update(format="envelopes", count=len(record))
+            index.append(entry)
         with (lane / "out/private-review.json").open("x") as stream:
             json.dump(
                 {
@@ -189,6 +223,7 @@ def main():
                         **facts,
                         "input_generation": private,
                         "parent_generation": pins,
+                        "history_index": index,
                     }
                 },
                 stream,

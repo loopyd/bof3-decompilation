@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from ledger import checked
+from ledger import checked, sweep_rows
 
 
 def read_snapshot(stream):
@@ -49,11 +50,52 @@ def reconcile(sessions, paths):
                 counts["missing_identity"] += 1
                 continue
             key = row["id"], row["baseline_sha256"]
-            if key in seen:
+            digest = row.get("response_sha256")
+            identity = (*key, digest)
+            if identity in seen:
                 counts["carried_or_duplicate"] += 1
                 continue
-            seen.add(key)
-            matches = batches[key]
+            if (
+                digest
+                and path.parent.name == "out"
+                and path.parent.parent.name.startswith("parent-")
+            ):
+                response = Path(row.get("response_path", ""))
+                if (
+                    response.parent != Path("out")
+                    or response.name != row["id"] + ".response.json"
+                ):
+                    counts["invalid_path"] += 1
+                    continue
+                try:
+                    raw = checked(path.parent / response.name, Path("out")).read_bytes()
+                    footers = list(sweep_rows(raw.decode()))
+                except (OSError, ValueError):
+                    counts["missing_response"] += 1
+                    continue
+                if (
+                    hashlib.sha256(raw).hexdigest() != digest
+                    or len(footers) != 1
+                    or any(row.get(k) != v for k, v in footers[0].items())
+                ):
+                    counts["conflict"] += 1
+                    continue
+                seen.add(identity)
+                counts["verified_responses"] += 1
+                counts.update(
+                    {k: row[k] for k in ("submitted", "scored", "failed", "unrun")}
+                )
+                if row["failed"] or row["unrun"]:
+                    counts["incomplete"] += 1
+                if row.get("retry_of"):
+                    counts["retries"] += 1
+            else:
+                seen.add(identity)
+            matches = [
+                b
+                for b in batches[key]
+                if not digest or b.get("response_sha256", digest) == digest
+            ]
             if len(matches) != 1:
                 counts["unmatched" if not matches else "ambiguous"] += 1
                 continue
