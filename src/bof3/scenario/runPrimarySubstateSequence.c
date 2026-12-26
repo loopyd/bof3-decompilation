@@ -89,12 +89,12 @@ extern u16 D_8014932C;
  * the countdown value it spent.
  * @source 0x80149318 @kind unknown
  */
-extern u32 viewStepState;
+extern volatile u32 viewStepState;
 
 /* Shared mode byte of the same block, set to 2 by substates 6, 8 and 13.
  * @source 0x80149333 @kind unknown
  */
-extern u8 D_80149333;
+extern volatile u8 D_80149333;
 
 /* Row byte 0 of the shared 0x74-byte record table at 0x80143FC8: the occupancy
  * flag substate 3 sets to 1 and substate 4 tests bit 0 of.
@@ -106,7 +106,7 @@ extern u8 recordTable[];
  */
 extern u8 frontEntryHandlerState[];
 
-/* Signed scale table indexed by the substate-6 countdown masked to three bits:
+/* Signed scale table indexed by the substate-6 countdown masked to two bits:
  * each entry is shifted left by 6 and added to viewStepState.
  * @source 0x801FA21C @kind table
  */
@@ -188,8 +188,8 @@ void func_801C16B8(void);
  *           through setSharedFlagBit(D_8014686C, 4), requests context (0x28,
  *           0xAC0000, 0x210000, 0x82) and arms pendingEntryModeState to 0xFF. Substate 6
  *           spends the countdown one tick per frame: while it is non-zero the
- *           body decrements it, sets the mode byte D_80149333 to 2 and advances
- *           the shared step word viewStepState by the signed scale table entry
+ *           body sets D_80149333 to 2, reads viewStepState, stores the decremented
+ *           count and advances viewStepState by the signed scale table entry
  *           D_801FA21C[count & 3] shifted left by 6, and a spent countdown instead
  *           releases the front selector through releaseFrontendOverlay, resets the
  *           progress byte, D_80146874 and D_80146875 and increments the progress
@@ -254,7 +254,7 @@ void func_801C16B8(void);
  * in the signed byte cell D_80146873 and reads it back with a signed load for
  * the second table index, and substate 4 reads the same cell signed, so both
  * index the shared record table with a sign-extended byte. Substate 6 indexes
- * D_801FA21C with the countdown masked to three bits and posts the decremented
+ * D_801FA21C with the countdown masked to two bits and posts the decremented
  * value to the counter, and substate 8 posts the incremented value; naming each
  * of those two later values in its own wide local moved the count/count-minus-one
  * and count/masked count register pairs onto the original's registers (572 and
@@ -263,12 +263,9 @@ void func_801C16B8(void);
  * payloads under out/binaries found no payload holding this 0x918 span, so the
  * clone lever was declined and every literal here was written from this span's
  * own bytes.
- * @status partial
- * @match 99.83
- * @residual The substate-6 arm emits the counter store sh a0,0(a1) one word
- *           before the step-word address build and load where the original emits
- *           it after them; every register, the 0x918-byte size and the 31-word
- *           dispatch table at 0x801F6C04 already match.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void runPrimarySubstateSequence(void) {
   switch (D_80146875) {
@@ -353,18 +350,22 @@ void runPrimarySubstateSequence(void) {
     }
 
     case 6: {
-      u16* counter = &frontStepCountdownState;
-      u16  count;
-      u8*  progress;
+      volatile u16* counter = &frontStepCountdownState;
+      u16 count;
+      u16 next;
+      u8* progress;
 
       count = *counter;
+      next = count - 1;
 
       if (count != 0) {
-        u16 next = count - 1;
+        u32 delta = (u32)D_801FA21C[count & 3] << 6;
+        u32 position;
 
-        viewStepState = viewStepState + ((s32)D_801FA21C[count & 3] << 6);
         D_80149333 = 2u;
+        position = viewStepState;
         *counter = next;
+        viewStepState = position + delta;
         break;
       }
 
