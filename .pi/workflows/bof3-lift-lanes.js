@@ -394,7 +394,11 @@ const namingBrief = (lane, liftText, liftModel) =>
     `--no-check reuses the supplied PRE baseline below. Use the context pipe only if the script is unavailable:`,
     contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs] }),
     lane.namingLeads.length ? `Investigate these symbol names separately, never as context lead selectors: ${JSON.stringify(lane.namingLeads)}` : "",
-    `Use the packet's selected references and return their complete lane JSON.`,
+    `Use the packet's selected references. Return one JSON object (plain or in one json fence):`,
+    `{lane:"${lane.key}",target:"${lane.target}",naming:"applied|no-change|deferred|blocked",`,
+    `gate:{verdict:"PASS|FAIL"},restored:false,`,
+    `results:[{selector:"<supplied ref>",disposition:"<applied|unchanged|blocked|verification-only>",name:"<final spelling>",source_path:"...",source_sha256:"<64 lowercase hex>",evidence:"<path or one sentence>"}],`,
+    `harness_calls:{used:0}. The top-level naming field is mandatory; counts, status detail and artifact paths are separate fields, never inside naming.`,
     ``,
     `Exact naming PRE only. Do not recover lift reports or ledgers:`,
     namingBaseline(liftText),
@@ -641,7 +645,11 @@ const resultState = (lane, text) => {
     )
       return "invalid";
   }
-  return rows.every((row) => row.outcome === "exact") ? "exact" : "non-exact";
+  return rows.every(
+    (row) => row.outcome === "exact" || (row.outcome === "no-op" && row.gate?.verdict === "PASS"),
+  )
+    ? "exact"
+    : "non-exact";
 };
 
 const isExactVerdict = (verdict) => {
@@ -817,8 +825,8 @@ if (args.stageRecovery) {
 const startedAt = Date.now();
 let launches = 0;
 const remainingMs = () => 29 * 60 * 1000 - (Date.now() - startedAt);
-// Floor for macro stages: late relaunches would otherwise inherit the nearly-exhausted wall.
-const MACRO_STAGE_FLOOR_MS = 25 * 60 * 1000;
+// Floor for long stages: late relaunches would otherwise inherit the nearly-exhausted wall.
+const STAGE_FLOOR_MS = 25 * 60 * 1000;
 const canLaunch = () => launches < 64 && remainingMs() >= 15 * 60 * 1000;
 const deferred = new Set();
 const escalations = [];
@@ -958,8 +966,8 @@ const runStage = (key, request) => {
   }
   launches++;
   const budget =
-    key.endsWith("-macro")
-      ? Math.max(remainingMs(), MACRO_STAGE_FLOOR_MS)
+    key.endsWith("-macro") || key.startsWith("knowledge-harvest")
+      ? Math.max(remainingMs(), STAGE_FLOOR_MS)
       : remainingMs();
   const end = Date.now() + budget;
   const probeDeadline = Math.floor((end - 360000) / 1000);
