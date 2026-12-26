@@ -151,25 +151,18 @@ def summarize(item):
             or (report.get("pins") or {}).get("source")
             or row.get("source_sha256")
         )
-        if item.get("snapshot"):
-            snapshot = Path(item["snapshot"])
-            try:
-                if (
-                    snapshot.parent.parent != path.parent
-                    or not snapshot.parent.name.startswith(path.stem + "-attempt-")
-                    or snapshot.name != "report.json"
-                ):
-                    raise ValueError("foreign snapshot")
-                (prior_row,) = [
-                    x
-                    for x in load_report(snapshot)["results"]
-                    if selector(x["selector"]) == key
-                ]
-                before = snapshot.parent / prior_row["source_path"]
-                old = prior_row["source_sha256"]
-                member["previous"] = str(prior_row.get("residual"))[:180]
-            except (OSError, ValueError, KeyError) as error:
-                out["gaps"].append(f"snapshot: {error}")
+        if item.get("baselineFromReport"):
+            before = row.get("before")
+            old = row.get("before_sha256")
+            if not before or not old:
+                before = None
+                out["gaps"].append("missing retained baseline")
+            elif not re.fullmatch(
+                re.escape(str(path.with_suffix("")))
+                + r"-attempt-\d+/src/bof3/[\w/.-]+\.c",
+                before,
+            ):
+                raise ValueError("foreign snapshot")
         if (
             not before
             and path.parent.name == "out"

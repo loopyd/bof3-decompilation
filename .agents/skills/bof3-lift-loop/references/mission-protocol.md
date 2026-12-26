@@ -1,5 +1,24 @@
 # Mission and recovery protocol
 
+## Roles and retries
+
+The coordinator schedules and resumes only. The ten target-disjoint lift lanes
+own implementation, recovery, drift checks, integration, verification and
+restoration of their own targets; a separate assigned serialized writer lane
+owns authorized shared changes and delivery, and ordinary lanes run no Git.
+Resume through the same canonical `resumeQueue`, `inspectRecovery` and
+`importPartials` fields.
+
+A prior unresolved row rejoins the ordinary lift queue once automatically,
+resuming from the inspected state rather than replaying it. A further retry
+requires `retryLanes: [{selector, evidence}]` naming the changed evidence.
+Each lane files one report per run. A partial handoff stores only the changed
+best source under the existing `-attempt-N/<source_path>` path, reusing an
+unchanged snapshot path as is; the cumulative ledger appears once in the
+current report and no `report.json` copies are kept. Preflight is streamed,
+not saved. Keep scratch in a disposable lane-specific directory and retain
+pins and native receipts.
+
 ## Freeze the handoff
 
 Freeze a finite queue and the fields below before delegation; count each launch
@@ -18,8 +37,7 @@ evidence, never a campaign database.
 
 Bind each result to the actual session/tool handle, mission/selector, changed
 paths/content pins, commands/outcomes, evidence, findings and proposed
-`accepted|no-op|repair|blocked|deferred` disposition. Parent acceptance remains
-separate. Missing, stale, malformed or failed results block successors. Keep
+`accepted|no-op|repair|blocked|deferred` disposition. Require independent review. Missing, stale, malformed or failed results block successors. Keep
 unmeasured native outcomes `unverified`/null; exit zero alone proves no fidelity.
 
 For frozen-five accounting, independently review the current input before passing
@@ -37,7 +55,7 @@ model subprocesses. Keep active transaction inputs pinned.
 
 Before native baseline compilation, follow
 `$bof3-re`.
-On a known i386/SIGSYS host, require a reviewed scoped parent-native tool call.
+On a known i386/SIGSYS host, require a reviewed native check in an authorized lane.
 Missing approval blocks gates; report unverified within selected scope. Do not
 repeat the sandbox build or change policy.
 
