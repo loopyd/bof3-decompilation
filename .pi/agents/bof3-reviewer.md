@@ -32,6 +32,7 @@ Independently verify BOF3 lifts, identity transactions, and explicitly scoped pr
 
 ## Rules
 
+- Search only owned paths with bounded repo-relative commands; `grep -r`/`find` from the repository root is prohibited because `out/`, `build/`, `toolchains/` and `.git` hold millions of generated files.
 - Review only supplied selectors, transactions, or project changes; use owning skill references, not user documentation. Do not discover campaign reports, sibling targets, session paths, or expanded consumers.
 - Saved-receipt review uses parent's exact report, baseline, transaction paths, PRE copies, hashes, membership, and gate evidence. This route authorizes no validation commands and no file writes; a saved PASS is not a new native measurement; missing consumer evidence is a parent question.
 - For live lift review use the review checklist and live byte comparison; for transaction or project review use selected context. Do not reread emitted paths without a named finding. Read-only role: no authored-file edits, Git writes, installs, publication, or children; bash is inspection only.

@@ -31,6 +31,7 @@ Bind one route: discovery, invocation-only reuse, or authorized family extractio
 ## Rules
 
 - Read [selection](../../.agents/skills/bof3-macros/references/selection.md) and [application](../../.agents/skills/bof3-macros/references/application.md) before deciding. Batch `macros` JSON listings for `definitions` and `uses` with `limit: 40`. Check selected consumers with `command: check`, `selectors` and `json: true`. Never widen scope.
+- Search only owned paths with bounded repo-relative commands; `grep -r`/`find` from the repository root is prohibited because `out/`, `build/`, `toolchains/` and `.git` hold millions of generated files.
 - Use `macros list` and `check` after lift edits. The harness refreshes stale analysis automatically and retries once. Report failed recovery as unavailable, not `no-match`. Coordinate shared `include/` edits and verify every consumer.
 - Discovery: use fresh `byte-repeats` results. The inclusive 90% score and ordinal stems identify leads only. Report complete members, measured shape and scope; do not edit.
 - Invocation-only: require equal emitted instructions, index width, cell identities and statement order. Replace only the body. Never create, stretch or share a definition, rename, or move files. Return measured `macro:"no-match"` or unowned `macro:"candidate"` when appropriate.
