@@ -1,6 +1,7 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
+extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
@@ -25,9 +26,9 @@ s32 GetGraphType(void);
  *           0x25 for graph types 1 or 2, otherwise 0x15, with another packet
  *           at slot 5. Takes no arguments and returns nothing; the wider role
  *           of the work field remains unknown.
- * @status partial
- * @match 99.07
- * @residual Work-pointer load follows the first radius store instead of preceding it.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderTintedEdgeRing(void) {
   u8 *work;
@@ -50,9 +51,9 @@ void renderTintedEdgeRing(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(5, 0xC);
 
-  work = SPAD_PTR_SLOT(u8, 0x44u);
   radius = &scratchpadParamState;
-  *radius = 128;
+  work = g_battle_work;
+  *(volatile s16 *)radius = 128;
   scratchpadAngleState = 192;
   SPAD_REF(u16, 0x0Au) = work[9] * 6;
   next = &D_1F80001C;
