@@ -445,35 +445,21 @@ const macroCandidateLines = (board) =>
 
 const harvestBrief = (board) => {
   const exact = board.filter((row) => row.state === "complete" && isExactVerdict(row.verdict));
-  const named = exact.filter((row) => String(row.verdict).startsWith("exact-naming-"));
+  const manifest = exact.map((row) => {
+    const lane = lanes.find(({ key }) => key === row.lane);
+    const keys = row.reportKeys.filter((key) => /-lift-\d+$/.test(key));
+    return {
+      lane: row.lane, refs: lane.refs, report: laneReportPath(lane),
+      runs: keys.map((key) => checkpoint.stages[key]?.result?.runId).filter(Boolean),
+      ...(row.attempts > 1 ? { snapshot: `${attemptPath(lane, row.attempts - 1)}/report.json` } : {}),
+    };
+  });
   return [
-    `Knowledge farmer: harvest only this completed group. Other lanes are active.`,
-    `You are the sole reference writer. Use these reports, not mutable lane files.`,
-    JSON.stringify(reports.filter((report) => exact.some((row) => row.lane === report.lane))
-      .map(({ lane, key, runId, output, outputReference, artifactPaths, reportPath }) => ({ lane, key, runId, reportPath, outputReference, artifactPaths, evidence: String(output || '').slice(-3000) }))),
-    ``,
-    `Task: improve the shared lifting references from this batch's exact results. Lesson criteria: .agents/skills/bof3-lift-loop/references/lane-protocol.md ("Knowledge harvest"). Use $skill-master for the authoring shape, $unslop for plain technical English and $caveman for compaction; load each by name.`,
-    ``,
-    `Files you may edit (and nothing else):`,
-    `  .agents/skills/bof3-re/references/matching-knowledge.md`,
-    `  .agents/skills/bof3-re/references/match-loop.md`,
-    `  .agents/skills/bof3-re/references/reverse/mission-protocol.md`,
-    `  .agents/skills/bof3-re/SKILL.md  (only to point at a reference you changed)`,
-    `Never touch src/, include/, workflows, gates, caches, or Git.`,
-    ``,
-    `Write at most three additions or rewrites; keep every existing contract, threshold, command and literal exact. Then run`,
-    `  PYTHONPATH=tools/python .venv/bin/python -m pytest -q tools/python/tests/skills`,
-    `and report the skill test result. Do not commit.`,
-    ``,
-    `Batch board:`,
-    JSON.stringify({ exact: exact, naming: named }, null, 2),
-    ``,
-    `Macro candidates carried by this batch (leads only; resolution is handled by the bof3-cleaner handoff with $bof3-combiner):`,
-    macroCandidateLines(board),
-    ``,
-    `Return one JSON object: {batch:"knowledge-harvest",added:[{file,rule,evidence}],`,
-    `rewritten:[{file,rule,why}],rejected:[{lesson,reason}],checks:{skills:"passed|failed"},`,
-    `harness_calls:{used:0}}.`,
+    `Use $bof3-knowledge-farmer. Sole reference writer for this group only. Return knowledge-harvest JSON.`,
+    `Parent session for optional ledger checks: ${args.continuationSession || batchArgs.parentSession || "not supplied"}.`,
+    `python3 -B .agents/skills/bof3-knowledge-farmer/scripts/harvest.py <<'BOF3_GROUP'`,
+    JSON.stringify(manifest),
+    `BOF3_GROUP`,
   ].join("\n");
 };
 
@@ -971,7 +957,7 @@ const recordStage = (key, stage) => {
 
 const stagePreamble = (request) => {
   const role = String(request.agent || "bof3-lifter");
-  if (role === "bof3-performance") return request.task;
+  if (role === "bof3-performance" || role === "bof3-knowledge-farmer") return request.task;
   const reference = {
     "bof3-namer": "bof3-naming/references/lane-playbook.md",
     "bof3-reviewer": "bof3-re/references/review/review-checklist.md",
@@ -1578,7 +1564,7 @@ const scheduleHarvest = (flush) => {
     const previous = harvestJobs.length ? harvestJobs[harvestJobs.length - 1] : Promise.resolve();
     harvestJobs.push(previous.then(() => runStage(key, {
       label: `Harvest ${group.length} completed items (${key})`,
-      agent: "bof3-lifter", model: harvestModel, output: false,
+      agent: "bof3-knowledge-farmer", model: harvestModel, output: false,
       task: harvestBrief(group),
     }).then(
       (result) => harvest.push({ key, state: "complete", runId: result.runId, output: result.output.slice(0, 600) }),

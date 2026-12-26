@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 knowledge farmer"
+  short_description: "Extract matching rules from verified BOF3 attempts"
+  default_prompt: "Use $bof3-knowledge-farmer to check the supplied harvest group and document reusable matching lessons."
+policy:
+  allow_implicit_invocation: true

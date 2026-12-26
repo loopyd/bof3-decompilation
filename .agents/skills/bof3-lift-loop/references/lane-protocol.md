@@ -269,7 +269,7 @@ later lanes resolve it from the seed.
 
 ## Knowledge harvest
 
-A lesson is kept only when it comes from a lane that ended 100% exact, or from a measured lever that worked or provably does not; it is generic (a condition, a lever and its expected effect another function can use, never a function name, address or batch number), and it is not already stated - extend an existing rule rather than append a near-duplicate. Record nothing from a partial lane, a lane error or an unmeasured proposal; a failed experiment counts only when it names the mechanism and the condition that made it fail. A lane that closed an existing partial on a later rung is prime evidence: record which lever closed which residual class. At most three additions or rewrites per harvest; prefer one sharp sentence over a section; keep every existing contract, threshold, command and literal exact.
+Dispatch `bof3-knowledge-farmer` with completed exact lanes only. Serialize reference writes without delaying refill. The [harvest protocol](../../bof3-knowledge-farmer/references/protocol.md) owns evidence checks, the three-edit limit and the result format. Keep macro leads with the cleaner.
 
 ## Cumulative history
 

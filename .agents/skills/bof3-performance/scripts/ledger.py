@@ -85,7 +85,7 @@ def text(message):
 def classify(name, task):
     role = re.search(r"bof3-(lifter|namer|macro|reviewer|cleaner|performance)", name)
     role = role[1] if role else "other"
-    if "harvest" in name.lower():
+    if "harvest" in name.lower() or "bof3-knowledge-farmer" in name:
         role = "harvest"
     if "Parent recovery evidence only:" in task:
         role = "recovery"

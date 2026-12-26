@@ -28,6 +28,7 @@ inputs, not standing dependencies.
 | Request | Owner |
 | --- | --- |
 | Lift, match, target/source/map/layout, duplicates | `bof3-re` |
+| Harvest matching lessons from verified lanes or parent recoveries | `.agents/skills/bof3-knowledge-farmer/SKILL.md` |
 | Autonomous campaign or resume | `bof3-lift-loop` |
 | Pi session metrics and campaign performance checks | `bof3-performance` |
 | Text corpus extraction, analysis, modification and tool refinement | `bof3-text` |

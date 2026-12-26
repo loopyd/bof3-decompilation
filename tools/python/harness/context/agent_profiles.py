@@ -19,6 +19,10 @@ from .common import (
 
 
 _DUTIES = {
+    "bof3-knowledge-farmer": (
+        "Use $bof3-knowledge-farmer. Summarize the assigned reports once with harvest.py. "
+        "Edit only authorized references from verified exact results. Never replay lanes."
+    ),
     "bof3-performance": (
         "Use $bof3-performance. Run ledger.py once for the authorized checkpoint, then review.py. "
         "Check coverage, compare costs and verify issues against call IDs. Read only; never replay commands."
@@ -153,6 +157,18 @@ def cleaner_context(request: ContextRequest) -> list[ContextSection]:
     ),
 )
 def macro_context(request: ContextRequest) -> list[ContextSection]:
+    return roster_sections(request.root)
+
+
+@PROFILES.register(
+    "bof3-knowledge-farmer",
+    paths=("AGENTS.md", ".agents/skills/bof3-harness/SKILL.md"),
+    stable_paths=(
+        ".agents/skills/bof3-knowledge-farmer/SKILL.md",
+        ".agents/skills/bof3-knowledge-farmer/references/protocol.md",
+    ),
+)
+def knowledge_farmer_context(request: ContextRequest) -> list[ContextSection]:
     return roster_sections(request.root)
 
 

@@ -116,6 +116,7 @@ _MODULES = (
     ("profiles", "scout"),
     ("profiles", "worker"),
     ("agent_profiles", "bof3-cleaner"),
+    ("agent_profiles", "bof3-knowledge-farmer"),
     ("agent_profiles", "bof3-lifter"),
     ("agent_profiles", "bof3-macro"),
     ("agent_profiles", "bof3-namer"),

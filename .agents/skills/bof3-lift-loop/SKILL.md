@@ -20,6 +20,7 @@ Run or resume bounded BOF3 lift, naming, type, macro, and cleanup campaigns in t
 | Session ownership, handoffs, recovery, completion gates | [Mission protocol](references/mission-protocol.md) |
 | Lane selection, batching, concurrency, partial lanes | [Lane protocol](references/lane-protocol.md) |
 | Dirty-tree reconciliation or boundary conflicts | [Boundary conflicts](references/boundary-conflicts.md) |
+| Harvest verified matching lessons | `$bof3-knowledge-farmer` |
 | Native build or execution rules | `$bof3-re` |
 | Lift, review, matching | `$bof3-re` |
 | Naming debt or rename lanes | `$bof3-naming` |
