@@ -48,8 +48,10 @@ segments:
     - stateIncrementHandlerIndex
     - '@source: src/bof3/bmagic/stateIncrementHandlerIndex.c'
   - - 1180
-    - asm
+    - c
     - stateRaiseFlagInvoke
+    - '@source: src/bof3/bmagic/stateRaiseFlagTargetForward.c'
+    - '@behavior: Entry 4 of the five-word work-byte-1 handler run at 0x801EEC04 that dispatchWorkStep copies into its frame and selects with the unsigned byte 1 of the scratchpad work object at 0x1F800044. It reads the shared battle byte at 0x80146384 unsigned and passes it to the shared helper markBattlerTargetReady at 0x800A9820, raises bits 0x2004 of the shared battle global halfword at 0x801462E8 through one register-held address so the halfword store fills that call''s delay slot, and then invokes the shared helper clearQueuedSlotState at 0x801E5988. The 0x18-byte frame only keeps $ra at 0x10 across the two calls.'
   - - 1244
     - c
     - callWorkStepTable

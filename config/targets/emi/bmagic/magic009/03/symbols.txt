@@ -1,7 +1,9 @@
 scratchpadTypeFlagsTable = 0x1F800000;
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
 updateBattleWorkPass = 0x800AF764;
 lookupAlternateParticipantCountdown = 0x800B0058;
+battleFlagsState = 0x801462E8;
 battleSourceRecordState = 0x8014638C;
 stepActiveWorkSequence = 0x8014DAEC;
 linkGridPrimitive = 0x80155A08;

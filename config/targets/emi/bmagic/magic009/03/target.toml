@@ -26,6 +26,7 @@ support_sources = [
     "src/bof3/bmagic/callSharedRoutine6.c",
     "src/bof3/bmagic/magic00903DispatchTables.c",
     "src/bof3/bmagic/stateHelperAdvance.c",
+    "src/bof3/bmagic/stateRaiseFlagTargetForward.c",
 ]
 
 psyq_source = "out/bindings/emi/bmagic/magic009/03/symbols.c"
