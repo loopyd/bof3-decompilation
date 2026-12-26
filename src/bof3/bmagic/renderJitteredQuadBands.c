@@ -69,15 +69,9 @@ s32 GetGraphType(void); /* @source 0x8017B2B4 */
  *           three, record byte 0xA times thirteen and one, and on the first
  *           band the two trailing vertices of every quad are all ones. Returns
  *           nothing.
- * @status partial
- * @match 99.58
- * @residual Two loop preheader constant loads sit one schedule slot from the
- *           original: this build materialises the constant one after the
- *           loop-invariant base conversion load and the running depth before
- *           the shape cell base, where the original materialises the constant
- *           one in the head block and the running depth in that conversion
- *           load delay slot. The remaining 472 instructions, the 1896-byte
- *           size and every access, colour block and projection match exactly.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
   s32 *vertical;
@@ -113,15 +107,18 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
 
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   i = 1;
-  band = &D_1F800024;
-  shape = (SVECTOR *)(band - 8);
   cell = &scratchpadAngleState;
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
-  z = -0x30;
-  pair = cell + 2;
 
   do {
+    u8 tint = 1;
+    s32 first = 1;
+
+    z = -0x30 * i;
+    band = &D_1F800024;
+    shape = (SVECTOR *)(band - 8);
+    pair = cell + 2;
     cell[0] = (s32)((s32)(((g_battle_work[0xB]) + i) & 0x0f) << 8);
     if (rand() & 1) {
       sample = rand();
@@ -155,10 +152,10 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     prim->r0 = cell[1];
     prim->g0 = cell[1];
     prim->b0 = cell[1];
-    prim->r1 = 1;
-    prim->g1 = 1;
+    prim->r1 = tint;
+    prim->g1 = tint;
     prim->b1 = cell[2];
-    if (i == 1) {
+    if (i == first) {
       prim->r2 = i;
       prim->g2 = i;
       prim->b2 = i;
@@ -169,8 +166,8 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
       prim->r2 = cell[1];
       prim->g2 = cell[1];
       prim->b2 = cell[1];
-      prim->r3 = 1;
-      prim->g3 = 1;
+      prim->r3 = tint;
+      prim->g3 = tint;
       prim->b3 = cell[2];
     }
 
@@ -194,7 +191,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     prim->r1 = 1;
     prim->g1 = 1;
     prim->b1 = 1;
-    if (i == 1) {
+    if (i == first) {
       prim->r2 = 1;
       prim->g2 = 1;
       prim->b2 = 1;
@@ -230,7 +227,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     prim->r1 = pair[-1];
     prim->g1 = pair[-1];
     prim->b1 = pair[-1];
-    if (i == 1) {
+    if (i == first) {
       prim->r2 = 1;
       prim->g2 = 1;
       prim->b2 = 1;
@@ -266,7 +263,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
     prim->r1 = 1;
     prim->g1 = 1;
     prim->b1 = pair[0];
-    if (i == 1) {
+    if (i == first) {
       prim->r2 = 1;
       prim->g2 = 1;
       prim->b2 = 1;
@@ -287,7 +284,6 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
                   (long *)&prim->x3, &depth, &flag);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
-    z -= 0x30;
     i++;
     scratchpadEdgeYState = scratchpadEdgeYState - arg0 * 2;
   } while (i < 0x18);
