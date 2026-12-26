@@ -9,11 +9,9 @@
  * 0xC0, the two movement words at 0x0C/0x10 from the tables at 0x80181AC0 and
  * 0x80181AC4 shifted up by four, the step byte at 0x0A with 0x0E, and clears
  * 0x0B before advancing the work substate byte at 0x01.
- * @status partial
- * @match 75.86
- * @residual 44/58 instructions match at 232 bytes. A NOP follows the work
- * pointer reload instead of the X base load. The coordinate and counter
- * accesses are scheduled differently.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void setupRouteWorkRecord(void)
 {
@@ -23,11 +21,14 @@ void setupRouteWorkRecord(void)
     s32 movement_x;
     s32 counter_value;
     s32 *movement_source;
+    s32 *coordinate;
 
     g_game_work->route_index_08 = recordGameModeTable[0].field_00;
     work = g_game_work;
-    work->coord_x_34 = sharedPositionXState + routeOffsetXTable[work->route_index_08 * 2];
-    work->coord_y_38 = sharedPositionYState + routeOffsetYTable[work->route_index_08 * 2];
+    coordinate = &work->coord_x_34;
+    *coordinate = sharedPositionXState + routeOffsetXTable[work->route_index_08 * 2];
+    coordinate = &work->coord_y_38;
+    *coordinate = sharedPositionYState + routeOffsetYTable[work->route_index_08 * 2];
     counter_value = sharedPositionDistanceState + 0xC0;
     movement_source = &routeStepXTable[work->route_index_08 * 2];
     work->counter_3E = counter_value;

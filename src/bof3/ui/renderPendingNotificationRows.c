@@ -63,17 +63,9 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *           queue bytes are re-read as volatile cells, so the kind is loaded
  *           once for the flag test and again for the row handle; the name
  *           buffer is the only memory this function writes.
- * @status partial
- * @match 98.11
- * @residual 104/106 instructions and 424 of 424 bytes: the row's y argument
- *           sums the row stride product and arg1 last in the original, while
- *           every spelling of that sum resolves to the same value with the
- *           0x1C constant grouped onto arg1, so the constant's addiu lands on
- *           the other operand (two instructions differ in operand order, byte
- *           count already equal). A source-level local for the row offset
- *           reproduces the original order but costs a callee-saved register
- *           and 12 extra bytes, because the compiler then reduces it to a
- *           stride-0x10 giv.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPendingNotificationRows(s16 arg0, s16 arg1, u8 arg2) {
     s32 index;
@@ -82,18 +74,15 @@ void renderPendingNotificationRows(s16 arg0, s16 arg1, u8 arg2) {
 
     drawEncodedTextAt(arg0 + 0x52, arg1, 0, 0xFF, 0x80010000u + D_800101D8);
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 8 && arg2 * 8 + i < pendingQueueAppendIndex; i++) {
         index = arg2 * 8 + i;
-        if (index >= pendingQueueAppendIndex) {
-            break;
-        }
         if (D_801D197C[pendingNotificationTable[index].kind].labelFlag != 0) {
             for (j = 0; j < 8; j++) {
                 itemNameStrings[j] = D_801457E8[pendingNotificationTable[index].label][j];
             }
             itemNameStrings[5] = 0;
         }
-        drawEncodedTextAt(arg0 + 0x14, (i * 0x10 + 0x1C) + arg1, 0, 0xFF,
+        drawEncodedTextAt(arg0 + 0x14, arg1 + (s16)(i * 16 + 28), 0, 0xFF,
                       0x80010000u + ((u16*)0x80010000)[D_801D197C[pendingNotificationTable[arg2 * 8 + i].kind].textId]);
     }
 }
