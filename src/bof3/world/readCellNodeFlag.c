@@ -20,11 +20,9 @@ extern u16 D_80104024; /* @source 0x80104024 @kind data */
  *           by the byte at node + 2 times four; only entries with high byte
  *           0x23, 0x24 or 0x25 are inspected, and a state word whose mask
  *           0xF000 equals 0x8000 returns its low bit.
- * @status partial
- * @match 99.03
- * @residual 102 of 103 instructions match; 412 bytes against 412 original.
- *           At +0x158 the state lookup adds the base to the first index
- *           before scaling the second instead of adding it to the second.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 readCellNodeFlag(s32 pos0, s32 pos1) {
   u16 originX;
@@ -37,8 +35,9 @@ s32 readCellNodeFlag(s32 pos0, s32 pos1) {
   u16 code;
   u32* node;
   u32* end;
-  u8* stateAddr;
+  u32* nodeBase;
   u16 index;
+  u32 stateAddress;
   u32 entry;
   u32 state;
 
@@ -75,8 +74,10 @@ s32 readCellNodeFlag(s32 pos0, s32 pos1) {
         (entry & 0xFF000000u) == 0x24000000u ||
         (entry & 0xFF000000u) == 0x25000000u) {
       index = PSX_REF(u16, 0x80104028u);
-      stateAddr = (u8*)PSX_PTR(u32, 0x80104000u) + (index << 2);
-      state = *(u32*)(stateAddr + ((*(u16*)node) << 2));
+      stateAddress = index << 2;
+      nodeBase = PSX_PTR(u32, 0x80104000u) + *(u16*)node;
+      stateAddress += (u32)nodeBase;
+      state = *(u32*)stateAddress;
       if ((state & 0xF000u) == 0x8000u) {
         return state & 1;
       }
