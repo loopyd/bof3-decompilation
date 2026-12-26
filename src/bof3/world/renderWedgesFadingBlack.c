@@ -89,29 +89,9 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           triples and 0x1C-byte link) carry the two halves of this body at
  *           different addresses with different constants, so this source was
  *           seeded from the original bytes.
- * Live evidence: 131 of 150 instructions and 600 of 600 bytes, with the first
- *           divergence at the preheader counter initialization. Frame size,
- *           saved-register set, stack offsets, outgoing argument area and every
- *           constant and call word agree; the 19 divergent instructions are the
- *           scratchpad vertex base at 0x1F800014 and the wedge counter holding
- *           each other's callee-saved register (current $s1/$s2 against the
- *           original's $s2/$s1), which renames the same instruction sequence
- *           rather than reordering it.
- * @status partial
- * @match 87.33
- * @residual Register assignment of two loop values only. Allocation evidence from
- *           the owning compiler (bin/cc, the -O2 -G0 -funsigned-char -msoft-float
- *           profile of compile_commands.json) puts the vertex base at 25
- *           references over 77 instructions and the counter at 11 over 79 in the
- *           flow data, so global-alloc ranks the base first and gives it the
- *           lower callee-saved register; the original groups those same thirteen
- *           base references differently. Spelling probes that were measured and
- *           reverted: inline i << 7 for the phase (strength-reduced to a phase
- *           accumulator, 592 bytes), a phase accumulator free pointer form, an
- *           array-typed cell, a declaration-time base initializer, masked radius
- *           copies, and declaration-order permutations, each of which left the
- *           same first divergence or regressed. The permuter rung is untried and
- *           needs parent authorization.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderWedgesFadingBlack(
     s32 arg0, s32 arg1) {
@@ -143,12 +123,14 @@ void renderWedgesFadingBlack(
   SetTransMatrix(&mtx);
   ot_x = 0x1F8000;
   ot_y = 0x1A0000;
-  if (GetGraphType() == 1 || GetGraphType() == 2) {
+  i = GetGraphType();
+  if (i == 1 || (i = GetGraphType()) == 2) {
     tpage = 0xAE;
   } else {
     tpage = 0x3E;
   }
-  SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, tpage, 0);
+  i = tpage;
+  SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, i, 0);
   i = 0;
   v = &scratchpadVectors;
   linkGridPrimitive(ot_x, ot_y, 2, 0xC);

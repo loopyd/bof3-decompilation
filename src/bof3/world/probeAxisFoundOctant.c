@@ -102,13 +102,9 @@ extern void func_8015C214(u8 arg0, s32 arg1);
  *           boundary reaches it because the body carries its own 0x20-byte
  *           frame and its own return. No byte-identical twin exists, so clone
  *           stayed ineligible.
- * @status partial
- * @match 95.28
- * @residual 121/127 instructions match at 508 bytes. In both modes the
- *           original loads the scratchpad pointer into $v1 before the final
- *           stride shift and reads the work coordinate before the shared
- *           position. This build loads the pointer into $v0 after the shift
- *           and reads the work coordinate after the shared position.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void probeAxisFoundOctant(
     u8 axis) {
@@ -117,8 +113,6 @@ void probeAxisFoundOctant(
   u8 i;
   s32 target;
   s32 point;
-  s32 value;
-  s32 position;
   s32 off;
 
   if (axis == 0) {
@@ -140,9 +134,8 @@ void probeAxisFoundOctant(
         continue;
       }
       off = (((u8)target << 2) + (u8)target) << 6;
-      position = FIELD_REF(s32, sharedPositionXState, off);
-      value = FIELD_REF(s32, D_1F800044, 0x34) - position;
-      if (value > 0) {
+      if (FIELD_REF(s32, D_1F800044, 0x34) -
+          FIELD_REF(s32, sharedPositionXState, off) > 0) {
         FIELD_REF(u8, recordGameModeTable, off) = 3;
       } else {
         FIELD_REF(u8, recordGameModeTable, off) = 7;
@@ -168,9 +161,8 @@ void probeAxisFoundOctant(
         continue;
       }
       off = (((u8)target << 2) + (u8)target) << 6;
-      position = FIELD_REF(s32, sharedPositionYState, off);
-      value = FIELD_REF(s32, D_1F800044, 0x38) - position;
-      if (value > 0) {
+      if (FIELD_REF(s32, D_1F800044, 0x38) -
+          FIELD_REF(s32, sharedPositionYState, off) > 0) {
         FIELD_REF(u8, recordGameModeTable, off) = 5;
       } else {
         FIELD_REF(u8, recordGameModeTable, off) = 1;
