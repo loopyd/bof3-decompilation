@@ -1,0 +1,6 @@
+interface:
+  display_name: "BOF3 performance"
+  short_description: "Audit Pi campaign costs, failures and repeated work"
+  default_prompt: "Use $bof3-performance to assess the supplied campaign checkpoint and report verified issues."
+policy:
+  allow_implicit_invocation: true

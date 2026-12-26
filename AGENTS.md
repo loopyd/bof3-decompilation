@@ -29,6 +29,7 @@ inputs, not standing dependencies.
 | --- | --- |
 | Lift, match, target/source/map/layout, duplicates | `bof3-re` |
 | Autonomous campaign or resume | `bof3-lift-loop` |
+| Pi session metrics and campaign performance checks | `bof3-performance` |
 | Text corpus extraction, analysis, modification and tool refinement | `bof3-text` |
 | Naming, identity, source identifiers | `bof3-naming` |
 | Type representation / struct work | `bof3-types`|
