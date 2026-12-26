@@ -1,6 +1,6 @@
 # audio
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 Extract banks or music, edit the package, pack into a fresh directory and verify against the original. Keep archive and cue identities. For native JSON reports pass `--json` in `arguments` and `decode_json: true` alongside it.
 

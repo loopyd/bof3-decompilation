@@ -73,7 +73,7 @@ DOMAINS: Mapping[str, Domain] = {
     "runtime": Domain(
         "bounded PCSX-Redux command and capture missions",
         workflow=(
-            "Read [mission bounds](../../psx-emulator/references/runtime.md). Use `command=run` "
+            "Read mission bounds (`$psx-emulator`). Use `command=run` "
             "with BIOS, fresh output, one mission or script and an entry point. Pass mission "
             "strings in `argument`. Set `decode_json: true` to inspect the receipt in `result`."
         ),

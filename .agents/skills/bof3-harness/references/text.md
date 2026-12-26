@@ -1,6 +1,6 @@
 # text
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 Index the original EMI. Extract one entry, edit bank JSON, validate, then pack against the same original and entry. Preserve control tokens and shared rows. Read the exported file for dialogue, stdout for status.
 

@@ -2,7 +2,7 @@
 
 ## Search and calibration
 
-Reuse the parent’s fresh ranked pool. Otherwise substitute the assigned target and request [macro facts](../../bof3-harness/references/macros.md#macros) once:
+Reuse the parent’s fresh ranked pool. Otherwise substitute the assigned target and request `$bof3-harness` once:
 
 ```sh
 printf '%s\n' '[{"macros":{"command":"list","target":"TARGET","kind":"byte-repeats","limit":40,"json":true}}]' | bin/harness
@@ -20,6 +20,6 @@ Use `ordinal_stems` to compare numbered source siblings with unnumbered peers. D
 
 Inspect complete C89 bodies, original instructions and existing definitions. Prefer a coherent operation with clear parameters, readable calls and the largest useful net source reduction including definition cost. Preserve useful abstractions and generated bindings. Require at least three useful disjoint uses. Two members qualify only with a checked third use of the same definition in another target. Cross-target reports never authorize shared edits. Preserve frozen membership, instruction floors, ordering, budgets, failures and unfinished duties. Listings and rejections earn no extraction credit.
 
-Familiars indexed calls and lexical references are leads. Use [analysis query](../../bof3-harness/references/analysis.md#query) for permitted binding checks. Resolve unresolved edges, include order, conditional definitions, `#undef`, token pasting, computed names and unindexed inputs through the actual preprocessor and source before editing. Keep shared bodies address-free and preserve local maps, addresses, wrappers, declarations and ownership.
+Familiars indexed calls and lexical references are leads. Use `$bof3-harness` for permitted binding checks. Resolve unresolved edges, include order, conditional definitions, `#undef`, token pasting, computed names and unindexed inputs through the actual preprocessor and source before editing. Keep shared bodies address-free and preserve local maps, addresses, wrappers, declarations and ownership.
 
 Check evaluation counts, side effects, integer promotions and conversions, precedence, lvalues, scope, lifetime, aliasing, pointer-cell and pointee qualifiers, volatility, register/frame effects and control flow including delay slots. Resolve each hazard with evidence or explain why it cannot apply. Compare original hashes before claiming byte identity. Neither normalization nor byte equality proves C equivalence, safe argument use, source mapping, liveness or readability.

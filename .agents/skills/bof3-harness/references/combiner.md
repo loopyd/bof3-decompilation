@@ -1,6 +1,6 @@
 # combiner
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 list invocation_families by target, definition and compiler profile; review variant_candidates and source_members; check native consumers with explicit selectors.
 

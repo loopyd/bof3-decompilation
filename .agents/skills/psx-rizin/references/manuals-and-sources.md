@@ -80,12 +80,12 @@ Use PSX-specific ABI observations from PSX-SPX with original MIPS manuals. Gener
 ## PCSX-Redux agentic runtime and debugging: tier B
 
 - Emulator setup: [fork README](../../../../third_party/pcsx-redux-agentic/README.md).
-- Bounded missions and Lua API: [psx-emulator skill](../../psx-emulator/SKILL.md).
-- Runtime invocation: [runtime procedures](../../psx-emulator/references/runtime.md).
-- Breakpoints and watchpoints: [watch reference](../../psx-emulator/references/watch.md).
-- Memory and registers: [memory](../../psx-emulator/references/memory.md) and [CPU](../../psx-emulator/references/cpu.md).
-- Binary loading: [startup procedures](../../psx-emulator/references/startup.md).
-- GPU observation: [GPU reference](../../psx-emulator/references/gpu.md).
+- Bounded missions and Lua API: `$psx-emulator`.
+- Runtime invocation: `$psx-emulator`.
+- Breakpoints and watchpoints: `$psx-emulator`.
+- Memory and registers: `$psx-emulator`.
+- Binary loading: `$psx-emulator`.
+- GPU observation: `$psx-emulator`.
 - Manual GDB server implementation: [src/core/gdb-server.cc](../../../../third_party/pcsx-redux-agentic/src/core/gdb-server.cc).
 - Repository: https://github.com/loopyd/pcsx-redux-agentic.
 
@@ -100,7 +100,7 @@ separately authorized manual sessions follow [runtime analysis](runtime-and-repl
 - BizHawk PSX notes: https://tasvideos.org/Bizhawk/PSX
 These sources describe external input movies. Record their format, tool and settings
 when using them as research inputs. Run this project's runtime analysis through
-PCSX-Redux Agentic's [bounded missions](../../psx-emulator/SKILL.md).
+PCSX-Redux Agentic's `$psx-emulator`.
 
 ## Symbols and signatures: tier D
 - PsyQ signature database: https://github.com/lab313ru/psx_psyq_signatures

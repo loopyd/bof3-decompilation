@@ -1,6 +1,6 @@
 # objects
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 Index original EMI archives. Export records, change edits.json and import into a fresh directory. Verify the candidate against the originals.
 

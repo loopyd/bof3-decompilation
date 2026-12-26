@@ -1,6 +1,6 @@
 # textures
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 Unpack a classified source. Edit its PNG or APNG, preserve palette and layout, pack to fresh output, then reopen and verify. For JSON reports pass `--json` in `arguments` and `decode_json: true` alongside it.
 

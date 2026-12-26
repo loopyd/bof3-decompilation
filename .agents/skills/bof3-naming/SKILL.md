@@ -1,12 +1,12 @@
 ---
 name: bof3-naming
-description: Investigate and refine evidence-backed BOF3 symbols, source filenames, arguments and locals. Use for naming debt, identity audits, already-exact rename lanes, source relocation and retained-lift cosmetics; representation and extraction belong to types and macros.
+description: Investigate, refine evidence-backed symbols, update source filenames, name arguments and function locals, resolve naming debt, identity audits, already-exact rename lanes, source relocation and retained-lift code cosmetics.
 metadata:
-  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
-  author: BOF3
-  version: "1.0.0"
+  compatibility: "Linux; Python 3.12+; BOF3 repository harness; C89; Sony PlayStation 1; PsyQ 3.7"
+  author: Saber7ooth
+  version: "1.0.1"
   invocation: "$bof3-naming"
-  platform: BOF3
+  platform: "Sony PlayStation / PS1 / PSX"
 ---
 
 # BOF3 naming
@@ -20,9 +20,9 @@ Investigate and apply evidence-backed BOF3 symbol, file, argument, and local nam
 | Select audit, investigation, rename lane, relocation, or cosmetics | [Playbook](references/lane-playbook.md) |
 | Evidence, identity proof, preservation, scope, refusal, acceptance | [Rules](references/rules.md) |
 | Source relocation and path-only batches | [Lane playbook](references/lane-playbook.md#source-relocation) |
-| Harness naming facts and checks | [$bof3-harness `naming`](../bof3-harness/references/naming.md#naming) |
-| Target contract and edit boundaries | [Target contract](../bof3-re/references/target-contract.md) |
-| Failed edits and rollback | [Editing recovery](../bof3-re/references/editing-recovery.md) |
+| Harness naming facts and checks | `$bof3-harness naming` |
+| Target contract and edit boundaries | `$bof3-re` |
+| Failed edits and rollback | `$bof3-re` |
 
 Use fresh indexed queries. On stale analysis the harness refreshes and retries once.
 If readiness alone reports staleness, run `analysis index` automatically before

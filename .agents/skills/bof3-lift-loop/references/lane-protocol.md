@@ -2,11 +2,11 @@
 
 ## Selection
 
-Assemble a wave with [$bof3-harness `lift batch`](../../bof3-harness/references/lift.md#batch). It returns
+Assemble a wave with `$bof3-harness lift batch`. It returns
 `{key, target, refs}` lanes over disjoint targets, ordered by surviving boundary
-size, and applies the screens a per-target [$bof3-harness `lift next`](../../bof3-harness/references/lift.md#next) cannot: claimed
+size, and applies the screens a per-target `$bof3-harness lift next` cannot: claimed
 addresses, `div`/`break` traps, in-payload pointer-run heads and SDK-mapped
-addresses. Validate every returned ref with [$bof3-harness `lift m2c`](../../bof3-harness/references/lift.md#m2c)
+addresses. Validate every returned ref with `$bof3-harness lift m2c`
 before the wave launches. Treat its `skipped` list as follow-ups rather than
 candidates: `data_head` needs a boundary split under the target contract, and
 `sdk_address` belongs to the combined SDK map. Pass `--exclude SELECTOR` for a
@@ -81,11 +81,11 @@ launch; the workflow cannot read files.
 Three lane kinds, one workflow. `kind: "naming"` is naming debt rather than lifting: the
 function already matches, only its identity is open, so the lane runs one namer on the
 lowest rung and no model rung is spent. Select those rows with
-[$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), which reports each semantic name's token count,
+`$bof3-harness naming`, which reports each semantic name's token count,
 length and violations; the name must satisfy the schema in
-[naming style](../../bof3-naming/references/rules.md#name-schema). A naming lane reports
+`$bof3-naming`. A naming lane reports
 `naming-applied`, `naming-no-change`, `naming-deferred` or `naming-blocked`; it prefers
-[$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), reading the printed plan
+`$bof3-harness naming`, reading the printed plan
 before the combined operation captures the full planned PRE bytes into its
 `out/naming` evidence bundle and writes the owned surface. An applied rename keeps
 the owning measurement or is restored.
@@ -216,16 +216,16 @@ in the `psyco.py` docstring. An unresolved funcnum (no `symbol`) means append
 `(trampoline, funcnum) -> symbol` to `config/psyco-seed.json` once settled, so
 later lanes resolve it from the seed.
 
-1. Before first edit, classify [eligible levers](../../bof3-re/references/match-loop.md#eligible-condition-levers).
+1. Before first edit, classify eligible levers (`$bof3-re`).
    Data-shaped bytes: `analysis data-candidates`. Fragment/head in another segment
    or bare `bin`: `analysis carve`, probe only; parent owns layout. Byte-identical
-   exact sibling: [$bof3-harness `lift clone`](../../bof3-harness/references/lift.md#clone). Clean-C shape alternatives: bounded [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep).
+   exact sibling: `$bof3-harness lift clone`. Clean-C shape alternatives: bounded `$bof3-harness lift sweep`.
    Revisit eligibility only on new evidence.
 2. Prepare evidenced name/module plus filename/Splat/map/header/manifest agreement
    before first gate; the name must satisfy the schema in
-   [naming style](../../bof3-naming/references/rules.md#name-schema). Unknown roles keep their raw
+   `$bof3-naming`. Unknown roles keep their raw
    `func_<ADDRESS>` placeholder with missing evidence.
-3. Batch edited selectors in one [$bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate).
+3. Batch edited selectors in one `$bof3-harness lift gate`.
    One native measurement per selector yields instruction and byte comparisons;
    symbols/Splat once per target, internal race retries. No repeated checks on
    unchanged candidate. Keep existing-C pre-edit diagnosis and required companion/
@@ -248,11 +248,11 @@ hashes. Paths remain required in reports but do not key repetition. Identical
 content blocks another repair; wording, copied paths, counters, rounds and ledgers
 cannot bypass this.
 
-Use [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep) for eligible shape alternatives, without call or variant quotas.
+Use `$bof3-harness lift sweep` for eligible shape alternatives, without call or variant quotas.
 No per-variant diff loop or local compile/compare harness. Keep the owning compiler
 and flags fixed; flag catalogs and compiler-variant batches are not lane rungs.
-At a stall, follow [compiler and runtime evidence](../../bof3-re/references/matching-knowledge.md#compiler-evidence).
-[$bof3-harness `lift permute`](../../bof3-harness/references/lift.md#permute) still requires parent authorization. No lane `just check`,
+At a stall, follow compiler and runtime evidence (`$bof3-re`).
+`$bof3-harness lift permute` still requires parent authorization. No lane `just check`,
 `just check-all` or `just check-unit`. Retain best coherent partial and owned facts
 for review; revert regressions. Parent owns final restoration.
 
@@ -278,16 +278,16 @@ with `json:true` on `lift gate`; keep member fingerprints and native evidence.
 ## Serial batch close
 
 After all lanes terminate, parent regenerates Splat for changed targets, refreshes
-index and builds only changed target objects with [$bof3-harness `build`](../../bof3-harness/references/build.md#build).
-Never full [$bof3-harness `build`](../../bof3-harness/references/build.md#build) or `just build`. Verify every resolved/named
-function compiles scoped and meets source-organization standard. Record [$bof3-harness `lift status`](../../bof3-harness/references/lift.md#status)
+index and builds only changed target objects with `$bof3-harness build`.
+Never full `$bof3-harness build` or `just build`. Verify every resolved/named
+function compiles scoped and meets source-organization standard. Record `$bof3-harness lift status`
 coverage delta; reconcile naming-baseline rows for newly introduced raw spellings.
 Parent acceptance still requires domain evidence; batch counts never prove whole-game
 closure.
 
 ## Macro handoff
 
-For a staged campaign, close naming and lifting first. Parent refreshes stale inputs, then assigns `bof3-macro` a [reuse or extraction route](../../bof3-macros/SKILL.md). Use the inclusive 90% search and ordinal siblings for discovery only. Require independent review and full native evidence before `bof3-cleaner` combines approved families with [the combiner](../../bof3-combiner/SKILL.md).
+For a staged campaign, close naming and lifting first. Parent refreshes stale inputs, then assigns `bof3-macro` a `$bof3-macros`. Use the inclusive 90% search and ordinal siblings for discovery only. Require independent review and full native evidence before `bof3-cleaner` combines approved families with `$bof3-combiner`.
 
 An invocation-only handoff applies an existing macro only when emitted instructions, index width, cell identities and statement order match an exact user.
 

@@ -1,11 +1,10 @@
 ---
 name: psx-rizin
-description: Evidence-driven PlayStation 1 reverse-engineering with Rizin, runtime traces, symbols, overlays, and matching decompilation. Use for a concrete analyzer question, including autonomous BOF3 missions.
-license: MIT
+description: Evidence-driven PS1 reverse-engineering with Rizin, runtime traces, symbols, overlays, and matching decompilation. Use for a concrete analyzer question, including autonomous BOF3 missions.
 metadata:
-  compatibility: Linux, macOS, or WSL; Python 3.10+; Rizin for static analysis; optional emulator and matching tools.
-  author: OpenAI
-  version: "1.0.0"
+  compatibility: Linux; Python 3.12+; Rizin for static analysis
+  author: Saber7ooth
+  version: "1.0.1"
   invocation: "$psx-rizin"
   platform: "Sony PlayStation / PS1 / PSX"
 ---
@@ -25,7 +24,6 @@ Use Rizin for static analysis. Findings must be reproducible from authorized mac
 7. Validate functions, args, types, and names across callers, instructions, and runtime evidence where practical.
 8. Keep independently loaded overlays in separate namespaces.
 9. Record symbol/signature provenance and confidence; preserve source names.
-10. Workspace: snapshots `out/reverse/snapshots/<encoded-target>.json` ([$bof3-harness `analysis rz-project`](../bof3-harness/references/analysis.md#rz-project)), index `out/index/` ([$bof3-harness `analysis query`](../bof3-harness/references/analysis.md#query)), matching `out/matching/`, `out/permuter/`, `out/asm-diff/`. Prefer wired `bin/` entrypoints covering the task.
 
 ## Snapshot readiness
 
@@ -35,7 +33,7 @@ Read-only summary before analysis/index work (one target or all):
 python3 .agents/skills/psx-rizin/scripts/snapshot-status.py [TARGET]
 ```
 
-Emits manifest identity, binary hash, snapshot freshness, index readiness as one JSON; never runs analysis or changes files. If stale: [$bof3-harness `analysis rz-project`](../bof3-harness/references/analysis.md#rz-project), then [$bof3-harness `analysis index`](../bof3-harness/references/analysis.md#index).
+Emits manifest identity, binary hash, snapshot freshness, index readiness as one JSON; never runs analysis or changes files. If stale: `$bof3-harness analysis rz-project`, then `$bof3-harness analysis index`.
 
 ## Route the task
 
@@ -78,7 +76,7 @@ Broad-case completion verifies inventory, address mapping, overlay identity, fun
 
 ## Utilities
 
-Repo-wired: [$bof3-harness `analysis rz-project`](../bof3-harness/references/analysis.md#rz-project): target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); [$bof3-harness `analysis query`](../bof3-harness/references/analysis.md#query): cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/[$bof3-harness `lift status`](../bof3-harness/references/lift.md#status)/`source symbols`/`source splat`) follow the bof3-re Fast evidence table.
+Repo-wired: `$bof3-harness analysis rz-project`: target-qualified analyze/status/open (writes `out/reverse/snapshots/<encoded-target>.json`); `$bof3-harness analysis query`: cross-target index (`out/index/`). Lift-side (`asm-diff`/`byte-match`/`permute`/`$bof3-harness lift status`/`source symbols`/`source splat`) follow the bof3-re Fast evidence table.
 
 > Note: legacy `bin/psx-rizin`, `bin/lift`, `bin/build-diff`, generic `scripts/*.py` helpers not wired here. `scripts/snapshot-status.py` is the supported read-only readiness check above; use `bin/` entrypoints for analysis, symbol import, replay coverage.
 

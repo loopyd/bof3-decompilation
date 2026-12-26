@@ -64,7 +64,7 @@ its branches; the map parser preserves the attribute and the index classifies th
 rows as data. A function's asm subsegment therefore stays whole while its table is
 declared, which is the only form that keeps the function's own addressing intact.
 
-Audit the rule with [$bof3-harness `analysis data-labels`](../../bof3-harness/references/analysis.md#data-labels). It walks every
+Audit the rule with `$bof3-harness analysis data-labels`. It walks every
 `asm` subsegment in 32-byte windows and reports merged runs whose words are mostly
 in-image pointers, mostly printable text, or mostly repeated or zero. Windows exist
 because one `asm` row can span a pointer table plus unrelated bytes, and a whole-range

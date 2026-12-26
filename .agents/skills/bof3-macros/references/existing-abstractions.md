@@ -16,7 +16,7 @@ owning task, without manufacturing a replacement abstraction or accounting ledge
 
 An invocation-only handoff checks an exact body against a target-visible definition. Preserve the reviewed symbol as the invocation's function argument and verify the complete emitted symbol set. This route never authorizes new extraction. In the staged campaign, finish naming and lifting before macro resolution.
 
-Decide from [$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros)
+Decide from `$bof3-harness macros`
 using `macros list` and `check`. Stale analysis triggers a serialized refresh and
 one retry. For additional leads, substitute the assigned target:
 

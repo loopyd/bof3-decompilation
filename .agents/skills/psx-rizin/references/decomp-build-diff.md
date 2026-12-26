@@ -47,8 +47,7 @@ Before tuning C:
 | `build/` | generated objects/binaries |
 | `out/` | disposable snapshots, index, matching workspaces |
 
-Before source work, read [target ownership](../../bof3-re/references/target-contract.md)
-and [matching protocol](../../bof3-re/references/match-loop.md). Use manifest claims
+Before source work, read `$bof3-re`. Use manifest claims
 for identity, never filenames or user documentation as runtime contracts.
 
 ## Function iteration
@@ -72,7 +71,7 @@ Signature/signedness · source expression order · temporary lifetime · switch 
 
 Use harness comparisons; `bin/build-diff` is not wired:
 
-Use [$bof3-harness `lift asm-diff`](../../bof3-harness/references/lift.md#asm-diff), [$bof3-harness `lift byte-match`](../../bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift permute`](../../bof3-harness/references/lift.md#permute), [$bof3-harness `lift status`](../../bof3-harness/references/lift.md#status).
+Use `$bof3-harness lift asm-diff`, `$bof3-harness lift byte-match`, `$bof3-harness lift permute`, `$bof3-harness lift status`.
 Outside this repo, a `build-diff`-style wrapper can read build settings from environment variables:
 
 ```bash
@@ -82,7 +81,7 @@ PSX_ACTUAL=build/SLUS.bin \
 build-diff
 ```
 
-Record SHA-256/byte differences; prefer [$bof3-harness `lift asm-diff`](../../bof3-harness/references/lift.md#asm-diff)/[$bof3-harness `lift byte-match`](../../bof3-harness/references/lift.md#byte-match) for covered comparisons.
+Record SHA-256/byte differences; prefer `$bof3-harness lift asm-diff`/`$bof3-harness lift byte-match` for covered comparisons.
 
 ## Reproducibility
 

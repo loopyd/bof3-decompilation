@@ -30,13 +30,13 @@ never rebind old evidence or replace current owner verification with accounting.
 
 ## Tooling, stop and resume
 
-Use deterministic owner helpers/CLIs. Read [$bof3-harness `decomp diagnose`](../../bof3-harness/references/decomp.md#diagnose)/`audit`
+Use deterministic owner helpers/CLIs. Read `$bof3-harness decomp diagnose`/`audit`
 help and contracts before constructing pinned inputs; they only capture/check
 bounded missions. Use local compiler subprocesses and existing supervision, never
 model subprocesses. Keep active transaction inputs pinned.
 
 Before native baseline compilation, follow
-[native compiler execution](../../bof3-re/references/native-execution.md).
+`$bof3-re`.
 On a known i386/SIGSYS host, require a reviewed scoped parent-native tool call.
 Missing approval blocks gates; report unverified within selected scope. Do not
 repeat the sandbox build or change policy.

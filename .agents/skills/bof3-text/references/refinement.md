@@ -1,10 +1,10 @@
 # Text tool refinement
 
-Read the [tooling contract](../../bof3-re/references/tooling-contract.md) before
+Read the `$bof3-re` before
 harness or skill script edits. Read the
-[target contract](../../bof3-re/references/target-contract.md) before target work.
-Route native evidence through [psx-rizin](../../psx-rizin/SKILL.md) and runtime
-observations through [psx-emulator](../../psx-emulator/SKILL.md).
+`$bof3-re` before target work.
+Route native evidence through `$psx-rizin` and runtime
+observations through `$psx-emulator`.
 
 ## Choose the owner
 

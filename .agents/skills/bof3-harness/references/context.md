@@ -1,6 +1,6 @@
 # context
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 assemble bounded worker/cleanup/reverse/review context.
 

@@ -26,9 +26,9 @@ children, edit the naming baseline, or modify shared maps, headers, indexes or
 caches outside explicit authority. Shared config may be edited when boundary,
 residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.
 Task scope does not expand through a dry run.
-Representation belongs to [types](../../bof3-types/SKILL.md), extraction to
-[macros](../../bof3-macros/SKILL.md), and successful-match metadata to
-[reverse engineering](../../bof3-re/SKILL.md).
+Representation belongs to `$bof3-types`, extraction to
+`$bof3-macros`, and successful-match metadata to
+`$bof3-re`.
 
 Use exact caller and packet paths. Directory inventories, recursive residual
 searches, campaign history and session discovery are not naming evidence. Hash
@@ -38,8 +38,7 @@ path goes to the parent. Another payload requires explicit authority.
 
 ## Evidence and identity
 
-Read the [target contract](../../bof3-re/references/target-contract.md) and
-[editing and recovery](../../bof3-re/references/editing-recovery.md) for their
+Read `$bof3-re` for the
 shared obligations. Identity is target-qualified `@source` plus reviewed original
 boundaries, not filename, neighboring symbol, raw prefix or equal address.
 Prove behavior from complete original instructions, callers and consumers.

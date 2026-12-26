@@ -1,23 +1,23 @@
 # Text operations
 
-Use [bof3-harness](../../bof3-harness/SKILL.md) and its
-[text registry](../../bof3-harness/references/text.md). Keep CLI arguments in order.
+Use `$bof3-harness` and its
+references. Keep CLI arguments in order.
 
 - [Establish coverage](#establish-coverage)
 - [Extract and analyze](#extract-and-analyze)
 - [Modify safely](#modify-safely)
 
-Run [text build](../../bof3-harness/references/text.md#build) for owned products
+Run `$bof3-harness` for owned products
 under `build/tools/rust/bof3-text/release`. Use `doctor` with `component` set to
 `text` for read-only diagnosis. `PSX_BOF3_TEXT` selects an explicit alternate
 for direct text dispatch. Record overrides. Use owned products for acceptance
-and Pages. [text package](../../bof3-harness/references/text.md#package) takes
+and Pages. `$bof3-harness` takes
 a new ZIP path and includes required texture and EMI sources.
 
 ## Establish coverage
 
-Run [text prepare](../../bof3-harness/references/text.md#prepare) after disc
-extraction. Run [text coverage](../../bof3-harness/references/text.md#coverage)
+Run `$bof3-harness` after disc
+extraction. Run `$bof3-harness`
 on the full root with `--strict`. Retain JSON and exit status together.
 Inspect `disc_membership`, `verification`, `blockers` and unresolved ranges.
 Require every original identity and EMI descriptor, disjoint physical extents,
@@ -34,7 +34,7 @@ any source or enabling writes.
 
 ## Extract and analyze
 
-[$bof3-harness `text extract-corpus`](../../bof3-harness/references/text.md#extract-corpus) exports
+`$bof3-harness text extract-corpus` exports
 verified banks, inline strings, supported record names and US executable ASCII into a new
 tree with `manifest.json`. Use an existing parent and a new destination outside
 the source tree. Each exported document must parse back and
@@ -45,8 +45,7 @@ For a single source, use `index`, `extract`, `analyze` and `query`. `index` list
 supported banks and literal layouts, including executable ASCII. Its `rows` count
 covers strings or names for literal layouts; bank-only counts are null. Use
 `--entry` for an EMI entry and `--class` for a bank class. Executables refuse EMI
-selectors. The registry documents [analysis](../../bof3-harness/references/text.md#analyze)
-and [export](../../bof3-harness/references/text.md#extract).
+selectors. The registry documents `$bof3-harness`.
 
 `analyze` emits diagnostic `bof3.text-analysis/v1` reports. Literal allocations
 include encoded size, spare capacity, required terminator bytes and the original
@@ -79,7 +78,7 @@ requires three ordered hex conversions with optional width 1..2 and zero padding
 literal ASCII is allowed within 17 encoded bytes and 11 formatted bytes.
 Other percent sequences and output expansion are refused. Pack to a new executable:
 
-Use [$bof3-harness `text pack`](../../bof3-harness/references/text.md#pack).
+Use `$bof3-harness text pack`.
 Omit EMI selectors. Support covers the exception screen, `FILE NOT FOUND`, CD
 interrupt and command names, fixed BIOS diagnostics and BIOS formats. `analyze`
 reports their capacities, including NUL, and output paths. The shared CD `?` holds
@@ -503,7 +502,7 @@ fit the entire encoded row, including its trailing strings, into its original
 capacity. Empty slots have no allocation. Unsupported bytes remain `{byte(0xNN)}`;
 unknown characters must not be approximated.
 
-Use [$bof3-harness `text validate`](../../bof3-harness/references/text.md#validate), [$bof3-harness `text pack`](../../bof3-harness/references/text.md#pack).
+Use `$bof3-harness text validate`, `$bof3-harness text pack`.
 Outputs are create-new. A raw `--latch ENTRY:OFFSET+LENGTH` document is heuristic
 and supports only an exact-length patch. Bank edits retain the original pointer
 tables and allocations. Relocation requires a separately evidenced layout and

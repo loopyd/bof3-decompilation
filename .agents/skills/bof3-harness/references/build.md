@@ -1,6 +1,6 @@
 # build
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 build all lifts, one TARGET, or one TARGET@0xADDRESS.
 

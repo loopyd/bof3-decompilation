@@ -2,7 +2,7 @@
 
 Read before changing Python harness, CLI or skill scripts. Source lifting follows
 [target contract](target-contract.md); test ownership follows
-[unit map](../../bof3-test/references/unit-map.md).
+`$bof3-test`.
 
 ## Names and ownership
 
@@ -108,7 +108,7 @@ monkeypatch targets and layout assertions migrate with owners, never weaken.
 Patch module owning global, not facade. Moving tests requires fixing `__file__`
 paths and cross-test imports; unit dirs remain on `pythonpath`, `build` collected.
 
-Know what each gate covers before trusting it. [$bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate) runs the target symbol
+Know what each gate covers before trusting it. `$bof3-harness lift gate` runs the target symbol
 map check, splat, one native measurement per selector and a comparison of the
 declared `@status`/`@match` with that measurement: an exact claim that is not exact,
 a partial claim that measures exact, or a percentage off by more than 0.05 fails the
@@ -139,7 +139,7 @@ root `passed` follows `delivery.passed`, separately from `preservation.passed`.
 Delivery findings exit 1. Errors exit 2. `--preserve-from` rejects foreign and
 raw-alias transactions. The rename writer verifies foreign calls against reviewed
 `all-loads` evidence and checks the combined native POST before publication.
-It rechecks dependencies after writing and rolls back on drift. This does not change [$bof3-harness `lift gate`](../../bof3-harness/references/lift.md#gate) exactness or replace target-wide symbols,
+It rechecks dependencies after writing and rolls back on drift. This does not change `$bof3-harness lift gate` exactness or replace target-wide symbols,
 layout and existing delivery checks.
 
 Run relevant existing unit checks, Ruff and scoped `git diff --check`. `justfile`

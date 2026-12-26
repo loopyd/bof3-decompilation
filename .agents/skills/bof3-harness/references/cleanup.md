@@ -1,6 +1,6 @@
 # cleanup
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
 remove stale outputs with optional history, evidence and worktree scopes.
 

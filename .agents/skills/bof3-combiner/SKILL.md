@@ -1,12 +1,12 @@
 ---
 name: bof3-combiner
-description: Combine or clean up BOF3 source files with meaningful grouping, direct claim and layout edits, complete native member checks, and owned recovery.
+description: Combine, refine, and clean up BOF3 source files with meaningful grouping, direct claim and layout edits, complete native member checks, and owned recovery.
 metadata:
-  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
-  author: BOF3
-  version: "1.0.0"
+  compatibility: "Linux; Python 3.12+; BOF3 harness; C89; Sony PlayStation 1; PsyQ 3.7"
+  author: Saber7ooth
+  version: "1.0.1"
   invocation: "$bof3-combiner"
-  platform: BOF3
+  platform: "Linux"
 ---
 
 # BOF3 combiner
@@ -17,20 +17,20 @@ Combine or clean up BOF3 source files with meaningful grouping, direct claim and
 
 | Task | Read first |
 | --- | --- |
-| Target contract and edit boundaries | [Target contract](../bof3-re/references/target-contract.md), [editing recovery](../bof3-re/references/editing-recovery.md) |
+| Target contract and edit boundaries | `$bof3-re` |
 | Discovery | [Combiner discovery](references/discovery.md) |
-| Metadata, claims, Splat, and source ownership | [Metadata rules](../bof3-re/references/metadata.md) |
-| Native execution and resource bounds | [Native execution](../bof3-re/references/native-execution.md) |
+| Metadata, claims, Splat, and source ownership | `$bof3-re` |
+| Native execution and resource bounds | `$bof3-re` |
 | Representation or type changes | `$bof3-types` |
 
 ## Workflow
 
-1. Use [$bof3-harness `combiner`](../bof3-harness/references/combiner.md), complete source bodies, and current effective compiler settings. Treat calls, shared types/macros, storage, and relationships as leads. Group only when it improves navigation or removes duplicate declarations/files; explain justified no-ops.
+1. Use `$bof3-harness combiner`, complete source bodies, and current effective compiler settings. Treat calls, shared types/macros, storage, and relationships as leads. Group only when it improves navigation or removes duplicate declarations/files; explain justified no-ops.
 2. Establish complete membership from target claims, attached metadata, maps, and Splat boundaries. Include every function in each writable source; preserve ranges, target ownership, external bindings, initialized data, and BSS evidence. Missing identity, unsupported placement, or unresolved consumers block acceptance.
 3. Capture owned PRE: deleted/absent files, metadata, manifest, layout, and authorized compiler changes. Preserve unrelated dirty work and index state. Record live native PRE and per-source effective compiler/order. A common profile must survive movement; attached per-function settings may express it. Resolve conflicting profiles explicitly.
 4. Edit authorized files directly. Keep metadata attached to definitions or standalone macro invocations; migrate source, headers, support claims, and Splat C markers together; remove obsolete files and callers. Preserve distinct bodies, private declarations, visibility, include order, aliasing, and volatility.
-5. Run [$bof3-harness `combiner`](../bof3-harness/references/combiner.md), live asm-diff, byte-match, and [$bof3-harness `lift gate`](../bof3-harness/references/lift.md) for affected selectors; compile grouped source once and compare every member and reviewed data. Check affected callers and owning targets. One matching member or percentage does not establish preservation.
-6. Obtain independent review of grouping value, scope, behavior, ABI, ranges, profiles, bindings, and checks. After the live gate, record progress only through [metadata maintenance](../bof3-re/references/metadata.md), then recheck edited records.
+5. Run `$bof3-harness combiner`, live asm-diff, byte-match, and `$bof3-harness lift gate` for affected selectors; compile grouped source once and compare every member and reviewed data. Check affected callers and owning targets. One matching member or percentage does not establish preservation.
+6. Obtain independent review of grouping value, scope, behavior, ABI, ranges, profiles, bindings, and checks. After the live gate, record progress only through `$bof3-re`, then recheck edited records.
 7. After failure, confirm writer termination, keep applied batches, fix the cause, and restore only when explicitly authorized. Uncertain cleanup stops mutation; retain PRE/POST, evidence, and real handles. Preserve campaign membership, attempt limits, and unfinished duties.
 
 ## Macro families

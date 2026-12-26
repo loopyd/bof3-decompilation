@@ -4,7 +4,7 @@ Use this branch to maintain a function's identity, behavior and progress. Read t
 [target contract](target-contract.md) before target work and use the
 [editing and recovery guidance](editing-recovery.md) before edits.
 
-[$bof3-harness `source metadata`](../../bof3-harness/references/source.md#metadata) lists attached records
+`$bof3-harness source metadata` lists attached records
 by target and address. Each record separates the authored claim from its measured
 result. Measurements are absent, stale or fresh cached evidence. A listing never
 builds or records a successful match. A truncated listing is not a full audit.
@@ -42,7 +42,7 @@ evidence. Record unknown behavior honestly. A native byte match does not prove a
 chosen name, type or explanation. Obtain the independent semantic review required
 by the work before retaining those conclusions.
 
-Run [$bof3-harness `lift byte-match`](../../bof3-harness/references/lift.md#byte-match) under the owning compiler and
+Run `$bof3-harness lift byte-match` under the owning compiler and
 settings before recording success. Require complete finite original-range and
 current-size equality, required placement and bindings, and all grouped members.
 Cached status and instruction percentages do not satisfy this live gate.
@@ -54,7 +54,7 @@ current measured percentage and a specific remaining discrepancy. Use
 current evidence. The existing tag parser requires status, match and residual
 together when any progress tag is present.
 
-Run [$bof3-harness `source metadata`](../../bof3-harness/references/source.md#metadata) after the
+Run `$bof3-harness source metadata` after the
 edit. It freshly compares current inputs and checks every function sharing the
 selected source. Omit the selector for a full-target metadata check. Exit 0 means
 the checked claims agree with complete current measurements. Exit 1 reports

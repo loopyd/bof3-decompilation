@@ -1,6 +1,6 @@
 interface:
   display_name: "BOF3 test"
-  short_description: "Own and run BOF3 pytest gates and test-suite optimizations"
+  short_description: "Operate, refine, evaluate BOF3 test gates and test-suite optimizations"
   default_prompt: "Use $bof3-test to run BOF3 test gates."
 policy:
   allow_implicit_invocation: true

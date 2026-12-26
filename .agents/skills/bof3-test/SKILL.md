@@ -2,11 +2,11 @@
 name: bof3-test
 description: Resolve BOF3 pytest ownership, run scoped/unit/full gates, or apply reviewed test-suite optimizations. Owns tests, recipes, pytest config; no production changes.
 metadata:
-  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
-  author: BOF3
-  version: "1.0.0"
+  compatibility: "Linux; Python 3.12+; PyTest; BOF3 harness"
+  author: Saber7ooth
+  version: "1.0.1"
   invocation: "$bof3-test"
-  platform: BOF3
+  platform: "Linux"
 ---
 
 # BOF3 test units
@@ -35,9 +35,6 @@ loading unless diagnosing file/unit failure.
 3. Delete a test only with written duplication proof and explicit user approval. Historical `test_distinct_target_shared_sequence_cli` deletion kept proof at its deletion site; it grants no new deletion permission.
 4. Record before/after wall-clock. Run the affected unit plus `just check`.
 5. Run `just check-all` only when shared fixtures or cross-unit infrastructure gained consumers beyond checked units. Report actual gates and failures.
-
-Review authorizes test infrastructure only, never production behavior/output,
-dependencies, assertion weakening, or unrequested regression tests.
 
 ## Ownership
 

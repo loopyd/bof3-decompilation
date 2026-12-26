@@ -838,7 +838,7 @@ change reference weights without fencing that path's first instruction.
    Verify both receiving instructions, local quantities and final delay slots.
    The later delay-slot pass can move a store past the scheduling boundary.
 3. Compare plain initialization, PRE placement and proposed placement through
-   [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep). Plain form may rematerialize a constant or drop saved registers;
+   `$bof3-harness lift sweep`. Plain form may rematerialize a constant or drop saved registers;
    another placement may retain allocation while freeing argument order. Bind
    `.sched`/`.sched2` to source hashes and verify the dependency change.
 4. Check the whole function, frame and readonly bytes with the live gate and
@@ -905,7 +905,7 @@ differs. Diagnose before changing statement order; keep compiler/flags fixed.
    copy inside the guard for the latch, because one narrow local narrows the entry
    test too and one word local makes the latch widen the cell. Both single-width
    spellings measured short on a body of the original size; the pair matched.
-5. Confirm predicted setup, entry test and compare through [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep), then
+5. Confirm predicted setup, entry test and compare through `$bof3-harness lift sweep`, then
    full function/readonly-byte gate and independent review. Freeze during review.
    Correct setup alone proves neither semantics nor exactness; this lever does
    not establish original C or universal compiler behavior.
@@ -2227,7 +2227,7 @@ recovered declaration.
    An internal `USE` may remain; it must no longer require an orphan stack slot.
    Pointer-only reuse may reduce slots without removing the last one. Typed
    indexing can instead change alias analysis, reloads and the instruction body.
-4. Measure through [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep), then the owning live gate and independent review.
+4. Measure through `$bof3-harness lift sweep`, then the owning live gate and independent review.
    Require the original frame, complete function bytes and reviewed readonly data
    for exact acceptance. Preserve semantic and memory-event equivalence; smaller
    frames or fewer `USE`s alone are not acceptance evidence.
@@ -3458,7 +3458,7 @@ does not establish the final return layout.
    arms. Jump optimization can merge the arms, CSE remove duplicate comparisons,
    and combine fold the result into the return register. Verify each claimed
    change in RTL; pseudo numbers alone do not identify values across forms.
-3. Measure with [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep); require complete live byte equality and owning
+3. Measure with `$bof3-harness lift sweep`; require complete live byte equality and owning
    review. Restore neutral/regressive forms. Keep the conclusion profile-specific,
    not recovered source spelling or a universal CSE/allocation rule. Add no pins,
    dummy work or accesses.
@@ -3517,7 +3517,7 @@ wrong order. Keep compiler/flags fixed; prove the first divergent pass.
    a real loop-scale operand; a shared sample-result local may instead force
    both results into one wrong register. Every value needs a genuine consumer.
 4. Bind before/after dumps to source hashes. Verify predicted order and register
-   changes, then full function/readonly bytes through [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep), live gate
+   changes, then full function/readonly bytes through `$bof3-harness lift sweep`, live gate
    and independent review. Freeze the candidate during review. This lever is
    profile-specific evidence, not a universal spelling or proof of original C.
 
@@ -3591,7 +3591,7 @@ halfword loads between lookup and linking. On the stronger rung, scoping each
    word-address expression can retain the original operand order. Verify the
    pointer round trip, offset bounds and both RTL operands. Keep the evidenced
    base and do not claim the cast is portable.
-3. Measure each predicted effect and their interaction through [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep).
+3. Measure each predicted effect and their interaction through `$bof3-harness lift sweep`.
    Bind dumps to source hashes; inspect the complete register web and memory
    events. Require full function/readonly bytes, live gate and independent review;
    freeze during review. Treat success as profile-specific, not original-source
@@ -3631,7 +3631,7 @@ a register copy, often in a branch delay slot. Keep declarations and flags fixed
    Word promotion can remove internal `USE`s and change frame size; trace
    [orphan slots](#orphan-stack-slots), never pad. Identical emitted forms share one
    optimizer class; retry only with changed compiler evidence.
-4. Use [$bof3-harness `lift sweep`](../../bof3-harness/references/lift.md#sweep); require predicted load/copy change and inspect full frame,
+4. Use `$bof3-harness lift sweep`; require predicted load/copy change and inspect full frame,
    CFG, register web and memory events. Confirm current dumps before causal claims;
    a compiler rule plus exact bytes does not prove every intermediate fact. Finish
    with live whole-function byte gate and required semantic review. No dummy

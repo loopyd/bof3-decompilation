@@ -4,7 +4,7 @@ Read [native execution](native-execution.md) before either command.
 
 ## Diagnose existing C
 
-Use [$bof3-harness `decomp diagnose`](../../bof3-harness/references/decomp.md#diagnose).
+Use `$bof3-harness decomp diagnose`.
 `scripts/mission.py diagnose` forwards unchanged. Diagnose existing claimed lifts;
 use first-source protocol for absent C. Diagnosis grants no source edits, model,
 restoration, acceptance or campaign advancement.
@@ -43,7 +43,7 @@ claims to measurement; parsing or byte equality never supplies semantic review.
 
 ## Audit retained candidate
 
-Use [$bof3-harness `decomp audit`](../../bof3-harness/references/decomp.md#audit).
+Use `$bof3-harness decomp audit`.
 After authorized edits and confirmed writer-tree termination, run
 `scripts/mission.py audit` with unchanged arguments and original mission/policy/pins.
 Reject missing/failed/altered/legacy diagnosis without artifact coverage. Preserve

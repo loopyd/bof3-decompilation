@@ -16,13 +16,13 @@ from harness.common.logging import emit_error, emit_text
 
 _FRONTMATTER = """---
 name: bof3-harness
-description: Operate the BOF3 Python harness through active registry domain/action nodes and ActionInput/ActionOutput JSON control. Use when a skill or task needs harness CLI/JSON invocation, node parameters, module behavior, cache, logging, or registry routing.
+description: Operate BOF harness through active registry domain/action nodes and ActionInput/ActionOutput JSON control. Use when a skill or task needs BOF harness invocation, node parameters, module behavior, cache, logging, or registry routing.
 metadata:
-  compatibility: "Codex and Pi; BOF3 repository harness; Python 3.10+"
-  author: BOF3
-  version: "1.0.0"
+  compatibility: "Linux; Python 3.12+; BOF3 harness"
+  author: Saber7ooth
+  version: "1.0.1"
   invocation: "$bof3-harness"
-  platform: BOF3
+  platform: "Linux"
 ---
 """
 
@@ -83,7 +83,7 @@ def _node(domain: str, action_name: str | None, action, level: int) -> str:
 
         lines.extend(
             [
-                f"Whole-function cutoff: ≥{SIMILARITY_PERCENT}%. Review [selection](../../bof3-macros/references/selection.md) before extraction. Similarity is not native proof.",
+                f"Whole-function cutoff: ≥{SIMILARITY_PERCENT}%. Review selection (`$bof3-macros`) before extraction. Similarity is not native proof.",
                 "",
             ]
         )
@@ -129,7 +129,7 @@ def _render(root: pathlib.Path) -> dict[pathlib.Path, str]:
         chunks = [
             f"# {domain}",
             "",
-            "Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).",
+            "`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).",
             "",
         ]
         if workflow := DOMAINS[domain].workflow:
@@ -152,8 +152,11 @@ def _render(root: pathlib.Path) -> dict[pathlib.Path, str]:
         "# BOF3 harness",
         "",
         "Load applicable assigned skills once. Startup is not discovery: run `bin/harness context <role>` once with your own role, no `cd`, redirects or pipes. This is the only argv exception. Stop and report startup failures.",
+        "",
         "## Invocation contract",
+        "",
         "After startup use JSON stdin only. No CLI probing, guessed options or repeated discovery. Refill only missing or stale evidence.",
+        "",
         "Use `domain action` keys (`domain` for passthrough). Pipe one item or batch independent actions:",
         "```sh",
         "printf '%s\\n' '[{\"build prelude\":{\"json\":true}}]' | bin/harness",

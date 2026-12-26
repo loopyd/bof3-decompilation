@@ -4,7 +4,7 @@
 
 PCSX-Redux Agentic owns runtime evidence: execution and memory breakpoints, native
 CPU/device queries, bounded trace capture and embedded Lua missions. Use the
-[emulator skill](../../psx-emulator/SKILL.md) for inspection and captures.
+`$psx-emulator` for inspection and captures.
 Maintained runtime uses interpreter/debugger; its GDB server stays disabled.
 Separately authorized manual GDB sessions need explicit server settings and recorded
 port; examples use 3333. Keep Rizin as reproducible static database. Record core,

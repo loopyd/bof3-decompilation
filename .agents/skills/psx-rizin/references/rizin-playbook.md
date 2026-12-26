@@ -1,9 +1,9 @@
 # Rizin playbook for PS1 binaries
 
-Use [$bof3-harness `analysis rz-project`](../../bof3-harness/references/analysis.md#rz-project) to write
+Use `$bof3-harness analysis rz-project` to write
 `out/reverse/snapshots/<encoded-target>.json`.
-[$bof3-harness `analysis rz-project`](../../bof3-harness/references/analysis.md#rz-project) checks it, and
-[$bof3-harness `analysis rz-project`](../../bof3-harness/references/analysis.md#rz-project) loads the reviewed replay.
+`$bof3-harness analysis rz-project` checks it, and
+`$bof3-harness analysis rz-project` loads the reviewed replay.
 Outside this workspace, use the raw mapping below. Command lookup:
 [command-reference.md](command-reference.md).
 
@@ -20,7 +20,7 @@ rizin -N -n -a mips -b 32 -E little \
 `-m` maps raw data at its proven runtime address. Confirm the installed CLI with `rizin -h`; options evolve.
 
 For PS1 decompilation, build the sibling `rz-psxdec` and `retdec-psx` forks through
-[$bof3-harness `setup`](../../bof3-harness/references/setup.md#setup). Load the printed `rz-psxdec.so`
+`$bof3-harness setup`. Load the printed `rz-psxdec.so`
 explicitly with `RZ_NOPLUGINS=1` and `-l`; see the
 [workspace guide](../../../../tools/retdec-psx/README.md). Ordinary `pdz` uses Rizin
 context. Original-only `pdzar /absolute/workspace` requires the validated fixed

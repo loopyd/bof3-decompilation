@@ -1,8 +1,8 @@
 # macros
 
-Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
+`ActionInput`/`ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
-Whole-function cutoff: ≥90%. Review [selection](../../bof3-macros/references/selection.md) before extraction. Similarity is not native proof.
+Whole-function cutoff: ≥90%. Review selection (`$bof3-macros`) before extraction. Similarity is not native proof.
 
 inspect definitions and uses; byte-repeats reports whole-function similarity and ordinal_stems alongside blocks. Check consumers separately from native gates.
 
