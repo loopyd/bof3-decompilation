@@ -37,7 +37,7 @@ typedef union {
 } GridColor;
 
 /* Record this overlay passes in. Word zero is a header: a signed halfword the
- * shared view test reads, a byte counting the record's four-byte words (the
+ * shared condition test reads, a byte counting the record's four-byte words (the
  * count includes the header word itself) and a pad byte. Word one starts the
  * payload, a run of eight-word quad records, each four packed grid corners
  * followed by four packed vertex colours.
@@ -56,11 +56,8 @@ typedef union {
  */
 extern u8 orderTableIndexState;
 
-/* Tests the record against the view passed in and answers zero when the caller
- * should skip the record; its roles stay structural.
- * @source 0x80155E7C @kind function
- */
-extern s8 func_80155E7C(s16 arg0, s32 arg1);
+/* @source 0x80155E7C @kind function */
+extern s8 func_80155E7C(s16 condition);
 
 /* Height sampler of this overlay's signed byte grid.
  * @source 0x801F0ADC @kind function
@@ -73,8 +70,8 @@ extern s16 sampleNegatedMirroredAxes(
  * @behavior Draws the translucent Gouraud quads of the packed quad record the
  * caller passes, one quad per eight-word record, with every corner depth
  * sampled from this overlay's signed byte height grid. It first tests the
- * record against the first coordinate through the shared view test at
- * 0x80155E7C and returns without touching the ordering table when that test
+ * record's first halfword through the shared condition test at 0x80155E7C
+ * and returns without touching the ordering table when that test
  * answers zero. It then scales both coordinates by 128 around 0x80 and samples
  * the height grid once at the corner one step back on the first axis, keeping
  * that first sample only for its side effect. The record's byte 2 counts its
@@ -98,15 +95,9 @@ extern s16 sampleNegatedMirroredAxes(
  * off and the plain page constant, and appends the closing twelve-byte packet.
  * The body keeps a 0x80 frame for the four projected points, the projection
  * depth and flag and the spilled second coordinate, and returns nothing.
- * @status partial
- * @match 99.50
- * @residual One instruction of 199 and four of 796 bytes differ: the original
- * saves $ra before $fp in the prologue where this build saves $fp first. The
- * body, the frame layout, the saved register set and the byte count are
- * identical, and the order of that store pair held across every shape measured
- * in this lane (corner view as union or plain struct, word cursor or index,
- * loop increment placement, parameter and local declaration order, pointer
- * types), so it stays a compile-side residual.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderCornerSampledHeights(
     GridQuadRecord *rec,
@@ -120,7 +111,7 @@ void renderCornerSampledHeights(
   s32 i;
   s32 j;
 
-  if (func_80155E7C(rec->head.unk_00, x) == 0) {
+  if (func_80155E7C(rec->head.unk_00) == 0) {
     return;
   }
   x = (x - 0x80) << 7;
