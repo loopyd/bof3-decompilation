@@ -17,17 +17,16 @@ extern u8 flaggedActorIndex; /* @source 0x801463CA @kind unknown */
  *           0x70 and the pending bit, then re-arms scratch bytes +1..+3 as
  *           2/0/0. Reached from applyGravityOrReset once the scratch vertical
  *           field +0x44 turns negative.
- * @status partial
- * @match 99.00
- * @residual The +0x84 zero store precedes the scratch-pointer cell load;
- *           the original places it after that load. All other instructions
- *           match, with 99 of 100 matched at the original 400 bytes.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void accumulateEnemyTotals(void) {
   Battle03EnemyWork *enemy;
   u32 *accumulator;
   u16 flags;
   u16 half;
+  Battle03LocalWork *scratch;
 
   D_1F800044->flags_00 |= 0x40u;
   enemy = battleCurrentEnemyWork;
@@ -35,9 +34,10 @@ void accumulateEnemyTotals(void) {
   *accumulator += enemy->unk_86;
   sharedAmountAccumulatorState += enemy->unk_84;
   half = enemy->unk_82;
-  BATTLE_ENEMY_HALF_84(enemy) = 0u;
   enemy->unk_82 = half | 0x4000u;
-  clearBattlerActionFlags(D_1F800044->unk_05);
+  scratch = D_1F800044;
+  BATTLE_ENEMY_HALF_84(enemy) = 0u;
+  clearBattlerActionFlags(scratch->unk_05);
   collectRandomEnemyEntries();
   if (--remainingBattlerCountState == 0) {
     battleStateFlags |= 2;
