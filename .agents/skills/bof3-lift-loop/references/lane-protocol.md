@@ -314,4 +314,4 @@ An invocation-only handoff applies an existing macro only when emitted instructi
 Outcomes are `applied`, `no-match`, `candidate` and `blocked`. `applied` re-gates every
 affected selector at 100% and needs the reviewer's acceptance; a
 `blocked` stage stops the lane. A repeated shape with no macro owner is a `candidate`:
-send members, measured shape and targets to the parent for resolution. Invocation-only lanes never create macros, edit shared definitions or extract across targets.
+send members, measured shape and targets in the stage report; the parent resolves every candidate — approved families are dispatched to `bof3-cleaner` with `$bof3-combiner` using the application handoff payload, and rejections stay recorded leads. Adjudication alone closes nothing. Invocation-only lanes never create macros, edit shared definitions or extract across targets.

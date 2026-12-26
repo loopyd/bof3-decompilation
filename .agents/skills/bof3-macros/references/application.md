@@ -11,7 +11,7 @@ Only an explicit extraction assignment authorizes a new definition. Reuse an exi
 
 Use named variant constants, not invented numeric suffixes. Preserve the emitted symbol and put its own `@source`, `@behavior`, `@status`, `@match` and `@residual` block directly above each standalone invocation.
 
-Hand approved members to the `$bof3-combiner` after extraction review. Include target, definition ID, source paths, full member sets, ordered compiler arguments, variant mapping and PRE evidence. Do not move files in an invocation-only lane.
+After extraction review, return approved members as a combiner handoff in the stage report; the lane cannot spawn, so the parent dispatches `bof3-cleaner` with `$bof3-combiner` to apply it. Include target, definition ID, source paths, full member sets, ordered compiler arguments, variant mapping and PRE evidence. Adjudication alone does not close a reuse determination. Do not move files in an invocation-only lane.
 
 ## Expansion and review
 
