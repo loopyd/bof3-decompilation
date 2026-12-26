@@ -11,7 +11,7 @@ Only an explicit extraction assignment authorizes a new definition. Reuse an exi
 
 Use named variant constants, not invented numeric suffixes. Preserve the emitted symbol and put its own `@source`, `@behavior`, `@status`, `@match` and `@residual` block directly above each standalone invocation.
 
-After extraction review, return members as a combiner handoff in the stage report; the lane cannot spawn, so `bof3-cleaner` is dispatched with a directive to proceed to `$bof3-combiner`, and resolution happens there. Include target, definition ID, source paths, full member sets, ordered compiler arguments, variant mapping and PRE evidence. Adjudication alone does not close a reuse determination. Do not move files in an invocation-only lane.
+After extraction review, return members as a combiner handoff in the stage report. The lane cannot spawn: the parent dispatches `bof3-cleaner` with a directive to proceed to `$bof3-combiner`, which resolves it. Include target, definition ID, source paths, full member sets, ordered compiler arguments, variant mapping, PRE evidence. Adjudication alone does not close a reuse determination. Do not move files in an invocation-only lane.
 
 ## Expansion and review
 
@@ -41,7 +41,7 @@ targets with identical semantic and parameter contracts. Check every wrapper and
 shared consumer; representatives do not cover omitted functions.
 
 Run `macros check` and complete original-range byte gates. The harness refreshes
-stale analysis automatically. Report failed recovery as unavailable, not no-match.
+stale analysis. Report failed recovery as unavailable, not no-match.
 Coordinate shared `include/` edits and verify all consumers.
 Distinguish changed definitions from unchanged shared dependencies when reviewing its consumer
 set. Report conservative findings and the actual command result. An edit to shared

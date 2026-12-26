@@ -11,7 +11,7 @@ metadata:
 
 # BOF3 combiner
 
-Combine or clean up BOF3 source files with meaningful grouping, direct claim and layout edits, complete native member checks, and owned recovery.
+Combine or clean up BOF3 source files: meaningful grouping, direct claim/layout edits, complete native member checks, owned recovery.
 
 ## Task delegation
 
@@ -25,11 +25,11 @@ Combine or clean up BOF3 source files with meaningful grouping, direct claim and
 
 ## Workflow
 
-1. Use `$bof3-harness combiner`, complete source bodies, and current effective compiler settings. Treat calls, shared types/macros, storage, and relationships as leads. Group only when it improves navigation or removes duplicate declarations/files; explain justified no-ops.
-2. Establish complete membership from target claims, attached metadata, maps, and Splat boundaries. Include every function in each writable source; preserve ranges, target ownership, external bindings, initialized data, and BSS evidence. Missing identity, unsupported placement, or unresolved consumers block acceptance.
-3. Capture owned PRE: deleted/absent files, metadata, manifest, layout, and authorized compiler changes. Preserve unrelated dirty work and index state. Record live native PRE and per-source effective compiler/order. A common profile must survive movement; attached per-function settings may express it. Resolve conflicting profiles explicitly.
-4. Edit authorized files directly. Keep metadata attached to definitions or standalone macro invocations; migrate source, headers, support claims, and Splat C markers together; remove obsolete files and callers. Preserve distinct bodies, private declarations, visibility, include order, aliasing, and volatility.
-5. Run `$bof3-harness combiner`, live asm-diff, byte-match, and `$bof3-harness lift gate` for affected selectors; compile grouped source once and compare every member and reviewed data. Check affected callers and owning targets. One matching member or percentage does not establish preservation.
+1. Use `$bof3-harness combiner`, complete source bodies, current effective compiler settings. Treat calls, shared types/macros, storage, relationships as leads. Group only when it improves navigation or removes duplicate declarations/files; explain justified no-ops.
+2. Establish complete membership from target claims, attached metadata, maps, Splat boundaries. Include every function in each writable source; preserve ranges, target ownership, external bindings, initialized data, BSS evidence. Missing identity, unsupported placement, or unresolved consumers block acceptance.
+3. Capture owned PRE: deleted/absent files, metadata, manifest, layout, authorized compiler changes. Preserve unrelated dirty work and index state. Record live native PRE and per-source effective compiler/order. A common profile must survive movement; attached per-function settings may express it. Resolve conflicting profiles explicitly.
+4. Edit authorized files directly. Keep metadata attached to definitions or standalone macro invocations; migrate source, headers, support claims, Splat C markers together; remove obsolete files and callers. Preserve distinct bodies, private declarations, visibility, include order, aliasing, volatility.
+5. Collapse per-member verification into one bundle: `python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py TARGET --selectors SEL1 SEL2 ...` runs the `$bof3-harness combiner` list/check and `$bof3-harness lift gate` over the full selector set; requery live asm-diff, byte-match or a distinct gap individually. Compile grouped source once, compare every member and reviewed data. Check affected callers, owning targets. One matching member or percentage does not establish preservation.
 6. Obtain independent review of grouping value, scope, behavior, ABI, ranges, profiles, bindings, and checks. After the live gate, record progress only through `$bof3-re`, then recheck edited records.
 7. After failure, confirm writer termination, keep applied batches, fix the cause, and restore only when explicitly authorized. Uncertain cleanup stops mutation; retain PRE/POST, evidence, and real handles. Preserve campaign membership, attempt limits, and unfinished duties.
 
@@ -39,7 +39,7 @@ After naming, lifting and macro review, use `bof3-combiner` for authorized group
 
 Partition by target, bound definition and effective compiler profile. Verify every `source_members` entry, including siblings outside the family. Check `variant_candidates` against the definition and original accesses. Follow `src/bof3/battle/battle03DispatchTables.c`: one cohesive file per compatible family, one metadata block per standalone invocation, named variant enumerators, separate shapes for different control flow. Preserve order and placement. Keep incompatible groups separate. Do not rewrite an `already_grouped` family without a concrete improvement.
 
-Pipe `[{"combiner":{"command":"check","target":"TARGET","selectors":["SELECTOR"],"json":true}}]` with the full selector set. One guarded compilation compares all members of a grouped unit. Check every affected consumer and reviewed data section, then run the scoped native gate. Send verified corrections to the parent for skill and Hindsight updates.
+Run `python3 .agents/skills/bof3-combiner/scripts/combiner-validate.py TARGET --selectors …` with the full selector set to collapse the combiner-check and lift-gate sequence into one bundle; one guarded compilation compares all members of a grouped unit. Check every affected consumer and reviewed data section, then run the scoped native gate. Send verified corrections to the parent for skill and Hindsight updates.
 
 ## Obligations
 
