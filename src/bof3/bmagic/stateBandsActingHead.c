@@ -97,16 +97,9 @@ typedef struct BmagicMagic06703QueuedRecordHead {
  *           the two halfword table pairs, of the stamped slot bytes, of the
  *           allocator's mode 0x13 and of the tested byte 0x29 stay
  *           unestablished, so they keep their literals and address anchors.
- * @status partial
- * @match 98.82
- * @residual Scheduling: 168/170 instructions at the original 0x2A8 bytes, no
- *           frame, memory or call difference. The first difference is +0x1C4:
- *           the acting selector load (`lui` / `lbu` of 0x80146374) is scheduled
- *           before the three-instruction `slot * 0x78` expansion that the
- *           original runs between the mask and that load, so the same eight
- *           instructions appear in one swapped pair order. Allocation agrees at
- *           that site ($a3 masked slot, $a0 selector, $v1 destination base,
- *           $a2 source base, $t0 destination cursor, $t1 source end).
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * Statement order, operand forms, offset spelling and declaration style follow
  * the near-identical body setWorkByte9To18ClaimTwoSlotsCopyHalfwordTableWithBit
@@ -130,7 +123,7 @@ typedef struct BmagicMagic06703QueuedRecordHead {
  * two loop cursor pairs (0x80033C00/0x80037C00 and 0x8003AC00/0x80036C00) into
  * their own locals moved the first difference to +0x17C (161), and giving the
  * closing claim its own `src2` / `dst2` record-head pointers with a separate
- * post-call selector local moved it to +0x1C4 (168), which is this candidate.
+ * post-call selector local moved it to +0x1C4 (168).
  */
 void stateBandsActingHead(
     void) {
@@ -198,11 +191,12 @@ void stateBandsActingHead(
       BmagicMagic06703QueuedRecordHead *src2;
       BmagicMagic06703QueuedRecordHead *dst2;
       s32 acting;
+      u32 headOffset;
       slot = (u8)claimFreeActionSlot(1u, 0x13u);
+      headOffset = slot * 0x78u;
       acting = actingBattlerIndexState;
-      acting -= 3;
-      src2 = (BmagicMagic06703QueuedRecordHead *)(enemyReserveRecordsTable + acting * 0x118);
-      dst2 = (BmagicMagic06703QueuedRecordHead *)(queuedSlotStoreTable + slot * 0x78u);
+      src2 = (BmagicMagic06703QueuedRecordHead *)(enemyReserveRecordsTable + (acting - 3) * 0x118);
+      dst2 = (BmagicMagic06703QueuedRecordHead *)(queuedSlotStoreTable + headOffset);
       *dst2 = *src2;
       D_801EC331[slot * 0x78u] = 3;
       D_801EC336[slot * 0x78u] = 1;

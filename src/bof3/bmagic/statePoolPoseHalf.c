@@ -107,11 +107,9 @@ extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
  *           bytes 0x01 and 0x02, of slot byte 0x01 and of the shared bytes
  *           0x801462EA and 0x80145988 are not established here, so they stay
  *           address-anchored.
- * @status partial
- * @match 97.54
- * @residual The first claim loads the work object through $a0 instead of $v0
- *           and stores that register to slot word 0x74. The pool-clear loop
- *           matches with the old byte index captured before incrementing.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void statePoolPoseHalf(
     void) {
@@ -138,16 +136,18 @@ void statePoolPoseHalf(
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
   *(s32 *)(work + 0x3C) = *(s32 *)(record + 0x3C);
 
-  offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
-  published = g_battle_work;
-  D_801EC331[offset] = 0;
-  *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
+  {
+    u32 firstOffset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
+    u8 *firstWork = g_battle_work;
+    D_801EC331[firstOffset] = 0;
+    *(u32 *)&actionSlotPointerTable[firstOffset] = (u32)firstWork;
+  }
 
   if ((battleModeState != 0) && (battleCurrentEnemyWork[0xF0] == 0x29)) {
-    offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
+    u32 slotOffset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
     published = g_battle_work;
-    D_801EC331[offset] = 1;
-    *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
+    D_801EC331[slotOffset] = 1;
+    *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   }
   publishedValue = 1;
   paletteStageSerialState = publishedValue;
