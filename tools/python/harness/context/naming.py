@@ -13,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 import struct
 
 from ..domain.ids import parse_function_id
@@ -101,6 +102,37 @@ def canonical_lead_sections(
     return sections, records, gaps
 
 
+def _lane_commands(target: str, selectors: list[str]) -> dict[str, str]:
+    def pipe(node, **fields):
+        batch = json.dumps([{node: fields}], separators=(",", ":"))
+        return f"printf '%s\\n' {shlex.quote(batch)} | bin/harness"
+
+    def naming(command, **fields):
+        return pipe(
+            "naming",
+            command=command,
+            target=target,
+            json=True,
+            decode_json=True,
+            **fields,
+        )
+
+    receipt = "out/NEW_LANE/check.json"
+    return {
+        "inventory": naming("list", selectors=selectors),
+        "dry": naming("rename", old="OLD", new="NEW", dry_run=True),
+        "apply": naming("rename", old="OLD", new="NEW"),
+        "check": naming("check", selectors=selectors, output=receipt),
+        "gate": pipe(
+            "lift gate",
+            target_id=target,
+            naming_check=receipt,
+            json=True,
+            decode_json=True,
+        ),
+    }
+
+
 def naming_lane_sections(
     root: Path, target: str, selectors: tuple[str, ...], *, leads: tuple[str, ...] = ()
 ) -> list[ContextSection]:
@@ -142,12 +174,16 @@ def naming_lane_sections(
     splat_text = splat_path.read_text()
     layout = parse_splat_layout(splat_path, manifest.load_address)
     claimed = tuple(dict.fromkeys((*manifest.sources, *manifest.support_sources)))
-    texts = {
-        rel: (root / rel).read_text()
+    source_bytes = {
+        rel: (root / rel).read_bytes()
         for rel in claimed
         if rel != manifest.psyq_source
         and Path(rel).suffix == ".c"
         and (root / rel).is_file()
+    }
+    texts = {
+        rel: data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        for rel, data in source_bytes.items()
     }
     sources: dict[int, list[str]] = {}
     members_by_source = {
@@ -365,6 +401,8 @@ def naming_lane_sections(
     group_members = [
         {
             "path": rel,
+            "sha256": hashlib.sha256(source_bytes[rel]).hexdigest(),
+            "bytes": len(source_bytes[rel]),
             "members": [
                 {
                     "address": f"0x{address:08X}",
@@ -395,7 +433,6 @@ def naming_lane_sections(
     )
     sections.extend(canonical_context)
     gaps.extend(canonical_gaps)
-    refs = " ".join(str(f) for f in functions)
     facts = {
         "target": target,
         "selectors": rows,
@@ -421,13 +458,7 @@ def naming_lane_sections(
             "execution": "Use this owned-span comparison, named source leads and the rename dry run. A refusal or unresolved semantic question goes to the parent; do not inspect or recursively search checker internals.",
         },
         "headers": header_inputs,
-        "commands": {
-            "inventory": f"bin/harness naming list {target} --json",
-            "dry": f"bin/harness naming rename {target} OLD NEW --dry-run",
-            "apply": f"bin/harness naming rename {target} OLD NEW",
-            "check": f"bin/harness naming check {target} {refs} --json --output out/NEW_LANE/check.json",
-            "gate": f"bin/harness lift gate --target {target} --naming-check out/NEW_LANE/check.json",
-        },
+        "commands": _lane_commands(target, [str(f) for f in functions]),
         "artifact_convention": {
             "ownership": "Use caller-supplied report and receipt paths when present. Otherwise choose a new lane-local directory under out/; do not inspect another lane to copy its convention.",
             "receipt_names": "Within that new directory use check.json, gate.stdout.log, gate.stderr.log and report.json. A combined rename keeps its receipt and full PRE copies in the harness-managed bundle out/naming/<target>/<OLD>-to-<NEW>/ rather than lane-local receipt files. Each attempt needs distinct new paths.",
@@ -437,7 +468,7 @@ def naming_lane_sections(
         },
         "execution_handoff": {
             "naming_receipts": "Naming list/check support --json and exclusive --output. Rename prints its result JSON on stdout and keeps its receipt and PRE copies in the harness-managed bundle. Use the exact commands above.",
-            "gate_log": "lift gate is text-only: it does NOT support --json or --output. Save stdout/stderr to new distinct log paths using shell redirection only for this text log; never redirect over naming JSON receipts.",
+            "gate_log": "Save gate stdout and stderr separately. Never overwrite naming receipts. Replace NEW_LANE with a fresh lane directory and OLD/NEW with reviewed names.",
             "reconciliation_owner": "The parent owns starting/final dirty-tree reconciliation, HEAD, cross-target change checks and Git. Use its supplied scope and baseline, not worker git status/diff/log/rev-parse commands.",
             "unexpected_state": "If a supplied baseline or file is inconsistent, ask the parent. Do not inspect Git to recreate the handoff or prove another target was untouched.",
             "failure": "Preserve every invocation and request parent recovery on an unexpected invocation failure; do not improvise flags or retry a failed native verdict.",

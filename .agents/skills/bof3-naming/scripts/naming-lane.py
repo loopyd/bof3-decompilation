@@ -13,6 +13,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "python"))
 
 from harness.common.action_client import run_actions
+from harness.context.naming import naming_lane_sections
 from harness.domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP, parse_function_id
 
 
@@ -94,12 +95,28 @@ def summarize(
     addresses: set[int],
     include_list: bool,
     include_check: bool,
+    leads: tuple[str, ...] = (),
 ) -> tuple[dict[str, Any], bool]:
     report: dict[str, Any] = {
         "schema": "bof3.skill-naming-lane/v1",
         "target": target,
         "selectors": selectors,
     }
+    facts, *sections = naming_lane_sections(root, target, tuple(selectors), leads=leads)
+    packet = json.loads(facts.text)
+    report["evidence"] = {
+        key: value
+        for key, value in packet.items()
+        if key not in {"artifact_convention", "execution_handoff", "limits"}
+    }
+    report["sections"] = [
+        {"path": section.name, "text": section.text} for section in sections
+    ]
+    report["pre"] = (
+        "selected check"
+        if include_check
+        else "compare source hashes with supplied exact PRE; no new measurement"
+    )
     ok = True
     requests = []
     if include_list:
@@ -189,7 +206,13 @@ def summarize(
                     if isinstance(record, dict)
                 ],
             }
-    return report, ok
+    return report, ok and all(
+        report[key].get("passed") is True
+        and not report[key].get("incomplete")
+        and not report[key].get("truncated")
+        for key in ("debt", "check")
+        if key in report
+    )
 
 
 def main() -> int:
@@ -202,6 +225,9 @@ def main() -> int:
         help=FUNCTION_ID_HELP,
     )
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument(
+        "--lead", action="append", default=[], metavar=FUNCTION_ID_FORMAT
+    )
     parser.add_argument(
         "--no-list",
         action="store_true",
@@ -229,8 +255,9 @@ def main() -> int:
         addresses,
         not args.no_list,
         not args.no_check,
+        tuple(args.lead),
     )
-    print(json.dumps(report, indent=2, sort_keys=True))
+    print(json.dumps(report, indent=2))
     return 0 if ok else 1
 
 

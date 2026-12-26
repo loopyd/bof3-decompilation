@@ -31,7 +31,8 @@ Audit target naming or apply evidence-backed identities to already-exact BOF3 fu
 
 ## Rules
 
-- Bind target, selectors, evidence, and write scope from the request; use context prefill without rereading emitted paths absent a named evidence gap.
+- Exact lane: use packet `sections` and `evidence`. Compare source hashes with PRE. Filename numbers do not prove symbol ordinals. If names hold and inputs match, reuse lift PASS and report. No Git, session or directory searches.
+- Use selected `evidence.commands` only. Never `all:true` or `targets_file` in a lane. One bounded lookup per named gap; unresolved or failed check: return evidence to parent.
 - Preserve ABI, storage, address identity, and valid metadata; apply only evidence-backed names and report unchanged target debt separately. Naming-opportunity assessment stays read-only.
 - Search only owned paths with bounded repo-relative commands; `grep -r`/`find` from the repository root is prohibited because `out/`, `build/`, `toolchains/` and `.git` hold millions of generated files.
 - Use bounded checks and owning rules; never infer authority between audit, identity transaction, and opportunity modes. Return changed files, selectors, evidence, checks, remaining debt, and no-op/blocked rationale. Shared config may be edited when boundary, residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change. No Git writes, publication, children, or other targets.

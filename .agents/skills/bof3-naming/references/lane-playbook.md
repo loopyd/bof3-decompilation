@@ -66,28 +66,15 @@ reports staleness, run `analysis index` and recheck. Failed recovery blocks reli
 
 ## Apply an already-exact lane
 
-1. Run the naming-lane packet once with every supplied selector. Add each known
-   canonical sibling as `--lead SELECTOR`; the workflow field is `namingLeads`.
-   Save the packet to the caller's new path, for example:
-
-   Request missing `$bof3-harness` via JSON stdin.
-
-2. Read the packet once in bounded sections. It supplies selected sources,
-   ownership/member facts, own-byte words, direct references, shape pairs and
-   commands. Header context follows literal local includes and emits declarations
-   and complete macros with dependencies. Conditional alternatives remain labelled;
-   the packet is lexical context, not a live measurement or semantic approval.
-3. Reuse the supplied roster and live PRE check. Listings expose `records`; checks
-   expose `records`, `findings`, `consumers` and `scope`. For a compact JSON roster
-   and check summary without inline Python parsing, run
-   `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once with
-   every supplied selector (`--no-check` reuses the supplied PRE). Use one
-   `naming check TARGET SELECTOR...` call for combined verification and reserve
-   `naming batch` for authorized batch plans. For a missing or stale
-   measurement on an otherwise unblocked row, obtain one supported live check.
-   A blocked alias/capture row stays stopped for the parent. Do not recover lift
-   ledgers or earlier campaign reports; report any brief requesting that recovery
-   as a contradiction before discovery.
+1. Run `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...`
+   once for all selected rows. Save to caller’s fresh path. `--lead SELECTOR`
+   adds a canonical sibling. `namingLeads` are names, not selectors.
+2. Read `sections` and `evidence`: sources, headers, map names, original words,
+   references and shape pairs. Lexical leads prove neither activity nor semantics.
+3. `--no-check` requires supplied PRE. Compare `source_members` hashes and pins.
+   Reuse current PASS for justified no-change. For stale or missing measurements
+   check unblocked selectors once. Never use `all:true` or `targets_file` in a lane.
+   Alias/capture blocks or requests to recover ledgers or past reports go to parent.
 4. Classify every selector. Measured exact authored rows can proceed. Non-exact rows
    remain blocked for the lift owner. Reference rows need their supplier and any
    parent-approved fan-out. Missing naming-list debt does not cancel an explicitly
@@ -172,20 +159,16 @@ headers, forced inputs, assembler reads and support storage. Inspect
 
 ## Verify and hand off
 
-1. After all safe lane edits, save one combined selected check:
-
-   Use `$bof3-harness naming`.
+1. After edits run `evidence.commands.check` once. Replace `NEW_LANE` with
+   the fresh lane directory in both check and gate.
 
 2. Inspect actual affected consumers and top-level status. Resolve transitive
    translation units for header edits and foreign consumers through their owners.
    Require complete, untruncated coverage before the gate.
-3. Run the text-only gate from that check, with no positional selectors:
+3. Run `evidence.commands.gate` from that receipt. No positional selectors.
 
-   Use `$bof3-harness lift gate`.
-
-   The gate takes all function records, including discovered callers. It accepts
-   neither `--json` nor `--output`. Check printed membership, unchanged bytes,
-   exactness and metadata comparison status. Retain stderr notices for disposition.
+   Check every returned member, including discovered callers, for unchanged
+   bytes, exactness and metadata agreement. Retain stderr notices.
    For grouped metadata skips, read each address-tagged source block and its
    saved check claim to compare `@source`, `@status`, `@match` and `@residual`.
    This is content inspection, not another asm-diff/build. If the block or claim

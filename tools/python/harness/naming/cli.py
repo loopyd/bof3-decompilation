@@ -411,6 +411,14 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
         emit_receipt(args, result)
         return 0 if result["passed"] else 1
     elif args.action == "check" and (args.all or args.targets_file):
+        if (
+            args.target is not None
+            or args.selectors
+            or (args.all and args.targets_file)
+        ):
+            raise ValueError(
+                "naming check requires one scope: TARGET [SELECTOR...], --all or --targets-file"
+            )
         if args.preserve_from is not None:
             raise SystemExit("--preserve-from requires one explicit target")
         targets = (
