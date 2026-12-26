@@ -8,18 +8,16 @@
  * 0x8. For each such record it allocates the slot, copies the 0x74-byte record
  * image, publishes the record pointer into the entry +0x74 pointer and the
  * 0x1F800044 scratch cell, and clears the entry's queue bytes.
- * @status partial
- * @match 92.86
- * @residual 143/154 instructions, 616 bytes. At +0xD8 and +0x1B4 the slot
- * address calculation uses v1/v0 rather than v0/a0. The final slot mask
- * precedes the entry and scratch pointer stores instead of following them.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void copyActiveBattlerRecords(void) {
   typedef struct {
     u32 words[29];
   } RecordImage;
   u8 index;
-  Battle03SlotStore* entry;
+  u32 entry_address;
 
   index = 0u;
   while (index <= 10u) {
@@ -38,8 +36,13 @@ void copyActiveBattlerRecords(void) {
         slot = claimFreeActionSlot(0u, 7u);
         *(RecordImage*)&queuedSlotStoreTable[slot] =
             *(const RecordImage*)((const u8*)partyWorkRecordTable + work_offset);
-        entry = &queuedSlotStoreTable[slot];
+        entry_address = (u32)slot << 4;
+        entry_address -= slot;
+        entry_address <<= 3;
+        entry_address += (u32)queuedSlotStoreTable;
         work_ptr = (u32)&partyWorkRecordTable[index];
+        ((Battle03SlotStore*)entry_address)->ptr_74 = work_ptr;
+        D_1F800044 = (Battle03LocalWork*)work_ptr;
       }
     } else {
       u32 work_offset;
@@ -53,15 +56,18 @@ void copyActiveBattlerRecords(void) {
         slot = claimFreeActionSlot(0u, 7u);
         *(RecordImage*)&queuedSlotStoreTable[slot] =
             *(const RecordImage*)((const u8*)enemyReserveRecordsTable + work_offset);
-        entry = &queuedSlotStoreTable[slot];
+        entry_address = (u32)slot << 4;
+        entry_address -= slot;
+        entry_address <<= 3;
+        entry_address += (u32)queuedSlotStoreTable;
         work_ptr = (u32)&enemyReserveRecordsTable[(u32)index - 3u];
+        ((Battle03SlotStore*)entry_address)->ptr_74 = work_ptr;
+        D_1F800044 = (Battle03LocalWork*)work_ptr;
       }
     }
     {
       volatile u8* queued_slot_bytes;
 
-      entry->ptr_74 = work_ptr;
-      D_1F800044 = (Battle03LocalWork*)work_ptr;
       queued_slot_bytes = (volatile u8*)&queuedSlotStoreTable[slot];
       queued_slot_bytes[5] = 7u;
       queued_slot_bytes[6] = 0u;
