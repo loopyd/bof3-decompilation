@@ -28,23 +28,13 @@ extern void selectActiveWorkSequence(s32 resource); /* @source 0x8014D6B8 @kind 
  *           and 0xB, seed bytes 9 and 0xA with 0x20 and 0x10 and advance work
  *           byte 2 by one, which moves the dispatcher to the next byte-2 step.
  *           Takes no arguments, returns nothing and reads or writes no other
- *           state. The 0x18-byte frame keeps only $ra at 0x10. The seed
- *           statement order, the pointer reloads and the accumulator locals
- *           follow the exact sibling stateSetupWorkTransform.
- *           The two position sums keep the loaded word and the delta in one
- *           reused word local each and store that local, so the compiler
- *           accumulates in place and the header pointer pairs land on their
- *           original registers.
- * @status partial
- * @match 96.92
- * @residual 126/130 instructions, 520-byte current against a 516-byte
- *           target: only the shared record word group still differs. The
- *           original loads the record pointer in the delta word's load delay
- *           slot and holds it in $a1, while this build assigns that pointer
- *           $v0 and therefore cannot hoist it above the 0x38 store; the
- *           missing evidence is the register-assignment order this compiler
- *           build gives an inline record-pointer temporary that shares one
- *           store group with two reused word temporaries.
+ *           state. The 0x18-byte frame keeps only $ra at 0x10. The work
+ *           words at +0x34 and +0x38 receive their sums directly. Between
+ *           those stores, currentRecord captures the local record pointer
+ *           used to read the third coordinate at +0x3C.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateSetupWorkProjection(void) {
   u8 *work;
@@ -55,8 +45,7 @@ void stateSetupWorkProjection(void) {
   u8 *work5;
   u8 *work6;
   u8 *clear;
-  s32 sourceWord;
-  s32 delta;
+  u8 *currentRecord;
 
   record = battleCurrentLocalWork;
   work = g_battle_work;
@@ -69,15 +58,10 @@ void stateSetupWorkProjection(void) {
   *(u32 *)(work2 + 0x14) = 0x9000000;
   func_801DD350(work2);
   work3 = g_battle_work;
-  sourceWord = *(s32 *)(work3 + 0x34);
-  delta = *(s32 *)(work3 + 0xC);
-  sourceWord = sourceWord + delta;
-  *(s32 *)(work3 + 0x34) = sourceWord;
-  sourceWord = *(s32 *)(work3 + 0x38);
-  delta = *(s32 *)(work3 + 0x10);
-  sourceWord = sourceWord + delta;
-  *(s32 *)(work3 + 0x38) = sourceWord;
-  *(s32 *)(work3 + 0x3C) = *(s32 *)(battleCurrentLocalWork + 0x3C) + *(s32 *)(work3 + 0x14);
+  *(s32 *)(work3 + 0x34) = *(s32 *)(work3 + 0x34) + *(s32 *)(work3 + 0xC);
+  currentRecord = battleCurrentLocalWork;
+  *(s32 *)(work3 + 0x38) = *(s32 *)(work3 + 0x38) + *(s32 *)(work3 + 0x10);
+  *(s32 *)(work3 + 0x3C) = *(s32 *)(currentRecord + 0x3C) + *(s32 *)(work3 + 0x14);
   *(s32 *)(work3 + 0xC) = -0x1000;
   *(s32 *)(work3 + 0x10) = 0;
   *(s32 *)(work3 + 0x20) = 0x300000;
