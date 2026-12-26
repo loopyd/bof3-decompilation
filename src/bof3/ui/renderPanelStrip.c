@@ -10,18 +10,16 @@
  *           a second 0x100 by 0x100 texture window draw mode followed by the
  *           inner fill rectangle from (arg0 + 2, arg1 + 2) to
  *           (arg0 + arg2 - 4, arg1 + arg3 - 4) through fillFlatRectangle.
- * @status partial
- * @match 97.64
- * @residual Third strip only: GetClut argument setup and the far-edge sum
- *           precede the first vertex stores, the width sum uses s1 instead
- *           of v0, and the u1 addition has reversed operands.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   RECT*     texture_window;
   POLY_FT4* primitive;
   s32       x;
   s32       bottom_y;
-  s32       half_copy;
+  u16       half_copy;
   s32       y;
   s32       clut_x;
   s32       left_x;
@@ -32,6 +30,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   s32       width_plus_1;
   s32       odd_width;
   s32       right_base;
+  s32       span;
   s32       two;
   s32       zero_v;
   s32       arg0_x;
@@ -135,15 +134,15 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   primitive = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(primitive);
   SetSemiTrans(primitive, 1);
-  right_base = arg0 + half_copy;
-  primitive->y0 = (s16)y;
+  right_base = arg0 + x;
   primitive->x0 = (s16)(right_base + two);
-  x = half_copy + odd_width;
-  primitive->x1 = (s16)(right_base + (x + two));
+  primitive->y0 = (s16)y;
+  span = x + odd_width;
+  primitive->x1 = (s16)(right_base + (span + two));
   primitive->y1 = (s16)y;
   primitive->x2 = (s16)(right_base + two);
   primitive->y2 = (s16)bottom_y;
-  primitive->x3 = (s16)(right_base + (x + two));
+  primitive->x3 = (s16)(right_base + (span + two));
   primitive->y3 = (s16)bottom_y;
   primitive->u0 = 0u;
   primitive->v0 = 0u;
