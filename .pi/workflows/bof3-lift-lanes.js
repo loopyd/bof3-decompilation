@@ -874,6 +874,8 @@ if (args.stageRecovery) {
 const startedAt = Date.now();
 let launches = 0;
 const remainingMs = () => 29 * 60 * 1000 - (Date.now() - startedAt);
+// Floor for macro stages: late relaunches would otherwise inherit the nearly-exhausted wall.
+const MACRO_STAGE_FLOOR_MS = 25 * 60 * 1000;
 const canLaunch = () => launches < 64 && remainingMs() >= 15 * 60 * 1000;
 const deferred = new Set();
 const escalations = [];
@@ -1012,7 +1014,10 @@ const runStage = (key, request) => {
     return Promise.reject(new Error(`Continuation needed for ${key}`));
   }
   launches++;
-  const budget = remainingMs();
+  const budget =
+    key.endsWith("-macro")
+      ? Math.max(remainingMs(), MACRO_STAGE_FLOOR_MS)
+      : remainingMs();
   const end = Date.now() + budget;
   const probeDeadline = Math.floor((end - 360000) / 1000);
   const task = stagePreamble(request) + [
@@ -1020,7 +1025,7 @@ const runStage = (key, request) => {
   ].join("\n");
   return recordStage(key, { status: "running" })
     .then(() => {
-      const batch = runs.all([{ key, ...request, task, timeoutMs: Math.min(remainingMs(), budget) }]);
+      const batch = runs.all([{ key, ...request, task, timeoutMs: budget }]);
       childBatches.push(batch);
       return batch.then(([result]) => result);
     })
