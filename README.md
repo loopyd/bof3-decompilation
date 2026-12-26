@@ -4,11 +4,11 @@
 
 This project reconstructs the PlayStation version of *Breath of Fire III* as readable C89 code. The goal is to rebuild the game to match the original, and to document how the game works for other Breath of Fire III fans and modders.
 
-The work targets the US Release v1.1, though in the future it may target more. It covers the main executable and the modules the game loads at runtime, including battles, menus, minigames, world areas, audio, scenario script interpretors and other subsystems.
+The work targets the US Release v1.1, though in the future it may target more. It covers the main executable and the modules the game loads at runtime, including battles, menus, minigames, world areas, audio, scenario script interpreters and other subsystems.
 
 ## How it works
 
-The original game binaries are the reference material. Its what you'd get on a disc. We have no public access to anything special, just what came there on the original media, and open source tools.
+The original game binaries are the reference material. It's what you'd get on a disc. We have no public access to anything special, just what came there on the original media, and open source tools.
 
 - `splat` carves out a detected function or data area for us.
 - `PsyQo`'s objdump dumps the function and referenced data as an object, and that's fed to `spindisasm` through the `splat` config to dissassemble to accurate MIPS I.
@@ -22,7 +22,7 @@ Sometimes, to get a better match, behavioral analysis with the custom `psx-emula
 
 The game loads separate modules into memory and sometimes reuses the same addresses, so each function belongs to a specific game image as well as an address. We have an entire relationships (`familiars`) framework in this harness that helps to establish this relationship context.
 
-This approach produces better context and usually results in much better hillclimbing efficiency over time then something that's just pure "go and match this function"
+This approach produces better context and usually results in much better hillclimbing efficiency over time than something that's just pure "go and match this function"
 
 ## What you'll find here!
 
@@ -32,10 +32,10 @@ This approach produces better context and usually results in much better hillcli
 - Notes on the game's file formats, data and behavior in [docs/specs/](docs/specs/).
 - Tools for code analysis, decompilation, compilation and byte comparison, plus
   utilities for inspecting, indexing and querying game assets.
-  - [text](tools/rust/bof3-text/README.md),
-  - [audio](tools/rust/bof3-audio/README.md),
-  - [meshes](tools/rust/bof3-objects/README.md),
-  - [textures](tools/rust/bof3-textures/README.md).
+  - [text](tools/rust/bof3-text/README.md)
+  - [audio](tools/rust/bof3-audio/README.md)
+  - [meshes](tools/rust/bof3-objects/README.md)
+  - [textures](tools/rust/bof3-textures/README.md)
   - [emulator](third_party/pcsx-redux-agentic/README.md)
 
 
@@ -54,7 +54,7 @@ and dependencies.
 - Install `git`, `just`, `uv`, Python `3.12` or newer, and Rust `1.98.0` with Cargo.
 - `mise` is also recommended to manage your environment.
 - Install a host C compiler and a C++23 compiler, Make, CMake `3.20` or newer,
-  Meson `0.58.0`or newer, and Ninja `1.8.2` or newer.
+  Meson `0.58.0` or newer, and Ninja `1.8.2` or newer.
 - The PSYQo toolchain build needs `wget`, `bzip2`, `xz`, `bison` and `flex`.
 - Install `7z` for the PsyQ archives and compressed game inputs.
 - Install the native development packages listed in the
@@ -94,6 +94,6 @@ Humans sleep, agents don't.
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting any changes here.
 
-Its recommended to [read the docs](docs/INDEX.md). Though some of that might still be ugly, its also appreciated to help us clean up the technical documentation and free it from "AI speak".
+It's recommended to [read the docs](docs/INDEX.md). Though some of that might still be ugly, it's also appreciated to help us clean up the technical documentation and free it from "AI speak".
 
-You can also help by buying saber a [Ko-Fi](https://ko-fi.com/saber7ooth), to help him to offset  the cost of the workstation built to maintain this repo.
+You can also help by buying saber a [Ko-Fi](https://ko-fi.com/saber7ooth), to help him offset the cost of the workstation built to maintain this repo.
