@@ -499,7 +499,11 @@ spend no variant on the loop keyword. That neutrality holds only while the latch
 compare is the exit: a counted body whose only exit is a `break` at the top needs the
 `for` form, because `do { ... } while (i < N)` re-emits the stop test at the back
 edge, measured five instructions and 20 bytes over the original with the first
-difference on that back edge. A constant-bound walk can also need a top test. With a zero-initialised
+difference on that back edge. For a capped row walk, test the cap first and
+append the live bound with `&&` so the last iteration adds no volatile read.
+If `addiu` biases the wrong argument, test the guard with a narrowed row offset
+before adding the base. Prove the offset fits; the two changes matched together.
+A constant-bound walk can also need a top test. With a zero-initialised
 counter and a nonzero constant bound, the original had no entry branch. The
 `do`/`while` form peeled the first iteration and duplicated the body, matching
 8 of 18 instructions at 116 bytes. Both `for` and `while` matched all 18 at the
@@ -680,7 +684,10 @@ misses reach a shared arm take the same chain, with the work between the tests w
 inline: as two `if` statements the first guard branches to the second test, where the
 original branches to that arm. A query the test asks twice (`f() == 1 || f() == 2`) writes
 both calls inline, the second behind the first test; the span's two `jal`s are the
-evidence that no cached answer local belongs ahead of it.
+evidence that no cached answer local belongs ahead of it. If the following
+loop swaps its counter and base registers, try `i = f(); if (i == 1 ||
+(i = f()) == 2)` and reuse `i` for the selected page before resetting it.
+Keep the second call conditional.
 
 ### Operation scopes and loop-note dependencies
 
@@ -1148,7 +1155,10 @@ the load that compare reads.
 Unaligned fields/padding/SDK stack types follow type-application reference. For
 pooled member addresses, compare direct access through the existing member with
 an initialized pointer local serving one operation. Direct member access can retain
-folded offsets where a reused pointer materializes the cell address. An array of rows
+folded offsets where a reused pointer materializes the cell address. If direct
+stores to two coordinates leave a `nop` after a pointer reload, try one typed
+pointer assigned to each member in turn. Preserve the original load order.
+An array of rows
 is that same comparison at a wider scale: a per-column `u8*` row-pointer local kept
 the narrowed column in a caller-saved register across the row's draw call and cost two
 instructions and eight bytes, while declaring the table with its own rank and indexing
