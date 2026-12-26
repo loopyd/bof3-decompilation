@@ -290,6 +290,30 @@ At a stall, follow compiler and runtime evidence (`$bof3-re`).
 `just check-all` or `just check-unit`. Retain best coherent partial and owned facts
 for review; revert regressions. Parent owns final restoration.
 
+## Parent recovery
+
+Run `python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py STATE`
+for open returns. `--saved` audits past probes only. Hold drift and missing pins.
+Review exact rows without probing. Pass only unchanged or explicitly approved
+compiler-only rebases, or fresh partial gates reconciled by the parent against
+source, target, inventory and history, in `recoveryAdmission: {path, selectors}` with
+`resumeQueue:true, recoverReturns:true`. Preserve rejected inputs and reports.
+
+Use the worker’s `--verify` packet once. Read `gate`, `diff.first_mismatch`,
+`diff.window` and `diff.compiler.passes` together. Name the missing fact before
+another lookup. Diff bounds: 1–256 rows, 0–32 context. Check status, exit code,
+detail and stderr before reading results. Exit 1 with measured DIFFER is not
+an invocation failure. Exit 2 or absent evidence stops the probe.
+
+Run `python3 .agents/skills/bof3-lift-loop/scripts/sweep-family.py PACKET BATCH VARIANTS... --probe-deadline UNIX`.
+`--check-only` checks syntax, not native equivalence. `--retry-of ID` links retries.
+The wrapper submits one text sweep without `json`, `decode_json` or `keep_best`. Check all
+anchors, overlap, intermediate substitutions, member names and C89 scopes
+before submitting controls and compatible combinations together. After a
+failure fix the generator and submit only the corrected unscored tail. Retain
+`sweep_batch`, response path and digest, carried count and retry ID. Separate
+new scores from cumulative ledger length. A failed wrapper proves no ceiling.
+
 ## Performance checkpoint
 
 Queue one function per lift item. Supply the parent session JSONL as `parentSession`.

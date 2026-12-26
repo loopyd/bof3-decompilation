@@ -111,11 +111,13 @@ def operation(block):
     cmd = args.get("command") or args.get("code") or ""
     if not isinstance(cmd, str):
         cmd = ""
-    harness = "bin/harness" in cmd
-    actions = ACTION.findall(cmd) if harness else []
+    family = "sweep-family.py" in cmd and "--check-only" not in cmd
+    harness = "bin/harness" in cmd or family
+    actions = ["lift sweep"] if family else ACTION.findall(cmd) if harness else []
     startup = bool(re.search(r"bin/harness context\s+\S+", cmd))
     native = (
-        (harness and bool(NATIVE.search(cmd)))
+        family
+        or (harness and bool(NATIVE.search(cmd)))
         or ("combiner-validate.py" in cmd and "--selectors" in cmd)
         or ("naming-lane.py" in cmd and "--no-check" not in cmd)
     )

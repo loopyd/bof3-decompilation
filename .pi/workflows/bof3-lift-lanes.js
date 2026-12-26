@@ -790,10 +790,16 @@ if (!priorConfirmations || typeof priorConfirmations !== "object" || Array.isArr
   return { ok: false, error: "Invalid prior checkpoint confirmation evidence" };
 }
 const checkpoint = savedCheckpoint || { identity: batchIdentity, stages: {}, finished: [], assessed: assessedThrough };
+const saveCheckpoint = () => {
+  const encoded = JSON.stringify({[checkpointKey]:checkpoint}, null, 2);
+  if (encodeURIComponent(encoded).replace(/%[0-9A-F]{2}/g, "x").length > 260000)
+    throw Error("Checkpoint capacity reached; retain reports and compact before dispatch");
+  return state.set(checkpointKey, checkpoint);
+};
 checkpoint.confirmations = { ...priorConfirmations, ...checkpoint.confirmations };
 if (args.appendLanes?.length) {
   checkpoint.identity = batchIdentity;
-  await state.set(checkpointKey, checkpoint);
+  await saveCheckpoint();
   return { queued: rawLanes.length, added: args.appendLanes.length, pending: true, launched: 0 };
 }
 if (args.inspectConfirmations === true) return { priorConfirmations: checkpoint.confirmations };
@@ -821,7 +827,7 @@ if (args.stageRecovery) {
     return { ok: false, error: "Reconcile one failed stage with checked edits, replacement run ID and evidence" };
   }
   checkpoint.stages[key].recovery = { runId, evidence, recorded_at: Date.now() };
-  await state.set(checkpointKey, checkpoint);
+  await saveCheckpoint();
 }
 const startedAt = Date.now();
 let launches = 0;
@@ -867,15 +873,17 @@ const checkpointResult = (key, result) => {
     const gate = { verdict: row.gate?.verdict, match_percent: row.gate?.match_percent };
     return { selector, outcome, source_path, source_sha256, snapshot_path, match_percent, residual, next_fix, changed_evidence, undefined_symbols, gate, input_generation: row.input_generation ?? row.gate?.input_generation };
   });
+  const inlineCount = Array.isArray(parsed.ledger) ? parsed.ledger.length : 0;
+  const ledgerCount = Number.isSafeInteger(parsed.ledger_count) && parsed.ledger_count >= inlineCount ? parsed.ledger_count : inlineCount;
   const output = JSON.stringify({ lane, target, results: rows, undefined_symbols, ladder_exhausted,
-    batch_count: parsed.sweep_batches?.length, ledger_count: parsed.ledger?.length,
+    batch_count: parsed.sweep_batches?.length, ledger_count: ledgerCount, ledger_path: parsed.ledger_path,
     input_generation: parsed.input_generation,
     parent_decision: parsed.parent_decision ?? results.find((row) => row.parent_decision)?.parent_decision,
     retained_report: `.pi/sessions/subagent-artifacts/${result.runId}_bof3-lifter_output.md`,
     ...(results.some((row) => row.outcome === "partial") ? {
       instruction: "Read the retained report and its pinned ledger before any new probe; stop if unavailable.",
     } : {}) });
-  return { ok: result.ok, runId: result.runId, output, pins: gatePins(parsed) };
+  return { ok: result.ok, runId: result.runId, output, pins: gatePins(parsed), ledgerCount };
 };
 
 const needsParent = (row) => row.kind !== "naming" &&
@@ -885,8 +893,8 @@ const compactFinished = (row) => {
   for (const key of row.reportKeys) {
     const stage = checkpoint.stages[key];
     if (!stage?.result?.runId) continue;
-    const { runId } = stage.result;
-    stage.result = { ok: true, runId, output: "" };
+    const { runId, ledgerCount } = stage.result;
+    stage.result = { ok: true, runId, ledgerCount, output: "" };
   }
 };
 for (const row of checkpoint.finished) {
@@ -894,8 +902,16 @@ for (const row of checkpoint.finished) {
   if (checkpoint.macroRetries) delete checkpoint.macroRetries[row.lane];
 }
 for (const [key, stage] of Object.entries(checkpoint.stages)) {
-  if (key.startsWith("performance-") && Number(key.slice(12)) <= checkpoint.assessed && stage.result?.runId) {
-    stage.result = { ok: true, runId: stage.result.runId, output: "" };
+  const assessment = /^performance-(\d+)(?:-continuation)?$/.exec(key);
+  if (assessment && stage.status === "complete" && stage.result?.runId) {
+    const {runId, output} = stage.result;
+    const report = parseReport(output);
+    if (Number(assessment[1]) <= checkpoint.assessed) stage.result = {ok:true, runId, output:""};
+    else if (report?.coverage && Array.isArray(report.issues) && !stage.result.artifact) {
+      const artifact = `.pi/sessions/subagent-artifacts/${runId}_bof3-performance_output.md`;
+      const issues = report.issues.map(issue => Object.fromEntries(["id","owner","evidence","cause","fix","verification"].map(field => [field, typeof issue?.[field] === "string" ? issue[field].slice(0,field === "id" ? 256 : 160) : ""])));
+      stage.result = {ok:true,runId,artifact,output:JSON.stringify({status:report.status,coverage:report.coverage,summary:typeof report.summary === "string" ? report.summary.slice(0,320) : "",issues})};
+    }
   }
 }
 
@@ -914,7 +930,7 @@ if (unsettled.length && args.reconciledNaming) {
       Array.isArray(report.results) && report.results.length === lane.refs.length &&
       lane.refs.every((ref) => report.results.some((item) => item.selector === ref))) {
     checkpoint.stages[key] = { status: "complete", result: { ok: true, runId, output } };
-    await state.set(checkpointKey, checkpoint);
+    await saveCheckpoint();
     unsettled.length = 0;
   }
 }
@@ -935,7 +951,7 @@ const recordStage = (key, stage) => {
       ...(stage.result ? { ...stage, result: checkpointResult(key, stage.result) } : stage),
       recorded_at: Date.now(),
     };
-    return state.set(checkpointKey, checkpoint);
+    return saveCheckpoint();
   });
   return checkpointWrites;
 };
@@ -1527,7 +1543,7 @@ if (args.parentResult) {
 if (args.inspectRecovery || args.importPartials || args.parentResult) {
   const open = openRecovery();
   const selected = args.inspectRecovery === true ? open.slice(0, 10) : Object.values(recovery).filter(item => item.selector === args.inspectRecovery);
-  await state.set(checkpointKey, checkpoint);
+  await saveCheckpoint();
   return { pending: open.length > 0 || completed.size < lanes.length || failedStages().length > 0 || deferred.size > 0,
     unresolved: open.length, verified: Object.keys(recovery).length - open.length, selected, launched: 0 };
 }
@@ -1607,7 +1623,7 @@ const assess = (count) => {
     });
     else checkpoint.confirmations[count] = [{ id: "all-clear", change: "No issues", test: "Session assessment", evidence: report.summary.slice(0, 360), passed: true }];
     checkpoint.assessed = count;
-    return Promise.resolve(state.set(checkpointKey, checkpoint)).then(() => true);
+    return Promise.resolve(saveCheckpoint()).then(() => true);
   }, (error) => {
     performance.push({ count, error: String(error), cleared: false });
     return false;
@@ -1615,7 +1631,22 @@ const assess = (count) => {
 };
 if (args.recoverReturns === true) {
   if (!args.resumeQueue || queue.length || failedStages().length) throw Error("Finish or reconcile dispatch before parent recovery");
-  const priorProbes = Object.values(recovery).filter(item => item.probe).length;
+  const priorProbes = Object.values(recovery).reduce((count,item) => count + (item.priorReturns || 0) + Number(item.probe?.status === "returned"),0);
+  if (args.reconcileProbe) {
+    const {selector, runId, report, cleanupConfirmed} = args.reconcileProbe;
+    const item = recovery[selector];
+    if (!item?.probe || item.verified || (item.probe.status === "returned" && args.reconcileProbe.disposition !== "input-drift") || cleanupConfirmed !== true ||
+        !hasText(report) || !hasText(runId) || (item.probe.runId && item.probe.runId !== runId))
+      throw Error("Reconcile failed probe with its run, confirmed cleanup and report");
+    if (item.probe.status === "returned") item.priorReturns = (item.priorReturns || 0) + 1;
+    item.history.push(report);
+    item.interruptions = [...(item.interruptions || []),runId];
+    delete item.probe;
+    await saveCheckpoint();
+    return {pending:true, launched:0, reconciled:selector};
+  }
+  const interrupted = openRecovery().filter(item => item.probe && item.probe.status !== "returned");
+  if (interrupted.length) return {pending:true, reconciliationRequired:interrupted, launched:0};
   const through = finishedCount() + priorProbes;
   const nextCheck = (checkpoint.assessed || 0) + ASSESS_EVERY;
   if (through >= nextCheck) {
@@ -1624,14 +1655,20 @@ if (args.recoverReturns === true) {
     await checkpointWrites;
     if (!cleared || args.assessOnly) return {pending:true, performanceBlocked:!cleared, performance};
   }
+  if (args.assessOnly) return {pending:openRecovery().length > 0, launched:0, performance};
   const capacity = (checkpoint.assessed || 0) + ASSESS_EVERY - through;
-  const pending = openRecovery().filter(item => !item.probe && item.report);
+  const admission = args.recoveryAdmission;
+  if (!admission || !/^out\/[\w./-]+\.json$/.test(admission.path) || admission.path.includes("..") || !Array.isArray(admission.selectors))
+    return {pending:true, launched:0, admissionRequired:true};
+  const admitted = new Set(admission.selectors);
+  const pending = openRecovery().filter(item => !item.probe && item.report && admitted.has(item.selector));
+  if (pending.length !== admitted.size) throw Error("Unknown, verified or already probed recovery selector");
   const active = new Set();
   const dispatched = [];
   const saveProbe = (item, value) => {
     checkpointWrites = checkpointWrites.then(() => {
       item.probe = value;
-      return state.set(checkpointKey, checkpoint);
+      return saveCheckpoint();
     });
     return checkpointWrites;
   };
@@ -1642,16 +1679,18 @@ if (args.recoverReturns === true) {
     const target = item.selector.split("@")[0];
     active.add(target);
     if (!/^[A-Za-z0-9_-]+$/.test(item.lane)) throw Error("Invalid parent lane key");
-    const key = `parent-${item.lane}-${item.selector.split("@")[1]}`;
+    const suffix = item.interruptions?.length ? `-retry${item.interruptions.length}` : "";
+    const key = `parent-${item.lane}-${item.selector.split("@")[1]}${suffix}`;
     const path = `out/lift-batches/${key}`;
     const task = [
       `Parent recovery evidence only: ${item.selector}. No tracked edits, no Git, no other targets. Use only fresh files under ${path}/.`,
       `Read ${item.report} and any later ${JSON.stringify(item.history)}. Preserve attempts. Never repeat closed shapes.`,
-      `First obtain live pins and diff: mkdir -p ${path} && ${harnessPipe({"lift gate":{target_id:target,selectors:[item.selector],json:true,generation:true,decode_json:true}},{"lift asm-diff":{selectors:[item.selector],passes:true,json:true,decode_json:true}})} > ${path}/live.json\nDIFFER is the expected partial baseline.`,
-      `Use the match playbook and RTL/CSE. For partials only, test a distinct evidence-backed clean C hypothesis via lift sweep without keep_best. No compiler/config changes. Stop on exact candidate, exhausted evidence or input drift. Save report.json with pins, residual, measurements, candidate path, history and symbol findings. Parent alone integrates, gates and accepts. Return concise JSON with report path and verdict.`,
+      `Use parent admission ${admission.path}. Run python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py --verify ${admission.path} --selectors ${item.selector} before probing. Stop on refusal. Save the diagnostic response in ${path}/live.json.`,
+      `Follow the recovery packet and lane protocol. No compiler/config changes. Stop on refusal, exact candidate or exhausted evidence. Save report.json with pins, residual, measurements, sweep_batches, candidate path, history and symbol findings. Parent alone integrates, gates and accepts. Return concise JSON with report path and verdict.`,
     ].join("\n");
     launches++;
-    return saveProbe(item, "running").then(() => runs.all([{key, agent:"bof3-lifter", model:stageModels.repair, task, timeoutMs:remainingMs(), output:false}])).then(
+    const probe_deadline = Math.floor((Date.now() + remainingMs() - 360000) / 1000);
+    return saveProbe(item, "running").then(() => runs.all([{key, agent:"bof3-lifter", model:stageModels.repair, task:`${task}\nprobe_deadline:${probe_deadline} (Unix seconds).`, timeoutMs:remainingMs(), output:false}])).then(
       ([result]) => saveProbe(item, {runId:result.runId, status:result.ok ? "returned" : "failed"}),
       () => saveProbe(item, "failed"),
     ).then(() => {
@@ -1660,8 +1699,10 @@ if (args.recoverReturns === true) {
       return recoverNext();
     });
   };
-  await Promise.all(Array.from({length:Math.min(10,pending.length)},recoverNext));
+  const settled = await Promise.allSettled(Array.from({length:Math.min(10,pending.length)},recoverNext));
   await checkpointWrites;
+  const failure = settled.find(result => result.status === "rejected");
+  if (failure) throw failure.reason;
   return {pending:openRecovery().length > 0, unresolved:openRecovery().length, dispatched, launched:launches};
 }
 let boundary = (checkpoint.assessed || 0) + ASSESS_EVERY;
@@ -1701,7 +1742,7 @@ const runNextLane = () => {
           }
           completed.delete(lane.key);
           queue.push(lane);
-          return state.set(checkpointKey, checkpoint);
+          return saveCheckpoint();
         }).then(() => {
           busy.delete(tk);
           return runNextLane();
@@ -1714,7 +1755,7 @@ const runNextLane = () => {
         trackRecovery(lane, { ...row, kind: lane.kind });
         completed.set(lane.key, row);
         if (infraClass && alreadyRedelivered) escalations.push({ lane: lane.key, target: lane.target, failureClass: infraClass });
-        return state.set(checkpointKey, checkpoint);
+        return saveCheckpoint();
       });
       return checkpointWrites.then(() => {
         busy.delete(tk);
@@ -1770,7 +1811,7 @@ const reconciliation = lanes.map((lane) => {
     reportUnavailable: receipt ? receipt.reportUnavailable : !row,
   };
 });
-await state.set(checkpointKey, checkpoint);
+await saveCheckpoint();
 const board = lanes.map((lane) => completed.get(lane.key) || { lane: lane.key, target: lane.target, state: "pending" });
 return {
   checkpointKey,
