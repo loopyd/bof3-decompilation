@@ -1639,14 +1639,15 @@ if (args.recoverReturns === true) {
     const receipts = Array.isArray(args.reconcileProbe) ? args.reconcileProbe : [args.reconcileProbe];
     if (!receipts.length) throw Error("No probes to reconcile");
     for (const {selector, runId, report, cleanupConfirmed, disposition} of receipts) {
-    const item = recovery[selector];
-    if (!item?.probe || item.verified || (item.probe.status === "returned" && disposition !== "input-drift") || cleanupConfirmed !== true ||
-        !hasText(report) || !hasText(runId) || (item.probe.runId && item.probe.runId !== runId))
-      throw Error("Reconcile failed probe with its run, confirmed cleanup and report");
-    if (item.probe.status === "returned") item.priorReturns = (item.priorReturns || 0) + 1;
-    item.history.push(report);
-    item.interruptions = [...(item.interruptions || []),runId];
-    delete item.probe;
+      const item = recovery[selector];
+      if (!item?.probe || item.verified || cleanupConfirmed !== true || !hasText(report) || !hasText(runId) ||
+          (item.probe.runId && item.probe.runId !== runId) ||
+          (item.probe.status === "returned" && !["input-drift", "interrupted"].includes(disposition)))
+        throw Error("Reconcile failed probe with its run, confirmed cleanup and report");
+      if (item.probe.status === "returned" && disposition !== "interrupted") item.priorReturns = (item.priorReturns || 0) + 1;
+      item.history.push(report);
+      item.interruptions = [...(item.interruptions || []),runId];
+      delete item.probe;
     }
     await saveCheckpoint();
     return {pending:true, launched:0, reconciled:receipts.map(row => row.selector)};
@@ -1710,7 +1711,11 @@ if (args.recoverReturns === true) {
     launches++;
     const probe_deadline = Math.floor((Date.now() + remainingMs() - 360000) / 1000);
     return saveProbe(item, "running").then(() => runs.all([{key, agent:"bof3-lifter", model:stageModels.repair, task:`${task}\nprobe_deadline:${probe_deadline} (Unix seconds).`, timeoutMs:remainingMs(), output:false}])).then(
-      ([result]) => saveProbe(item, {runId:result.runId ?? null, status:!result.ok ? "failed" : parseReport(result.output)?.verdict === "refused" ? "refused" : "returned"}),
+      ([result]) => {
+        const verdict = parseReport(result.output || "")?.verdict;
+        const status = !result.ok || !hasText(verdict) ? "failed" : verdict === "refused" ? "refused" : "returned";
+        return saveProbe(item, {runId:result.runId ?? null, status});
+      },
       () => saveProbe(item, "failed"),
     ).then(() => {
       dispatched.push({selector:item.selector, probe:item.probe, report:`${path}/report.json`});
