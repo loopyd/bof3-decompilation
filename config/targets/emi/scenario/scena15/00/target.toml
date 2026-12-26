@@ -16,6 +16,7 @@ sources = [
     "src/bof3/scenario/callStartupIncrementRecord.c",
     "src/bof3/scenario/dispatchWorkStateHandler33.c",
     "src/bof3/scenario/dispatchWorkStateHandler42.c",
+    "src/bof3/scenario/dispatchRecordTint.c",
     "src/bof3/scenario/renderTintGradientQuad.c",
     "src/bof3/scenario/projectTintAnchor.c",
     "src/bof3/scenario/rampTintAndParty.c",

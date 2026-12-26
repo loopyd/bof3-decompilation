@@ -16,6 +16,7 @@ sources = [
     "src/bof3/boss/publishSavedRestorePrevious.c",
     "src/bof3/boss/advanceBattlerStep.c",
     "src/bof3/boss/stateSeedBattlerPosition.c",
+    "src/bof3/boss/tickHandlerCountdown.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [

@@ -1,4 +1,5 @@
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
 stepHandlerTable = 0x800C1804;
 callStateTable2090Boss = 0x800C1838;
 publishStepStateSetup = 0x800C187C;
@@ -36,6 +37,7 @@ sampleMapHeight = 0x8015477C;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 battleCurrentEnemyWork = 0x801EB4E8;
 enemyReserveRecordsTable = 0x801EB630;
 enemyActionRecordTable = 0x801EB664;

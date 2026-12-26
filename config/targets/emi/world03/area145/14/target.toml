@@ -44,6 +44,7 @@ support_sources = [
     "src/bof3/world/stateSeedSlotRate.c",
     "src/bof3/world/stateMotionReleaseSeed.c",
     "src/bof3/world/stateMatchedRowScript.c",
+    "src/bof3/world/stateClearFieldSubmit6.c",
 ]
 
 psyq_source = "out/bindings/emi/world03/area145/14/symbols.c"

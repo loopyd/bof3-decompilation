@@ -41,8 +41,10 @@ segments:
     - '@source: src/bof3/world/stateAdvanceIdle.c'
     - '@behavior: runs the 0x37-entry motion integrator at 0x801F34B8, walks the 16 records of the 0x28-byte-stride work table at 0x800E4800 through the handler table at 0x801F56F4, and advances the dispatch byte at +1 of the work record published at scratchpad pointer cell 0x1F800044 only when no record ran a handler.'
   - - 280
-    - asm
+    - c
     - clearGlobalResetWork
+    - '@source: src/bof3/world/clearGlobalResetWork.c'
+    - '@behavior: Clears the shared main-RAM byte at 0x80147AF0 to zero with a byte store, then invokes the supplier helper stateClearWorkHead at 0x80196070 through a plain jal. Takes no arguments and returns nothing.'
   - - 320
     - c
     - renderProjectedRecordQuad

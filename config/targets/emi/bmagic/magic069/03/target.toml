@@ -25,6 +25,7 @@ support_sources = [
     "src/bof3/bmagic/renderDashedCircleArcs.c",
     "src/bof3/bmagic/renderGreyTexturedQuad.c",
     "src/bof3/bmagic/callWorkLocalPair.c",
+    "src/bof3/bmagic/decrementGlobalStateFlush10.c",
 ]
 
 psyq_source = "out/bindings/emi/bmagic/magic069/03/symbols.c"

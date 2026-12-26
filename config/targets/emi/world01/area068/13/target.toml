@@ -36,6 +36,7 @@ sources = [
     "src/bof3/world/stepPadCountersAttempt.c",
     "src/bof3/world/stepCounterArmAttempt.c",
     "src/bof3/world/stepCachedPanSnap.c",
+    "src/bof3/world/resetProgressClearWork.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [

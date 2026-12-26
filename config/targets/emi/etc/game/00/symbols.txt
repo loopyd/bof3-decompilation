@@ -445,6 +445,7 @@ selectWorkSequence = 0x801C4D1C;
 stepWorkMotionState = 0x801C5474;
 advanceAnimationPosition = 0x801C5558;
 stateClearWorkMotion = 0x801C5798;
+advanceWorkPosition = 0x801C57B4;
 callSubstate = 0x801C57F4;
 noopHandler3 = 0x801C5830;
 dispatchMainStateHandler = 0x801C5838;

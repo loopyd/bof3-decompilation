@@ -49,8 +49,10 @@ segments:
     - '@source: src/bof3/bmagic/stateRaiseFlagCall5.c'
     - '@behavior: Raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper at 0x801E5988, unconditionally; the neighbouring entry at 0x801F01E4 performs the same two steps under a scratchpad byte-0x0B guard. Reads and writes no other state.'
   - - 1040
-    - asm
+    - c
     - forwardBattleRaiseHelper
+    - '@source: src/bof3/bmagic/forwardBattleRaiseHelper2.c'
+    - '@behavior: Loads the shared battle byte at 0x80146384 unsigned, passes the zero-extended value to the shared helper markBattlerTargetReady, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper clearQueuedSlotState; it takes no arguments, returns nothing, writes no other state and keeps $ra in a 0x18-byte frame. In this overlay it is shared as the terminal work-handler entry of several dispatch tables: entry 3 of the four-entry table at 0x801EEC04 (0x801EED5C, 0x801EEF6C, 0x801EEFDC, 0x801EF010), which 0x801EECF0 dispatches on the scratchpad work object''s state byte 1; entry 2 of the three-entry table at 0x801EEC14; entry 3 of the four-entry table at 0x801EEC20; and entry 3 of the four-entry table at 0x801EEC30 (0x801EF7C8, 0x801EF9D4, 0x801EFA40, 0x801EF010), which 0x801EF75C dispatches. Its 72 bytes are byte-identical to the emi/bmagic/magic010/00@0x801EEF58 lift of this helper.'
   - - 1112
     - c
     - dispatchWorkFields

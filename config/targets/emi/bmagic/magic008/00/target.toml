@@ -33,6 +33,7 @@ sources = [
     "src/bof3/bmagic/callNonQueuedScript.c",
     "src/bof3/bmagic/callNonQueuedRepark.c",
     "src/bof3/bmagic/dispatchWorkScript.c",
+    "src/bof3/bmagic/forwardBattleRaiseHelper2.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [

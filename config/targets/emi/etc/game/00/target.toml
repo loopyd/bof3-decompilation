@@ -253,6 +253,7 @@ sources = [
     "src/bof3/ui/updateSelectedWorkPosition.c",
     "src/bof3/ui/advanceWorkRecordsSequence.c",
     "src/bof3/ui/advanceWorkProjection.c",
+    "src/bof3/ui/advanceWorkPosition.c",
     "src/bof3/ui/queryTileForwardUniform.c",
     "src/bof3/ui/queryTileBoundaryUniform.c",
     "src/bof3/ui/stepWorkMotionState.c",

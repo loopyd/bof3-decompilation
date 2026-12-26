@@ -132,8 +132,10 @@ segments:
     - '@source: src/bof3/world/requestFrontSelectorContext3.c'
     - '@behavior: Requests the shared front selector context through func_8019FA28 with the fixed tuple of selection seed 0x70, context pair 0xC8000/0x580000 and kind 0x81; the overlay code-pointer run at 0x801F5C20 holds this address at the word 0x801F5C2C.'
   - - 5128
-    - asm
+    - c
     - stateClearFieldSubmit
+    - '@source: src/bof3/world/stateClearFieldSubmit6.c'
+    - '@behavior: Clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, reloads that cell and passes the record to the shared main-executable submitter submitBattleRecord. No jal encodes this address and the word 0x801F4008 occurs only once, at 0x801F5C30, the fifth entry of the code-pointer run beginning at 0x801F5C20 in this overlay tail blob, whose base is named again by the word at 0x801F5C84, so the entry takes no arguments and returns nothing. The role of record byte 0x48 is unknown.'
   - - 5180
     - asm
     - startBase1PartyAction

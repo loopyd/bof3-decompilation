@@ -6,6 +6,7 @@ partyWorkRecordTable = 0x80145E90;
 workRecordGateTable = 0x80145E91;
 battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
+battleTargetCode = 0x80146384;
 battleKindState = 0x801463C0;
 renderPairXState = 0x80149308;
 selectActiveWorkSequence = 0x8014D6B8;

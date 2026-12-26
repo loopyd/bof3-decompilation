@@ -1,6 +1,8 @@
 markBattlerTargetReady = 0x800A9820;
+copyBattleBuffer = 0x800AFC54;
 lookupParticipantCountdown = 0x800AFF98;
 partyWorkRecordTable = 0x80145E90;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
 battleSourceRecordState = 0x8014638C;
 stepActiveWorkSequence = 0x8014DAEC;

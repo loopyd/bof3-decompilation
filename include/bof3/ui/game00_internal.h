@@ -1306,7 +1306,7 @@ extern void func_801A27C4(struct GameWorkArea* record); /* @source 0x801A27C4 */
 extern void func_801A3A08(void); /* @source 0x801A3A08 */
 extern void func_801ADAC0(s32 arg0); /* @source 0x801ADAC0 */
 extern void func_801ADCF4(u8 arg0); /* @source 0x801ADCF4 */
-extern void func_801C57B4(void); /* @source 0x801C57B4 */
+extern void advanceWorkPosition(void); /* @source 0x801C57B4 */
 
 void callSubstate(void);
 void stateClearWorkMotion(void);

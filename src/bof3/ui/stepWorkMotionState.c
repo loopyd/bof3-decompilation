@@ -1,7 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
 /* @behavior Steps the active work record's motion countdown at 0x09. A
- * nonzero countdown is decremented, func_801C57B4 advances the work position,
+ * nonzero countdown is decremented, advanceWorkPosition advances the work position,
  * and when the decremented byte 0x09 equals the record byte 0x0A the sprite
  * row at 0x80035600 + (field_05 << 6) is passed to func_80166C48 with mode 0
  * before advanceFrontWorkSequence runs; that path reports 0. A zero countdown
@@ -29,7 +29,7 @@ s32 stepWorkMotionState(void) {
   }
   work = g_game_work;
   work->pad_09[0] = work->pad_09[0] - 1;
-  func_801C57B4();
+  advanceWorkPosition();
   work = g_game_work;
   if (work->pad_09[0] == work->pad_09[1]) {
     func_80166C48((u8*)(0x80035600u + ((u32)work->field_05 << 6)), 0);

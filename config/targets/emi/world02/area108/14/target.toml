@@ -20,6 +20,7 @@ sources = [
     "src/bof3/world/dispatchEffectCondition.c",
     "src/bof3/world/claimCueRecordRow.c",
     "src/bof3/world/advanceFrontendMode.c",
+    "src/bof3/world/clearGlobalResetWork.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [

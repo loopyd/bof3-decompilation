@@ -10,6 +10,7 @@ load_address = 0x801EEC00
 sources = [
     "src/bof3/bmagic/dispatchWorkStep9.c",
     "src/bof3/bmagic/stateTintCountdownAdvance.c",
+    "src/bof3/bmagic/stateFlagClearSlots.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
