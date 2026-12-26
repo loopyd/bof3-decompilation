@@ -119,15 +119,18 @@ def verify(path, selector):
         if (
             not isinstance(members, list)
             or len(members) != 1
+            or not isinstance(members[0], dict)
             or members[0].get("selector") != selector
         ):
             raise ValueError("wrong or missing selector")
     pins = gate["json"]["members"][0]["input_generation"]
     member = diff["json"]["members"][0]
     if (
-        pins != row["gate"]["input_generation"]
+        not isinstance(pins, dict)
+        or pins != row["gate"]["input_generation"]
         or member.get("byte_match") is not False
-        or (member.get("compiler") or {}).get("source_sha256") != pins["source"]
+        or not isinstance(member.get("compiler"), dict)
+        or member["compiler"].get("source_sha256") != pins["source"]
     ):
         raise ValueError("generation drift or missing partial compiler evidence")
     print(
@@ -185,8 +188,24 @@ def main():
             parser.error("verify requires one selector and a live admission file")
         try:
             return verify(args.verify, args.selectors[0])
-        except (KeyError, TypeError, ValueError, OSError, RuntimeError) as error:
-            parser.error(str(error))
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            AttributeError,
+        ) as error:
+            print(
+                json.dumps(
+                    {
+                        "verdict": "refused",
+                        "selector": args.selectors[0],
+                        "error": str(error),
+                    }
+                )
+            )
+            return 2
     if not args.state:
         parser.error("supply campaign state")
     approvals = (
@@ -245,10 +264,19 @@ def main():
     assessment = {}
     for selector, output in results.items():
         item = entries[selector]
-        payload = output.get("json") or {}
-        rows = [
-            row for row in payload.get("members", []) if row.get("selector") == selector
-        ]
+        payload = output.get("json")
+        if not isinstance(payload, dict):
+            payload = {}
+        members = payload.get("members")
+        rows = (
+            [
+                row
+                for row in members
+                if isinstance(row, dict) and row.get("selector") == selector
+            ]
+            if isinstance(members, list)
+            else []
+        )
         record = {"lane": item["lane"], "status": "invalid", "saved": args.saved}
         if (
             output["exit_code"] not in (0, 1)

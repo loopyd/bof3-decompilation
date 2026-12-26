@@ -894,7 +894,7 @@ const compactFinished = (row) => {
     const stage = checkpoint.stages[key];
     if (!stage?.result?.runId) continue;
     const { runId, ledgerCount } = stage.result;
-    stage.result = { ok: true, runId, ledgerCount, output: "" };
+    stage.result = { ok: true, runId, ...(Number.isSafeInteger(ledgerCount) ? {ledgerCount} : {}), output: "" };
   }
 };
 for (const row of checkpoint.finished) {
@@ -1657,12 +1657,24 @@ if (args.recoverReturns === true) {
   }
   if (args.assessOnly) return {pending:openRecovery().length > 0, launched:0, performance};
   const capacity = (checkpoint.assessed || 0) + ASSESS_EVERY - through;
-  const admission = args.recoveryAdmission;
-  if (!admission || !/^out\/[\w./-]+\.json$/.test(admission.path) || admission.path.includes("..") || !Array.isArray(admission.selectors))
+  const admission = args.recoveryAdmission || checkpoint.recoveryAdmission;
+  if (args.refreshAdmission && admission && /^out\/[\w./-]+\.json$/.test(args.refreshAdmission) && !args.refreshAdmission.includes("..")) {
+    admission.path = args.refreshAdmission;
+    checkpoint.recoveryAdmission = admission;
+  }
+  if (!admission || !/^out\/[\w./-]+\.json$/.test(admission.path) || admission.path.includes("..") || !(Array.isArray(admission.selectors) || hasText(admission.selectors)))
     return {pending:true, launched:0, admissionRequired:true};
-  const admitted = new Set(admission.selectors);
+  const selections = typeof admission.selectors === "string" ? admission.selectors.trim().split(/\s+/) : admission.selectors;
+  const admitted = new Set(selections);
+  if (selections.some(selector => !Object.hasOwn(recovery, selector))) throw Error("Unknown recovery selector");
   const pending = openRecovery().filter(item => !item.probe && item.report && admitted.has(item.selector));
-  if (pending.length !== admitted.size) throw Error("Unknown, verified or already probed recovery selector");
+  if (args.recoveryAdmission) {
+    checkpoint.recoveryAdmission = {path: admission.path, selectors: [...admitted].join(" ")};
+    await saveCheckpoint();
+  }
+  if (pending.length && (args.isolationCanary?.passed !== true || args.isolationCanary.admission !== admission.path ||
+      !admitted.has(args.isolationCanary.selector) || !hasText(args.isolationCanary.evidence)))
+    return {pending:true, isolationCanaryRequired:true, launched:0};
   const active = new Set();
   const dispatched = [];
   const saveProbe = (item, value) => {
@@ -1678,20 +1690,21 @@ if (args.recoverReturns === true) {
     const [item] = pending.splice(index, 1);
     const target = item.selector.split("@")[0];
     active.add(target);
-    if (!/^[A-Za-z0-9_-]+$/.test(item.lane)) throw Error("Invalid parent lane key");
+    if (!/^[A-Za-z0-9_-]+$/.test(item.lane) || !/^[a-z0-9_/-]+@[a-f0-9]{8}$/.test(item.selector)) throw Error("Invalid parent lane identity");
     const suffix = item.interruptions?.length ? `-retry${item.interruptions.length}` : "";
     const key = `parent-${item.lane}-${item.selector.split("@")[1]}${suffix}`;
-    const path = `out/lift-batches/${key}`;
+    const path = `out/lift-batches/${key}/out`;
+    const isolated = `python3 .agents/skills/bof3-lift-loop/scripts/isolated-lane.py ${suffix ? `--retry ${item.interruptions.length} ` : ""}${admission.path} ${item.selector}`;
     const task = [
-      `Parent recovery evidence only: ${item.selector}. No tracked edits, no Git, no other targets. Use only fresh files under ${path}/.`,
-      `Read ${item.report} and any later ${JSON.stringify(item.history)}. Preserve attempts. Never repeat closed shapes.`,
-      `Use parent admission ${admission.path}. Run python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py --verify ${admission.path} --selectors ${item.selector} before probing. Stop on refusal. Save the diagnostic response in ${path}/live.json.`,
+      `Parent recovery evidence only: ${item.selector}. No tracked edits, Git, shared writes or other targets. After admission read ${item.report} and ${JSON.stringify(item.history)}. Never repeat closed shapes.`,
+      `Use Bash. After read-only startup, run this once: ${isolated} init && ${isolated} prepare && ${isolated} sh -c 'python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py --verify out/private-admission.json --selectors ${item.selector} >out/live.json'`,
+      `On nonzero exit return {"verdict":"refused","error":"diagnostic"} immediately. Do not parse empty output. Prefix EVERY subsequent command with ${isolated} . Inside the sandbox use out/ for variants, live.json and report.json. Outside, ${path}/ is read-only. No direct write/edit tools. Never run a native command outside this sandbox.`,
       `Follow the recovery packet and lane protocol. No compiler/config changes. Stop on refusal, exact candidate or exhausted evidence. Save report.json with pins, residual, measurements, sweep_batches, candidate path, history and symbol findings. Parent alone integrates, gates and accepts. Return concise JSON with report path and verdict.`,
     ].join("\n");
     launches++;
     const probe_deadline = Math.floor((Date.now() + remainingMs() - 360000) / 1000);
     return saveProbe(item, "running").then(() => runs.all([{key, agent:"bof3-lifter", model:stageModels.repair, task:`${task}\nprobe_deadline:${probe_deadline} (Unix seconds).`, timeoutMs:remainingMs(), output:false}])).then(
-      ([result]) => saveProbe(item, {runId:result.runId, status:result.ok ? "returned" : "failed"}),
+      ([result]) => saveProbe(item, {runId:result.runId ?? null, status:!result.ok ? "failed" : parseReport(result.output)?.verdict === "refused" ? "refused" : "returned"}),
       () => saveProbe(item, "failed"),
     ).then(() => {
       dispatched.push({selector:item.selector, probe:item.probe, report:`${path}/report.json`});

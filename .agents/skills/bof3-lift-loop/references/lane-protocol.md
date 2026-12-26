@@ -292,6 +292,14 @@ for review; revert regressions. Parent owns final restoration.
 
 ## Parent recovery
 
+Parent owns dispatch, integration and shared writes. Use Bash for parent and
+worker admission. Require a passing worker canary for the same admission file.
+Use `isolated-lane.py [--retry N] ADMISSION SELECTOR init`, then `prepare`, then the
+supplied wrapper for every command. Only the private source, build and output
+mounts are writable in the checkout. Save proposals under private `out/`.
+On refusal stop. Preserve interrupted lanes; reconcile before using a fresh key.
+Parent rechecks pins, reviews the proposal and reruns authoritative gates.
+
 Run `python3 .agents/skills/bof3-lift-loop/scripts/recovery-preflight.py STATE`
 for open returns. `--saved` audits past probes only. Hold drift and missing pins.
 Review exact rows without probing. Pass only unchanged or explicitly approved
