@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -95,6 +96,26 @@ def membership(bundle, row):
         )
 
 
+def validation_command(unit):
+    if unit["errors"]:
+        return None
+    target = unit["target"]
+    selectors = {}
+    for member in unit["source_members"]:
+        selector = member["selector"]
+        if not isinstance(selector, str) or not re.fullmatch(
+            rf"{re.escape(target)}@(?:0x)?[0-9a-fA-F]{{8}}", selector
+        ):
+            unit["errors"].append(f"invalid source member for {target}: {selector}")
+            return None
+        selectors[normalize_selector(selector)] = selector
+    path = Path(__file__).resolve()
+    script = path.relative_to(path.parents[4])
+    return shlex.join(
+        ["python3", str(script), target, "--selectors", *selectors.values()]
+    )
+
+
 def inspect_family(state, lane):
     matches = [lead for lead in state_candidates(state) if lead["lane"] == lane]
     if len(matches) != 1:
@@ -114,6 +135,7 @@ def inspect_family(state, lane):
     for (target, selectors), row in zip(groups.items(), rows, strict=True):
         unit = {"target": target, "selectors": selectors, "errors": []}
         membership(unit, row)
+        unit["validation_command"] = validation_command(unit)
         units.append(unit)
     return {
         "lane": lane,
