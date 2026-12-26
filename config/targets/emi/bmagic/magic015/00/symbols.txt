@@ -3,6 +3,7 @@ markBattlerTargetReady = 0x800A9820;
 copyBattleBuffer = 0x800AFC54;
 battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
+battleTargetCode = 0x80146384;
 battleSourceRecordState = 0x8014638C;
 workRotationMatrix = 0x801492E8;
 stepActiveWorkSequence = 0x8014DAEC;

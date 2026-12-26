@@ -11,6 +11,7 @@ sources = []
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
     "out/bindings/emi/world01/area038/13/symbols.c",
+    "src/bof3/world/clearMapColumn.c",
     "src/bof3/world/queueElementBlockSize.c",
     "src/bof3/world/seedSelectedRecord2.c",
 ]

@@ -52,8 +52,9 @@ segments:
     - stateRaiseFlagCall
     - '@source: src/bof3/bmagic/stateRaiseFlagCall7.c'
   - - 1872
-    - asm
+    - c
     - forwardBattleRaiseHelper
+    - '@source: src/bof3/bmagic/forwardBattleRaiseHelper4.c'
   - - 1944
     - c
     - callWorkStepTable

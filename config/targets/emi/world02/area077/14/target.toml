@@ -18,6 +18,7 @@ sources = [
     "src/bof3/world/renderTriangleShadeBlue.c",
     "src/bof3/world/seedEffectEntryRotation.c",
     "src/bof3/world/renderJitteredWorkLine.c",
+    "src/bof3/world/forwardMaskedIndex2.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [

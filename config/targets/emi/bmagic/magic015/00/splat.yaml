@@ -45,8 +45,10 @@ segments:
     - '@source: src/bof3/bmagic/stateRaiseFlagCall6.c'
     - '@behavior: Raises bit 0x4 of the shared battle global halfword at 0x801462E8 and then invokes the shared helper at 0x801E5988 with no arguments. Its address is the code pointer held by the table word at 0x801EEC0C, the third entry of the four-word run that starts at 0x801EEC04 and that dispatchWorkStep selects on unsigned work byte 1. The halfword address stays in one register across the read-modify-write, so it is written through a local pointer, and the 0x18-byte frame only keeps $ra across the call. The 52-byte body is byte-identical to the raise-and-invoke entries at 0x801EEFDC, 0x801EF728, 0x801EFA40 and 0x801EFCFC of bmagic008/00. Nothing is returned and no other state is read or written.'
   - - 1536
-    - asm
+    - c
     - forwardBattleRaiseHelper
+    - '@source: src/bof3/bmagic/forwardBattleRaiseHelper3.c'
+    - '@behavior: Loads the shared battle byte at 0x80146384 unsigned, passes the zero-extended value to the shared helper markBattlerTargetReady, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes the shared helper clearQueuedSlotState; it takes no arguments, returns nothing, writes no other state and keeps $ra in a 0x18-byte frame. In this overlay it is shared as a work-handler entry of two dispatch runs: index 1 of the four-entry run at 0x801EEC04 (0x801EED0C, 0x801EF150, 0x801EF1CC, 0x801EF200) and index 2 of the four-entry run at 0x801EEC14 (0x801EF2B4, 0x801EF594, 0x801EF610, 0x801EF200), each selected on unsigned work byte 1. Its 72 bytes are byte-identical to the exact emi/bmagic/magic010/00@0x801EEF58 lift of this helper.'
   - - 1608
     - c
     - dispatchAlternateWorkStep

@@ -161,8 +161,10 @@ segments:
     - asm
     - markSelectedWorkRecords
   - - 7772
-    - asm
+    - c
     - dispatchAxisMotion
+    - '@source: src/bof3/scenario/dispatchAxisMotion.c'
+    - '@behavior: Dispatches the overlay''s axis-motion handler from the scratchpad work object: reads the work-object pointer cell at 0x1F800044, takes its unsigned state byte at offset 1, scales it by four and invokes that entry of the overlay-local handler table continuation at 0x801FE5CC, which is entry 20 of the 27-entry handler run at 0x801FE57C and holds seven in-image code pointers (0x801F8AA0 seedAxisMotionCue, 0x801F8BC4 advanceWorkTripleRender, 0x801F8C78 storeNegatedTripleStep, 0x801F8D30 advanceReflectedValueRender, 0x801F8EA8 advanceVectorCue, 0x801F8F4C subtractWorkTripleRender and 0x801F9000 callWorkReset); it reads no other state and writes none, and the 0x18-byte frame only keeps $ra across the indirect call. The dispatchers at 0x801F6F38, 0x801F77F8 and 0x801F87B4 read the same work byte through earlier entries of that run.'
   - - 7840
     - asm
     - seedAxisMotionCue

@@ -26,8 +26,9 @@ segments:
   vram: 2149510148
   subsegments:
   - - 4
-    - asm
+    - c
     - dispatchLocalHandlers
+    - '@source: src/bof3/bmagic/dispatchLocalHandlers7.c'
   - - 92
     - asm
     - resourceClaimBattlerSlots

@@ -162,8 +162,10 @@ segments:
     - '@source: src/bof3/world/stepRouteOffsetPosition.c'
     - '@behavior: Position step of this overlay, called by the plain jal at 0x801F42F4 from the state-byte-1 handler run based at 0x801F6160. Reads the work record through the scratchpad pointer cell 0x1F800044, selects the eight-byte record of the route byte at +0x08 from the offset tables 0x80181B94 and 0x80181B98, multiplies the selected offset words by five, adds them to the record words +0x34 and +0x38 and stores those derived position words into +0x18 and +0x1C. It passes exactly those two stored words to the shared distance helper at 0x8015477C and stores the answer shifted left by 16 into the record word +0x20, reloading the scratchpad cell for that last store. Takes no arguments, returns nothing and keeps a 0x18-byte frame whose only saved register is ra at +0x10; the scratchpad record pointer cell is loaded before the frame is created.'
   - - 6600
-    - asm
+    - c
     - doubleIndexedPair
+    - '@source: src/bof3/world/doubleIndexedPair.c'
+    - '@behavior: Step-table builder of this overlay, called by the plain jal at 0x801F4318 from the handler at 0x801F42C0 and by the plain jal at 0x801F4410 from the handler at 0x801F435C. It reads the work record through the scratchpad pointer cell 0x1F800044, selects the eight-byte step record of the route byte at +0x08 from the step tables 0x80181AC0 and 0x80181AC4, doubles each selected step word and stores the pair into the record delta words +0x0C and +0x10. Takes no arguments, returns nothing and keeps no frame; the cell is read once before both stores and the final store runs in the jr ra delay slot.'
   - - 6676
     - c
     - stateOffsetsFoundOctant

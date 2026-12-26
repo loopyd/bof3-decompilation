@@ -26,8 +26,10 @@ segments:
   vram: 2149510148
   subsegments:
   - - 4
-    - asm
+    - c
     - dispatchLocalHandlers
+    - '@source: src/bof3/bmagic/dispatchLocalHandlers5.c'
+    - '@behavior: Overlay step dispatcher: reads the scratchpad work-object pointer cell at 0x1F800044 once, seeds the addresses of the overlay bodies at 0x801EEC5C and 0x801EEDA0 into a two-entry local handler array in its own 0x20-byte frame and invokes the entry selected by the work object unsigned byte at offset 1 with no arguments. The index is unchecked, nothing of the selected step is returned, and the frame only keeps $ra at 0x18 across the indirect call; the work-cell load precedes the table stores.'
   - - 92
     - asm
     - resourceReserveActionSlots

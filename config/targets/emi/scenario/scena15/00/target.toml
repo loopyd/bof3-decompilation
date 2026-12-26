@@ -22,6 +22,7 @@ sources = [
     "src/bof3/scenario/rampTintAndParty.c",
     "src/bof3/scenario/fadeTintPropagateMode.c",
     "src/bof3/scenario/rampTintMarkRecords.c",
+    "src/bof3/scenario/dispatchAxisMotion.c",
     "src/bof3/scenario/advanceWorkTripleRender.c",
     "src/bof3/scenario/storeNegatedTripleStep.c",
     "src/bof3/scenario/advanceReflectedValueRender.c",

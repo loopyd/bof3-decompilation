@@ -18,6 +18,7 @@ sources = [
     "src/bof3/world/renderGlyphBannerSelection.c",
     "src/bof3/world/renderGlyphCellMarker.c",
     "src/bof3/world/renderGlyphGridMarkers.c",
+    "src/bof3/world/forwardMaskedIndex.c",
     "src/bof3/world/stateStatusGateClear.c",
     "src/bof3/world/setFGateClear.c",
     "src/bof3/world/setProgress19GateClear.c",

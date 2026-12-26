@@ -45,8 +45,9 @@ segments:
     - asm
     - renderTintLine
   - - 1432
-    - asm
+    - c
     - forwardMaskedIndex
+    - '@source: src/bof3/world/forwardMaskedIndex2.c'
   - - 1516
     - asm
     - renderTrailFrame

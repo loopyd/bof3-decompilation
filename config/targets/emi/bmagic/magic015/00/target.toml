@@ -48,6 +48,7 @@ support_sources = [
     "src/bof3/bmagic/decrementMotionAdjustMotion.c",
     "src/bof3/bmagic/decrementMotionFieldsIs.c",
     "src/bof3/bmagic/decrementCountdownTintRefresh.c",
+    "src/bof3/bmagic/forwardBattleRaiseHelper3.c",
     "src/bof3/bmagic/stateRaiseFlagCall6.c",
     "src/bof3/bmagic/stateRaiseFlagCall23.c",
     "src/bof3/bmagic/projectInstallHalfNegated.c",

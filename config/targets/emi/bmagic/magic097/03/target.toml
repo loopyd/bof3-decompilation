@@ -11,6 +11,7 @@ sources = []
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
     "out/bindings/emi/bmagic/magic097/03/symbols.c",
+    "src/bof3/bmagic/dispatchLocalHandlers6.c",
     "src/bof3/bmagic/stateRaiseFlagInvoke7.c",
     "src/bof3/bmagic/magic09703DispatchTables.c",
     "src/bof3/bmagic/stateRampCountdownGlobal2.c",

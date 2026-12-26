@@ -77,8 +77,10 @@ segments:
     - '@source: src/bof3/world/renderTransFlatLine.c'
     - '@behavior: Emits one semi-transparent flat-tinted 0x10-byte line primitive at the shared primitive cursor: stamps the cursor through 0x8017AA80, passes the semi-transparency flag to SetSemiTrans, writes the two corner points as the halfwords at 0x08/0x0A/0x0C/0x0E and the tint bytes at 0x04/0x05/0x06, then appends it through appendRenderPrim with class 2 and size 0x10.'
   - - 3128
-    - asm
+    - c
     - forwardMaskedIndex
+    - '@source: src/bof3/world/forwardMaskedIndex.c'
+    - '@behavior: Arms the overlay texture-page draw mode for one draw priority and appends the 0xC-byte draw-mode packet: masks the priority to its low byte, computes the page word with GetTPage(0, mode & 0xFF, 0x380, 0x100), seeds the shared primitive cursor g_PrimCursor through SetDrawMode with dfe 0, dtd 0, the low 16 bits of that page word as the tpage and a null tw, then appends the packet through appendRenderPrim with class 2 and size 0xC. Takes the priority by value and returns nothing; keeps a 0x20-byte frame holding only the return address at 0x18.'
   - - 3212
     - c
     - renderGlyphCellMarker

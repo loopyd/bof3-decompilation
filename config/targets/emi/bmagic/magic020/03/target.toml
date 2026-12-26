@@ -31,6 +31,7 @@ support_sources = [
     "src/bof3/bmagic/stateRaiseFlagCall7.c",
     "src/bof3/bmagic/renderFullscreenFadeTile.c",
     "src/bof3/bmagic/stateActingMirroredOrdinals.c",
+    "src/bof3/bmagic/forwardBattleRaiseHelper4.c",
 ]
 
 psyq_source = "out/bindings/emi/bmagic/magic020/03/symbols.c"
