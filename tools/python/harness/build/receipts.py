@@ -63,7 +63,7 @@ def _write_receipt(root: Path, receipt: Path, content: bytes, expected: bytes | 
     quarantine = atomic_write(
         root, receipt.relative_to(root).as_posix(), content, expected=expected
     )
-    if quarantine is not None:
+    if quarantine is not None and expected:
         emit_error(f"producer receipt recovery retained: {quarantine}")
 
 
@@ -105,13 +105,15 @@ def _resolve_lease(root: Path):
     return acquire_writer(root)
 
 
-def _run_producer(root: Path, arguments: list[str]) -> tuple[int, dict | None]:
+def _run_producer(
+    root: Path, arguments: list[str], *, candidate=None
+) -> tuple[int, dict | None]:
     root = root.resolve()
     receipt = None
     published = None
     try:
         with _resolve_lease(root):
-            dispatch = prepare_dispatch(root, arguments)
+            dispatch = prepare_dispatch(root, arguments, candidate=candidate)
             try:
                 receipt = _select_receipt(dispatch)
                 dispatch.programs.protect_outputs(
@@ -192,15 +194,17 @@ def run_producer(root: Path, arguments: list[str]) -> int:
     return status
 
 
-def produce_object(root: Path, arguments: list[str]) -> dict:
+def produce_object(root: Path, arguments: list[str], *, candidate=None) -> dict:
     """Return the fresh in-process receipt pin, not a later unbound receipt read."""
-    status, produced = _run_producer(root, arguments)
+    status, produced = _run_producer(root, arguments, candidate=candidate)
     if status or produced is None:
         raise RuntimeError(f"grouped compilation failed with exit status {status}")
     return produced
 
 
-def verify_production(root: Path, arguments: list[str], expected_sha256: str) -> dict:
+def verify_production(
+    root: Path, arguments: list[str], expected_sha256: str, *, candidate=None
+) -> dict:
     """Verify externally pinned configured provenance without granting object reuse."""
     if not isinstance(expected_sha256, str) or not re.fullmatch(
         r"[0-9a-f]{64}", expected_sha256
@@ -208,7 +212,7 @@ def verify_production(root: Path, arguments: list[str], expected_sha256: str) ->
         raise ValueError("producer verification requires an external SHA-256")
     root = root.resolve()
     with _resolve_lease(root):
-        dispatch = prepare_dispatch(root, arguments)
+        dispatch = prepare_dispatch(root, arguments, candidate=candidate)
         try:
             receipt = _select_receipt(dispatch)
             paths = {

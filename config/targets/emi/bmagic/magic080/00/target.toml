@@ -12,6 +12,7 @@ sources = []
 support_sources = [
     "out/bindings/emi/bmagic/magic080/00/symbols.c",
     "src/bof3/bmagic/decayDrawRaiseExpires.c",
+    "src/bof3/bmagic/dispatchWorkState3.c",
     "src/bof3/bmagic/renderTileUpperPage.c",
     "src/bof3/bmagic/renderTileLowerPage.c",
     "src/bof3/bmagic/stateChannelDistanceRandom.c",

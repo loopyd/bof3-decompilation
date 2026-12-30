@@ -1,0 +1,17 @@
+{
+  "key": "macro-preview",
+  "kind": "fresh",
+  "target": "emi/plchar/plp034/00",
+  "refs": ["emi/plchar/plp034/00@801cec30"],
+  "macroPreview": true,
+  "intake": {
+    "passed": true,
+    "target": "emi/plchar/plp034/00",
+    "selector": "emi/plchar/plp034/00@801cec30",
+    "route": "bof3-macro",
+    "definition": "__shared__:include/bof3/plchar/work_byte_b_step.h:9:PLCHAR_DEFINE_WORK_BYTE_B_STEP",
+    "donor": "emi/plchar/plp012/00@801cec30",
+    "original_sha256": "b8a5272fd82ed2e3c0e0e5b8dbf5c4d2230698b7cfb4583365335267a8ffc225",
+    "size": 236
+  }
+}

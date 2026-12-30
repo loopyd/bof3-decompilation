@@ -36,7 +36,7 @@ from harness.domain.ids import (
 from harness.domain.manifests import load_target_manifests
 from harness.familiars.calls import call_graph
 from harness.familiars.symbols import symbol_batch, symbol_tree
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 from harness.macros.cli import add_query_commands as add_macro_queries
 from harness.common.output import add_detail_argument, resolve_detail
 from harness.types.cli import add_query_commands as add_type_queries
@@ -51,17 +51,8 @@ def _project_rows(
     return [{key: row[key] for key in fields if key in row} for row in payload]
 
 
-def _print(
-    payload: list[dict[str, object]], as_json: bool, *, labeled: bool = False
-) -> None:
-    if as_json:
-        emit_json(payload, indent=2)
-        return
-    for row in payload:
-        if labeled:
-            emit_text(" ".join(f"{key}={value}" for key, value in row.items()))
-        else:
-            emit_text("\t".join(str(value) for value in row.values()))
+def _print(payload: list[dict[str, object]]) -> None:
+    emit_json(payload)
 
 
 def run_query(args: argparse.Namespace) -> int:
@@ -96,7 +87,7 @@ def run_query(args: argparse.Namespace) -> int:
         connection = connect_fresh(resolved_root(args), opener=connect_status)
         try:
             payload = status_payload(connection)
-            _print(payload, args.json)
+            _print(payload)
         finally:
             connection.close()
         return 0
@@ -118,21 +109,11 @@ def run_query(args: argparse.Namespace) -> int:
                 {**asdict(edge), "group": edge.group} for edge in selected
             ],
         }
-        if args.json:
-            emit_json(result, indent=2)
-        else:
-            emit_text(
-                f"{result['selector']}: {len(edges)} relationships, {result['omitted']} omitted"
-            )
-            for edge in selected:
-                destination = edge.destination.name if edge.destination else edge.reason
-                emit_text(
-                    f"{edge.group} {edge.kind} {edge.status}: {edge.source.name} -> {destination}"
-                )
+        emit_json(result)
         return 0
     if not getattr(args, "query_requires_index", True):
         payload = args.query_handler(args, None)
-        _print(payload, args.json, labeled=getattr(args, "query_labeled", False))
+        _print(payload)
         return 0
     root = resolved_root(args)
     if getattr(args, "allow_stale", False):
@@ -220,83 +201,29 @@ def run_query(args: argparse.Namespace) -> int:
             detail = (
                 "full"
                 if getattr(args, "exclusions", False)
-                else resolve_detail(requested=args.detail, json_output=args.json)
+                else resolve_detail(requested=args.detail)
             )
             payload = _project_rows(payload, command=args.command, detail=detail)
-        _print(
-            payload,
-            args.json,
-            labeled=getattr(args, "query_labeled", False)
-            or ranked
-            and detail != "full",
-        )
+        _print(payload)
     finally:
         connection.close()
     return 0
 
 
-def _print_mission(brief: dict[str, Any]) -> None:
-    metrics = brief["metrics"]
-    risk = brief["risk"]
-    emit_text(f"mission {brief['function']} (space={brief['psyq_space']})")
-    emit_text(
-        f"  source: {brief['source']} "
-        f"(exists={brief['source_exists']}, lifted={brief['lifted']})"
-    )
-    emit_text(f"  splat asm: {brief['splat_asm']} (exists={brief['splat_asm_exists']})")
-    emit_text(
-        f"  insn={metrics['instruction_count']} cc={metrics['cyclomatic_complexity']} "
-        f"loops={metrics['loops']} bb={metrics['basic_blocks']} "
-        f"callers={metrics['unique_callers']} callees={metrics['unique_callees']} "
-        f"leaf={metrics['leaf_status']} dup_leverage={metrics['duplicate_leverage']}"
-    )
-    emit_text(
-        f"  risk: unresolved_calls={risk['unresolved_calls']} "
-        f"metric_missing={risk['metric_missing']} confidence={risk['confidence_band']}"
-    )
-    if brief["sdk_callees"]:
-        names = ", ".join(f"{c['name']}@{c['address']}" for c in brief["sdk_callees"])
-        emit_text(f"  SDK callees: {names}")
-    if brief["sdk_unresolved"]:
-        names = ", ".join(
-            f"{c['name']}@{c['address']}" for c in brief["sdk_unresolved"]
-        )
-        emit_text(f"  SDK unresolved: {names}")
-    if brief["callers"]:
-        emit_text(
-            f"  callers ({len(brief['callers'])}): "
-            + ", ".join(str(c["caller"]) for c in brief["callers"][:12])
-        )
-    if brief["callees"]:
-        emit_text(
-            f"  callees ({len(brief['callees'])}): "
-            + ", ".join(str(c["callee"]) for c in brief["callees"][:12])
-        )
-    if brief["duplicate_group"]:
-        emit_text(
-            f"  duplicate group ({len(brief['duplicate_group'])}): "
-            + ", ".join(brief["duplicate_group"])
-        )
-
-
 def run_mission(args: argparse.Namespace) -> int:
-    """Compose and print one function's mission brief."""
+    """Compose and emit one function's mission brief."""
     if args.command == "mission-batch":
         members = mission_briefs(resolved_root(args), args.selectors)
         emit_json({"schema": "bof3.mission-batch/v1", "members": members})
         return 2 if any("error" in row for row in members) else 0
     brief = mission_brief(resolved_root(args), args.function)
-    if args.json:
-        emit_json(brief, indent=2)
-    else:
-        _print_mission(brief)
+    emit_json(brief)
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness analysis query")
     add_root_argument(parser)
-    parser.add_argument("--json", action="store_true")
     parser.add_argument(
         "--allow-stale",
         action="store_true",
@@ -372,7 +299,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     for name, help_text in ranked:
         command = sub.add_parser(name, help=help_text)
-        command.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
         command.add_argument("--limit", type=nonnegative, default=argparse.SUPPRESS)
         add_detail_argument(command)
         command.add_argument("--target")
@@ -400,7 +326,6 @@ def build_parser() -> argparse.ArgumentParser:
     missions.set_defaults(handler=run_mission)
     mission = sub.add_parser("mission", help="compose a single-function lifting brief")
     mission.add_argument("function", metavar=FUNCTION_ID_FORMAT, help=FUNCTION_ID_HELP)
-    mission.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     mission.set_defaults(handler=run_mission)
     return parser
 

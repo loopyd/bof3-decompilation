@@ -13,7 +13,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 
 def run(args: argparse.Namespace) -> int:
@@ -27,16 +27,16 @@ def run(args: argparse.Namespace) -> int:
     for target in report["targets"]:
         for function in target["functions"]:
             if function["status"] == "invalid":
-                emit_text(f"{function['source']}: {function['reason']}")
+                emit_json(dict(source=function["source"], reason=function["reason"]))
     lifts = report["lifts"]
-    emit_text(f"lifts: valid={lifts['valid']} invalid={lifts['invalid']}")
+    emit_json(dict(valid=lifts["valid"], invalid=lifts["invalid"]))
 
     from ..domain.manifests import load_target_manifests
     from .symbols import check_generated_bindings
 
     drift = check_generated_bindings(root, load_target_manifests(root))
     for path in drift:
-        emit_text(f"generated bindings drifted: {path}")
+        emit_json(dict(binding_drift=str(path)))
     return 2 if lifts["invalid"] or drift else 0
 
 

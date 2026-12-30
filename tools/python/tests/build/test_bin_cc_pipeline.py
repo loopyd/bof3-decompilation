@@ -201,7 +201,6 @@ def test_live_asm_diff_rejects_inherited_caller_harness(tmp_path: Path) -> None:
             str(_ROOT / "bin" / "harness"),
             "lift",
             "asm-diff",
-            "--json",
             _LIVE_SELECTOR,
         ],
         cwd=caller,

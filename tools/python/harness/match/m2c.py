@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from harness.domain.selectors import resolve_function_selector
-from harness.common.logging import emit_error, emit_json, emit_text
+from harness.common.logging import emit_error, emit_json
 
 from ..common.io import repo_layout
 from ..toolchain.m2c import (
@@ -32,16 +32,13 @@ def run_m2ctx(args: argparse.Namespace) -> int:
         destination = repo_layout().root / destination
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(render_context(function, manifest), encoding="utf-8")
-    if args.json:
-        emit_json(
-            {
-                "target": manifest.id.value,
-                "address": f"0x{function.address:08X}",
-                "context": str(destination),
-            }
-        )
-    else:
-        emit_text(destination)
+    emit_json(
+        {
+            "target": manifest.id.value,
+            "address": f"0x{function.address:08X}",
+            "context": str(destination),
+        }
+    )
     return 0
 
 
@@ -90,7 +87,7 @@ def run_m2c(args: argparse.Namespace) -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(seed, encoding="utf-8")
     else:
-        emit_text(seed, end="")
+        emit_json({"seed": seed})
     if result.stderr:
         emit_error(result.stderr, end="")
     if result.returncode:

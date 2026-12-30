@@ -48,4 +48,32 @@ segments:
 - - 312
   - bin
   - tail
+- name: code_800f5e44
+  type: code
+  start: 3652
+  vram: 2148490820
+  subsegments:
+  - - 3652
+    - asm
+    - func_800F5E44
+  - - 4204
+    - asm
+    - func_800F606C
+- - 5068
+  - bin
+  - retained_13cc
+- name: code_800f66d4
+  type: code
+  start: 5844
+  vram: 2148493012
+  subsegments:
+  - - 5844
+    - asm
+    - func_800F66D4
+  - - 5936
+    - asm
+    - func_800F6730
+- - 6788
+  - bin
+  - retained_1a84
 - - 8784

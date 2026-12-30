@@ -41,6 +41,9 @@ extern void dispatchSoundCue(u32 cue_id);
  *           work byte +0x1 by one behind the cue dispatch of 0x20C. The cell is
  *           loaded twice because the first store may alias it. Takes no
  *           arguments and returns nothing.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateBlinkingLifeVelocity(void) {
   u8 pattern[16];

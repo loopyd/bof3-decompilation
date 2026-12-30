@@ -1,7 +1,4 @@
-#include "bof3/bof3.h"
-
-void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
-void clearQueuedSlotState(void);
+#include "bof3/emi/forwardBattleRaiseHelper.h"
 
 /* Shared battle byte at 0x80146384 of the main executable: the zero-extended
  * byte the helper markBattlerTargetReady consumes, the same address-derived
@@ -9,12 +6,6 @@ void clearQueuedSlotState(void);
  * established here, so it keeps its address-derived name; this target's
  * generated undefined-syms map already binds the address. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
-
-/* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
- * the same halfword; it lives outside this overlay, so it keeps its
- * address-qualified name. Which battle state bit 0x4 records is not
- * established by this span, so the cell stays offset-anchored. */
-extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF350
  * @behavior Sixth entry, index 5, of the six-entry code pointer run at
@@ -45,8 +36,4 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  * @match 100.00
  * @residual none
  */
-void forwardBattleRaiseHelper(void) {
-  markBattlerTargetReady(D_80146384);
-  battleFlagsState |= 4;
-  clearQueuedSlotState();
-}
+EMI_DEFINE_FORWARD_BATTLE_RAISE_HELPER(forwardBattleRaiseHelper, D_80146384);

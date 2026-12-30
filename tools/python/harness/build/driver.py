@@ -22,7 +22,7 @@ from harness.build.runtime import qualify_assembler_inspection
 from harness.build.translation import prepare_translation
 from harness.common.files import atomic_write, read_file
 from harness.common.process import ProcessCleanupError, run_bounded
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error
 
 _STAGING_PREFIX = ".bof3-cc-"
 
@@ -82,7 +82,7 @@ def _execute(
             emit_error(result["stderr"], end="")
         if failed:
             if result["stdout"]:
-                emit_text(result["stdout"], end="")
+                emit_error(result["stdout"][-512:])
             if result["failure"]:
                 emit_error(f"compiler stage failure: {result['failure']}")
     except BrokenPipeError as error:
@@ -165,7 +165,20 @@ def inspect_assembler_input(
         return generated, translated, description
 
 
-def inspect_compiler_passes(root: Path, source: Path) -> tuple[dict, dict[str, str]]:
+LATE_PASSES = ("cse2", "combine", "sched", "lreg", "greg", "sched2", "dbr")
+
+
+def inspect_compiler_passes(
+    root: Path, source: Path, *, stage_name: str | None = None
+) -> tuple[dict, dict[str, str]]:
+    if stage_name == "diagnose":
+        stages = ("combine", "greg", "sched2")
+    elif stage_name is None:
+        stages = ("rtl", "cse")
+    elif stage_name in LATE_PASSES:
+        stages = (stage_name,)
+    else:
+        raise ValueError("unknown compiler inspection stage")
     output = (
         root / "out/assembly-inspection" / source.relative_to(root).with_suffix(".o")
     )
@@ -195,13 +208,20 @@ def inspect_compiler_passes(root: Path, source: Path) -> tuple[dict, dict[str, s
             name: read_file(
                 temporary, f"{source.name}.{name}", max_bytes=64 << 20
             ).decode("utf-8")
-            for name in ("rtl", "cse")
+            for name in stages
         }
         dispatch.validate()
         return {
             "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
             "compiler_sha256": hashlib.sha256(
                 Path(arguments[0]).read_bytes()
+            ).hexdigest(),
+            "profile_sha256": hashlib.sha256(
+                b"\0".join(
+                    os.fsencode(arg)
+                    for arg in dispatch.arguments
+                    if arg not in (str(source), str(output))
+                )
             ).hexdigest(),
             "invocation": dispatch.fingerprint,
         }, dumps
@@ -224,7 +244,7 @@ def inspect_preprocessor_input(root: Path, arguments: list[str]) -> tuple[bytes,
         content = read_file(temporary, "direct-output", max_bytes=64 * 1024 * 1024)
         execution.check_publication(content, "direct-output")
         if rendered:
-            emit_text(rendered, end="", flush=True)
+            print(rendered, end="", flush=True)
         return content, dispatch.state["programs"]
 
 
@@ -341,7 +361,7 @@ def _run(
                     "direct-output",
                 )
             dispatch.validate()
-            emit_text(rendered, end="", flush=True)
+            print(rendered, end="", flush=True)
             dispatch.validate()
             return execution
         source = invocation.source
@@ -396,7 +416,7 @@ def _run(
         publication_started = True
         _publish_recorded(execution, output, content, original, "translation.o")
         dispatch.validate()
-        emit_text(rendered, end="", flush=True)
+        print(rendered, end="", flush=True)
         dispatch.validate()
         return execution
     except ProcessCleanupError:

@@ -7,8 +7,8 @@ binary = "out/binaries/emi/boss/boss002/16.bin"
 splat = "config/targets/emi/boss/boss002/16/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
-    "src/bof3/boss/publishWorkStepHandler6.c",
     "src/bof3/boss/publishExpiryBattleState.c",
     "src/bof3/boss/latchStartHookBit.c",
 ]
@@ -34,7 +34,6 @@ support_sources = [
     "src/bof3/boss/publishBattleHooksFlag.c",
     "src/bof3/boss/publishBattleHooks3.c",
     "src/bof3/boss/callStateTable2054Boss.c",
-    "src/bof3/boss/publishWorkStepSetup2.c",
     "src/bof3/boss/publishWorkStepFlag.c",
     "src/bof3/boss/accumulateEnemyRearm2.c",
     "src/bof3/boss/initModeFlagBit.c",

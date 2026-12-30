@@ -19,18 +19,14 @@ from .common import (
 
 
 _DUTIES = {
-    "bof3-knowledge-farmer": (
-        "Use $bof3-knowledge-farmer. Summarize the assigned reports once with harvest.py. "
-        "Edit only authorized references from verified exact results. Never replay lanes."
-    ),
     "bof3-performance": (
-        "Use $bof3-performance. Run ledger.py once for the authorized checkpoint, then review.py. "
+        "Use $bof3-performance. Text compaction only: run markdown-counts.py instead of session tools. "
+        "For checkpoints, use pi ledger once with details:true, then review.py. "
         "Check coverage, compare costs and verify issues against call IDs. Read only; never replay commands."
     ),
     "bof3-lifter": (
         "Lift the assigned selector only. Check original instructions, ABI, metadata and live bytes. "
-        "Use one lift sweep action with a variants array for all ready alternatives on the same baseline. "
-        "Include compatible combinations alongside their isolated controls. Split only for dependencies."
+        "Follow $bof3-re for matching and its Partial probes section for existing partials."
     ),
     "bof3-reviewer": "Independently review the supplied evidence, source, consumers and live gates. Do not edit.",
     "bof3-cleaner": "Follow the assigned cleanup route. Verify all members, compiler profiles and consumer coverage.",
@@ -38,6 +34,14 @@ _DUTIES = {
     "bof3-macro": "Review complete members, parameter mapping, evaluation and all native consumers. Similarity alone grants no edit.",
     "psx-emulator": "Use only the assigned runtime mission, inputs and bounds. Distinguish observations from inference.",
 }
+
+
+def lifter_section(root, heading):
+    skill = root / ".agents/skills/bof3-re/SKILL.md"
+    _, found, section = skill.read_text(encoding="utf-8").partition(f"\n## {heading}\n")
+    if not found:
+        raise ValueError(f"missing {heading} in {skill}")
+    return section.partition("\n## ")[0].strip()
 
 
 def role_prefill(
@@ -62,13 +66,33 @@ def role_prefill(
     missing = [name for name in paths if not (request.root / name).is_file()]
     if missing:
         raise ValueError(f"missing required context: {', '.join(missing)}")
+    if role in {
+        "bof3-lifter",
+        "bof3-reviewer",
+        "bof3-namer",
+        "bof3-macro",
+        "bof3-cleaner",
+    }:
+        instructions = (
+            f"{role}: {_DUTIES[role]}\n{_PREFILL_NOTE}\n"
+            "Use loaded instructions and assigned evidence only. Stop on unconfirmed cleanup. "
+            "Call `bof3_harness` with action and args. Stop on missing evidence or uncertain cleanup."
+        )
+        prefill = (
+            ContextSection("context prefill contract", instructions).render().lstrip()
+        )
+        if role != "bof3-lifter":
+            return prefill
+        probes = lifter_section(request.root, "Partial probes")
+        return (
+            prefill
+            + ContextSection("bof3-re: Partial probes (preloaded)", probes).render()
+        )
     reference = next(
         (path for path in profile.stable_paths or () if "/references/" in path),
         paths[-1],
     )
-    example = json.dumps(
-        [{"context": {"role": role, "section": reference}}], separators=(",", ":")
-    )
+    example = json.dumps({"role": role, "section": reference}, separators=(",", ":"))
     instructions = (
         f"{role}: {_DUTIES[role]}\n{_PREFILL_NOTE}\n"
         "Reuse loaded skills. Hindsight: search before rediscovery, read relevant pages, reflect only for unresolved rationale. "
@@ -77,9 +101,9 @@ def role_prefill(
         "Sessions auto-retain. Send verified lessons and corrections to the parent for one coordinated write; "
         "only the assigned owner captures initiatives or ingests durable notes. Never store credentials.\n"
         "Stay within assigned selectors and write paths. Stop on unconfirmed cleanup.\n"
-        "After startup, pipe a JSON array to bin/harness. One key per action; batch independent calls in order. "
-        "Read status, exit_code, detail, stdout and stderr. No CLI probing. Use the assigned domain reference.\n"
-        f"Refill only a missing or stale section, e.g. printf '%s\\n' '{example}' | bin/harness\n"
+        "Call `bof3_harness` with action and args. Batch independent actions in order. "
+        "Check status, exit_code, result, error and logs. No CLI probing. Use the assigned domain reference.\n"
+        f'Refill only a missing or stale section: `bof3_harness({{"action":"context","args":{example}}})`\n'
         "Available references (not preloaded):\n" + "\n".join(paths) + "\n"
     )
     return ContextSection("context prefill contract", instructions).render().lstrip()
@@ -161,20 +185,8 @@ def macro_context(request: ContextRequest) -> list[ContextSection]:
 
 
 @PROFILES.register(
-    "bof3-knowledge-farmer",
-    paths=("AGENTS.md", ".agents/skills/bof3-harness/SKILL.md"),
-    stable_paths=(
-        ".agents/skills/bof3-knowledge-farmer/SKILL.md",
-        ".agents/skills/bof3-knowledge-farmer/references/protocol.md",
-    ),
-)
-def knowledge_farmer_context(request: ContextRequest) -> list[ContextSection]:
-    return roster_sections(request.root)
-
-
-@PROFILES.register(
     "bof3-performance",
-    paths=("AGENTS.md", ".agents/skills/bof3-harness/SKILL.md"),
+    paths=("AGENTS.md",),
     stable_paths=(
         ".agents/skills/bof3-performance/SKILL.md",
         ".agents/skills/bof3-performance/references/protocol.md",

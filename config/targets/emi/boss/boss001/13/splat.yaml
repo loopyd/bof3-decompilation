@@ -34,8 +34,11 @@ segments:
     - '@source: src/bof3/boss/callStateTable21Boss.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler table based at 0x800C21BC with no arguments, so the selected handler result stays in the return register.'
   - - 100
-    - asm
+    - c
     - installIndexedStep
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss001/13'
+    - '@behavior: Installer of this overlay step state machine at 0x800C1864: publishes three words into the current enemy work record loaded from 0x801EB4E8, the reviewed textbin row pointer stateStepDataTable at 0x800C217C into +0xEC, the byte-indexed handler dispatcher callIndexedHandler at 0x800C1AF0 into +0xE4 and the row word D_800C21AC, word 12 of that row, into +0xE8, then stores 2 into the state byte at +1 of the work record the main program publishes at the scratchpad pointer cell 0x1F800044 and calls the main-executable advanceFrontWorkSequence at 0x8014D978. That state byte is the value callStateTable21Boss indexes its code-pointer run based at 0x800C21BC by, and word 0 of that run is this function, so writing 2 selects entry 2 instead of re-entering this installer. The state byte store fills the call delay slot and the 0x18-byte frame only keeps $ra at 0x10.'
   - - 188
     - c
     - callSecondaryHandler
@@ -78,8 +81,11 @@ segments:
     - '@source: src/bof3/boss/callStateTable221Boss.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: loads the work-record pointer published at the scratchpad pointer cell 0x1F800044, takes that record''s unsigned byte at offset 1, scales it by four and calls the matching entry of this overlay handler table based at 0x800C221C with no arguments, so the selected handler result stays in the return register.'
   - - 900
-    - asm
+    - c
     - installIndexedStep2
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss001/13'
+    - '@behavior: Always stores 0x800C2194, callIndexedHandler2 and 0x800C21B4 at current enemy work offsets +0xEC, +0xE4 and +0xE8 respectively, then sets scratchpadWorkPointer[1] to 2 and calls advanceFrontWorkSequence.'
   - - 988
     - c
     - callStateTable224Boss

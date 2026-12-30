@@ -1,0 +1,104 @@
+{
+  "key": "evaluation-controls",
+  "controls": [
+    {
+      "selector": "emi/etc/commu00/00@801f0f08",
+      "source": "src/bof3/ui/activateTaskBandLabel.c",
+      "original_sha256": "63740b97ddc612e1cef32343714b22a2a1f1dce5905470503915020d4ede7276",
+      "source_sha256": "3ec69001c97884ff79a627a78d245db2a53e318d7fd8885118d1964477a622b7",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 11,
+              "end": 11,
+              "replacement": "  u16 elapsed;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 11,
+              "end": 11,
+              "replacement": "  u32 elapsed;"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "5fa259f3795213b95f0ae45195888de9d97633e5f5e3c1d4cc38cbf9891b1352",
+      "expected_match_percent": {
+        "before": 67.39,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "exe/slus_004_22@80162a6c",
+      "source": "src/bof3/io/selectAlternateEmiDestination.c",
+      "original_sha256": "9d5b2848118f14d990ced0bf37824cc7532a4d5c3943fe1fda3240a24579ecba",
+      "source_sha256": "d257b4665754711457760a8ab2bbf302d4c2fe1de25d8f01f8af6a840f7cfcaa",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 25,
+              "end": 26,
+              "replacement": "    *(u16*)((u8*)D_8014678E + entry_offset) |= 2;\n    D_80146458 = *(u32*)((u8*)D_80146788 + entry_offset);"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 25,
+              "end": 26,
+              "replacement": "    D_80146458 = *(u32*)((u8*)D_80146788 + entry_offset);\n    *(u16*)((u8*)D_8014678E + entry_offset) |= 2;"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "924c28a8826ad38f5d63fbafb260d5d22c544b4b6c9c1681f79d1eaab9e2b46f",
+      "expected_match_percent": {
+        "before": 61.54,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/boss/boss022/13@800c1938",
+      "source": "src/bof3/boss/accumulateEnemyRearm.c",
+      "original_sha256": "a5aacc648d156c7b653017d23a80ffc662128e695cab29456d97abc219b574c6",
+      "source_sha256": "21c031de8eafa7d2bd43bbca0c0f78471555ca1e6ae1d57136f175c680eb5c50",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 50,
+              "end": 52,
+              "replacement": "  spad[1] = 3u;\n  spad[2] = 0u;\n  spad[3] = 0u;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 50,
+              "end": 52,
+              "replacement": "  scratchpadWorkPointer[1] = 3u;\n  scratchpadWorkPointer[2] = 0u;\n  scratchpadWorkPointer[3] = 0u;"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "3d99c9f6b172eb7eedb1103569cf39ebeb85c394f636fa1499cb9025f6467d77",
+      "expected_match_percent": {
+        "before": 43.75,
+        "after": 100.0
+      }
+    }
+  ]
+}

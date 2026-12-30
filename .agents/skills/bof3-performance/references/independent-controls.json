@@ -1,0 +1,137 @@
+{
+  "key": "independent-controls",
+  "controls": [
+    {
+      "selector": "emi/battle/battle/03@801d9428",
+      "source": "src/bof3/battle/initUiBundleSlot4.c",
+      "source_sha256": "ce2c3729f38998f4af25b328f86a07401544dd3235a5ff6c58ae9e302a5c5c28",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 17,
+              "end": 17,
+              "replacement": "  state8[0x83c2] = 4;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 17,
+              "end": 17,
+              "replacement": "  state8[0x83c2] = 3;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "664c0f3246a39c82de864e672837d8fada3cf25d4c5e83ba57b285020b8518fa",
+      "before_sha256": "aa67a9205c9316beb7e35dacfcf3ed6a97366696b3814064215e25886218dc85",
+      "expected_match_percent": {
+        "before": 95.65,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/bmagic/magic044/03@801f04f0",
+      "source": "src/bof3/bmagic/callSeedRandomReset.c",
+      "source_sha256": "50f739c03e8e8218a2a07265770802e614c247887f8b785ae4f5793129d76ba3",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 55,
+              "end": 55,
+              "replacement": "  halves[0x18] += 9;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 55,
+              "end": 55,
+              "replacement": "  halves[0x18] += 8;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "e1dae6057066600551df9748d963e3680faaa087a08a7cfd5939ed3da86aa314",
+      "before_sha256": "de004832035ea3e5f6a779f9f36824fe06c843dedc13fac424262441f26b2bdb",
+      "expected_match_percent": {
+        "before": 97.87,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/bmagic/magic115/03@801ef7f4",
+      "source": "src/bof3/bmagic/stateTintFadeAdvance.c",
+      "source_sha256": "3f30b425f3210405d8a98934257144398f4948d15ebef27235ccc08c1fd9bdb1",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 53,
+              "end": 53,
+              "replacement": "  g_battle_work[0x5D] -= 5;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 53,
+              "end": 53,
+              "replacement": "  g_battle_work[0x5D] -= 4;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "e8650b48302e85fb28d8b1f0c476fb053808baeb0780c5a81364b6229bd10600",
+      "before_sha256": "0da53aa22e1f3865ba8d2e3942e303120837e608464e364a85b34aaa3187f9da",
+      "expected_match_percent": {
+        "before": 97.3,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/scenario/scena03/00@801fcc9c",
+      "source": "src/bof3/scenario/queueFrontEndPrimary.c",
+      "source_sha256": "11532b07f2bac5cf7fb1488bde331e1d7488f4b6e49940b0f6ce3a095284dfd5",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 35,
+              "end": 35,
+              "replacement": "  return 2;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 35,
+              "end": 35,
+              "replacement": "  return 1;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "b3d5c26b9f9cc494c5a3795c92655419b0d5ae93f23e1645cb2ff881292b6707",
+      "before_sha256": "d630fbd85ba07a700a450270b5e4f85a22a79bcc84a0f0fb10bfe9eae1286a45",
+      "expected_match_percent": {
+        "before": 93.75,
+        "after": 100.0
+      }
+    }
+  ]
+}

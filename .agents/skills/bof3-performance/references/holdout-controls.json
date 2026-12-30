@@ -1,0 +1,104 @@
+{
+  "key": "holdout-controls",
+  "controls": [
+    {
+      "selector": "emi/scenario/scena00/00@801f6e04",
+      "source": "src/bof3/scenario/adoptSelectedRecord.c",
+      "original_sha256": "1fd5d73a4753a7f50443cfdfe9a1e7a64cfc6e2fb1ca573cbfea8af1f41a690e",
+      "before_sha256": "9874e3fae6a76e46769994693c9b606f2dd39117c3d38b3981c6d78a0c57733c",
+      "expected_match_percent": {
+        "before": 94.12,
+        "after": 100.0
+      },
+      "source_sha256": "934971a11f78cbf69b77c63d45018a8cdaf566d893741e42e149ea090c59d3f8",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 13,
+              "end": 13,
+              "replacement": "  s16 index;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 13,
+              "end": 13,
+              "replacement": "  s32 index;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "emi/bmagic/magic116/03@801ef258",
+      "source": "src/bof3/bmagic/activateUpFreeRecords.c",
+      "original_sha256": "bbb6b6d413c4bcc7b1e1920817ccd2c5b8bafdc6767f22ccb2d2c5294414f848",
+      "before_sha256": "3404c1704f55150154a5141ee92098dc3e2e29abd624a8057ec7829a63e48ee3",
+      "expected_match_percent": {
+        "before": 90.0,
+        "after": 100.0
+      },
+      "source_sha256": "5059d99384909af01535b1805968e6aa69b7f26ea138770182eef9f1ce5c97c7",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 33,
+              "end": 33,
+              "replacement": "    s32 index;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 33,
+              "end": 33,
+              "replacement": "    u8 index;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "emi/world00/area030/04@801d56f4",
+      "source": "src/bof3/world/callStateClearFlags.c",
+      "original_sha256": "b6674f8cf5f82c9cdf7173aa37cf3132ad5c4ab3b681e169990b00122e7cf653",
+      "before_sha256": "96af2f9d16c7cef590945e586315648f26f0a1c168b05ead60649a928084e842",
+      "expected_match_percent": {
+        "before": 77.42,
+        "after": 100.0
+      },
+      "source_sha256": "23c0ee1e827c5ec7181d2fdf14907b93f7d7eb12edac6bce0c02848a91bbb265",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 21,
+              "end": 21,
+              "replacement": "  if (panelPhaseState != 14 || padIndexGate != 0) {"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 21,
+              "end": 21,
+              "replacement": "  if (padIndexGate != 0 || panelPhaseState != 14) {"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

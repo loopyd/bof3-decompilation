@@ -945,6 +945,12 @@ segments:
   - - 51448
     - asm
     - testRouteTileClass
+  - - 62400
+    - asm
+    - func_801A4BC0
+  - - 62456
+    - textbin
+    - retained_f3f8
   - - 72496
     - c
     - spawnEntityFromRecord
@@ -1248,6 +1254,9 @@ segments:
   - - 101360
     - asm
     - drawFramedTexturedPanel
+  - - 103040
+    - asm
+    - func_801AEA80
   - - 103328
     - c
     - func_801AEBA0
@@ -1288,6 +1297,18 @@ segments:
   - - 106496
     - asm
     - func_801AF800
+  - - 108292
+    - asm
+    - func_801AFF04
+  - - 108388
+    - textbin
+    - retained_1a764
+  - - 108504
+    - asm
+    - func_801AFFD8
+  - - 108792
+    - textbin
+    - retained_1a8f8
   - - 112032
     - asm
     - func_801B0DA0
@@ -2272,4 +2293,15 @@ segments:
 - - 203204
   - bin
   - data
+- name: code_801c7518
+  type: code
+  start: 204056
+  vram: 2149348632
+  subsegments:
+  - - 204056
+    - asm
+    - func_801C7518
+- - 204296
+  - bin
+  - retained_31e08
 - - 229720

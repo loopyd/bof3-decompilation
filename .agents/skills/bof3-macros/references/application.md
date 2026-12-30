@@ -1,30 +1,24 @@
 # Macro application
 
-Capture owned PRE and the adopted dirty/index baseline, then establish current
-native results. Edit smallest useful extraction directly.
+Capture owned PRE and adopted dirty/index baseline. Establish current native results. Edit smallest useful extraction directly.
 
 ## Function families
 
-Only an explicit extraction assignment authorizes a new definition. Reuse an existing template when its operation and parameter contract fit. Map each differing operand to a named parameter or variant. Reject unrelated operations, arbitrary switches and hidden control flow.
+Reuse templates with matching operation and parameter contracts. Map differing operands to named parameters or variants. Reject unrelated operations, arbitrary switches and hidden control flow.
 
-Use named variant constants, not invented numeric suffixes. Preserve the emitted symbol and put its own `@source`, `@behavior`, `@status`, `@match` and `@residual` block directly above each standalone invocation.
+Use named variant constants, not invented numeric suffixes. Preserve emitted symbol. Put its `@source`, `@behavior`, `@status`, `@match` and `@residual` block directly above each standalone invocation per `$bof3-re`.
 
-After extraction review, return members as a combiner handoff in the stage report. The lane cannot spawn: the parent dispatches `bof3-cleaner` with a directive to proceed to `$bof3-combiner`, which resolves it. Include target, definition ID, source paths, full member sets, ordered compiler arguments, variant mapping, PRE evidence. Adjudication alone does not close a reuse determination. Do not move files in an invocation-only lane.
+After extraction review, return combiner handoff in stage report: target, definition ID, source paths, full member sets, ordered compiler arguments, variant mapping and PRE evidence. Lane cannot spawn. Parent dispatches `bof3-cleaner` to `$bof3-combiner` for resolution. Adjudication alone does not settle reuse. Never move files in invocation-only lanes.
+
+## Expression and statement macros
+
+An in-body use is not a standalone function invocation. Check each enclosing function and its other uses. Do not attach a second function record, assign an emitted symbol or send these uses to the combiner as a template family.
 
 ## Expansion and review
 
-Use parenthesized bodies for expression macros. Keep caller locals explicit and preserve their scope, lifetime and initialization order. Document output lvalues and intentionally
-repeated input evaluation. Parenthesize parameter uses and verify the actual
-expansion under the effective compiler recipe.
+Parenthesize expression bodies and parameter uses. Keep caller locals explicit. Preserve scope, lifetime and initialization order. Document output lvalues and intentional repeated evaluation. Check expansion under effective compiler recipe.
 
-Resolve all direct and transitive consumers of the definition, including other
-parameters and uses outside the selected repetition. Inspect the complete writable
-files. Attach generated function records to individual invocations under the
-`$bof3-re`. Include every ordinary and
-generated function and reviewed Splat member, even when it lacks metadata.
-An unidentified use or sibling
-cannot substitute for a checked consumer. Keep every member's address, range,
-metadata, declaration and binding intact.
+Inspect complete writable files. Resolve direct and transitive consumers across parameter sets and outside selected repetition. Include every ordinary and generated function and reviewed Splat member, even without metadata. Preserve each address, range, metadata, declaration and binding. Never substitute siblings or unidentified uses for checked consumers.
 
 Use effective compiler settings and literal dependencies, including `-include`
 and `-imacros`, to establish actual definition binding. Quoted includes search the
@@ -38,17 +32,8 @@ establish independently reviewed exact private wrappers in at least two owning
 targets with identical semantic and parameter contracts. Check every wrapper and
 shared consumer; representatives do not cover omitted functions.
 
-Run `macros check` and complete original-range byte gates. The harness refreshes
-stale analysis. Report failed recovery as unavailable, not no-match.
-Coordinate shared `include/` edits and verify all consumers.
-Distinguish changed definitions from unchanged shared dependencies when reviewing its consumer
-set. Report conservative findings and the actual command result. An edit to shared
-code still requires every affected consumer. Preserve exacts and unselected
-partials under the shared recovery rules. Obtain independent review
-of semantic hazards, parameter mapping, all use sites and human value. Only then
-record selected progress through the metadata owner and recheck it. Keep failed,
-unavailable and unreviewed results separate from accepted cleanup.
+Coordinate shared `include/` edits. Distinguish changed definitions from unchanged shared dependencies. Report conservative findings and actual command results. Complete original-range byte gates for every affected consumer. Preserve exacts and unselected partials under shared recovery rules.
 
-After failure or cancellation, confirm owned native writers terminated. Preserve the applied state and notify the parent. Restore only authorized owned PRE and re-gate. Retain evidence and stop mutation if cleanup or identity-safe
-restoration is uncertain. Historical receipts remain evidence; they do not require
-an executable transaction protocol.
+Require independent review of [semantic hazards](selection.md#eligibility), parameter mapping, every use and human value before recording selected progress through metadata owner. Recheck it. Separate failed, unavailable and unreviewed results from accepted cleanup.
+
+On failure or cancellation, confirm owned native writers stopped. Preserve applied state and notify parent. Restore only authorized owned PRE and re-gate. If cleanup or identity-safe restoration uncertain, retain evidence and stop mutation. Historical receipts remain evidence, not an executable transaction protocol.

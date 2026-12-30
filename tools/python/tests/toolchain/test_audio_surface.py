@@ -153,6 +153,15 @@ def prepare(tmp_path, monkeypatch, component="audio"):
     return layout, calls, launches
 
 
+def cli_output(capsys, exit_code=0):
+    captured = capsys.readouterr()
+    assert not captured.err
+    output = json.loads(captured.out)
+    assert output["exit_code"] == exit_code
+    assert output["status"] == ("error" if exit_code else "ok")
+    return output
+
+
 @pytest.mark.parametrize("component", COMPONENTS)
 def test_component_build_uses_owned_pinned_workspace_and_reuses_it(
     tmp_path, monkeypatch, capsys, component
@@ -160,7 +169,7 @@ def test_component_build_uses_owned_pinned_workspace_and_reuses_it(
     layout, calls, launches = prepare(tmp_path, monkeypatch, component)
     paths = layout.media(component)
     assert cli.main([component, "build"]) == 0
-    assert capsys.readouterr().out.splitlines() == list(map(str, paths.products))
+    assert cli_output(capsys)["result"] == {"products": list(map(str, paths.products))}
     command, options = calls[0]
     assert command == [
         "/tools/rustup",
@@ -197,7 +206,7 @@ def test_component_build_uses_owned_pinned_workspace_and_reuses_it(
         )
     ]
     assert len(calls) == 1
-    assert capsys.readouterr().out == ""
+    assert cli_output(capsys) == {"exit_code": 0, "status": "ok", "result": {}}
 
 
 @pytest.mark.parametrize(
@@ -225,13 +234,14 @@ def test_direct_operations_build_and_forward_without_legacy_arguments(
         "bank with spaces.EMI",
         "--archive",
         "b.EMI",
-        "--json",
     ]
     assert cli.main(["audio", operation, *arguments]) == 0
-    assert launches == [(str(layout.media("audio").binary), [operation, *arguments])]
+    assert launches == [
+        (str(layout.media("audio").binary), [operation, *arguments, "--json"])
+    ]
     assert len(calls) == 1 and "cargo" in calls[0][0]
     assert not (layout.out_dir / "audio/driver").exists()
-    assert capsys.readouterr().out == ""
+    assert cli_output(capsys) == {"exit_code": 0, "status": "ok", "result": {}}
 
 
 def test_explicit_build_runs_requested_operation_and_export_is_separate(
@@ -242,7 +252,14 @@ def test_explicit_build_runs_requested_operation_and_export_is_separate(
     assert str(layout.media("audio").binary) in capsys.readouterr().out
     assert audio.build_main(["verify", "--mode", "audio", "--archive", "a.EMI"]) == 0
     assert len(calls) == 2 and all("cargo" in command for command, _ in calls)
-    assert launches[0][1] == ["verify", "--mode", "audio", "--archive", "a.EMI"]
+    assert launches[0][1] == [
+        "verify",
+        "--mode",
+        "audio",
+        "--archive",
+        "a.EMI",
+        "--json",
+    ]
     assert cli.main(["audio", "export-driver"]) == 0
     assert "bof3-audio-driver" in calls[-1][0]
     assert (layout.out_dir / "audio/driver/kernel.bin").is_file()
@@ -269,11 +286,12 @@ def test_failed_build_does_not_launch_stale_binary(tmp_path, monkeypatch, capsys
         ),
     )
     assert cli.main(["audio", "index", "--help"]) == 2
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert "build error" in captured.err and "build output" in captured.err
+    output = cli_output(capsys, 2)
+    assert output["result"] == {}
+    assert "build error" in output["error"]["message"]
+    assert "build output" in output["error"]["message"]
     assert cli.main(["audio", "export-driver"]) == 2
-    assert "build error" in capsys.readouterr().err
+    assert "build error" in cli_output(capsys, 2)["error"]["message"]
     assert not launches
 
 
@@ -401,12 +419,12 @@ def test_only_direct_text_dispatch_honors_reported_override(
 ):
     layout, calls, launches = prepare(tmp_path, monkeypatch, "text")
     monkeypatch.setenv("PSX_BOF3_TEXT", "path with spaces")
-    assert cli.main(["text", "query", "--json"]) == 0
+    assert cli.main(["text", "query"]) == 0
     assert launches == [("path with spaces", ["query", "--json"])]
-    assert "PSX_BOF3_TEXT" in capsys.readouterr().err
+    assert "PSX_BOF3_TEXT" in cli_output(capsys)["logs"][0]["message"]
     assert not calls
     assert cli.main(["text", "build"]) == 0
-    assert str(layout.media("text").binary) in capsys.readouterr().out
+    assert str(layout.media("text").binary) in cli_output(capsys)["result"]["products"]
     assert len(calls) == 1
 
 
@@ -435,7 +453,8 @@ def test_batch_rejects_every_item_before_a_side_effect(
         monkeypatch, capsys, '[{"audio build":{}},' + invalid + "]"
     )
     assert result == error["exit_code"] == 2
-    assert error["status"] == "error" and error["result"] is None
+    assert error["status"] == "error" and error["result"] == {}
+    assert error["error"]["code"] == "invalid_request"
     assert not calls and not launches
 
 
@@ -465,14 +484,18 @@ def test_ordered_batch_keeps_arguments_streams_and_first_failure(monkeypatch, ca
     assert result == 7
     assert launches == [
         ("text", ["package", "text.zip"]),
-        ("audio", ["query", *args]),
+        ("audio", ["query", *args, "--json"]),
         ("textures", ["package", "textures.zip"]),
     ]
     assert [output["exit_code"] for output in outputs] == [0, 7, 3]
     for output, (binary, arguments) in zip(outputs, launches, strict=True):
-        assert output["stdout"] == binary + "\n"
-        assert output["stderr"] == arguments[0] + "\n"
-        assert output["result"] is None
+        logs = [{"level": "info", "message": binary}]
+        if output["exit_code"]:
+            assert output["error"] == {"code": "action_failed", "message": arguments[0]}
+        else:
+            logs.insert(0, {"level": "error", "message": arguments[0]})
+        assert output["logs"] == logs
+        assert output["result"] == {}
 
 
 def run_package(component, output, *args):
@@ -489,7 +512,7 @@ def run_package(component, output, *args):
     assert not result.stderr
     (response,) = json.loads(result.stdout)
     assert result.returncode == response["exit_code"]
-    assert response["result"] is None
+    assert response["status"] == ("error" if result.returncode else "ok")
     return response
 
 
@@ -497,7 +520,7 @@ def run_package(component, output, *args):
 def test_package_reproduces_cli_bytes_and_excludes_private_inputs(tmp_path, component):
     first, second = tmp_path / "first.zip", tmp_path / "another name.zip"
     response = run_package(component, first)
-    assert response["exit_code"] == 0, response["stderr"]
+    assert response["exit_code"] == 0, response
     binary = repo_layout(ROOT).media(component).binary
     direct = subprocess.run(
         [str(binary), "package", str(second)], cwd=ROOT, capture_output=True, text=True
@@ -510,7 +533,7 @@ def test_package_reproduces_cli_bytes_and_excludes_private_inputs(tmp_path, comp
         assert names == sorted(set(names), key=Path)
         root = f"bof3-{component}"
         tool = f"{root}/tools/rust/{root}"
-        assert json.loads(response["stdout"]) == {
+        assert response["result"] == {
             "output": str(first),
             "source_files": len(names),
         }
@@ -548,7 +571,7 @@ def test_package_reproduces_cli_bytes_and_excludes_private_inputs(tmp_path, comp
 def audio_package(tmp_path_factory):
     output = tmp_path_factory.mktemp("audio-package") / "source.zip"
     response = run_package("audio", output)
-    assert response["exit_code"] == 0, response["stderr"]
+    assert response["exit_code"] == 0, response
     return output
 
 
@@ -578,13 +601,14 @@ def test_package_rejection_matches_the_cli_and_preserves_outputs(
     )
     response = run_package("audio", output, *arguments)
     assert direct.returncode == response["exit_code"] != 0
-    assert direct.stderr == response["stderr"] != ""
-    assert direct.stdout == response["stdout"]
+    assert direct.stderr.rstrip("\n") == response["error"]["message"] != ""
+    assert not direct.stdout and response["result"] == {}
+    assert "logs" not in response
     assert source.read_bytes() == copy
     assert set(tmp_path.iterdir()) == before
     output.write_bytes(b"prior package")
     response = run_package("audio", output, *arguments)
-    assert response["exit_code"] and response["stderr"]
+    assert response["exit_code"] and response["error"]["message"]
     assert output.read_bytes() == b"prior package"
     assert set(tmp_path.iterdir()) == before | {output}
 

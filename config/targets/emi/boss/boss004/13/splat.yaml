@@ -35,8 +35,11 @@ segments:
     - '@source: src/bof3/boss/callStateTable2740Boss.c'
     - '@behavior: Overlay state dispatch: indexes this overlay''s handler run at 0x800C2740 with byte 1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls the selected handler, so the entry is a bare indirect call into that table.'
   - - 164
-    - asm
-    - installIndexedStep
+    - c
+    - installIndexedStepHandler
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss004/13'
+    - '@behavior: Install the step table, indexed handler and address of the word at 0x800C2738 in the current enemy record. Set byte 1 of the scratchpad work record to 2 before advancing the front work sequence.'
   - - 252
     - c
     - callStateTable2770Boss

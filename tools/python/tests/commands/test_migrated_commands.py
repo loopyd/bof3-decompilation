@@ -73,7 +73,7 @@ def _relocatable_object() -> bytes:
 
 def test_build_prelude_emits_and_stages(tmp_path: Path, capsys) -> None:
     target = tmp_path / "include" / "stdint.h"
-    assert build_prelude.main(["--output", str(target), "--json"]) == 0
+    assert build_prelude.main(["--output", str(target)]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["path"] == "include/stdint.h"
     assert payload["role"] == "prelude"
@@ -85,27 +85,27 @@ def test_build_prelude_emits_and_stages(tmp_path: Path, capsys) -> None:
 def test_build_object_inspects_extracts_and_refuses(tmp_path: Path, capsys) -> None:
     old = tmp_path / "unit.o"
     old.write_bytes(_relocatable_object())
-    assert build_object.main([str(old), "main", "--mode", "inspect", "--json"]) == 0
+    assert build_object.main([str(old), "main", "--mode", "inspect"]) == 0
     inspected = json.loads(capsys.readouterr().out)
     assert inspected["entry_defined"] is True
     assert inspected["entry_section"] == ".text"
     assert inspected["emitted_symbols"] == ["main"]
 
-    assert build_object.main([str(old), "main", "--mode", "extract", "--json"]) == 0
+    assert build_object.main([str(old), "main", "--mode", "extract"]) == 0
     extracted = json.loads(capsys.readouterr().out)
     assert extracted["data"] == "0800e00300000000"
     assert extracted["relocations"] == []
 
-    assert build_object.main([str(old), "main", "--mode", "sections", "--json"]) == 0
+    assert build_object.main([str(old), "main", "--mode", "sections"]) == 0
     sections = json.loads(capsys.readouterr().out)
     assert [item["index"] for item in sections] == [0, 1, 2, 3, 4]
 
-    assert build_object.main([str(old), "main", "--mode", "image", "--json"]) == 0
+    assert build_object.main([str(old), "main", "--mode", "image"]) == 0
     image = json.loads(capsys.readouterr().out)
     assert image["layout"]["entry"] == 0
     assert len(image["sections"]) == 5
 
-    assert build_object.main([str(old), "missing", "--json"]) == 2
+    assert build_object.main([str(old), "missing"]) == 2
 
 
 def test_analysis_machinecode_derives_leaf_facts(tmp_path: Path, capsys) -> None:
@@ -121,7 +121,6 @@ def test_analysis_machinecode_derives_leaf_facts(tmp_path: Path, capsys) -> None
                 "8",
                 "--kind",
                 "empty-return",
-                "--json",
             ]
         )
         == 0
@@ -143,7 +142,6 @@ def test_analysis_machinecode_derives_leaf_facts(tmp_path: Path, capsys) -> None
                 "8",
                 "--kind",
                 "zero-return",
-                "--json",
             ]
         )
         == 0
@@ -166,7 +164,7 @@ def test_analysis_machinecode_derives_leaf_facts(tmp_path: Path, capsys) -> None
         == 0
     )
     text = capsys.readouterr().out
-    assert "empty-return:" in text and "zero-return:" in text
+    assert {"empty-return", "zero-return"} <= json.loads(text).keys()
 
     assert (
         analysis_machinecode.main(

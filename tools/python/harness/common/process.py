@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 if __name__ != "__main__":
     from pathlib import Path
@@ -18,6 +20,20 @@ if __name__ != "__main__":
     from harness.common import profiling
 
 from harness.common.children import adopt_children, open_child_exit, reap_children
+
+
+_admission: ContextVar[Callable[[], None] | None] = ContextVar(
+    "process_admission", default=None
+)
+
+
+@contextmanager
+def process_admission(check: Callable[[], None]):
+    token = _admission.set(check)
+    try:
+        yield
+    finally:
+        _admission.reset(token)
 
 
 class ProcessCleanupError(RuntimeError):
@@ -359,6 +375,9 @@ def run_bounded(
         or (on_spawn is not None and not callable(on_spawn))
     ):
         raise ValueError("invalid command input bytes or stream callbacks")
+    admission = _admission.get()
+    if admission:
+        admission()
     started = time.monotonic()
     process = owned_popen(
         argv,
@@ -402,7 +421,16 @@ def run_bounded(
 
     def wait_owned() -> None:
         try:
-            process.wait()
+            if not admission:
+                process.wait()
+                return
+            while True:
+                admission()
+                try:
+                    process.wait(timeout=0.2)
+                    return
+                except subprocess.TimeoutExpired:
+                    continue
         except ProcessCleanupError as error:
             retain_observed(error)
             raise
@@ -420,6 +448,8 @@ def run_bounded(
             elif input_data is not None:
                 process.stdin.close()
             while poll.get_map():
+                if admission:
+                    admission()
                 for key, _ in poll.select(0.2):
                     if key.data == "stdin":
                         try:

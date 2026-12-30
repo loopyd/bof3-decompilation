@@ -5,11 +5,11 @@ original-byte similarity. The [macro skill](../../.agents/skills/bof3-macros/SKI
 owns selection, semantic review and direct edits.
 
 ```sh
-bin/harness macros list exe/logo --kind definitions --limit 10 --json
+bin/harness macros list exe/logo --kind definitions --limit 10
 bin/harness macros list exe/logo --kind uses
 bin/harness macros list exe/logo --kind repetitions
 bin/harness macros list exe/logo --kind byte-repeats
-bin/harness macros check exe/logo exe/logo@801CE758 --json
+bin/harness macros check exe/logo exe/logo@801CE758
 ```
 
 Every action requires one explicit target. Check selectors are canonical

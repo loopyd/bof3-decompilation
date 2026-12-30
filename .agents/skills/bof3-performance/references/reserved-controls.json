@@ -1,0 +1,236 @@
+{
+  "key": "reserved-controls",
+  "controls": [
+    {
+      "selector": "exe/slus_004_22@8017301c",
+      "source": "src/bof3/audio/releaseOwnerVoices.c",
+      "source_sha256": "4c75630e6165730842d8be64f19488094d6ec9c78824aaafd7687b26bf60f207",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 32,
+              "end": 32,
+              "replacement": "  u32 i;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 32,
+              "end": 32,
+              "replacement": "  u8 i;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "cb5811ed7fa1adb8a3f11490fbd379f767d2bf4dc46cde005342511f638d42a3",
+      "before_sha256": "00d1b500fb3148ac38fbee9f029dac0dfa52a869bcb69fa502bbd58578a27f07",
+      "expected_match_percent": {
+        "before": 33.33,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/battle/battle/15@800acf80",
+      "source": "src/bof3/battle/clearBattleRecordPrefix.c",
+      "source_sha256": "4957df997138725ea94a5749afe17241de203a0a2f333f2642e87e71558868b8",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 16,
+              "end": 17,
+              "replacement": "    enemyReserveRecordsTable[i].unk_02 = 0;\n    enemyReserveRecordsTable[i].unk_01 = 0;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 16,
+              "end": 17,
+              "replacement": "    enemyReserveRecordsTable[i].unk_01 = 0;\n    enemyReserveRecordsTable[i].unk_02 = 0;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "4701e0c9b561581fd8b122660382377ce6970debafda5c43816a14ba81d40877",
+      "before_sha256": "ed01bf37d395103a6e3113b396b4bb73f59b7dc2c6738cb7dbfaaf11849b75d9",
+      "expected_match_percent": {
+        "before": 93.1,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "exe/slus_004_22@8014f514",
+      "source": "src/bof3/render/fadeLoop.c",
+      "source_sha256": "b58ed7da2890535365052195b77e740f06bcc3c73055b107c21810b9b5a17f17",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 21,
+              "end": 25,
+              "replacement": "  if (t > 0) {\n    value = 0;\n  } else {\n    value = 0x7FFF;\n  }"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 21,
+              "end": 25,
+              "replacement": "  if (t <= 0) {\n    value = 0x7FFF;\n  } else {\n    value = 0;\n  }"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "f72e75e48a493a6620d7f99a15fac695e62cb144a01895875444806096591575",
+      "before_sha256": "a35a988d78a23a1f66366a60365dd56f0efd0eaba4577ed2d66c5d028b04e7b9",
+      "expected_match_percent": {
+        "before": 94.55,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/battle/battle/03@801db5cc",
+      "source": "src/bof3/battle/queryAvailableBattlerSlot3.c",
+      "source_sha256": "d594aadd3f40c6ab577c1c5f7fd5afbac0cfa4dbe6a28914ba4b3ed2d04e0b59",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 18,
+              "end": 18,
+              "replacement": "  u32 i;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 18,
+              "end": 18,
+              "replacement": "  u8 i;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "7f4fa94a3bbed98927f142d590a342c676a17668a8eadbe140af2f4c240a2fe2",
+      "expected_match_percent": {
+        "before": 50.0,
+        "after": 100.0
+      },
+      "before_sha256": "3f68c090085e92ebb181601411cef59cb8bfc990cfe67a832a124e973c7a4dd3"
+    },
+    {
+      "selector": "emi/bmagic/magic168/03@801efffc",
+      "source": "src/bof3/bmagic/reserveFreeRecord4.c",
+      "source_sha256": "772e3db41650ee5a5eb5abbb6ae1dd0498271509487341396039815030e4d40d",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 31,
+              "end": 31,
+              "replacement": "  u32 index;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 31,
+              "end": 31,
+              "replacement": "  u8 index;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "bac62e136188988e0f6d0377aada44dd5150d03e726934c0f4998bce2d817a3f",
+      "expected_match_percent": {
+        "before": 22.22,
+        "after": 100.0
+      },
+      "before_sha256": "ced06d5e9de2e3a1d3de4425e206ec62a2f07073b3e0d984f183f06994cc3156"
+    },
+    {
+      "selector": "emi/etc/bate/00@801d4fd0",
+      "source": "src/bof3/ui/sumLevelExp.c",
+      "source_sha256": "d0aa743e07ccebf016de8d85c5b2af1e5c28abccd27f2c6d5278008faf7001f8",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 15,
+              "end": 15,
+              "replacement": "  u32 index;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 15,
+              "end": 15,
+              "replacement": "  u8 index;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "df619a8f899c0bc6fdb1ccb6ecacf5fdf4f01bfa051f1707bd9b456c5ce873f8",
+      "expected_match_percent": {
+        "before": 67.74,
+        "after": 100.0
+      },
+      "before_sha256": "089bbefe005ce35dc071be41d5c3e7a99fd493b0d5826c5e4795ac4edc835672"
+    },
+    {
+      "selector": "emi/scenario/scena05/00@801fc808",
+      "source": "src/bof3/scenario/statePartySelectionMode.c",
+      "source_sha256": "9093a98a9d652f8d04c5414292517623f3a9866dbfa2ac4e7df1b06807234975",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 31,
+              "end": 31,
+              "replacement": "  u32 i;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 31,
+              "end": 31,
+              "replacement": "  u8 i;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "1e9391fe63334347128a7ccff3a7f2a1e291460dd910bbf37aba2b0cda22c135",
+      "expected_match_percent": {
+        "before": 65.79,
+        "after": 100.0
+      },
+      "before_sha256": "9ee50c8026b3e5fc4cdc7aca36ee35cfbb52fd8e8aff3a7c3c19e9a4714a4296"
+    }
+  ]
+}

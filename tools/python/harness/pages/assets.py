@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from harness.common.io import repo_layout
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 from harness.common.paths import ORIGINAL_DISC_JSON_RELATIVE
 from harness.domain.psx import binary_offset_for
 from harness.pages.binary_map import Span
@@ -105,7 +105,7 @@ class AssetCatalogs:
         expected = self.originals.get(disc_path, {})
         if expected.get("sha256") != digest or expected.get("size") != len(data):
             raise ValueError(f"source differs from original US inventory: {disc_path}")
-        emit_text(f"pages: classifying {disc_path}", flush=True)
+        emit_json(dict(event="classify", path=str(disc_path)), flush=True)
         count = expected["emi_entries"]
         if count is None:
             entries = {None: (0, len(data))}

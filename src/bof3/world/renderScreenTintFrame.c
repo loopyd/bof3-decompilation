@@ -12,7 +12,7 @@ extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
  * way. Bound by the generated undefined-funcs map. */
 extern void func_8017A9A4(u32 primitive); /* @source 0x8017A9A4 */
 
-/* Four-byte blue-level table of this overlay's data blob at 0x801F3F5C, read
+/* Four-byte blue-level table of this overlay's data blob at 0x801F3F88, read
  * with the work-record byte at offset 0x02 as index. Its entries 0, 1, 2, 1
  * scale left by three to the run 0, 8, 16, 8. Flipping this body to C drops
  * the generated undefined-syms row the asm referenced it through, so the
@@ -52,18 +52,14 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @
  *           0x801F33D8, so the overlay loader is the only entry that reaches
  *           it. Takes no arguments and returns nothing; the 0x20-byte frame
  *           keeps $ra at 0x1C and $s0 at 0x18.
- * @status partial
- * @match 97.22
- * @residual The original loads width 320 into a0 before loading green 48
- *           into v0 and storing red then green. GCC uses a0 for green and
- *           stores it before loading width and storing red. The remaining
- *           instructions match, including both width stores and the append.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderScreenTintFrame(
     void) {
   s32 page;
-  s16 component;
-  u32 prim;
+  POLY_F4 *prim;
   u8 *work;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -73,23 +69,21 @@ void renderScreenTintFrame(
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, page, 0);
   GpuAppendPrim(3, 0xC);
-  prim = (u32)g_PrimCursor;
-  func_8017A9A4(prim);
-  SetSemiTrans((void *)prim, 1);
-  *(u8 *)(prim + 4) = 0;
-  component = 0x30;
-  *(u8 *)(prim + 5) = component;
+  prim = (POLY_F4 *)g_PrimCursor;
+  func_8017A9A4((u32)prim);
+  SetSemiTrans(prim, 1);
+  prim->x0 = 0;
+  prim->y0 = 0;
+  prim->x1 = 0x140;
+  prim->y1 = 0;
+  prim->x2 = 0;
+  prim->y2 = 0xF0;
+  prim->x3 = 0x140;
+  prim->y3 = 0xF0;
+  prim->r0 = 0;
+  prim->g0 = 0x30;
   work = scratchpadWorkPointer;
-  component = 0x140;
-  *(s16 *)(prim + 8) = 0;
-  *(s16 *)(prim + 10) = 0;
-  *(s16 *)(prim + 12) = component;
-  *(s16 *)(prim + 14) = 0;
-  *(s16 *)(prim + 16) = 0;
-  *(s16 *)(prim + 18) = 0xF0;
-  *(s16 *)(prim + 20) = component;
-  *(s16 *)(prim + 22) = 0xF0;
-  *(u8 *)(prim + 6) = quadBlueLevels[work[2]] << 3;
+  prim->b0 = quadBlueLevels[work[2]] << 3;
   GpuAppendPrim(3, 0x18);
   if ((D_80143E6C & 7) == 0) {
     scratchpadWorkPointer[2] = (scratchpadWorkPointer[2] + 1) & 3;

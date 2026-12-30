@@ -77,6 +77,19 @@ class Symbol(Base):
     kind: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class RelocationFingerprint(Base):
+    __tablename__ = "relocation_fingerprints"
+    __table_args__ = (
+        Index("relocation_normalized", "normalized"),
+        Index("relocation_shape", "shape"),
+    )
+    function_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("functions.id", ondelete="CASCADE"), primary_key=True
+    )
+    normalized: Mapped[str] = mapped_column(Text)
+    shape: Mapped[str] = mapped_column(Text)
+
+
 class Function(Base):
     __tablename__ = "functions"
     __table_args__ = (
@@ -118,6 +131,7 @@ class Function(Base):
 
 class Call(Base):
     __tablename__ = "calls"
+    __table_args__ = (Index("calls_callee_caller", "callee", "caller"),)
 
     caller: Mapped[str] = mapped_column(
         Text, ForeignKey("functions.id"), primary_key=True
@@ -167,6 +181,14 @@ class CrossTargetCall(Base):
 
 class DataReference(Base):
     __tablename__ = "data_references"
+    __table_args__ = (
+        Index(
+            "data_references_target_address_function",
+            "target_id",
+            "address",
+            "function_id",
+        ),
+    )
 
     target_id: Mapped[str] = mapped_column(
         Text, ForeignKey("targets.id"), primary_key=True
@@ -486,7 +508,10 @@ class MacroDefinition(Base):
 
 class MacroUse(Base):
     __tablename__ = "macro_uses"
-    __table_args__ = (Index("macro_uses_name", "name", "target_id"),)
+    __table_args__ = (
+        Index("macro_uses_name", "name", "target_id"),
+        Index("macro_uses_function", "function_id", "target_id"),
+    )
 
     target_id: Mapped[str] = mapped_column(
         Text, ForeignKey("targets.id"), primary_key=True

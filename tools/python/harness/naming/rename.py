@@ -50,6 +50,7 @@ from harness.domain.tags import (
 from harness.domain.symbols import (
     load_map,
     load_target_symbols,
+    resolve_address_symbol,
     map_path,
     shared_map_path,
 )
@@ -135,6 +136,9 @@ class RenamePlan(HarnessModel):
     owned_aliases: dict[str, list[Path]] = Field(default_factory=dict)
     alias_consumers: list[str] = Field(default_factory=list)
     weak_origin: str | None = None
+    raw_argument: str | None = None
+    target_section: str | None = None
+    mapped_argument: bool = False
     refusals: list[dict] = Field(default_factory=list)
     # Targets that will carry this same spelling. A name shared by a group is
     # legal only when every member's reviewed bytes are identical.
@@ -206,22 +210,74 @@ def _resolve(
     symbols = load_map(map_path(root, target))
     row = next((symbol for symbol in symbols if symbol.name == old), None)
     if row is None:
-        plan.refuse("symbol", f"{old} is not a row in {map_path(root, target)}")
-        return plan
-    plan.address = row.address
+        address = resolve_address_symbol(old)
+        if (
+            address is None
+            or old != f"D_{address:08X}"
+            or group
+            or allow_noop
+            or old == new
+            or any(symbol.address == address for symbol in symbols)
+        ):
+            plan.refuse("symbol", f"{old} is not a row in {map_path(root, target)}")
+            return plan
+    else:
+        address = row.address
+    plan.address = address
+    if row is None or (manifest.target_sources and old != new and not group):
+        from .raw_data import raw_argument_source
+        from harness.domain.target_units import unit_path
+
+        units = [root / unit_path(target, path) for path in manifest.target_sources]
+        section = any(_boundary(old).search(path.read_text()) for path in units)
+        if row is None or section:
+            _collect_files(plan, root, manifest)
+            paths = list(plan.files)
+            if row is not None:
+                paths.remove(map_path(root, target))
+            splat = root / manifest.splat
+            if (
+                section
+                and splat in paths
+                and not _boundary(old).search(
+                    re.sub(r"(?m)^\s*- ['\"]?@behavior:.*$", "", splat.read_text())
+                )
+            ):
+                paths.remove(splat)
+            try:
+                plan.raw_argument = raw_argument_source(
+                    root,
+                    manifest,
+                    old,
+                    address,
+                    paths,
+                    manifests,
+                    mapped=row is not None,
+                )
+                if section:
+                    plan.target_section = target
+                    plan.mapped_argument = row is not None
+            except (OSError, ValueError, KeyError) as error:
+                plan.refuse("raw-data", str(error))
+                return plan
     if old == new:
         # Anchors bind an actual target row but are not an edit.
         return plan
-    report = name_report(new, target=target, tokens_by_target=token_index(manifests))
+    report = name_report(
+        new,
+        target=target,
+        tokens_by_target=token_index(manifests),
+        kind="data" if plan.raw_argument else None,
+    )
     raw_recovery = (
         not report.passed
         and set(report.violations) <= {"address", "category"}
-        and _is_raw_recovery(root, manifest, old, new, row.address)
+        and _is_raw_recovery(root, manifest, old, new, plan.address)
     )
     if not report.passed and not raw_recovery:
         plan.refuse("schema", f"{new}: {','.join(report.violations)}")
     if any(
-        symbol.name.casefold() == new.casefold() and symbol.address != row.address
+        symbol.name.casefold() == new.casefold() and symbol.address != plan.address
         for symbol in symbols
     ):
         plan.refuse("collision", f"{new} already exists in this target's map")
@@ -232,7 +288,17 @@ def _resolve(
             "shared", f"{old} is claimed by {shared.relative_to(root).as_posix()}"
         )
 
-    plan.source = _owned_source(root, manifest, old, row.address)
+    plan.source = _owned_source(root, manifest, old, plan.address)
+    if plan.raw_argument and (
+        plan.source
+        or any(
+            owner != target
+            and plan.raw_argument in other.sources + other.support_sources
+            for owner, other in manifests.items()
+        )
+    ):
+        plan.refuse("raw-data", "raw reference must belong to a single target")
+        return plan
     if plan.source is not None:
         source_name = plan.source.relative_to(root).as_posix()
         for owner, other in sorted(manifests.items()):
@@ -244,8 +310,31 @@ def _resolve(
                     f"{plan.source.relative_to(root).as_posix()} is also claimed by {owner}",
                 )
                 break
-    _collect_paths(plan, root, manifest)
+    if plan.target_section:
+        plan.files = [root / plan.raw_argument, map_path(root, target)]
+    else:
+        _collect_paths(plan, root, manifest)
+    if any(path.is_relative_to(root / "out/target-units") for path in plan.files):
+        plan.refuse(
+            "shared-unit",
+            "target sections must be edited in the shared authored source, not the generated unit",
+        )
+        return plan
     _check_consumers(plan, root, target, old, independent_objects, census)
+    if plan.raw_argument and (
+        plan.foreign
+        or plan.inserts
+        or plan.renames
+        or plan.owned_aliases
+        or any(
+            _boundary(new).search(path.read_text(encoding="utf-8"))
+            for path in manifest_source_paths(root, manifest)
+            + manifest_header_paths(root, manifest)
+        )
+    ):
+        plan.refuse(
+            "raw-data", "raw argument needs a unique unused target-local destination"
+        )
     if allocate:
         _allocate_filenames([plan], root)
     return plan
@@ -472,6 +561,8 @@ def _collect_paths(plan: RenamePlan, root: Path, manifest) -> None:
     plan.owned_aliases.clear()
     plan.alias_consumers.clear()
     _collect_files(plan, root, manifest)
+    if plan.raw_argument:
+        plan.files.append(map_path(root, plan.target))
     plan.weak_origin = None
     try:
         if plan.source is None and plan.old == f"func_{plan.address:08X}":
@@ -1711,9 +1802,44 @@ def _weak_origin_line(plan):
     return f"WEAK_SYMBOL_AT({plan.new}, 0x{plan.address:08x});\n"
 
 
+def _raw_map_line(plan):
+    return f"{plan.new} = 0x{plan.address:08X};\n"
+
+
+def _raw_map_insertion(plan, text):
+    from harness.domain.symbols import MapSymbol, format_map, parse_map
+
+    rows = parse_map(text)
+    if format_map(rows) != text:
+        raise ValueError("raw data rename requires a canonical target map")
+    post = format_map([*rows, MapSymbol(plan.address, plan.new)])
+    line = _raw_map_line(plan)
+    start = post.index(line)
+    if post[:start] + post[start + len(line) :] != text:
+        raise ValueError("raw data rename would change other map entries")
+    end = text.index("\n", start) + 1 if start < len(text) else start
+    return start, end, line + text[start:end]
+
+
 def _owned_replacements(plan, path, text, source_name, target_name):
     """Return owned rewrite spans in the original text's coordinate space."""
     forward = source_name == plan.old
+    if (
+        plan.raw_argument
+        and not plan.mapped_argument
+        and path == map_path(plan.root, plan.target)
+    ):
+        if not forward or (text and not text.endswith("\n")):
+            raise ValueError("unexpected raw data map input")
+        return [_raw_map_insertion(plan, text)]
+    if plan.target_section and path == plan.root / plan.raw_argument:
+        from .raw_data import section_bounds
+
+        first, last = section_bounds(text, plan.target_section)
+        return [
+            (match.start(), match.end(), target_name)
+            for match in _boundary(source_name).finditer(text, first, last)
+        ]
     if plan.weak_origin and path == plan.root / plan.weak_origin:
         line = _weak_origin_line(plan)
         if forward and text.endswith("\n") and not _boundary(plan.new).search(text):
@@ -1794,7 +1920,7 @@ def compose_owned_rename_plans(root: Path, plans: list[RenamePlan]) -> CombinedE
                 for first, last, replacement in _owned_replacements(
                     plan, path, text, plan.old, plan.new
                 ):
-                    if name == plan.weak_origin:
+                    if first == last:
                         additions.setdefault(name, []).append(replacement)
                         continue
                     replacements.append(
@@ -1810,7 +1936,7 @@ def compose_owned_rename_plans(root: Path, plans: list[RenamePlan]) -> CombinedE
                 tuple(path.relative_to(root).as_posix() for path in pair)
                 for pair in plan.renames
             )
-        # A batch appends all reviewed weak definitions at the same PRE offset.
+
         for name, lines in additions.items():
             end = len(before[name])
             replacements.append(
@@ -1892,7 +2018,7 @@ def _apply_local_transaction(
             measured = [
                 (plan, _measure(plan, plan.source))
                 for plan in plans
-                if plan.old != plan.new
+                if plan.old != plan.new and not plan.target_section
             ]
             verify_census_current(root, next(iter(census.values())))
             if reviewed and "pre_capture" in reviewed:
@@ -1910,7 +2036,11 @@ def _apply_local_transaction(
             _verify_reviewed_composition(root, reviewed, planned)
 
             def final_check():
-                manifests = load_target_manifests(root)
+                manifests = load_target_manifests(root) if measured else {}
+                if plans[0].target_section:
+                    proofs[id(plans[0])] = preservation.proofs[plans[0].target][
+                        "records"
+                    ]
                 for plan, before in measured:
                     if plan.old == plan.new:
                         continue
@@ -3084,6 +3214,18 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
     scopes = [(plan.target, plan.address, plan.old) for plan in plans]
     if len(scopes) != len(set(scopes)):
         raise ValueError("guarded transaction repeats a target-qualified rename row")
+    if any(plan.raw_argument for plan in active):
+        from .raw_data import verify_raw_argument
+
+        if len(plans) != 1 or active[0].foreign:
+            raise ValueError("raw argument requires a single local rename")
+        result = verify_raw_argument(root, active[0], owned_pre)
+        if (
+            resolve is not None
+            and compose_owned_rename_plans(root, resolve()) != owned_pre
+        ):
+            raise ValueError("raw argument inputs changed during native verification")
+        return {scopes[0]: result}
     # Reciprocal group members can bind the same old name locally. Require
     # combined native proof for those peers, including C-only groups.
     local_groups = {
@@ -3905,6 +4047,10 @@ def _payload(
             path = root / relative
             try:
                 text = path.read_text(encoding="utf-8")
+                if plan.target_section and relative == plan.raw_argument:
+                    from harness.domain.target_units import split_units
+
+                    text = split_units(text)[plan.target_section]
                 remaining = bool(_boundary(plan.old).search(text)) or any(
                     before in paths and _boundary(alias).search(mask_c_text(text))
                     for alias, paths in plan.owned_aliases.items()
@@ -3958,6 +4104,10 @@ def _payload(
             (
                 {"file": path, "append": _weak_origin_line(plan)}
                 if path == plan.weak_origin
+                else {"file": path, "insert": _raw_map_line(plan)}
+                if plan.raw_argument
+                and not plan.mapped_argument
+                and root / path == map_path(root, plan.target)
                 else {"file": path}
             )
             for path in sorted(
@@ -3990,5 +4140,7 @@ def _payload(
         "proof": list(proof),
         "refusals": list(plan.refusals),
         "shared_with": list(plan.shared_with),
+        **({"target_section": plan.target_section} if plan.target_section else {}),
+        **({"local_data_consumer": plan.raw_argument} if plan.raw_argument else {}),
         "passed": plan.passed and (applied or not attempted),
     }

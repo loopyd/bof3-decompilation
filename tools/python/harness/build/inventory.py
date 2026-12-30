@@ -25,6 +25,7 @@ from harness.build.compiler import (
 from harness.common.files import read_file
 from harness.common.observation import PathWatch
 from harness.common.paths import format_relative_path
+from harness.domain import target_units
 from harness.domain.cache import collect_manifest_paths
 from harness.domain.tags import count_function_metadata
 from harness.common.io import unique_object
@@ -36,6 +37,7 @@ _OWNERS = (
     "tools/python/harness/build/cli.py",
     "tools/python/harness/build/compiler.py",
     "tools/python/harness/domain/functions.py",
+    "tools/python/harness/domain/target_units.py",
     "tools/python/harness/domain/tags.py",
     "tools/python/harness/common/lexicon.py",
     "tools/python/harness/common/paths.py",
@@ -66,11 +68,15 @@ def _list_sources(root: Path) -> list[str]:
 def capture_inventory(root: Path) -> dict:
     """Bind configured metadata and source classes without object reuse authority."""
     root = root.resolve()
-    sources = _list_sources(root)
+    authored = _list_sources(root)
     manifests = collect_manifest_paths(root)
-    paths = {root / name for name in [*sources, *manifests, *_OWNERS, *_CONFIGURATION]}
+    paths = {root / name for name in [*authored, *manifests, *_OWNERS, *_CONFIGURATION]}
     paths.update((root / SOURCE_ROOT, root / TARGETS_ROOT))
     with closing(PathWatch(paths)) as watch:
+        units = target_units.materialize(root)
+        if units:
+            watch.add_paths({root / name for name in units})
+        sources = sorted(set(authored).difference(units.values()).union(units))
         configuration = {}
         configuration_text = {}
         for name in _CONFIGURATION:
@@ -102,7 +108,7 @@ def capture_inventory(root: Path) -> dict:
             manifest_inputs[name] = hashlib.sha256(
                 read_file(root, name, max_bytes=_LIMIT)
             ).hexdigest()
-        if _list_sources(root) != sources:
+        if _list_sources(root) != authored:
             raise ValueError("build source inventory changed during classification")
         if collect_manifest_paths(root) != manifests:
             raise ValueError("build manifest inventory changed during capture")
@@ -110,6 +116,7 @@ def capture_inventory(root: Path) -> dict:
         return {
             "schema": "bof3.build-inventory/v4",
             "sources": classified,
+            "target_units": units,
             "profiles": profiles,
             "manifests": manifest_inputs,
             "configuration": configuration,

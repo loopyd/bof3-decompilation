@@ -69,6 +69,9 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  * register. The single record base advanced by ten is what reproduces the
  * original two-base split at 0x800EA200 and 0x800EA202 with the -1, 0, 2, 4, 6
  * and 7 offsets and the 0x28 frame.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderBlinkingTintedVelocity(void) {
   u8* record;

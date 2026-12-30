@@ -51,8 +51,10 @@ segments:
     - '@source: src/bof3/world/stateStatus84Mode6.c'
     - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 0x84 into the shared status halfword D_801490A8 and 6 into the shared mode index byte D_801D4285; when the gate byte is zero it stores 0xFFFF into D_801490A8 instead and touches nothing else.'
   - - 328
-    - asm
+    - c
     - stampUniformMapColumn
+    - '@source: src/bof3/world/stampUniformMapColumn2.c'
+    - '@behavior: Stamps a uniform map column: four literal calls to func_801A4BC0(8, row, 16) for rows 0x25-0x28.'
   - - 416
     - c
     - setupFrontendCursorRow

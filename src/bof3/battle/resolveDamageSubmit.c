@@ -64,6 +64,9 @@ typedef struct Battle03EnemySubjectBlock {
  * no 0x2000 bit, mode 1 and mode 4 with the 0x801CA71C kind mask bit 0x800
  * call func_800AB834/func_800AB910, and the pass clears the 0x801462E8 bit
  * 0x80, runs enemyReadyOrHelper1 and advances scratch work byte +0x03.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void resolveDamageSubmit(void) {
   Battle03LocalWork* work;

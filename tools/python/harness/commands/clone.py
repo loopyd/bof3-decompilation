@@ -21,7 +21,6 @@ from harness.common.paths import (
 )
 
 import argparse
-import json
 import subprocess
 from pathlib import Path
 
@@ -32,7 +31,7 @@ from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.psx import binary_offset_for, is_psx_exe, validate_psx_header
 from harness.domain.registry import resolve_function
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 from harness.match.clone import (
     CloneUnsupported,
     byte_identity,
@@ -45,7 +44,7 @@ from harness.match.clone import (
 
 EXAMPLE = (
     "bin/harness lift clone emi/bmagic/magic003/03@0xADDRESS "
-    "--from src/bof3/battle/clearSharedWorkCells.c --json"
+    "--from src/bof3/battle/clearSharedWorkCells.c"
 )
 _SHARED_MAP = SHARED_SYMBOLS_RELATIVE
 
@@ -212,14 +211,7 @@ def run(args: argparse.Namespace) -> int:
         if args.output:
             Path(args.output).write_text(plan.source_text)
             report["source_path"] = args.output
-        if args.json:
-            emit_json(report, indent=2)
-        else:
-            emit_text(f"clone {target}@0x{clone_address:08X} name={plan.clone_name}")
-            emit_text(f"  byte-identical to {representative}: {size} bytes")
-            for old, new in plan.rewrites:
-                emit_text(f"  rewrite {old} -> {new}")
-            emit_text(report["limits"])
+        emit_json(report)
         return 0
     return _apply(
         root, representative, target, clone_manifest, clone_address, plan, report, args
@@ -266,18 +258,11 @@ def _apply(
         if gate.returncode == 0:
             report["status"] = "exact"
             report["source_path"] = relative
-            if args.json:
-                emit_json(report, indent=2)
-            else:
-                emit_text(f"clone {plan.clone_name}: gate PASS (exact) -> {relative}")
+            emit_json(report)
             return 0
         _restore(previous)
         report["status"] = "reverted"
-        emit_text(
-            json.dumps(report, indent=2, sort_keys=True)
-            if args.json
-            else f"clone {plan.clone_name}: gate FAILED, reverted byte-for-byte"
-        )
+        emit_json(report)
         return 1
     except Exception:
         _restore(previous)
@@ -307,7 +292,6 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="write the wiring and keep it only on a gate PASS",
     )
-    parser.add_argument("--json", action="store_true")
     parser.add_argument("-o", "--output", help="write the generated source here")
     add_root_argument(parser)
     parser.set_defaults(handler=run)

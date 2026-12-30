@@ -94,6 +94,9 @@ extern s32 GetGraphType(void);
  *           0x801F5350 and 0x801F5354 at index layer before being queued
  *           through the shared 0x80155A08 with both coordinates shifted left by
  *           16. Takes no arguments and returns nothing.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPulsingPanel(
     void) {

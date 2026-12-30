@@ -98,6 +98,9 @@ extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind 
  *           the declaration style and the header-seeding idiom, and its own
  *           body stores the same work-header bytes in a different order and with
  *           different literals.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateDeltaTablesHeader(
     void) {

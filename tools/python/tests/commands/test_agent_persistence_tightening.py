@@ -140,18 +140,19 @@ def test_agents_start_with_context_instruction_and_resolve_profiles() -> None:
     names = PROFILES.names()
     for path in sorted((root / ".pi" / "agents").glob("*.md")):
         name = path.stem
-        assert name in names
+        role = "agents" if name == "bof3-writer" else name
+        assert role in names
         text = path.read_text()
         frontmatter = yaml.safe_load(text.split("---", 2)[1])
         assert frontmatter["name"] == name
-        body = text.split("---", 2)[2].strip().splitlines()
-        assert body[0].startswith("Use assigned skills")
-        assert f"bin/harness context {name}` once before discovery" in body[0]
-        assert "[$bof3-harness `context`]" in body[2]
-        assert "## Routing" in text or "| Task |" in text
-        assert "bof3-harness/references" in text
+        assert "bof3_harness" in frontmatter["tools"].split(",")
+        extension = frontmatter["subagentOnlyExtensions"]
+        assert extension == "../extensions/bof3_harness"
+        assert (path.parent / extension / "index.ts").is_file()
+        assert f'"action":"context","args":{{"role":"{role}"}}' in text
+        assert "## Task routing" in text or "## Task Registry" in text
+        assert "## Restrictions" in text
         assert "\\`" not in text
-        assert "references/context.md#context" in text
-        rendered = render_context(root, name)
+        rendered = render_context(root, role)
         assert rendered.strip()
     assert agent_context.main(["bof3-cleaner"]) == 0

@@ -1,22 +1,4 @@
-"""``bin/harness lift sweep``: measure many clean-C candidate shapes in one call.
-
-For each variant it installs the file at SOURCE_PATH, measures the native asm diff,
-and prints one table row (variant, insns matched, bytes, first difference).  The
-original file content is restored after confirmed writer cleanup. If cleanup is
-unconfirmed, the candidate and PRE backup remain for recovery. The best variant
-(highest matched insns, then fewest bytes) is left installed when the caller passes
-``--keep-best``.
-
-Cost contract: spawning ``bin/harness lift asm-diff`` per variant re-pays the whole
-per-invocation pipeline (CMake configure check, glob verification, the pinned
-inventory edge and the ninja graph) and, under concurrent lanes, contends on the
-shared build tree; a measured variant cost 10.5 s idle and ~60 s under fan-out, so
-an unbounded variant loop burns a lane.  The default path therefore resolves the
-comparison context and the canonical compile command **once**, compiles each variant
-directly with that command (the same mechanism ``lift flag-search`` uses) and runs
-the link/byte-match step in-process.  The subprocess route remains as a fallback
-whenever resolution or compilation is unavailable, so behaviour never regresses.
-"""
+"""Measure pinned C variants through the native compiler and restore the source."""
 
 from __future__ import annotations
 
@@ -36,23 +18,21 @@ from threading import current_thread, main_thread
 from time import perf_counter_ns, time
 
 from harness.analysis.coordination import sweep_slot
+from harness.match.sweep_receipts import token_fingerprint
 from harness.common import profiling
 from harness.common.cli import run_main
 from harness.common.process import ProcessCleanupError, run_bounded
 from harness.common.io import repo_layout
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_json, emit_warning
+from harness.common.models import FrozenHarnessModel
+from harness.repository.memory import InMemoryCache
+from typing import Any
 
 USAGE = (
     "usage: bin/harness lift sweep SELECTOR SOURCE_PATH "
     "[--keep-best] [--subprocess] VARIANT1.c [VARIANT2.c ...]"
 )
 EXAMPLE = "bin/harness lift sweep exe/logo@0xADDRESS src/x.c a.c b.c"
-
-_LINE_RE = re.compile(r"^(?:MATCH|DIFF)")
-_INSNS_RE = re.compile(r".*insn=([0-9]+)/([0-9]+).*")
-_BYTES_RE = re.compile(r".*bytes=([0-9]+)->([0-9]+).*")
-_FIRST_RE = re.compile(r".*first=([^ ]+).*")
-
 
 _SUBPROCESS_COMPARE = """
 import json
@@ -81,7 +61,7 @@ def _run_owned(command: list[str], directory: str | Path) -> dict:
     return result
 
 
-def _measure(selector: str) -> tuple[str, str, str]:
+def _measure(selector: str) -> dict:
     with tempfile.TemporaryFile() as cleanup:
         command = [
             sys.executable,
@@ -92,7 +72,7 @@ def _measure(selector: str) -> tuple[str, str, str]:
             "asm-diff",
             selector,
             "--detail",
-            "normal",
+            "full",
         ]
         try:
             result = run_bounded(
@@ -122,33 +102,17 @@ def _measure(selector: str) -> tuple[str, str, str]:
         raise RuntimeError(
             (result["stderr"] or result["stdout"])[-400:] or "comparison failed"
         )
-    lines = [
-        line
-        for line in (result["stdout"] + result["stderr"]).splitlines()
-        if _LINE_RE.match(line)
-    ]
-    line = lines[-1] if lines else ""
-    insns = _INSNS_RE.match(line)
-    bytes_match = _BYTES_RE.match(line)
-    first = _FIRST_RE.match(line)
-    return (
-        f"{insns.group(1)}/{insns.group(2)}" if insns else "-",
-        f"{bytes_match.group(1)}->{bytes_match.group(2)}" if bytes_match else "-",
-        first.group(1) if first else "-",
-    )
+    response = json.loads(result["stdout"])
+    return _diagnostics(response["result"])
 
 
-class _FastContext:
-    """One resolved comparison context plus its compile command sequence."""
-
-    __slots__ = ("repo", "request", "resolved", "commands", "directory")
-
-    def __init__(self, repo, request, resolved, commands, directory) -> None:
-        self.repo = repo
-        self.request = request
-        self.resolved = resolved
-        self.commands = commands
-        self.directory = directory
+class _FastContext(FrozenHarnessModel):
+    repo: Any
+    request: Any
+    resolved: dict[str, Any]
+    commands: list[list[str]]
+    directory: str
+    manifests: dict[str, Any]
 
 
 def _ninja_compile_commands(
@@ -223,7 +187,10 @@ def _prepare_fast(source: Path) -> _FastContext | None:
 
         repo = repo_layout()
         request = AsmDiffRequest(source_path=source)
-        resolved = _asm_diff_resolve(repo, request)
+        from harness.domain.manifests import load_target_manifests
+
+        manifests = load_target_manifests(repo.root)
+        resolved = _asm_diff_resolve(repo, request, manifests=manifests)
         command_and_cwd = _ninja_compile_commands(repo, resolved["object_path"], source)
         if command_and_cwd is None:
             single, directory = _compile_command(repo, source)
@@ -236,14 +203,21 @@ def _prepare_fast(source: Path) -> _FastContext | None:
         return None
     if not commands:
         return None
-    return _FastContext(repo, request, resolved, commands, directory)
+    return _FastContext(
+        repo=repo,
+        request=request,
+        resolved=resolved,
+        commands=commands,
+        directory=directory,
+        manifests=manifests,
+    )
 
 
 class CompileFailure(RuntimeError):
     pass
 
 
-def _measure_compiled(context: _FastContext) -> tuple[str, str, str]:
+def _measure_compiled(context: _FastContext) -> dict:
     """Compile the installed variant with the canonical command and compare."""
 
     from harness.match._asm_diff_run import _asm_diff_compare
@@ -260,18 +234,23 @@ def _measure_compiled(context: _FastContext) -> tuple[str, str, str]:
     if work:
         work.elapsed("sweep_compile_ns", started)
     started = perf_counter_ns()
-    payload = _asm_diff_compare(context.repo, context.request, context.resolved)
+    payload = _asm_diff_compare(
+        context.repo, context.request, context.resolved, manifests=context.manifests
+    )
     if work:
         work.elapsed("sweep_compare_ns", started)
-    instructions = payload.get("instruction_count") or {}
-    matching = instructions.get("matching")
-    original = instructions.get("original")
-    insns = f"{matching}/{original}" if matching is not None else "-"
-    current = payload.get("current_size")
-    bytes_text = (
-        f"{payload.get('original_size')}->{current}" if current is not None else "-"
-    )
-    return insns, bytes_text, payload.get("first_mismatch") or "-"
+    return _diagnostics(payload)
+
+
+def _diagnostics(payload):
+    return {
+        "instruction_count": payload["instruction_count"],
+        "first_mismatch": payload["first_mismatch"],
+        "original_size": payload["original_size"],
+        "current_size": payload["current_size"],
+        "byte_match": payload["byte_match"],
+        "patch": Path(payload["outputs"]["diff"]).read_text(encoding="utf-8"),
+    }
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -316,9 +295,9 @@ def _run_sweep(args: argparse.Namespace, cancelled) -> int:
     context = None if args.subprocess else _prepare_fast(source)
     if work := profiling.active:
         work.elapsed("sweep_prepare_ns", started)
-    measured: dict[bytes, tuple[str, str, str]] = {}
+    measured = InMemoryCache("sweep.measurements", maxsize=128)
+    records = []
     route = "in-process" if context is not None else "subprocess"
-    emit_text(f"shape-sweep: {len(variants)} variant(s) via {route} route")
 
     best_file: Path | None = None
     best_insn = -1
@@ -334,7 +313,6 @@ def _run_sweep(args: argparse.Namespace, cancelled) -> int:
         backup.write_bytes(baseline)
         if backup.read_bytes() != baseline:
             raise RuntimeError(f"shape-sweep: invalid PRE backup {backup}")
-        ready = True
         baseline_hash = hashlib.sha256(baseline).hexdigest()
         if args.baseline_sha256 and args.baseline_sha256 != baseline_hash:
             ready = False
@@ -342,8 +320,8 @@ def _run_sweep(args: argparse.Namespace, cancelled) -> int:
             return 2
         scored = 0
         failed = 0
+        ready = True
         started = perf_counter_ns()
-        emit_text(f"{'VARIANT':<28} {'INSNS':>8} {'BYTES':>8} FIRST")
         for variant_name in variants:
             estimate = max(1.0, (perf_counter_ns() - started) / 1e9 / max(scored, 1))
             if cancelled() or (
@@ -357,15 +335,15 @@ def _run_sweep(args: argparse.Namespace, cancelled) -> int:
             variant = Path(variant_name)
             shutil.copyfile(variant, source)
             content = source.read_bytes()
-            if content in measured:
+            diagnostics = None
+            if (cached := measured.get(content)) is not None:
                 if work:
                     work.add("sweep_reused")
-                insns, bytes_text, first = measured[content]
+                diagnostics = cached
             elif context is not None:
                 try:
-                    insns, bytes_text, first = _measure_compiled(context)
-                    if insns != "-":
-                        measured[content] = (insns, bytes_text, first)
+                    diagnostics = _measure_compiled(context)
+                    measured.set(content, diagnostics)
                 except ProcessCleanupError:
                     raise
                 except CompileFailure as error:
@@ -373,18 +351,27 @@ def _run_sweep(args: argparse.Namespace, cancelled) -> int:
                     emit_error(f"shape-sweep: {variant.name}: {error}")
                     return 2
                 except Exception as error:
-                    emit_text(f"  fast route declined: {error}")
+                    emit_warning(f"fast route declined: {error}")
+                    route = "subprocess"
                     context = None
                     measured.clear()
-                    insns, bytes_text, first = _measure(selector)
+                    diagnostics = _measure(selector)
             else:
-                insns, bytes_text, first = _measure(selector)
-            emit_text(f"{variant.name:<28} {insns:>8} {bytes_text:>8} {first}")
-            matched = insns.split("/", 1)[0]
-            if not matched.isdigit() or bytes_text == "-":
+                diagnostics = _measure(selector)
+            matched = diagnostics["instruction_count"]["matching"]
+            if not isinstance(matched, int) or diagnostics["current_size"] is None:
                 failed = 1
-                emit_error(f"shape-sweep: no usable measurement for {variant.name}")
+                emit_error(f"unscored:{variant.name}")
                 return 2
+            records.append(
+                dict(
+                    selector=selector,
+                    variant=variant_name,
+                    source_sha256=hashlib.sha256(content).hexdigest(),
+                    tokens_sha256=token_fingerprint(content.decode()),
+                    **diagnostics,
+                )
+            )
             scored += 1
             if int(matched) > best_insn:
                 best_insn = int(matched)
@@ -404,26 +391,28 @@ def _run_sweep(args: argparse.Namespace, cancelled) -> int:
         if not cleanup_unconfirmed:
             if completed and keep_best and best_file is not None:
                 shutil.copyfile(best_file, source)
-                emit_text(f"shape-sweep: kept best variant {best_file.name}")
             elif ready:
                 source.write_bytes(baseline)
                 if source.read_bytes() != baseline:
                     raise RuntimeError(f"shape-sweep: restore failed; PRE={backup}")
             if backup is not None:
                 backup.unlink(missing_ok=True)
-            if ready and args.batch_id:
-                emit_text(
-                    "sweep_batch "
-                    + json.dumps(
-                        {
-                            "id": args.batch_id,
-                            "baseline_sha256": baseline_hash,
-                            "submitted": len(variants),
-                            "scored": scored,
-                            "failed": failed,
-                            "unrun": len(variants) - scored - failed,
-                        },
-                        sort_keys=True,
+            if ready:
+                emit_json(
+                    dict(
+                        route=route,
+                        variants=records,
+                        batch=dict(
+                            id=args.batch_id,
+                            baseline_sha256=baseline_hash,
+                            submitted=len(variants),
+                            scored=scored,
+                            failed=failed,
+                            unrun=len(variants) - scored - failed,
+                        ),
+                        retained=str(best_file)
+                        if completed and keep_best and best_file
+                        else None,
                     )
                 )
 

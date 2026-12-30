@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from ..common.io import DEFAULT_PSYQ_VERSION, repo_layout
 from ..toolchain.psyq import import_psyq_sdk
@@ -25,7 +25,7 @@ def run(args: argparse.Namespace) -> int:
         version=args.version,
         force=args.force,
     )
-    emit_text(staged)
+    emit_json({"staged": str(staged)})
     return 0
 
 

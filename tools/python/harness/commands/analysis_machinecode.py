@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from harness.analysis.machinecode import MachineCodeSchedules
 from harness.common.cli import run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 _METHODS = {
     "zero-return": MachineCodeSchedules.derive_zero_return_leaf,
@@ -42,16 +42,7 @@ def run(args: argparse.Namespace) -> int:
     source = SimpleNamespace(instruction_bytes=data, pc=args.address)
     kinds = tuple(_METHODS) if args.kind == "all" else (args.kind,)
     report = {kind: _jsonable(_METHODS[kind](member, source)) for kind in kinds}
-    if args.json:
-        emit_json(report, indent=2)
-    else:
-        for kind, facts in report.items():
-            leaf = facts.get("leaf")
-            emit_text(
-                f"{kind}: {'matched' if leaf else 'unmatched'} "
-                f"expected_pcs={len(facts['expected_pcs'])} "
-                f"covered_pcs={len(facts['covered_pcs'])}"
-            )
+    emit_json(report)
     return 0
 
 
@@ -71,7 +62,6 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(*_METHODS, "all"),
         default="all",
     )
-    parser.add_argument("--json", action="store_true")
     parser.set_defaults(handler=run)
     return parser
 

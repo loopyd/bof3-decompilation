@@ -32,7 +32,8 @@ segments:
   - - 72
     - c
     - publishStepDataSet
-    - '@source: src/bof3/boss/publishStepDataSet.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss008/16'
     - '@behavior: Entry 0 of this overlay work step run based at 0x800C2660, which the byte-1 dispatcher at 0x800C1804 indexes with the work record state byte at +1 and whose word at its base is the only in-image reference that names this function. It publishes this payload data block pointer 0x800C264C into +0xEC of the current enemy work record from 0x801EB4E8, the byte dispatcher 0x800C1C88 into +0xE4 and the in-row data pointer 0x800C2658 into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044, which hands the record to entry 2 of the same run at 0x801E35D8, and calls func_8014D978.'
   - - 160
     - c
@@ -88,7 +89,8 @@ segments:
   - - 1308
     - c
     - publishStepHandlerData
-    - '@source: src/bof3/boss/publishStepHandlerData.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss008/16'
     - '@behavior: Step-0 setup of this overlay work state machine: publishes this payload data block pointer 0x800C264C into +0xEC of the current enemy work record from 0x801EB4E8, the byte dispatcher callIndexedTable26fc into +0xE4 and the in-row data pointer 0x800C2658 into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.'
   - - 1396
     - c
@@ -109,7 +111,8 @@ segments:
   - - 1544
     - c
     - publishNoopStepSetup
-    - '@source: src/bof3/boss/publishNoopStepSetup.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss008/16'
     - '@behavior: Step-3 handler of this overlay work state machine, entry 3 of the 0x800C26FC run that callIndexedTable26fc selects from: publishes the data block pointer 0x800C264C into +0xEC of the current enemy work record from 0x801EB4E8, the no-op-run step handler callIndexedHandler3 into +0xE4 and the in-row data pointer 0x800C2658 into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.'
   - - 1632
     - c
@@ -130,7 +133,8 @@ segments:
   - - 1780
     - c
     - publishNoopStepSetup2
-    - '@source: src/bof3/boss/publishNoopStepSetup2.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss008/16'
     - '@behavior: Entry 0 of the overlay state run based at 0x800C2744, the table the state dispatcher callStateTable2744Boss indexes with the work record dispatch byte at +1: publishes the data block pointer 0x800C264C into +0xEC of the current enemy work record from 0x801EB4E8, the no-op-run step handler callIndexedHandler4 into +0xE4 and the in-row data pointer 0x800C2658 into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.'
   - - 1868
     - c

@@ -13,7 +13,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import shlex
 import struct
 
 from ..domain.ids import parse_function_id
@@ -103,17 +102,15 @@ def canonical_lead_sections(
 
 
 def _lane_commands(target: str, selectors: list[str]) -> dict[str, str]:
-    def pipe(node, **fields):
-        batch = json.dumps([{node: fields}], separators=(",", ":"))
-        return f"printf '%s\\n' {shlex.quote(batch)} | bin/harness"
+    def action(node, **fields):
+        args = json.dumps(fields, separators=(",", ":"))
+        return f'`bof3_harness({{"action":"{node}","args":{args}}})`'
 
     def naming(command, **fields):
-        return pipe(
+        return action(
             "naming",
             command=command,
             target=target,
-            json=True,
-            decode_json=True,
             **fields,
         )
 
@@ -123,12 +120,10 @@ def _lane_commands(target: str, selectors: list[str]) -> dict[str, str]:
         "dry": naming("rename", old="OLD", new="NEW", dry_run=True),
         "apply": naming("rename", old="OLD", new="NEW"),
         "check": naming("check", selectors=selectors, output=receipt),
-        "gate": pipe(
+        "gate": action(
             "lift gate",
             target_id=target,
             naming_check=receipt,
-            json=True,
-            decode_json=True,
         ),
     }
 
@@ -467,7 +462,7 @@ def naming_lane_sections(
             "unexpected_path": "If a planned or resulting path is missing or inconsistent, preserve receipts and ask the parent instead of discovering another convention or allocation.",
         },
         "execution_handoff": {
-            "naming_receipts": "Naming list/check support --json and exclusive --output. Rename prints its result JSON on stdout and keeps its receipt and PRE copies in the harness-managed bundle. Use the exact commands above.",
+            "naming_receipts": "Naming list/check print their result JSON and accept exclusive --output. Rename prints its result JSON on stdout and keeps its receipt and PRE copies in the harness-managed bundle. Use the tool calls above.",
             "gate_log": "Save gate stdout and stderr separately. Never overwrite naming receipts. Replace NEW_LANE with a fresh lane directory and OLD/NEW with reviewed names.",
             "reconciliation_owner": "The parent owns starting/final dirty-tree reconciliation, HEAD, cross-target change checks and Git. Use its supplied scope and baseline, not worker git status/diff/log/rev-parse commands.",
             "unexpected_state": "If a supplied baseline or file is inconsistent, ask the parent. Do not inspect Git to recreate the handoff or prove another target was untouched.",

@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from harness.common.cli import run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 from ..domain.manifests import load_target_manifests
@@ -52,7 +52,7 @@ def run(args: argparse.Namespace) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
     else:
-        emit_text(text, end="")
+        emit_json(payload)
     return 0 if payload["exact_matches"] else 1
 
 

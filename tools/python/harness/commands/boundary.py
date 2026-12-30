@@ -11,7 +11,7 @@ from harness.common.cli import add_root_argument, run_main
 from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 
 def run(args: argparse.Namespace) -> int:
@@ -23,26 +23,10 @@ def run(args: argparse.Namespace) -> int:
         if leaf_stat(root, name) is not None:
             raise ValueError(f"boundary output already exists: {name}")
     report = collect_boundaries(root, args.selectors, probe=args.probe_textbin)
-    content = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
+        content = json.dumps(report, indent=2, sort_keys=True) + "\n"
         atomic_write(root, args.output, content.encode(), exclusive=True)
-    if args.json:
-        emit_text(content, end="")
-    else:
-        emit_text(
-            f"boundary evidence: targets={len(report['targets'])} conflicts={report['conflicts']}"
-        )
-        for row in report["rows"]:
-            probe = row["probe"]
-            emit_text(
-                f"{row['target']}@{row['address']} {row['symbol']} conflict={row['conflict']} probe={probe['status'] if probe else 'not-run'}"
-            )
-            emit_text(f"  {row['resolution']}")
-            if probe and probe.get("workspace"):
-                emit_text(f"  evidence: {probe['workspace']}")
-        if args.output:
-            emit_text(f"report: {args.output}")
-        emit_text("Research evidence only; no live layout edits or index acceptance.")
+    emit_json(report)
     return int(
         any(
             row["probe"] and row["probe"]["status"] != "supported"
@@ -64,7 +48,6 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="run isolated before/after Splat splits; never apply",
     )
-    parser.add_argument("--json", action="store_true")
     parser.add_argument("-o", "--output", help="new report under out/ (no overwrite)")
     parser.set_defaults(handler=run)
     return parser

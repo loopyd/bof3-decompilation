@@ -12,20 +12,17 @@ Every imported name: original spelling · normalized alias (if any) · source fi
 
 ## PsyQ artifacts
 
-Search/preserve: `.SYM` (address/name, sometimes source/line) · `.MAP` (linker map) · `.CPE` (dev executable/debug format) · `.OBJ`/`.LIB` · ELF/debug conversions · source path/assert strings embedded in release binaries. For MND/SYM parsing, `psx_mnd_sym` is a research lead. Don't assume Rizin natively understands every PsyQ container; convert reviewed outputs into explicit Rizin flags/functions/types.
+Preserve `.SYM` (address/name, sometimes source/line), `.MAP` (linker map), `.CPE` (dev executable/debug format), `.OBJ`/`.LIB`, ELF/debug conversions and embedded release paths/assertions. Investigate `psx_mnd_sym` for MND/SYM. Don't assume native Rizin support; convert reviewed outputs to explicit flags/functions/types.
 
 ## Signature workflow
 
-Controlled library corpus, per PsyQ release or third-party library:
+Per PsyQ release or third-party library:
 
-1. retain archive hash + version
-2. enumerate object members
-3. preserve symbol names + relocations
-4. generate signatures from symbolized code
-5. test against known binaries
-6. record false positives + functions too short to identify safely
+1. Record archive hash/version. Enumerate members and preserve symbols/relocations.
+2. Generate signatures from symbolized code. Test against known binaries.
+3. Record false positives and functions too short for safe ID.
 
-Apply conservatively: exact long functions with distinctive constants = higher confidence · tiny wrappers/thunks ambiguous unless call context agrees · functions changed by link-time relaxation/assembler macros/compiler flags → structural evidence · cross-version SDK → version-tag every candidate. Rizin commands: [command-reference.md](command-reference.md#gp-and-signatures). Use Rizin FLIRT/`rz-sign`; external signature databases supply leads, not independent acceptance.
+Use [Rizin commands](command-reference.md#gp-and-signatures) for FLIRT/`rz-sign`. External signature databases provide leads only. Favor long exact matches with distinctive constants. Require call context for tiny wrappers/thunks and structural evidence after link-time relaxation, assembler macros or compiler flag changes. Version-tag every cross-SDK candidate.
 
 ## Regional / revision matching
 
@@ -47,19 +44,17 @@ Never force argument count from one caller.
 
 ## Reviewed replay types
 
-In `reviewed.rz`, declare canonical headers with root-relative
-`#include "include/path.h"` lines and select aliases with one
-`# rizin-types: Name OtherName` line. List dependency headers explicitly.
-The analysis owner imports their declaration closure before the recipe, captures
-every consumed header and fingerprints its full bytes. Missing, conflicting,
-macro-defined or conditionally visible declarations cause refusal. Ordinary
-include guards are supported; this lexical import does not preprocess C.
+In `reviewed.rz`, list canonical and dependency headers explicitly with root-relative
+`#include "include/path.h"` lines. Select aliases with one `# rizin-types: Name OtherName` line.
+Before replay the analysis owner imports the declaration closure, captures each
+consumed header and fingerprints its full bytes. Lexical import supports ordinary
+include guards, not C preprocessing. Missing, conflicting, macro-defined or
+conditionally visible declarations cause refusal.
 
-Use `f+` for aliases at an existing flag address and `avga NAME TYPE @ ADDRESS`
-for typed globals. Keep global names distinct from whole-table flags so the
-record size cannot replace the table extent. Query `avglj` and `tsj TYPE` to
-inspect bindings and members. Preserve startup diagnostics; a zero process exit
-does not prove that Rizin accepted every replay command.
+Use `f+` for aliases at existing flag addresses and `avga NAME TYPE @ ADDRESS`
+for typed globals. Separate global names from whole-table flags so record size
+cannot replace table extent. Inspect bindings/members with `avglj` and `tsj TYPE`.
+Keep startup diagnostics: zero exit doesn't prove Rizin accepted every command.
 
 ## Rizin import format
 

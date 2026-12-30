@@ -239,14 +239,25 @@ def _capture_view(root, request, generation):
                         manifests,
                     )
                     continue
-                data_bindings[key] = capture_data_binding(
+                from .raw_data import capture_raw_storage
+
+                capture = (
+                    capture_raw_storage
+                    if row.get("raw_argument")
+                    else capture_data_binding
+                )
+                data_bindings[key] = capture(
                     root,
                     manifest,
                     row["address"],
                     row["spelling"],
                     read_storage,
                     manifests=manifests,
-                    word=request.get("word_views", False),
+                    **(
+                        {}
+                        if row.get("raw_argument")
+                        else {"word": request.get("word_views", False)}
+                    ),
                 )
                 storage = data_bindings[key]
                 if storage.get("kind") == "textbin":

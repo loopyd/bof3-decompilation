@@ -21,7 +21,6 @@ from harness.common.io import repo_layout
 from harness.match.asm_diff import run_asm_diff_one
 from harness.match.grouped import compare_selected_members
 from harness.match.status_cache import MatchStatusCache, target_fingerprint
-from harness.repository.paths import status_cache_path
 
 from .preflight import _build_preflight, _request_for_source
 
@@ -110,9 +109,6 @@ def _measurement(result: dict, *, state: str) -> dict:
 def _cached(
     root: Path, manifest: TargetManifest, records: list[dict], limit: int | None
 ) -> None:
-    path = status_cache_path(root)
-    if not path.exists():
-        return
     members = Counter(row["source"] for row in records)
     displayed = records if limit is None else records[:limit]
     requested = {
@@ -123,7 +119,11 @@ def _cached(
     if not requested:
         return
     try:
-        with closing(MatchStatusCache(root, read_only=True)) as cache:
+        try:
+            cache = MatchStatusCache(root, read_only=True)
+        except FileNotFoundError:
+            return
+        with closing(cache):
             summaries = cache.observations(manifest.id.value, requested)
             if not summaries:
                 return

@@ -11,15 +11,12 @@ metadata:
 
 # BOF3 text
 
-Own the Rust text tool at `tools/rust/bof3-text` and its harness interface. Complete US coverage first and report other builds separately.
+Own `tools/rust/bof3-text` and its harness interface. Select build and scope first. Complete US coverage first. Report other builds separately.
 
 ## Task delegation
 
-| Task | Read first |
-| --- | --- |
-| Extract, pack, search, analyze, or validate text | [Operations](references/operations.md) |
-| Investigate unknown sources, codecs, coverage, or tool changes | [Refinement](references/refinement.md) |
-| Harness text commands | `$bof3-harness` |
-| Runtime observation or consumer tracing | `$psx-emulator`, `$psx-rizin` |
+- Extract, analyze, search, pack or validate: [Operations](references/operations.md).
+- Unknown sources, codecs, coverage or tool changes: [Refinement](references/refinement.md).
+- Harness commands: `bof3_harness`. Static consumer tracing: `$psx-rizin`. Runtime observation: `$psx-emulator`.
 
-Select source build and requested scope before acting. Retain input hashes and write edits to separate outputs. Preserve byte identity for verified banks; distinguish heuristic leads and runtime evidence. Report verified sources/consumers, checks performed, and remaining gaps.
+Retain input hashes. Write separate outputs. Verify bank byte identity. Report proven sources and consumers, heuristic leads, runtime evidence, checks and gaps separately.

@@ -38,13 +38,19 @@ def load_manifest(root: Path, value: str) -> StableManifest | None:
         raw = tomllib.load(stream)
     if normalize_target_id(str(raw["id"])).value != target:
         raise ValueError(f"target manifest identity mismatch: {target}")
+    sources = tuple(map(str, raw.get("sources", ())))
+    if raw.get("target_sources"):
+        from harness.domain.target_units import materialize, unit_path
+
+        materialize(root)
+        sources += tuple(unit_path(target, name) for name in raw["target_sources"])
     return StableManifest(
         id=target,
         source_dir=str(raw["source_dir"]),
         binary=str(raw["binary"]),
         splat=str(raw["splat"]),
         load_address=int(raw["load_address"]),
-        sources=tuple(map(str, raw.get("sources", ()))),
+        sources=sources,
         support_sources=tuple(map(str, raw.get("support_sources", ()))),
         headers=tuple(map(str, raw.get("headers", ()))),
         psyq_source=str(raw.get("psyq_source", "")),

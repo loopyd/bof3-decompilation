@@ -29,10 +29,7 @@ def _payload() -> dict[str, object]:
 
 
 def test_json_detail_projects_match_payload(capsys) -> None:
-    assert (
-        _print_match(_payload(), json_output=True, bytes_only=False, detail="minimal")
-        == 1
-    )
+    assert _print_match(_payload(), bytes_only=False, detail="minimal") == 1
 
     rendered = json.loads(capsys.readouterr().out)
     assert set(rendered) == {
@@ -46,4 +43,4 @@ def test_json_detail_projects_match_payload(capsys) -> None:
 
 
 def test_json_without_detail_remains_full() -> None:
-    assert resolve_detail(requested=None, json_output=True) == "full"
+    assert resolve_detail(requested=None) == "full"

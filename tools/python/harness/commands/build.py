@@ -9,7 +9,7 @@ import shutil
 
 from harness.common.cli import run_main
 from harness.domain.selectors import resolve_function_selector
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_json
 
 from ..build.operations import (
     build,
@@ -43,13 +43,14 @@ def run(args: argparse.Namespace) -> int:
                 f"unknown target: {normalize_target_id(args.selector).value}"
             )
         if not manifest_source_paths(root, manifest):
-            emit_text(f"{manifest.id.value}: no authored sources")
+            emit_json(dict(target=manifest.id.value, sources=0))
             return 0
         target = cmake_target_for_directory(manifest.source_dir)
 
     result = build(root, target)
-    emit_text(result.stdout, end="")
-    emit_error(result.stderr, end="")
+    emit_json(dict(target=target, exit_code=result.returncode))
+    if result.returncode:
+        emit_error((result.stderr or result.stdout)[-512:])
     return result.returncode
 
 

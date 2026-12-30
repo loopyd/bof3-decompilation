@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -286,7 +287,7 @@ def test_non_verbose_success_prints_ok(
     rc = splat.run(splat.build_parser().parse_args(["--root", str(root), "exe/logo"]))
     assert rc == 0
     captured = capsys.readouterr()
-    assert "splat OK" in captured.out
+    assert json.loads(captured.out)["target"] == "exe/logo"
     assert captured.err == ""
 
 

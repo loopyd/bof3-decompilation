@@ -9,13 +9,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from sqlalchemy import delete, select, func
+from sqlalchemy import func, inspect, select
 from pydantic import FiniteFloat, Field
 from harness.common.models import FrozenHarnessModel
 
+from harness.repository.central import open_store
 from harness.repository.core import SqliteRepository
-from harness.repository.paths import rename_receipts_path
-from harness.repository.sqlite_reader import open_reader
 from harness.repository.rename_models import (
     RenameBase,
     RenameMetadataRow,
@@ -48,27 +47,17 @@ class RenameReceiptRepository(SqliteRepository):
     """SQLAlchemy/Pydantic repository for rename evidence storage."""
 
     def __init__(self, root: Path, *, read_only: bool = False) -> None:
-        self.root = root
-        self.read_only = read_only
-        self.path = rename_receipts_path(root)
-        if read_only:
-            connection = open_reader(self.path)
-            connection.row_factory = sqlite3.Row
-            super().__init__(connection, root=root, owned=True, read_only=True)
-            try:
+        connection = open_store(root, read_only=read_only)
+        connection.row_factory = sqlite3.Row
+        super().__init__(connection, root=root, owned=True, read_only=read_only)
+        try:
+            if read_only:
+                if not inspect(self._engine).has_table(RenameMetadataRow.__tablename__):
+                    raise FileNotFoundError("rename receipts not initialized")
                 if self._schema_value() != RENAME_RECEIPTS_SCHEMA:
                     raise ValueError("rename receipts schema is stale")
-            except BaseException:
-                self.close()
-                raise
-            return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        connection = sqlite3.connect(self.path)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
-        super().__init__(connection, root=root, owned=True)
-        try:
-            self._initialize_schema()
+            else:
+                self._initialize_schema()
         except BaseException:
             self.close()
             raise
@@ -76,13 +65,9 @@ class RenameReceiptRepository(SqliteRepository):
     def _initialize_schema(self) -> None:
         RenameBase.metadata.create_all(self._engine)
         value = self._schema_value()
-        if value != RENAME_RECEIPTS_SCHEMA:
-            if value is not None:
-                self.execute("DROP TABLE IF EXISTS rename_records")
-                self.execute("DROP TABLE IF EXISTS rename_receipts")
-                self.execute("DROP TABLE IF EXISTS rename_plans")
-                self.write(delete(RenameMetadataRow))
-                RenameBase.metadata.create_all(self._engine)
+        if value is not None and value != RENAME_RECEIPTS_SCHEMA:
+            raise ValueError("rename receipts schema is stale")
+        if value is None:
             self.write_model(
                 RenameMetadataRow,
                 {"key": "schema", "value": RENAME_RECEIPTS_SCHEMA},

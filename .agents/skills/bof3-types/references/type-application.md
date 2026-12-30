@@ -2,113 +2,53 @@
 
 ## Inspect and prove
 
-Use `$bof3-harness types` for declarations, fields,
-constraints, conflicts, lexical uses and original-access storage leads. Listings
-require a fresh existing index and never refresh it. A display limit does not
-reduce check coverage. Refresh disposable evidence explicitly only at an authorized
-checkpoint after authoritative edits pass.
+`bof3_harness({"action":"types"})` lists declarations, fields, constraints, conflicts, lexical uses and original-access storage leads. Listings require a fresh index and never refresh it. Display limits do not narrow checks. Refresh disposable evidence explicitly only at authorized checkpoints after authoritative edits pass.
 
-Inspect target/shared headers and PsyQ definitions before adding aliases,
-aggregates, fields or prototypes. Keep same-spelling target-private types distinct.
-Resolve tags, typedef aliases, pointer/array aliases and forward declarations by
-identity; a pointer alias does not inherit pointee layout. Unknown layout remains
-unknown until original accesses and independent caller/consumer evidence settle it.
+Inspect and reuse target/shared headers and PsyQ definitions before adding aliases, aggregates, fields or prototypes. Distinguish same-spelling private types by target. Resolve tags, typedefs, pointer/array aliases and forward declarations by identity. Pointer aliases do not inherit pointee layout. Require original accesses and independent caller/consumer evidence to settle unknown layouts.
 
-Prove width, signedness, pointer depth, alignment, offsets, qualifiers and ABI.
-Distinguish storage section from representation and semantic role. Unaligned words
-may need `u8[N]`; calculate padding from the next free byte and verify actual layout.
-Reuse SDK `MATRIX` when evidence fits. Adjacent stack blobs may be separate locals.
-Pointer-cell volatility differs from pointee volatility; each needs asynchronous
-or hardware evidence. Use hex for addresses/masks/encoded values and decimal for
-human quantities.
+Prove width, signedness, pointer depth, alignment, offsets, qualifiers and ABI. Separate storage section, representation and role. Unaligned words may need `u8[N]`. Calculate padding from next free byte and verify layout. Reuse SDK `MATRIX` when supported. Adjacent stack blobs may be separate locals. Use hex for addresses/masks/encoded values and decimal for human quantities.
 
 ## Declarations and casts
 
-Let local, global and field declarations carry proven types instead of repeated
-cast chains. Keep explicit C89 types. Implicit-int declarations and undeclared
-function calls are not type inference. Before removing a cast, establish the
-operand and result types, promotions, arithmetic width, signedness, pointer depth,
-qualifiers, aliasing and ABI. Retain required conversions, including narrowing and
-integer-address-to-pointer conversions. A shorter expression does not prove a cast
-redundant; unknown types remain evidence gaps.
+Express proven types in local, global and field declarations instead of cast chains. Use explicit C89 types. Never infer from implicit-int declarations or undeclared calls. Before removing casts prove operand and result types, promotions, arithmetic width, signedness, pointer depth, qualifiers, aliasing and ABI. Retain required narrowing, integer-address-to-pointer and other conversions. Shorter expressions cannot settle unknown types or prove redundancy.
 
-Collect local declarations at function start where scope, shadowing, lifetime and
-native preservation permit. Keep storage duration and initialization at their
-original execution points. Separate an initializer from its declaration only when
-an assignment is legal and equivalent in C89. Preserve nested declarations when
-hoisting would change binding, object lifetime, initialization, a retained partial
-body or the complete native result. Check every read still follows initialization.
+Group locals at function start only if scope, shadowing, binding, lifetime, retained partial bodies and complete native results permit. Otherwise keep nested declarations. Preserve storage duration and initialization points. Split initializers only for legal equivalent C89 assignments. Verify initialization precedes every read.
 
 ## Aggregate identity and variants
 
-Matching primitive fields are a discovery lead. Reuse one struct definition only
-when original accesses and producers/consumers prove the same layout and role.
-Compare extent, alignment, offsets, padding, signedness, pointer depth, qualifiers
-and ownership. Keep independent objects and distinct semantic types separate.
-Use typedef aliases for proven duplicate definitions; a union does not deduplicate
-independent storage.
+Matching primitive fields suggest reuse. Require original accesses and producers/consumers to prove common layout and role. Compare extent, alignment, offsets, padding, signedness, pointer depth, qualifiers and ownership. Alias proven duplicates with typedefs. Keep distinct semantic types and independent storage separate.
 
-Use a union only for proven alternative views of the same storage. Give variants
-their own typedefs and use named union members for C89. Establish how each variant
-becomes active and which accesses are valid during its lifetime. Preserve
-size, alignment, field offsets, initialization, aliasing and argument/return ABI.
-Do not infer safe cross-member reads or overlay ownership from equal footprints.
-Unproven variants remain unresolved. Shared promotion still needs the independent
-private-target proofs below.
+Use unions only for proven alternative views of one storage object. Give variants separate typedefs and named C89 union members. Prove activation and valid accesses during each lifetime. Preserve size, alignment, offsets, initialization, aliasing and argument/return ABI. Equal footprints prove neither safe cross-member reads nor overlay ownership. Leave unproven variants unresolved. Apply private-target proofs below before sharing.
 
 ## Volatile qualifiers
 
-Audit each storage object before removing `volatile`. Identify every writer and
-reader, including interrupt callbacks, hardware registers and DMA/device activity.
-CD-ROM callbacks are one asynchronous case, not the only one. Separate volatility
-of a pointer cell from volatility of its pointee; prove each qualifier independently.
-Ordinary RAM, scratchpad placement or synchronous-looking callers alone do not
-settle whether hardware or another execution context can change the value.
+Audit every reader and writer per object, including interrupts, CD-ROM and other callbacks, hardware registers and DMA/device activity. Prove asynchronous or hardware needs separately for pointer cell and pointee. RAM, scratchpad placement and synchronous-looking callers cannot rule out external mutation.
 
-Remove a qualifier only when the complete access and mutation evidence proves it
-unnecessary. Preserve observable access width, count and ordering, plus required
-reloads and storage ownership. Correct register scheduling and identical current
-bytes do not establish the storage contract. Keep required hardware/asynchronous
-qualifiers. Do not add casts, barriers or register controls to recover a match.
-Missing writer or timing evidence leaves the removal open.
+Remove `volatile` only with complete access, mutation and timing evidence proving it unnecessary. Keep required qualifiers. Preserve observable width, count, order, reloads and ownership. Register scheduling and identical bytes cannot prove storage contracts. Never recover matches with casts, barriers or register controls.
 
 ## Scratchpad tables and variadic ABI
 
-A function that loops over differently shaped pointers through its sole argument
-may consume a fixed table. Scratchpad access is an investigation lead, not proof
-of variable function arguments. Trace the table's producers and every direct or
-indirect caller alongside the callee's original accesses and declarations.
+A sole argument traversing differently shaped pointers may reference a fixed table. Scratchpad access does not prove varargs. Trace producers, all direct and indirect callers, original callee accesses and declarations.
 
-Establish argument counts, register/stack locations, promoted types, traversal
-order and the count or sentinel that bounds consumption. Distinguish an explicit
-table pointer from arguments saved or copied into scratchpad. Adopt `<stdarg.h>`,
-`va_start`, `va_arg` and `va_end` only when the effective compiler's variadic ABI
-fits all affected callers and the complete callee. C89 needs a valid last named
-parameter; do not invent one or read an argument with the wrong promoted type.
-Keep the evidenced fixed-argument interface when that proof is absent. Reopen a
-rejected ABI experiment only when new evidence changes its failed premise.
+Establish argument counts, register/stack locations, promoted types, traversal order and bounding count or sentinel. Distinguish table pointers from arguments saved or copied into scratchpad. Use `<stdarg.h>`, `va_start`, `va_arg` and `va_end` only if effective compiler variadic ABI fits every affected caller and complete callee. C89 requires a real last named parameter and correct promoted reads. Otherwise keep evidenced fixed interface. Reopen rejected ABI experiments only if new evidence changes failed premise.
 
 ## Edit and check
 
-Follow `$bof3-re` before
-writes. Record proposed representation, supporting observations, owned files and
+Before writes record proposed representation, supporting observations, owned files and
 all consumers, including support sources, shared headers and every grouped member.
 Follow each source's effective compiler, flags, include search and forced includes;
 lexical absence alone does not exclude a preprocessor consumer.
 
-Apply the authorized representation directly in its owning header/source. Keep
+Edit owning header/source. Keep
 storage extent, initialization, address ownership and unrelated declarations fixed.
-Update every affected field access and prototype consistently. Check
-`$bof3-harness types`, source/map/layout consistency
-and the existing build/native gates. Measurable layout conflicts fail; unsupported
+Update every affected field access and prototype consistently. Check `bof3_harness({"action":"types"})` for coverage, layout conflicts and unknowns. Verify source/map/layout consistency and existing build/native gates. Measurable layout conflicts fail; unsupported
 or missing evidence remains unavailable. Native exactness proves bytes over the
 complete reviewed original range, not the semantic correctness of a type.
 
 For shared promotion, first establish independently reviewed private evidence in
 at least two distinct targets with the same address-free representation and
 semantic contract. Prove shared ownership and include dependency coverage, then
-check every affected target explicitly. A single compile or identical spelling
-cannot establish shared suitability. Preserve existing frozen campaign evidence
+check every affected target explicitly. One compile or identical spelling cannot justify sharing. Preserve existing frozen campaign evidence
 and its unfinished private/shared review duties.
 
 ## Mixed reconstruction and partials

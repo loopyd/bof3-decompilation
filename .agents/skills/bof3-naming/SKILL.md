@@ -11,24 +11,16 @@ metadata:
 
 # BOF3 naming
 
-Investigate and apply evidence-backed BOF3 symbol, file, argument, and local names. Use for naming debt, identity audits, exact rename lanes, source relocation, and retained-lift cosmetics.
-
 ## Task delegation
 
-| Task | Read first |
-| --- | --- |
-| Select audit, investigation, rename lane, relocation, or cosmetics | [Playbook](references/lane-playbook.md) |
-| Evidence, identity proof, preservation, scope, refusal, acceptance | [Rules](references/rules.md) |
-| Source relocation and path-only batches | [Lane playbook](references/lane-playbook.md#source-relocation) |
-| Harness naming facts and checks | `$bof3-harness naming` |
-| Target contract and edit boundaries | `$bof3-re` |
-| Failed edits and rollback | `$bof3-re` |
+- Before evidence or edits: [Rules](references/rules.md) for identity, scope, preservation, refusal and acceptance. Read `$bof3-re` for target contract, edit boundaries and recovery.
+- Audit, investigation, exact lane, rename, locals or cosmetics: [Playbook](references/lane-playbook.md). Path-only batches: [Source relocation](references/lane-playbook.md#source-relocation).
+- Start assigned lanes with `naming packet` for the target and its function selectors. It includes role prefill. Use [naming-lane.py](scripts/naming-lane.py) for separately authorized expanded investigations. Reserve `naming batch` for authorized plans.
 
-Use fresh indexed queries. On stale analysis the harness refreshes and retries once.
-If readiness alone reports staleness, run `analysis index` automatically before
-continuing. Never refresh pinned inputs during a transaction. Edit relevant
-`include/` declarations when needed; coordinate shared edits and recheck all consumers.
+Inspect current facts and evidence before edits. Indexed queries refresh stale analysis and retry once. If readiness alone reports staleness, run `bof3_harness({"action":"analysis index"})` automatically and recheck. Refresh after config renames before next indexed read. Never refresh pinned transaction inputs. Failed recovery blocks reliance.
 
-For a lane, run [naming-lane.py](scripts/naming-lane.py) once with every selector to batch the debt roster and selected check summary (`--no-check` when reusing a supplied packet PRE). Use one `naming check TARGET SELECTOR...` call for combined verification and reserve `naming batch` for authorized batch plans. For map owners, aliases and consumers, use `naming list` with same-target `selectors` and `decode_json: true`. Follow each `next_offset`; lexical references remain leads. Do not parse receipts in Python loops.
+For map owners, aliases and consumers use `naming list` with same-target `selectors`. Follow every `next_offset`. Treat lexical references as leads. Never parse receipts in Python loops.
 
-Inspect current naming facts and existing evidence before editing. Apply only authorized evidence-backed names; preserve ABI, storage, and address identity, and recheck affected source, headers, maps, Splat, and manifests.
+For `target_section` members, `sources` pins the authored file and `unit_sha256` pins the native input. Compare the gate with the unit digest. Never directly edit shared sources or generated units. For a proven raw data argument, review `naming rename` with `dry_run:true`. Require the selected target section, its authored source and its local map only. Apply the identical approved pair, then verify all affected members. Leave ambiguous names as explicit debt.
+
+Apply only authorized, proven names. Coordinate shared `include/` declaration edits and recheck all consumers.

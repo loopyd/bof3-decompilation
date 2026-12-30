@@ -54,7 +54,8 @@ void countdownAxesBattlerStage(void)
     second = FIELD_REF(u16, work, 0x30);
     work[9] = 0;
     FIELD_REF(u16, work, 0x2E) = first - 24;
-    FIELD_REF(u16, work, 0x30) = second - step;
+    second -= step;
+    FIELD_REF(u16, work, 0x30) = second;
     g_battle_work[0x0A] = 1;
     g_battle_work[1]++;
 }

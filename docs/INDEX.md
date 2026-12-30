@@ -58,7 +58,7 @@ scoped documentation as maintenance/research input, not required runtime reading
 | --- | --- |
 | [`$bof3-lift-loop`](../.agents/skills/bof3-lift-loop/SKILL.md) | instruction-only active-session operator, bounded missions, parallel evidence/review and serialized domain writes |
 | [`$bof3-text`](../.agents/skills/bof3-text/SKILL.md) | text corpus extraction, analysis, modification and tool refinement |
-| [`$bof3-harness`](../.agents/skills/bof3-harness/SKILL.md) | registry node references and ActionInput/ActionOutput JSON control |
+| [`bof3_harness`](agents/harness.md#pi-tool) | Pi tool for live action discovery, ordered batches and harness execution |
 | [`$bof3-re`](../.agents/skills/bof3-re/SKILL.md) | target-qualified lifting and independent review |
 | [`$bof3-macros`](../.agents/skills/bof3-macros/SKILL.md) | macro selection, direct extraction and consumer review |
 | [`$bof3-types`](../.agents/skills/bof3-types/SKILL.md) | established C types, current facts/checks and direct representation refinements |

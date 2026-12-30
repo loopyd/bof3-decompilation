@@ -182,7 +182,7 @@ def test_default_dispatch(monkeypatch, capsys):
         decomp_status, "build_report", lambda *a, **kw: called.append(kw) or report
     )
     monkeypatch.setattr(decomp_status, "project_report", lambda r, detail: r)
-    assert decomp_status.run(decomp_status.build_parser().parse_args(["--json"])) == 0
+    assert decomp_status.run(decomp_status.build_parser().parse_args([])) == 0
     assert called == [{"use_cache": True}]
     assert json.loads(capsys.readouterr().out) == report
 
@@ -320,7 +320,7 @@ def test_malformed_layout_retains_image(tmp_path, document, capsys):
     assert any("Splat" in error for error in row["discrepancies"])
     assert not report["index"]["available"] and "Splat" in report["index"]["reason"]
     args = decomp_status.build_parser().parse_args(
-        ["--root", str(tmp_path), "--coverage-only", "--json", "exe/test"]
+        ["--root", str(tmp_path), "--coverage-only", "exe/test"]
     )
     assert decomp_status.run(args) == 2
     assert json.loads(capsys.readouterr().out)["targets"][0]["image"] == row["image"]
@@ -561,7 +561,7 @@ def test_malformed_manifest_syntax_cli(tmp_path, capsys):
     path = coverage_fixture(tmp_path)
     path.write_text("[")
     args = decomp_status.build_parser().parse_args(
-        ["--root", str(tmp_path), "--coverage-only", "--json"]
+        ["--root", str(tmp_path), "--coverage-only"]
     )
     assert decomp_status.run(args) == 2
     report = json.loads(capsys.readouterr().out)

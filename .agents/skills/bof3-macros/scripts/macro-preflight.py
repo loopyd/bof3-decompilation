@@ -16,8 +16,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from macro_common import (  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools/python"))
+from harness.macros.handoff import (
     candidate_covers,
     decode_envelopes,
     run_harness,

@@ -7,6 +7,7 @@ binary = "out/binaries/emi/boss/boss028/16.bin"
 splat = "config/targets/emi/boss/boss028/16/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
     "src/bof3/boss/checkDownExpiryAction.c",
     "src/bof3/boss/setupBattleModeTuple.c",
@@ -17,7 +18,6 @@ sources = [
     "src/bof3/boss/callWorkTable2190Boss.c",
     "src/bof3/boss/callWorkTable2184Boss.c",
     "src/bof3/boss/callWorkTable21Boss.c",
-    "src/bof3/boss/publishWorkStepHandler4.c",
     "src/bof3/boss/armCueClassScript.c",
     "src/bof3/boss/stateRunSharedUpdate.c",
     "src/bof3/boss/requestSetApplyBoss.c",

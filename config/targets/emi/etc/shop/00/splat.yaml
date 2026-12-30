@@ -42,9 +42,12 @@ segments:
     - c
     - scaleByPercentFloor
     - '@source: src/bof3/ui/scaleByPercentFloor.c'
-- - 10888
+  - - 10888
+    - asm
+    - func_801D3688
+- - 11024
   - bin
-  - header_retained_00002a88
+  - retained_2b10
 - name: header_code_801d3828
   type: code
   start: 11304

@@ -2,15 +2,18 @@
 
 ## Contents
 
-- [Choose a route](#choose-a-route)
-- [Audit and investigate](#audit-and-investigate)
-- [Apply an already-exact lane](#apply-an-already-exact-lane)
-- [Rename identities](#rename-identities)
-- [Verify and hand off](#verify-and-hand-off)
-- [Arguments and locals](#arguments-and-locals)
-- [Source relocation](#source-relocation)
-- [Retained-lift cosmetics](#retained-lift-cosmetics)
-- [Migration drafts and wider checks](#migration-drafts-and-wider-checks)
+- [Naming playbook](#naming-playbook)
+  - [Contents](#contents)
+  - [Choose a route](#choose-a-route)
+  - [Audit and investigate](#audit-and-investigate)
+  - [Apply an already-exact lane](#apply-an-already-exact-lane)
+  - [Rename identities](#rename-identities)
+  - [Verify and hand off](#verify-and-hand-off)
+    - [Retained-partial naming preservation](#retained-partial-naming-preservation)
+  - [Arguments and locals](#arguments-and-locals)
+  - [Source relocation](#source-relocation)
+  - [Retained-lift cosmetics](#retained-lift-cosmetics)
+  - [Migration drafts and wider checks](#migration-drafts-and-wider-checks)
 
 ## Choose a route
 
@@ -19,56 +22,29 @@ Read [rules](rules.md) before evidence or edits, plus the shared
 
 | Request | First repository command and next step |
 | --- | --- |
-| Worker `audit-target TARGET` | Reuse the `$bof3-harness`, then follow [audit](#audit-and-investigate). |
-| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Reuse the `$bof3-harness`, then follow [exact lane](#apply-an-already-exact-lane). |
-| Direct naming investigation | Run `$bof3-harness naming`, then follow [investigation](#audit-and-investigate). |
+| Worker `audit-target TARGET` | Reuse the `bof3_harness`, then follow [audit](#audit-and-investigate). |
+| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Reuse the `bof3_harness`, then follow [exact lane](#apply-an-already-exact-lane). |
+| Direct naming investigation | Run `bof3_harness({"action":"naming"})`, then follow [investigation](#audit-and-investigate). |
 | Authorized symbol, type-name or repair transaction | Use its canonical cleanup request, then [rename identities](#rename-identities). Representation changes belong to types. |
 | Argument or local rename | Follow [arguments and locals](#arguments-and-locals). |
 | Explicit source move | Follow [source relocation](#source-relocation). |
 | Explicit retained-lift cosmetics | Follow [retained-lift cosmetics](#retained-lift-cosmetics). |
 
-For cleanup requests, copy the canonical mode, target, selectors and report path
-from the caller or router. Read the selected naming body and direct references
-once. If a required input is missing or contradicts the selected route, ask the
-parent before discovery. The worker handles audit/apply only; other rows describe
-skill operations for the owning session, not extra worker authority.
+Copy canonical cleanup mode, target, selectors and report path from caller or router. Read selected body and direct references once. Before discovery ask parent about missing or conflicting inputs. Workers handle audit/apply only. Other routes belong to owning session.
 
-If a read returns a shortened preview or retrieval pointer such as `ctx_search`,
-use bounded offset/limit reads of the same named file. If those remain unreadable,
-report the path and tool response to the parent. A shortened tool response is not
-evidence that repository files are damaged and does not call for directory probes.
+For shortened previews or pointers like `ctx_search`, retry bounded offset/limit reads of same file. If unreadable, report path and tool response to parent. Do not infer damage or probe directories.
 
 ## Audit and investigate
 
-1. For an audit, require exactly one selected skill, `bof3-naming`, in audit mode.
-   Run `$bof3-harness naming` with the target and report tokens
-   from the frozen request. Check freshness before reusing completed evidence.
-   Keep row limits, full-report validation and unresolved shards explicit.
-2. Inspect `$bof3-harness naming`. `--limit` limits display only.
-   Use `--kind symbols`, `references`, `identifiers`, `files` or `all` for the
-   selected question. Unsupported syntax and missing inputs remain blockers.
-3. Resolve target-qualified metadata and reviewed boundaries. Trace original
-   instructions, branches, callers, fields and consumers. For data, establish
-   section, extent, element width, initializer/runtime use and ownership separately.
-   Record what each observation proves and what remains unknown.
-4. For authorized duplicate-set work, inspect `duplicate_groups` and
-   `duplicate_members` using `reviewed_sha256` and `reviewed_size`. Compare complete
-   reviewed bytes before adopting a named member's role. Give each affected target
-   its parent-pinned decision and verify each contribution; keep files separate.
-5. Return evidenced names or unresolved rows with the next bounded question.
-   Preserve queue order and deferral reasons in the owning change or campaign.
-   An audit reports audited/no-change/blocked, evidence paths/hashes, actual
-   validation, changed evidence files and gaps. It applies no identities.
-
-Use `$bof3-harness analysis query` only for a named evidence gap with fresh inputs.
-Use automatic refresh for stale analysis outside pinned transactions. If readiness
-reports staleness, run `analysis index` and recheck. Failed recovery blocks reliance.
+1. Audit mode requires `bof3-naming` alone. Run `bof3_harness({"action":"naming"})` with frozen target and report tokens. Verify freshness before reuse. State row limits, full-report validation and unresolved shards.
+2. Choose `--kind symbols`, `references`, `identifiers`, `files` or `all`. `--limit` affects display only. Unsupported syntax or missing inputs block work. Reserve `bof3_harness({"action":"analysis query"})` for named gaps with fresh inputs.
+3. Apply [identity rules](rules.md#evidence-and-identity). Trace branches and fields. Record what each observation proves and leaves unknown.
+4. For authorized duplicates inspect `duplicate_groups` and `duplicate_members` by `reviewed_sha256` and `reviewed_size`. Compare complete reviewed bytes before adopting a named role. Assign parent-pinned decisions per target. Verify each contribution. Keep files separate.
+5. Return evidenced names or open questions. Preserve queue order and deferral reasons in owning change or campaign. Audit reports audited/no-change/blocked, evidence paths/hashes, actual validation, changed evidence files and gaps. Apply no identities.
 
 ## Apply an already-exact lane
 
-1. Run `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...`
-   once for all selected rows. Save to caller’s fresh path. `--lead SELECTOR`
-   adds a canonical sibling. `namingLeads` are names, not selectors.
+1. For packet lanes call `bof3_harness({"action":"naming","args":{"command":"packet","target":"TARGET","selectors":["TARGET@ADDRESS"]}})` once. Inspect `sources`, `members`, `generation` and `requests`. Preview requires one complete page. Repeat the request with `generation` and `proposals` keyed by `kind:name` for every debt. Supply lower camelCase spellings or null. Correct rejected proposals once. Schema acceptance does not authorize edits. For live work follow `next_offset` with the same selectors until complete. Stop on generation or source drift. Recheck exact PRE with `lift gate` and `generation:true`. Distinguish mapped functions, raw references, arguments and locals. A lexical use is not ownership proof. Apply only authorized changes, verify every consumer, then report remaining debt. For expanded investigations outside packet lanes, run `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once. `--lead SELECTOR` adds a canonical sibling. `namingLeads` are names, not selectors.
 2. Read `sections` and `evidence`: sources, headers, map names, original words,
    references and shape pairs. Lexical leads prove neither activity nor semantics.
 3. `--no-check` requires supplied PRE. Compare `source_members` hashes and pins.
@@ -99,51 +75,20 @@ reports staleness, run `analysis index` and recheck. Failed recovery blocks reli
 
 ## Rename identities
 
-Complete one row's dry run, inspection and apply before preparing the next row.
-Rows share target configuration, so an earlier apply invalidates later PRE captures
-made against that configuration. An invocation failure stops the sequence: send
-the exact failed command, error/receipt path and prior successful receipt paths to
-the parent. While stopped, read only the exact failed receipt if needed, then
-contact the parent. Read-only help, listings and other diagnostics still need an
-explicit continuation decision; they are not exceptions to the stop.
-Reads required by an explicitly authorized continuation still apply.
+Finish dry run, inspection and apply per row before next PRE. Shared config edits invalidate later captures. On invocation failure stop. Read only exact failed receipt if needed. Send parent exact failed command, error/receipt path and prior successful receipts. Even help, listings and diagnostics require explicit continuation. Complete reads required by authorized continuation.
 
-1. Establish the selected live PRE. For an exact lane, start from the packet's
-   named consumers; the dry run resolves additional declarations and callers.
-   Inspect that finite plan before proposing any wider coverage. Do not search
-   source or header trees to prepare a second consumer census. A missing edge
-   stops the row for parent disposition. For a generic direct transaction,
-   capture `$bof3-harness naming` and the
-   selected/consumer checks. An exact lane reuses its supplied PRE instead.
-2. Inspect a fresh dry run of the row. It prints the complete plan and writes
-   nothing:
-
-   Use `$bof3-harness naming`.
-
-3. Inspect `foreign`, `refused_foreign`, `refusals`, `inserts`, `renames` and the
-   complete `edits` list. Account for identifiers, filenames, callers, declarations,
-   Splat labels/`@source`, map rows, manifest claims and per-object compiler keys.
-   A `BOF3_OBJFLAGS_` or `BOF3_OBJCOMPILER_` key must follow a moved file.
-   Confirm full PRE bytes and safe identities for every planned path. A known raw
-   caller alias missing from edits/PRE stops the row before apply. Ask the parent
-   for supported capture and transaction coverage; keep it blocked until supplied.
-4. Run the same row as one combined operation. It captures the full planned PRE
-   bytes into `out/naming/TARGET/OLD-to-NEW/` before writing the owned surface:
-
-   Use `$bof3-harness naming`.
-
-5. Inspect the operation result, which the bundle keeps as `result.json`: proof,
-   `owned_spelling_check` and every planned path's `files` entry under
-   `pre_capture`. Resolve unreadable, unchecked, residual or missing coverage
-   through the parent. Record unchanged consumer hashes and actual attempted
-   commands. Keep every failed or superseded receipt distinct.
+1. Reuse exact-lane packet PRE and named consumers. Dry run resolves additional declarations and callers. Inspect finite plan before proposing wider coverage. Never search source/header trees for another census. Missing edges stop row for parent disposition. For direct transactions capture `bof3_harness({"action":"naming"})` and selected/consumer checks.
+2. Use `bof3_harness({"action":"naming"})` for fresh read-only dry run. Save complete plan.
+3. Inspect `foreign`, `refused_foreign`, `refusals`, `inserts`, `renames` and all `edits` against [spelling invariants](rules.md#spelling-invariants). Move `BOF3_OBJFLAGS_` and `BOF3_OBJCOMPILER_` keys with files. Confirm [PRE and alias coverage](rules.md#evidence-retention-and-stopping).
+4. Apply same row through `bof3_harness({"action":"naming"})` as one combined operation. Bundle captures full planned PRE before writes.
+5. Inspect `result.json` proof, `owned_spelling_check` and each path's `pre_capture` `files` entry. Report unreadable, unchecked, residual or missing coverage to parent. Record unchanged consumer hashes and attempted commands. Keep failed or superseded receipts distinct.
 
 For an explicitly approved shared spelling, add `--with TARGET=OLD ...`; a member
 already carrying the spelling is an anchor with no write. Inspect every member's
 ownership. `--max-files N --max-targets N` changes size limits for single/`--with`
 transactions only, not authority. Batch commands retain default limits.
 
-For an authorized batch, `$bof3-harness naming` previews
+For an authorized batch, `bof3_harness({"action":"naming","args":{"command":"batch"}})` previews
 `TARGET<TAB>OLD<TAB>NEW` rows or JSON `{target, old, new}` rows. Shared rows can carry
 `new` and `members`. Use `{"target": "TARGET", "anchor": "NAME"}` to verify a
 name without writing it. Save the preview with the exclusive output option.
@@ -159,7 +104,7 @@ headers, forced inputs, assembler reads and support storage. Inspect
 
 ## Verify and hand off
 
-1. After edits run `evidence.commands.check` once. Replace `NEW_LANE` with
+1. After edits run `evidence.commands.check` once for combined `bof3_harness({"action":"naming","args":{"command":"check","target":"TARGET","selectors":["SELECTOR"]}})`. Replace `NEW_LANE` with
    the fresh lane directory in both check and gate.
 
 2. Inspect actual affected consumers and top-level status. Resolve transitive
@@ -167,43 +112,16 @@ headers, forced inputs, assembler reads and support storage. Inspect
    Require complete, untruncated coverage before the gate.
 3. Run `evidence.commands.gate` from that receipt. No positional selectors.
 
-   Check every returned member, including discovered callers, for unchanged
-   bytes, exactness and metadata agreement. Retain stderr notices.
-   For grouped metadata skips, read each address-tagged source block and its
-   saved check claim to compare `@source`, `@status`, `@match` and `@residual`.
-   This is content inspection, not another asm-diff/build. If the block or claim
-   cannot establish agreement, report the gap to the parent before any additional
-   native command. Keep the gate's skip explicit; source inspection is not a
-   successful gate metadata comparison.
-4. If the naming-after-lift route makes no changes, reuse that still-current lift
-   PASS and report the no-change reason without another build. For generic direct
-   work, run the relevant symbols, Splat, build/native and
-   header-consumer checks not already covered. Compare complete PRE/POST metrics,
-   including retained partials. An exact lane does not repeat its successful gate
-   merely to restate coverage.
-5. For separately authorized retained-partial spelling edits, use the preservation
-   branch below instead of treating an expected partial as an exact-gate pass.
-   On a failed required gate, stop applied and preserve failed evidence for parent
-   recovery. After an authorized cause fix, recheck affected gates before a successor.
-   The parent performs whole-target comparison and independent review.
+   Check every member including discovered callers for unchanged bytes, exactness and metadata agreement. Keep stderr notices. For grouped skips compare each address-tagged block to saved claim for `@source`, `@status`, `@match` and `@residual`. Report skips explicitly. Content inspection cannot count as gate metadata comparison. If inconclusive, notify parent before further native commands.
+4. For unchanged naming-after-lift reuse current lift PASS and explain no-op. Never rerun successful exact gates to restate coverage. For direct work run uncovered symbols, Splat, build/native and header-consumer checks. Compare full PRE/POST metrics including retained partials.
+5. Use preservation branch below for authorized retained partials. Follow [failure rules](rules.md#acceptance-and-recovery). After authorized cause fix recheck affected gates before successor.
 6. Return one JSON object with `lane`, `target`, `naming`, `gate`, `restored:false`
    and `results:[{selector,disposition,name,source_path,source_sha256,evidence}]`.
    `naming` is exactly one string: `"applied"`, `"no-change"`, `"deferred"` or
    `"blocked"`. Put counts, status detail and artifact paths in separate fields,
    not inside `naming`. `gate.verdict` is `"PASS"` or `"FAIL"`.
-   Include every supplied selector, receipt paths, actual check status, commands,
-   errors and unresolved gaps. Derive hashes and history from the saved artifacts.
-   Generate each final file's byte count and SHA-256 from the same current byte
-   read after all applies, not a PRE size paired with a POST digest. Keep PRE and
-   final facts labelled separately. For each canonical citation, name its target,
-   address and actual variant; a shared spelling does not make variants identical.
-   Before writing a process claim such as "no search ran", compare it with actual
-   commands already issued. Disclose a prohibited command even if its output was
-   unused; a clean receipt cannot substantiate that negative process claim. If
-   history is unavailable, state the limit instead of asserting absence.
-   State applied/unchanged/blocked/verification-only separately. Optional Markdown
-   points to the structured report. Leave final count/time measurement and Git to
-   the parent.
+   Include every supplied selector, receipt paths, actual checks, commands, errors and gaps. Derive hashes and history from saved artifacts. After all applies measure final byte count and SHA-256 from same current read. Label PRE and final facts separately. Cite canonical target, address and actual variant even for shared spellings.
+   Verify process claims against issued commands. Disclose prohibited commands even with unused output. Clean receipts cannot prove absence. If history unavailable, state limit. Follow [reporting rules](rules.md#acceptance-and-recovery).
 
 ### Retained-partial naming preservation
 
@@ -224,30 +142,10 @@ successful combined-rename receipt in execution order:
 }
 ```
 
-Run the supported check with all authorized selectors:
+Run `bof3_harness({"action":"naming","args":{"command":"check","preserve_from":"PLAN"}})` with all authorized selectors.
+For shared headers add `consumers` entries with canonical `target` and explicit target-qualified `selectors`. Never repeat targets or selectors. Match primary entry to CLI selectors. Allow `selectors: []` only if guarded discovery proves support units without authored functions. This records unverified companion builds, not clean checks. Add consumer `before_check` only for saved complete checks. Primary target requires original check and owns all transactions regardless of views.
 
-Use `$bof3-harness naming`.
-For shared-header consumers, add a `consumers` array to the same plan. Each entry
-has a canonical `target` and an explicit list of target-qualified `selectors`.
-Targets and selectors cannot repeat. An entry for the primary target must match
-the CLI selectors. A consumer may use `selectors: []` only when guarded discovery
-proves its affected closure contains support translation units and no authored
-functions. This view records unverified companion builds, not a clean naming check.
-Add `before_check` only when a saved complete check exists.
-The primary target still requires its original check and owns every transaction;
-consumer views do not turn that history into another target's transaction.
-
-The check pins the complete manifest inventory, including empty branches. It
-follows literal and forced C includes and inspects raw assembly and the guarded
-compiler and maspsx output for every explicit source claim in PRE and POST.
-Discovery does not run the assembler. It follows repository-relative `.include`
-and `.incbin` operands from the assembler's working directory. It uses configured
-GCC and starts maspsx without Python site hooks. Unsupported programs, syntax and
-omitted consumers stop the check before matching. PRE uses captured bytes at
-their nominal paths. Neither phase restores live sources. Without a saved check, the
-receipt reports `computed-from-captured-header/current-pinned-consumer`. Saved
-measurements, claims and findings must agree for selected records. Unrelated
-records in a saved whole-target check do not expand the selection.
+Check pins complete manifest inventory including empty branches. For each explicit PRE/POST source claim it follows literal and forced C includes and inspects raw assembly and guarded compiler and maspsx output. Discovery follows repository-relative `.include` and `.incbin` from assembler working directory without running assembler. Use configured GCC and maspsx without Python site hooks. Unsupported programs, syntax or omitted consumers stop matching. PRE uses captured bytes at nominal paths. Neither phase restores live sources. Without saved check receipt reports `computed-from-captured-header/current-pinned-consumer`. Saved measurements, claims and findings must agree for selected records. Whole-target checks never widen selection.
 
 Every function must retain its complete linked image, effective profile, progress
 metadata and mismatch result. Outcomes are `exact`, `preserved-partial` or
@@ -257,7 +155,7 @@ each target's check and in `delivery.blockers`. For shared-header checks, a
 foreign naming lead blocks delivery only if its source was pinned by discovery,
 is unchanged by the transaction and contains neither a transaction spelling nor
 its raw function alias. The native consumer roster remains required.
-Use `$bof3-harness analysis query` or `symbol-tree SELECTOR`
+Use `bof3_harness({"action":"analysis query"})` or `symbol-tree SELECTOR`
 for Familiars evidence when the scope permits foreign reads. Naming context
 reports bounded owned call leads. Check omitted and unresolved edges before
 using a report. Foreign spelling propagation requires reviewed `all-loads`
@@ -275,16 +173,15 @@ functions, including directly edited support units, report companion builds for
 the affected phases. Build raw assembly in a fresh output tree or prove the object
 was regenerated. An incremental target run that reuses the object does not count.
 Pending builds block delivery. Evidence binds absolute checkout paths and
-the sandbox executable and is not portable across checkouts. `$bof3-harness lift gate` remains
+the sandbox executable and is not portable across checkouts. `bof3_harness({"action":"lift gate"})` remains
 exact-only and is not claimed by this receipt. Target-wide symbols, layout and
 existing delivery checks remain required separately.
 
-After a config rename, refresh `$bof3-harness analysis index` before another authorized
-readiness/analysis query consumes that target. Report stale recipes explicitly.
+Report stale recipes explicitly. Follow loader refresh rules after config renames.
 
 ## Arguments and locals
 
-1. Run `$bof3-harness naming` for qualified
+1. Run `bof3_harness({"action":"naming"})` for qualified
    declarations and use counts. Inspect unsupported declarators directly; report
    coverage gaps instead of treating lexical counts as proof.
 2. Prove the identity from its definition, every use and original instructions.
@@ -298,16 +195,16 @@ readiness/analysis query consumes that target. Report stale recipes explicitly.
 ## Source relocation
 
 1. Select an explicit batch. Stop on modified candidate overlap unless the parent
-   adopted it. Inspect `$bof3-harness naming`, claims,
+   adopted it. Inspect `bof3_harness({"action":"naming"})`, claims,
    includes and compiler keys; capture owned PRE through shared recovery rules.
 2. Validate metadata identity and destination subsystem. Move the complete set of
    sources/support/headers, claims, Splat C-boundary `@source`, include edges and
    compiler keys, preserving addresses and effective compiler/ordered flags.
-3. Run `$bof3-harness build`. Verify the regenerated graph omits old paths and
+3. Run `bof3_harness({"action":"build"})`. Verify the regenerated graph omits old paths and
    includes every manifest source. Run symbol checks, Splat and fresh asm-diff/
    byte-match for every touched selector, then obtain independent review.
-4. Run `$bof3-harness analysis readiness`; if stale, automatically run one
-   `$bof3-harness analysis index` and require fresh readiness. Refresh per batch,
+4. Run `bof3_harness({"action":"analysis readiness"})`; if stale, automatically run one
+   `bof3_harness({"action":"analysis index"})` and require fresh readiness. Refresh per batch,
    not per file. Remove obsolete paths only after all consumers migrate; prune
    confirmed empty, unclaimed directories, not unrelated ownership.
 5. On failure, keep the batch applied and follow shared recovery before a successor.
@@ -324,8 +221,8 @@ readiness/analysis query consumes that target. Report stale recipes explicitly.
    declaration consolidation into its owning `internal.h`, or removal of a proven
    unused macro. Never simplify a surviving macro or remove a binding.
 4. For these last three rungs, run live
-   `$bof3-harness lift asm-diff` and
-   `$bof3-harness lift byte-match` for every affected selector.
+   `bof3_harness({"action":"lift asm-diff"})` and
+   `bof3_harness({"action":"lift byte-match"})` for every affected selector.
    Exact results need no first difference and byte-match exit zero. Retained
    partial spelling uses its separately approved unchanged-metric exception.
    A lift-body cosmetic failure reverts through the owning recovery procedure,
@@ -361,6 +258,6 @@ inside its target or retaining fewer than two content words. Review may replace
 a draft freely; the draft is never the naming decision.
 
 For an explicitly authorized whole-tree check, use
-`$bof3-harness naming`; `--targets-file FILE` limits
+`bof3_harness({"action":"naming"})`; `--targets-file FILE` limits
 targets. It uses one manifest generation across worker processes. This command is
 not a discovery prerequisite for a selected naming lane.

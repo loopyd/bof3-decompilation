@@ -52,7 +52,6 @@ def test_rank_options_work_after_the_subcommand() -> None:
             "--target",
             "emi/test/archive/00",
             "--unlifted",
-            "--json",
             "--limit",
             "0",
         ]
@@ -60,7 +59,7 @@ def test_rank_options_work_after_the_subcommand() -> None:
 
     assert args.target == "emi/test/archive/00"
     assert args.unlifted
-    assert args.json
+    assert "json" not in vars(args)
     assert args.limit == 0
 
 
@@ -240,15 +239,12 @@ def test_type_query_cli_details_filters_and_json(capsys, monkeypatch) -> None:
         lambda _root: _repository(typed_connection()),
     )
 
-    assert (
-        main(["--json", "types", "Thing", "--target", "exe/test", "--detail", "full"])
-        == 0
-    )
+    assert main(["types", "Thing", "--target", "exe/test", "--detail", "full"]) == 0
     declaration = json.loads(capsys.readouterr().out)[0]
     assert declaration["canonical"] == "struct Thing;"
     assert declaration["fields"] == []
 
-    assert main(["--json", "type-uses", "g_thing", "--target", "exe/test"]) == 0
+    assert main(["type-uses", "g_thing", "--target", "exe/test"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["type_name"] == "Thing"
 
     from harness.types.cli import main as types_main
@@ -260,7 +256,7 @@ def test_type_query_cli_details_filters_and_json(capsys, monkeypatch) -> None:
         "harness.types.inspection.connect",
         lambda _root: _repository(typed_connection()),
     )
-    assert types_main(["list", "exe/test", "--kind", "storage", "--json"]) == 0
+    assert types_main(["list", "exe/test", "--kind", "storage"]) == 0
     lead = json.loads(capsys.readouterr().out)["records"][0]
     assert lead["kind"] == "aggregate_region"
     assert lead["width"] == 4
@@ -293,12 +289,12 @@ def test_macro_query_cli_filters_and_decodes_payload(capsys, monkeypatch) -> Non
         lambda _root: _repository(indexed_connection()),
     )
 
-    assert main(["--json", "macros", "EMIT", "--target", "exe/test"]) == 0
+    assert main(["macros", "EMIT", "--target", "exe/test"]) == 0
     definition = json.loads(capsys.readouterr().out)[0]
     assert definition["parameters"] == ["name"]
     assert definition["restrictions"] == ["target_local_wrapper_required"]
 
-    assert main(["--json", "macro-uses", "EMIT", "--target", "exe/test"]) == 0
+    assert main(["macro-uses", "EMIT", "--target", "exe/test"]) == 0
     use = json.loads(capsys.readouterr().out)[0]
     assert use["definition_owner"] == "__shared__"
     assert use["source_line"] == 4
@@ -378,10 +374,7 @@ def test_describe_reports_payload_splat_symbol_and_references(
         "harness.commands.rev_query.connect", lambda _root: _repository(connection)
     )
 
-    assert (
-        main(["--root", str(tmp_path), "--json", "describe", f"{target}@0x80100010"])
-        == 0
-    )
+    assert main(["--root", str(tmp_path), "describe", f"{target}@0x80100010"]) == 0
     row = json.loads(capsys.readouterr().out)[0]
     assert row["payload"] == {
         "contained": True,
@@ -443,7 +436,7 @@ def test_owners_find_other_images_covering_runtime_address(capsys, monkeypatch) 
         "harness.commands.rev_query.connect", lambda _root: _repository(connection)
     )
 
-    assert main(["--json", "owners", "emi/etc/game/01@0x8014B854"]) == 0
+    assert main(["owners", "emi/etc/game/01@0x8014B854"]) == 0
 
     assert json.loads(capsys.readouterr().out) == [
         {
@@ -485,7 +478,7 @@ def test_xrefs_include_rich_data_reference_metadata(capsys, monkeypatch) -> None
         "harness.commands.rev_query.connect", lambda _root: _repository(connection)
     )
 
-    assert main(["--json", "xrefs", "exe/test@0x80100010"]) == 0
+    assert main(["xrefs", "exe/test@0x80100010"]) == 0
     assert json.loads(capsys.readouterr().out) == [
         {
             "destination": "0x80100010",
@@ -515,7 +508,7 @@ def test_xrefs_limit_applies_per_reference_kind(capsys, monkeypatch) -> None:
         "harness.commands.rev_query.connect", lambda _root: _repository(connection)
     )
 
-    assert main(["--json", "--limit", "1", "xrefs", "exe/test@0x80100010"]) == 0
+    assert main(["--limit", "1", "xrefs", "exe/test@0x80100010"]) == 0
     assert [row["kind"] for row in json.loads(capsys.readouterr().out)] == [
         "call",
         "load",
@@ -686,7 +679,7 @@ def test_mission_composes_sdk_callees_callers_and_risk(
         "harness.analysis.mission.connect", lambda _root, **_: _repository(connection)
     )
 
-    assert main(["--root", str(tmp_path), "mission", "exe/t@0x80100000", "--json"]) == 0
+    assert main(["--root", str(tmp_path), "mission", "exe/t@0x80100000"]) == 0
 
     out = json.loads(capsys.readouterr().out)
     assert out["function"] == "exe/t@80100000"

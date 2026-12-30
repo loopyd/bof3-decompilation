@@ -12,11 +12,6 @@ from harness.common.output import add_detail_argument
 def status_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness lift status")
     add_root_argument(parser)
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="print JSON; complete unless --detail projects it",
-    )
     add_detail_argument(parser)
     parser.add_argument("--state", choices=("exact", "partial", "invalid"))
     parser.add_argument(

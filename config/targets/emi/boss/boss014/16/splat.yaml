@@ -31,8 +31,11 @@ segments:
     - '@source: src/bof3/boss/callWorkStepTable4.c'
     - '@behavior: Overlay state dispatch on work-record byte 1: it loads the work-record pointer from the scratchpad pointer cell 0x1F800044, takes that record byte at offset 1, scales it by four and calls the handler selected from the twelve-word 0x800C1B44 code pointer run, so the selected handler result stays in the return register'
   - - 72
-    - asm
+    - c
     - installIndexedStep
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss014/16'
+    - '@behavior: Install the resource row, indexed handler and row word at +0xC in the current enemy record. Set scratchpad work byte 1 to 2 before advancing the front work sequence.'
   - - 160
     - c
     - callIndexedHandler8

@@ -150,13 +150,12 @@ def rename_receipts(
     limit: int | None = None,
 ) -> list:
     """Query persisted rename receipts through the repository ORM."""
-    from harness.repository.paths import rename_receipts_path
     from harness.repository.rename_store import open_rename_repository
 
-    root = root.resolve()
-    if not rename_receipts_path(root).is_file():
+    try:
+        repository = open_rename_repository(root.resolve(), read_only=True)
+    except FileNotFoundError:
         return []
-    repository = open_rename_repository(root, read_only=True)
     try:
         return repository.receipts(target=target, action=action, limit=limit)
     finally:
@@ -165,13 +164,12 @@ def rename_receipts(
 
 def rename_receipt_records(root: Path, receipt_id: str) -> list:
     """Query the record rows persisted for one rename receipt."""
-    from harness.repository.paths import rename_receipts_path
     from harness.repository.rename_store import open_rename_repository
 
-    root = root.resolve()
-    if not rename_receipts_path(root).is_file():
+    try:
+        repository = open_rename_repository(root.resolve(), read_only=True)
+    except FileNotFoundError:
         return []
-    repository = open_rename_repository(root, read_only=True)
     try:
         return repository.records_for(receipt_id)
     finally:
@@ -180,13 +178,12 @@ def rename_receipt_records(root: Path, receipt_id: str) -> list:
 
 def rename_receipt_payload(root: Path, receipt_id: str) -> dict:
     """Load the original rename result payload recorded for a receipt."""
-    from harness.repository.paths import rename_receipts_path
     from harness.repository.rename_store import open_rename_repository
 
-    root = root.resolve()
-    if not rename_receipts_path(root).is_file():
-        raise KeyError(receipt_id)
-    repository = open_rename_repository(root, read_only=True)
+    try:
+        repository = open_rename_repository(root.resolve(), read_only=True)
+    except FileNotFoundError:
+        raise KeyError(receipt_id) from None
     try:
         return repository.receipt_payload(receipt_id)
     finally:

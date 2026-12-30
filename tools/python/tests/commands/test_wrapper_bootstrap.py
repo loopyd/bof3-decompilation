@@ -420,7 +420,7 @@ def test_agent_context_system_fallback_and_isolation_modes(tmp_path: Path) -> No
     )
     fake.chmod(0o755)
     for args, expected in (
-        (("worker",), ["-S", "-m", "harness.cli", "context", "worker"]),
+        (("worker",), ["-m", "harness.cli", "context", "worker"]),
         (
             ("worker", "--mode=compatibility"),
             [
@@ -452,5 +452,5 @@ def test_harness_command_tree_help_and_unknown_domain() -> None:
     assert "lift" in help_result.stdout
     assert "naming" in help_result.stdout
     assert rejected_result.returncode == 2
-    assert rejected_result.stdout == ""
-    assert "unknown domain" in rejected_result.stderr
+    assert rejected_result.stderr == ""
+    assert "unknown domain" in rejected_result.stdout

@@ -25,6 +25,9 @@ extern s32 GetGraphType(void);
  *           0xC-byte and 0x1C-byte packets through 0x80155A08 with work words
  *           0x34 and 0x38, kind 2. The dispatcher at 0x801EEC10 calls this at
  *           0x801EEC9C without arguments and consumes no return value.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGouraudFanRing(void)
 {

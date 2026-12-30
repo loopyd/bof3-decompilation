@@ -14,84 +14,60 @@ from pathlib import Path
 
 from harness.domain.selectors import resolve_function_selector
 from harness.common.cli import run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 from ..domain.ids import FUNCTION_ID_HELP
 from ..common.io import repo_layout
 from ..match.measurement import NativeMeasurement
 from ..common.output import add_detail_argument, resolve_detail
-from ..match.output import (
-    format_asm_diff_llm,
-    format_asm_diff_summary,
-    format_asm_side_by_side,
-)
 from ..match.m2c import run_m2c, run_m2ctx
 
 
 def _print_match(
     payload: dict[str, object],
     *,
-    json_output: bool,
     bytes_only: bool,
     detail: str | None = None,
 ) -> int:
     exact = bool(payload["byte_match"])
-    resolved = resolve_detail(requested=detail, json_output=json_output)
-    if json_output:
-        if bytes_only:
-            emit_json(payload, indent=2)
-        else:
-            projected = payload
-            if resolved == "minimal":
-                projected = {
-                    key: payload[key]
-                    for key in (
-                        "schema",
-                        "function",
-                        "address",
-                        "status",
-                        "byte_match",
-                        "instruction_count",
-                    )
-                }
-            elif resolved == "normal":
-                projected = {
-                    key: payload[key]
-                    for key in (
-                        "schema",
-                        "function",
-                        "address",
-                        "status",
-                        "byte_match",
-                        "instruction_count",
-                        "original_size",
-                        "current_size",
-                        "size_delta",
-                        "first_mismatch",
-                    )
-                }
-                outputs = payload["outputs"]
-                if not isinstance(outputs, dict):
-                    raise ValueError("invalid asm-diff payload outputs")
-                projected["diff"] = outputs["diff"]
-            emit_json(projected, indent=2)
-    elif bytes_only:
-        status = "MATCH" if exact else "DIFFER"
-        emit_text(f"{status} {payload['function']}@{payload['address']} bytes")
-    else:
-        root = repo_layout().root
-        if resolved == "minimal":
-            emit_text(format_asm_diff_summary(payload, root=root))
-        elif resolved == "normal":
-            emit_text(format_asm_diff_llm(payload, root=root))
-        else:
-            outputs = payload["outputs"]
-            if not isinstance(outputs, dict):
-                raise ValueError("invalid asm-diff payload outputs")
-            diff = Path(outputs["diff"])
-            emit_text(format_asm_diff_summary(payload, root=root))
-            if diff.is_file() and diff.stat().st_size:
-                emit_text(diff.read_text(encoding="utf-8"), end="")
+    resolved = resolve_detail(requested=detail)
+    if bytes_only:
+        emit_json(payload)
+        return 0 if exact else 1
+    projected = payload
+    if resolved == "minimal":
+        projected = {
+            key: payload[key]
+            for key in (
+                "schema",
+                "function",
+                "address",
+                "status",
+                "byte_match",
+                "instruction_count",
+            )
+        }
+    elif resolved == "normal":
+        projected = {
+            key: payload[key]
+            for key in (
+                "schema",
+                "function",
+                "address",
+                "status",
+                "byte_match",
+                "instruction_count",
+                "original_size",
+                "current_size",
+                "size_delta",
+                "first_mismatch",
+            )
+        }
+        outputs = payload["outputs"]
+        if not isinstance(outputs, dict):
+            raise ValueError("invalid asm-diff payload outputs")
+        projected["diff"] = outputs["diff"]
+    emit_json(projected)
     return 0 if exact else 1
 
 
@@ -121,7 +97,9 @@ def _run_comparison(args: argparse.Namespace) -> int:
         context=3 if args.context is None else args.context,
         offset=args.offset,
         limit=args.limit,
-        passes=args.passes,
+        passes=args.passes or bool(getattr(args, "stage_name", None)),
+        stage_name=getattr(args, "stage_name", None),
+        instruction_window=getattr(args, "instruction_window", False),
     )
     emit_json(payload)
     if any("error" in row for row in payload["members"]):
@@ -132,6 +110,8 @@ def _run_comparison(args: argparse.Namespace) -> int:
 def run_asm_diff(args: argparse.Namespace) -> int:
     if (
         args.selectors
+        or args.stage_name
+        or args.instruction_window
         or args.passes
         or args.context is not None
         or args.offset
@@ -143,19 +123,22 @@ def run_asm_diff(args: argparse.Namespace) -> int:
             diagnostics=True,
             image_evidence=getattr(args, "image_evidence", False),
         ),
-        json_output=args.json,
         bytes_only=False,
         detail=args.detail,
     )
 
 
 def run_asm_compare(args: argparse.Namespace) -> int:
-    if args.json or args.selectors or args.passes or args.offset or args.limit != 64:
+    if (
+        args.context is not None
+        or args.selectors
+        or args.passes
+        or args.offset
+        or args.limit != 64
+    ):
         return _run_comparison(args)
     payload = _measurement(args.function).run(diagnostics=True)
-    emit_text(
-        format_asm_side_by_side(payload, root=repo_layout().root, context=args.context)
-    )
+    emit_json(payload)
     return 0 if payload["exact_match"] else 1
 
 
@@ -165,7 +148,6 @@ def run_byte_match(args: argparse.Namespace) -> int:
             diagnostics=False,
             image_evidence=getattr(args, "image_evidence", False),
         ),
-        json_output=args.json,
         bytes_only=True,
     )
 
@@ -194,14 +176,7 @@ def run_promote(args: argparse.Namespace) -> int:
             f"candidate is not clang-format clean: {format_check.stderr}"
         )
     payload = measurement.run(diagnostics=True)
-    result = _print_match(
-        payload, json_output=args.json, bytes_only=False, detail=args.detail
-    )
-    if result == 0 and not args.json:
-        emit_text(
-            "validated; manually retain the source, Splat boundary, and symbol-map edits"
-        )
-    return result
+    return _print_match(payload, bytes_only=False, detail=args.detail)
 
 
 def build_parser(command: str) -> argparse.ArgumentParser:
@@ -214,7 +189,6 @@ def build_parser(command: str) -> argparse.ArgumentParser:
     if command == "m2ctx":
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument("-o", "--out")
-        parser.add_argument("--json", action="store_true")
         parser.set_defaults(handler=run_m2ctx)
     elif command == "m2c":
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
@@ -224,20 +198,30 @@ def build_parser(command: str) -> argparse.ArgumentParser:
         parser.set_defaults(handler=run_m2c)
     elif command in {"asm-diff", "byte-match"}:
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
-        parser.add_argument("--json", action="store_true")
         parser.add_argument(
             "--image-evidence",
             action="store_true",
             help="include original and freshly linked function-image hashes in full JSON",
         )
         if command == "asm-diff":
+            from harness.build.driver import LATE_PASSES
+
+            parser.add_argument(
+                "--stage-name",
+                choices=(*LATE_PASSES, "diagnose"),
+                help="inspect one later compiler dump or diagnose allocation and scheduling from three stages",
+            )
             parser.add_argument("--context", type=int)
+            parser.add_argument(
+                "--instruction-window",
+                action="store_true",
+                help="Include full scratch alignment for one function of at most 256 instructions per side",
+            )
             add_detail_argument(parser)
         parser.set_defaults(
             handler=run_asm_diff if command == "asm-diff" else run_byte_match
         )
     elif command == "asm-compare":
-        parser.add_argument("--json", action="store_true")
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument(
             "--context",
@@ -249,7 +233,6 @@ def build_parser(command: str) -> argparse.ArgumentParser:
     elif command == "promote":
         parser.add_argument("function", nargs="?", help=FUNCTION_ID_HELP)
         parser.add_argument("candidate", nargs="?")
-        parser.add_argument("--json", action="store_true")
         add_detail_argument(parser)
         parser.set_defaults(handler=run_promote)
     else:

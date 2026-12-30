@@ -18,7 +18,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern s8 uiMode; /* @source 0x801448EB @kind data */
 extern s8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
-void startFrontendSession(void);
+s32 startFrontendSession(void);
 
 /* @source 0x801F3F48
  * @behavior Overlay entry handler: runs the shared front-end startup helper at
@@ -30,13 +30,9 @@ void startFrontendSession(void);
  *           finally writes 4 into the shared front-end state byte 0x801448EB and
  *           3 into the shared state byte 0x801448ED, leaving the middle byte
  *           0x801448EC untouched. Takes no arguments and returns 0.
- * @status partial
- * @match 51.28
- * @residual 20/39 instructions match at 156 bytes. The shared 4 uses a1
- *           instead of a2. The final pointer uses a0 instead of a1, the
- *           halfword clear moves past the index calculation, and the last
- *           two state stores are reversed. The logical instead of arithmetic
- *           shift leaves the published low byte unchanged.
+ * @status exact
+ * @match 100.00
+ * @residual none
  *
  * The index store is the original's element difference between two 0x98-byte
  * record pointers, so the stride division appears as the multiply, negate and
@@ -50,7 +46,7 @@ void startFrontendSession(void);
  */
 s32 stateRecordPublishIndex(
     void) {
-  u8 index;
+  s32 index;
 
   startFrontendSession();
   ((u8 *)workRecordPointerState)[1] = 4;
@@ -59,6 +55,7 @@ s32 stateRecordPublishIndex(
   *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
   D_80146867 = index;
   uiMode = 4;
-  fairySlotIndexState = 3;
+  index = 3;
+  fairySlotIndexState = index;
   return 0;
 }

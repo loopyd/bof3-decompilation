@@ -1,30 +1,23 @@
 # Boundary conflicts blocking the index
 
-`analysis index` error
-`conflicting function/global symbol: TARGET:NAME` means a reviewed Splat `asm`
-subsegment claims a function where a header declares a global. Preserve error;
-never weaken index validation, rename away conflict or edit generated output.
+`analysis index` error `conflicting function/global symbol: TARGET:NAME`:
+reviewed Splat `asm` claims a function where a header declares a global.
+Preserve the error. Never weaken validation, rename around it or edit generated output.
 
-1. Run `$bof3-harness analysis boundary`.
-   Reads manifests, headers, claims, Splat and original bytes directly; never opens
-   or repairs index.
-2. Classify complete original range: text, pointer/jump table, numeric table or
-   code. Record decoding. Data in `.text` is not dialogue merely because unlifted.
-   A boundary that never allocates its own frame, restores a frame it did not
-   create, and starts with inherited saved registers is a switch arm, not a
-   function: find the `jr`-free head (prologue plus jump table), and note where its
-   segment boundary falls. A head inside a `bin` subsegment and a tail in the next
-   segment means the function straddles a segment split, which is a parent-owned
-   structural regroup - not a lane edit and not a boundary rename.
-3. For finite unclaimed `asm` data, isolated before/after Splat splits must prove
-   identical extraction, unchanged offsets and linker script unchanged except
-   selected object path. `supported` probe is candidate evidence, not acceptance.
-4. Apply only justified target-local `asm` -> `textbin` through `$bof3-re` ownership
-   gates. Regenerate Splat, run `$bof3-harness analysis index` and `just index`.
-5. Require both distinct review of classification/byte/layout preservation against
-   original bytes and successful index commands. Neither substitutes for the other.
-6. Retain original range hashes, probe workspace and resulting index rows. Splat
-   leaves superseded output; delete only generated files absent from new linker script.
-
-No unverifiable layout edits. Moving range to `rodata` shifts later symbols;
-repository has no whole-image/runtime oracle for that change.
+1. Run `bof3_harness({"action":"analysis boundary"})`. It reads manifests, headers, claims,
+   Splat and original bytes without opening or repairing the index.
+2. Decode and record the full original range: text, pointer/jump table, numeric
+   table or code. Unlifted `.text` alone proves no dialogue. No frame allocation,
+   inherited saved registers and another frame's restore indicate a switch arm.
+   Find the `jr`-free head (prologue plus jump table) and segment boundary.
+   Head in `bin` with tail in next segment requires parent-owned structural
+   regroup, not lane edits or renaming.
+3. For finite unclaimed `asm` data, compare isolated before/after Splat splits.
+   Require identical extraction, offsets and linker script except selected object
+   path. `supported` means candidate only. Never move to `rodata`: later symbols
+   shift without a whole-image/runtime oracle.
+4. Apply only justified target-local `asm` -> `textbin` under `$bof3-re` ownership
+   gates. Regenerate Splat. Require `bof3_harness({"action":"analysis index"})` and `just index`
+   success plus distinct review of classification, bytes and layout against originals.
+5. Retain original range hashes, probe workspace and index rows. Delete only
+   superseded generated files absent from the new linker script.

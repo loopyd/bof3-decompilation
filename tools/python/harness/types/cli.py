@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 from .inspection import KINDS, check_report, list_report
 from typing import Any
 from harness.common.output import add_detail_argument, resolve_detail
@@ -34,7 +33,7 @@ def _query_declarations(args: argparse.Namespace, connection) -> list[dict[str, 
         pattern=args.pattern,
         untyped=args.untyped,
         limit=args.limit,
-        detail=resolve_detail(requested=args.detail, json_output=args.json),
+        detail=resolve_detail(requested=args.detail),
     )
 
 
@@ -50,24 +49,7 @@ def run(args: argparse.Namespace) -> int:
         if args.action == "check"
         else list_report(args.root, args.target, kind=args.kind, limit=args.limit)
     )
-    if args.json:
-        emit_json(result, indent=2)
-    else:
-        emit_text(
-            f"types {result['action']}: {json.dumps(result['scope'], sort_keys=True)}"
-        )
-        for row in result["records"]:
-            emit_json(row)
-        for declaration in result.get("declarations", ()):
-            emit_json(declaration)
-        if "consumers" in result:
-            emit_text("consumers=" + json.dumps(result["consumers"]))
-        for finding in result["findings"]:
-            emit_json(finding)
-        emit_text(
-            f"records={result['total']} truncated={result['truncated']} "
-            f"incomplete={result['incomplete']} passed={result['passed']}"
-        )
+    emit_json(result, indent=2)
     return 0 if result["passed"] else 1
 
 
@@ -78,7 +60,6 @@ def build_parser() -> argparse.ArgumentParser:
         action = actions.add_parser(name)
         add_root_argument(action)
         action.add_argument("target", metavar="TARGET")
-        action.add_argument("--json", action="store_true")
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="declarations")
             action.add_argument("--limit", type=int)

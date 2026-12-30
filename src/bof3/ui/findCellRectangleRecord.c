@@ -7,7 +7,11 @@
  *           when the relevant coordinate fraction is nonzero, an adjacent
  *           cell. Record byte 3 gives the length along Y when byte 2 has
  *           bit 0x80 set, otherwise along X. Returns the first matching
- *           record or null. */
+ *           record or null.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
 u8 *findCellRectangleRecord(void) {
   u8  *world;
   u8  *rec;

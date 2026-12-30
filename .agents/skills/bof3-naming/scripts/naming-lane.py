@@ -30,9 +30,15 @@ def selector(value: str) -> tuple[str, int]:
 
 def receipt(item: dict) -> tuple[int, dict[str, Any] | None, str]:
     code = item["exit_code"]
-    payload = item.get("json")
+    payload = item.get("result")
+    error = item.get("error")
     if code not in (0, 1) or not isinstance(payload, dict):
-        return code, None, item.get("stderr") or "expected one naming report"
+        message = (
+            str(error.get("message") or error.get("code") or "")
+            if isinstance(error, dict)
+            else str(error or "")
+        )
+        return code, None, message or "expected one naming report"
     return code, payload, ""
 
 
@@ -126,8 +132,6 @@ def summarize(
                     "command": "list",
                     "target": target,
                     "kind": "debt",
-                    "json": True,
-                    "decode_json": True,
                 }
             }
         )
@@ -138,8 +142,6 @@ def summarize(
                     "command": "check",
                     "target": target,
                     "selectors": selectors,
-                    "json": True,
-                    "decode_json": True,
                 }
             }
         )

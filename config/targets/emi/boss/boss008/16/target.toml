@@ -7,20 +7,18 @@ binary = "out/binaries/emi/boss/boss008/16.bin"
 splat = "config/targets/emi/boss/boss008/16/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
     "src/bof3/boss/callStateTable26Boss.c",
     "src/bof3/boss/callWorkStateStep.c",
     "src/bof3/boss/stateScaleThresholdQueue.c",
-    "src/bof3/boss/publishStepDataSet.c",
     "src/bof3/boss/shrinkScaleHalveThreshold.c",
     "src/bof3/boss/renderScaledRing.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
     "out/bindings/emi/boss/boss008/16/symbols.c",
-    "src/bof3/boss/publishNoopStepSetup.c",
     "src/bof3/boss/callStateTable2744Boss.c",
-    "src/bof3/boss/publishNoopStepSetup2.c",
     "src/bof3/boss/callIndexedStepHandler.c",
     "src/bof3/boss/boss00816DispatchTables.c",
     "src/bof3/boss/callIndexedTable26fc.c",
@@ -47,7 +45,6 @@ support_sources = [
     "src/bof3/boss/publishBattleHooks5.c",
     "src/bof3/boss/publishBattleHooksMode30.c",
     "src/bof3/boss/publishBattleHooks4.c",
-    "src/bof3/boss/publishStepHandlerData.c",
     "src/bof3/boss/initModeProgress11.c",
     "src/bof3/boss/initModeProgress20.c",
     "src/bof3/boss/initModeProgress30.c",

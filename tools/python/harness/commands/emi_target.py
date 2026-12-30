@@ -23,9 +23,9 @@ def run(args: argparse.Namespace) -> int:
             "target": plan["target"],
             "created": [path.relative_to(root).as_posix() for path in created],
         }
-        emit_json(result, indent=2)
+        emit_json(result)
     else:
-        emit_json(plan, indent=2)
+        emit_json(plan)
     return 0
 
 

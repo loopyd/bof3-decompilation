@@ -26,6 +26,7 @@ support_sources = [
     "src/bof3/bmagic/incrementDecrementDecrementGlobal.c",
     "src/bof3/bmagic/renderShadeRampFan.c",
     "src/bof3/bmagic/stateSeedOrdinalSlots.c",
+    "src/bof3/bmagic/dispatchWorkState.c"
 ]
 
 psyq_source = "out/bindings/emi/bmagic/magic079/03/symbols.c"

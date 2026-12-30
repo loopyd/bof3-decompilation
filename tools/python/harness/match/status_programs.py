@@ -266,6 +266,8 @@ class StatusPrograms:
         if cached is not None:
             self.watch.validate()
             return cached
+        if getattr(self.inspections, "cached_inspections_only", False):
+            raise ValueError("missing cached compiler inspection")
         value = _inspection(self.root, source)
         if self.inspections is not None:
             self.inspections.put_inspection(key, value)

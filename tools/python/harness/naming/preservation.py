@@ -84,6 +84,7 @@ _CHECKER_INPUTS = (
     "tools/python/harness/macros/facts.py",
     SCRATCHPAD_HEADER_RELATIVE,
     "tools/python/harness/naming/rename.py",
+    "tools/python/harness/naming/raw_data.py",
     "tools/python/harness/naming/foreign.py",
     "tools/python/harness/match/callsites.py",
     "tools/python/harness/build/dependencies.py",
@@ -872,6 +873,11 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
             raise ValueError("preservation output view contains a symlink")
         if child.exists():
             command.extend(("--ro-bind", str(child), str(child)))
+    if view_scope.get("raw_argument"):
+        binding = root / OUT_ROOT / "bindings" / view_scope["target"] / "symbols.c"
+        if binding.resolve(strict=True) != binding or not binding.is_file():
+            raise ValueError("invalid generated binding input")
+        command.extend(("--ro-bind", str(binding), str(binding)))
     request = {
         "root": str(root),
         **view_scope,
@@ -2780,6 +2786,7 @@ def prospective_view(
     *,
     callsites=None,
     authored_sources=None,
+    target_section_source=None,
     preprocessing=None,
     symbol_renames=(),
     moves=None,
@@ -2851,6 +2858,22 @@ def prospective_view(
             "prospective authored source or move is absent from the planned view"
         )
 
+    section_unit = None
+    if target_section_source:
+        from harness.domain.target_units import split_units, unit_path
+
+        if authored != {target_section_source} or moves:
+            raise ValueError("target section proof requires a single stationary unit")
+        section_unit = unit_path(target, target_section_source)
+        authored = {section_unit}
+        pre_units, post_units = (
+            split_units(view[target_section_source].decode())
+            for view in (before, after)
+        )
+        pre_unit, post_unit = pre_units.pop(target), post_units.pop(target)
+        if pre_units != post_units or pre_unit == post_unit:
+            raise ValueError("target section rename must change only the selected unit")
+
     def current(path):
         return _read(path) if path.exists() else None
 
@@ -2884,8 +2907,16 @@ def prospective_view(
             scope["callsites"] = callsites
         scope["word_views"] = word_views
         scope["string_views"] = string_views
+        scope["raw_argument"] = bool(section_unit) or any(
+            row.get("raw_argument") for row in data_rows
+        )
         scope["data_rows"] = [
-            {"address": row["address"], "spelling": row["old"]} for row in data_rows
+            {
+                "address": row["address"],
+                "spelling": row["old"],
+                "raw_argument": row.get("raw_argument", False),
+            }
+            for row in data_rows
         ]
         if header_discovery:
             scope["assembly"] = header_discovery["assembly"]["pre"][target]
@@ -3095,6 +3126,12 @@ def prospective_view(
         ):
             raise ValueError("prospective view lacks complete authored native coverage")
         expected = dict(pre["inputs"])
+        if section_unit:
+            if expected.get(section_unit) != {"sha256": _digest(pre_unit.encode())}:
+                raise ValueError(
+                    "native PRE does not match the authored target section"
+                )
+            expected[section_unit] = {"sha256": _digest(post_unit.encode())}
         for name, destination in moves.items():
             if name in expected:
                 expected.pop(name)
@@ -3109,6 +3146,11 @@ def prospective_view(
             raise ValueError(
                 "prospective dependency inputs differ outside the planned changes"
             )
+        if section_unit:
+            del pre["inputs"][section_unit]
+            pre["inputs"][target_section_source] = {
+                "sha256": _digest(before[target_section_source])
+            }
         inputs = {name: _path(root, name) for name in pre["inputs"] | pre["tools"]}
         if inputs:
             watch.add_paths(set(inputs.values()))

@@ -30,8 +30,8 @@ set(BOF3_VARIANTS_FILE "${CMAKE_SOURCE_DIR}/config/compiler/variants.json")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BOF3_OBJECT_FLAGS_FILE}")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BOF3_VARIANTS_FILE}")
 
-file(GLOB_RECURSE BOF3_C_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.c")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${BOF3_C_SOURCES})
+file(GLOB_RECURSE BOF3_AUTHORED_C_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.c")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${BOF3_AUTHORED_C_SOURCES})
 include("${CMAKE_SOURCE_DIR}/config/compiler/graph.cmake")
 file(GLOB_RECURSE BOF3_ASM_SOURCES CONFIGURE_DEPENDS
      "${CMAKE_SOURCE_DIR}/src/*.s" "${CMAKE_SOURCE_DIR}/src/*.S")
@@ -77,12 +77,14 @@ endif()
 # reparse every manifest and source for each translation unit.
 string(FIND "${_inventory_output}" "\n" _split)
 string(SUBSTRING "${_inventory_output}" 0 ${_split} _inventory_json)
+set(BOF3_C_SOURCES)
 if(NOT _split EQUAL -1)
   math(EXPR _start "${_split} + 1")
   string(SUBSTRING "${_inventory_output}" ${_start} -1 _rows)
   string(REPLACE "\n" ";" _rows "${_rows}")
   foreach(_row IN LISTS _rows)
     string(JSON _path GET "${_row}" source)
+    list(APPEND BOF3_C_SOURCES "${CMAKE_SOURCE_DIR}/${_path}")
     set("_profile_${_path}" "${_row}")
   endforeach()
 endif()
@@ -94,6 +96,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_SOURCE_DIR}/tools/python/harness/build/cli.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/build/compiler.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/domain/functions.py"
+  "${CMAKE_SOURCE_DIR}/tools/python/harness/domain/target_units.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/toolchain/gcc.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/domain/tags.py"
   "${CMAKE_SOURCE_DIR}/tools/python/harness/common/lexicon.py"
@@ -172,14 +175,9 @@ foreach(_line IN LISTS _manifest_lines)
   if(_line STREQUAL "")
     continue()
   endif()
-  string(REPLACE "|" ";" _fields "${_line}")
-  list(LENGTH _fields _nfields)
-  if(_nfields LESS 3)
-    continue()
-  endif()
-  list(GET _fields 0 _kind)
-  list(GET _fields 1 _owner)
-  list(GET _fields 2 _path)
+  string(JSON _kind GET "${_line}" kind)
+  string(JSON _owner GET "${_line}" owner)
+  string(JSON _path GET "${_line}" path)
   if(_kind STREQUAL "source")
     if(NOT DEFINED "_claim_${_path}")
       set("_claim_${_path}" "${_owner}")
@@ -194,13 +192,19 @@ foreach(_line IN LISTS _manifest_lines)
 endforeach()
 
 foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
-  file(RELATIVE_PATH relative "${CMAKE_SOURCE_DIR}/src" "${source}")
+  file(RELATIVE_PATH relative "${CMAKE_SOURCE_DIR}" "${source}")
   string(REGEX REPLACE "\.[^.]+$" ".o" relative_object "${relative}")
-  set(object "${BOF3_OUTPUT_ROOT}/src/${relative_object}")
+  set(object "${BOF3_OUTPUT_ROOT}/${relative_object}")
   get_filename_component(object_directory "${object}" DIRECTORY)
 
   get_filename_component(extension "${source}" EXT)
-  get_filename_component(source_parent "${source}" DIRECTORY)
+  if(extension STREQUAL ".c")
+    set(_source_profile "${_profile_${relative}}")
+    string(JSON _authored GET "${_source_profile}" authored)
+    get_filename_component(source_parent "${CMAKE_SOURCE_DIR}/${_authored}" DIRECTORY)
+  else()
+    get_filename_component(source_parent "${source}" DIRECTORY)
+  endif()
   # Track each directory once. Private headers are added per owner below.
   if(NOT DEFINED "_local_headers_${source_parent}")
     file(GLOB _local_headers CONFIGURE_DEPENDS "${source_parent}/*.h")
@@ -209,7 +213,6 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
   set(source_headers "${_local_headers_${source_parent}}")
   set(grouped FALSE)
   if(extension STREQUAL ".c")
-    set(_source_profile "${_profile_src/${relative}}")
     string(JSON grouped GET "${_source_profile}" grouped)
     string(JSON _flags_type TYPE "${_source_profile}" flags)
     if(_flags_type STREQUAL "ARRAY")
@@ -256,7 +259,7 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
 
   # The public bin/harness build command resolves friendly function IDs to this stable
   # internal target; callers never need to know the encoded target name.
-  string(SHA1 target_hash "src/${relative}")
+  string(SHA1 target_hash "${relative}")
   string(SUBSTRING "${target_hash}" 0 16 target_hash)
   set(lift_target "lift_${target_hash}")
   list(APPEND BOF3_LIFT_TARGETS "${lift_target}")
@@ -269,9 +272,9 @@ foreach(source IN LISTS BOF3_C_SOURCES BOF3_ASM_SOURCES)
   # with explicit claims (migrated), its build target owns exactly its claimed
   # translation units: unclaimed files under its legacy source_dir get no
   # target group (the global `lifts` target still compiles them).
-  get_filename_component(source_directory "src/${relative}" DIRECTORY)
+  get_filename_component(source_directory "${relative}" DIRECTORY)
   set(group_directory "${source_directory}")
-  set(_claim_owner "${_claim_src/${relative}}")
+  set(_claim_owner "${_claim_${relative}}")
   if(_claim_owner)
     set(group_directory "${_claim_owner}")
   else()

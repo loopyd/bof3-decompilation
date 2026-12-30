@@ -20,13 +20,13 @@ Retail PSX: little-endian MIPS R3000A-family, MIPS I conventions + GTE coprocess
 | `fp`/`s8` | frame pointer or saved register | compiler-dependent |
 | `ra` | return address | `jal` writes return PC; account for delay slot |
 
-Extra arguments pass through the caller's stack argument area. Frame layout depends on compiler/version/optimization; infer from pre-call stores + callee loads.
+Extra args use the caller's stack argument area. Infer compiler/version/optimization-specific layout from pre-call stores and callee loads.
 
 ## Delay slots
 
-**Branch**: the instruction after a branch/jump executes before control transfers (subject to architectural exceptions). Treat it as part of branch/call semantics.
+**Branch**: include the next instruction in branch/jump/call semantics. It executes before control transfers, subject to architectural exceptions.
 
-**Load**: the instruction after a load may observe the prior register value if it consumes the loaded register too soon. Compilers schedule around this; suspicious `nop` or independent instructions reveal generated-code patterns.
+**Load**: the next instruction may read the old register value. Look for compiler scheduling: `nop` or independent instructions.
 
 Call documentation minimum:
 
@@ -54,7 +54,7 @@ Conventional header is `0x800` bytes; little-endian fields:
 | `0x30` | initial stack address/base |
 | `0x34` | stack size/offset field |
 
-Games don't always use every field conventionally. Validate header sizes against the actual file + startup code.
+Validate header sizes against file and startup code; games may repurpose fields.
 
 Normal text payload:
 
@@ -82,7 +82,7 @@ Don't normalize arbitrary MMIO/BIOS addresses without checking the memory map. P
 target = ((PC + 4) & 0xf0000000) | (imm26 << 2)
 ```
 
-Scanner uses this only to identify candidates in a caller-supplied runtime range. Encoding match ≠ proof of code.
+Scan only for candidates in the caller-supplied runtime range. Encoding alone cannot prove code.
 
 ## GP-relative analysis
 

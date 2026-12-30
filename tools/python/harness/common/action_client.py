@@ -8,9 +8,29 @@ from typing import Any
 
 from pydantic import TypeAdapter
 
-from .config import ActionBatch, ActionOutput
+from .config import ActionBatch, ActionOutput, ActionRequest
 
 _OUTPUTS = TypeAdapter(list[ActionOutput])
+
+
+def run_local(request: dict) -> ActionOutput:
+    from harness.cli import ActionCapture, _DISPATCH_LOCK
+    from harness.common.fields import argv_from_fields, parser_for
+    from harness.registry import COMMANDS
+
+    node, fields = next(iter(ActionRequest.model_validate(request).root.items()))
+    if node not in {
+        "lift gate",
+        "lift asm-diff",
+        "lift sweep",
+        "lift packet",
+        "lift family",
+    }:
+        raise ValueError("unsupported nested action")
+    with _DISPATCH_LOCK:
+        domain, name, action = COMMANDS.resolve(node.split())
+        argv = argv_from_fields(parser_for(domain, name, action), node, fields)
+        return ActionCapture().run(action, [name, *argv])
 
 
 def run_actions(
@@ -32,21 +52,14 @@ def run_actions(
         ) from error
     if len(outputs) != len(requests):
         raise RuntimeError(
-            f"batch stopped after {len(outputs)}/{len(requests)} actions: {outputs[-1].stderr if outputs else completed.stderr}"
+            f"batch stopped after {len(outputs)}/{len(requests)} actions: {outputs[-1].error if outputs else completed.stderr}"
         )
     first_error = next((item.exit_code for item in outputs if item.exit_code), 0)
     if first_error != completed.returncode:
         raise RuntimeError(
             f"unexpected harness exit {completed.returncode}: {completed.stderr[-500:]}"
         )
-    results = []
-    for request, output in zip(requests, outputs, strict=True):
-        result = {"command": request, "exit_code": output.exit_code}
-        if output.result is not None:
-            result["json"] = output.result
-        if output.stdout:
-            result["stdout"] = output.stdout.strip()[-2000:]
-        if output.stderr or output.detail:
-            result["stderr"] = str(output.stderr or output.detail).strip()[-2000:]
-        results.append(result)
-    return results
+    return [
+        dict(command=request, **output.compact())
+        for request, output in zip(requests, outputs, strict=True)
+    ]

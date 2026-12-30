@@ -31,6 +31,9 @@
  *           sub-step byte D_80148652, increments the UI phase byte D_80148651
  *           and switches the frontend-local mode through setFrontLocalMode with
  *           the constant 2.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawSwapSavedSelection(void) {
   s32 direction;

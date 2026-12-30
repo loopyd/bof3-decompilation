@@ -1,0 +1,137 @@
+{
+  "key": "proven-controls",
+  "controls": [
+    {
+      "selector": "exe/slus_004_22@8014ad28",
+      "source": "src/bof3/boot/initBootDiscEvents.c",
+      "original_sha256": "e815ecc52fee89773282df87088818fc1408c3b905a529b95f8ff5b6cb953d3b",
+      "source_sha256": "2b5e5b0db55b560fc78be8a7ef10b9314bbf77ee7823848c4efc947dc86b80a0",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 18,
+              "end": 29,
+              "replacement": "  if (D_8018B300 != 0) {\n    VSync(0);\n    ResetGraph(3);\n  } else {\n    VSync(0);\n    ResetGraph(0);\n    SetVideoMode(MODE_NTSC);\n    D_8018B300 = 1;\n    EnterCriticalSection();\n    func_8017ED7C(func_8017ED3C(HwCPU, EvSpTRAP, EvMdINTR, displayBootExceptionDump));\n    ExitCriticalSection();\n  }"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 18,
+              "end": 29,
+              "replacement": "  if (D_8018B300 == 0) {\n    VSync(0);\n    ResetGraph(0);\n    SetVideoMode(MODE_NTSC);\n    D_8018B300 = 1;\n    EnterCriticalSection();\n    func_8017ED7C(func_8017ED3C(HwCPU, EvSpTRAP, EvMdINTR, displayBootExceptionDump));\n    ExitCriticalSection();\n  } else {\n    VSync(0);\n    ResetGraph(3);\n  }"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "f13a66361318568bca4cf29a46368dfa5e82aed31963a63bad03b37716a5a283",
+      "expected_match_percent": {
+        "before": 87.5,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/etc/game/00@8019611c",
+      "source": "src/bof3/ui/clearAllRecords.c",
+      "original_sha256": "d2c0ef9862e49efcb6fc3526a80edfe5e1eac935e65f4b83714169db16546417",
+      "source_sha256": "9cba4b3abc8c137ae0da3afe21fcd709994df2a449dab3f4c64778ac63f8ab02",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 11,
+              "end": 11,
+              "replacement": "  u32 record_index;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 11,
+              "end": 11,
+              "replacement": "  u8 record_index;"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "552206f6a52ae1cf163627e77073bd6cacfb749cae49ad39cea2544ca8b7cf07",
+      "expected_match_percent": {
+        "before": 87.5,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/etc/game/00@801960c0",
+      "source": "src/bof3/ui/clearRecord.c",
+      "original_sha256": "edf514de469e774698e607ad83f7b41fdb15fc2b295c431f5b1f90284858f8c5",
+      "source_sha256": "89c63225dc3d3af0f209c3f5bfd958e837b97aa90b93359043d41105ba688093",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 11,
+              "end": 15,
+              "replacement": "  recordTable[record_index].unk_04 = 0;\n  recordTable[record_index].unk_03 = 0;\n  recordTable[record_index].unk_02 = 0;\n  recordTable[record_index].unk_01 = 0;\n  recordTable[record_index].flags_00 = 0;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 11,
+              "end": 15,
+              "replacement": "  recordTable[record_index].flags_00 = 0;\n  recordTable[record_index].unk_01 = 0;\n  recordTable[record_index].unk_02 = 0;\n  recordTable[record_index].unk_03 = 0;\n  recordTable[record_index].unk_04 = 0;"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "90fccf0a45cbdaf5af7368a8e08c7dc1558cc4593e92e6ec5cb61f9a87eb92c9",
+      "expected_match_percent": {
+        "before": 65.22,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/etc/game/00@80196ffc",
+      "source": "src/bof3/ui/advanceEntrySerial.c",
+      "original_sha256": "8e19466a03266a47f38dd759e041adb6a6f6c4aa12c758d68b0f14a52f042f15",
+      "source_sha256": "3b5d25564fea5fd5b88c4cf01f206fd13c49b0095c283c9e037dc5c1711e6b30",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 28,
+              "end": 29,
+              "replacement": "  ev++;\n  pv++;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 28,
+              "end": 29,
+              "replacement": "  pv++;\n  ev++;"
+            }
+          ]
+        }
+      ],
+      "before_sha256": "2a77b8e0995b6fa6b5bc1802cc54d21617647c4398aa0b0c5e693c0d65e4966d",
+      "expected_match_percent": {
+        "before": 74.07,
+        "after": 100.0
+      }
+    }
+  ]
+}

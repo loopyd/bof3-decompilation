@@ -1,37 +1,34 @@
 # Review checklist
 
-Review the assigned exact or non-exact selector. Reuse the startup `$bof3-harness`. Request this checklist, `sharing-nonmatches.md` or selector evidence via JSON stdin only when missing or stale. Follow the assigned review scope.
+Review assigned selector and scope only. Reuse startup `bof3_harness`. Request checklist, `sharing-nonmatches.md` or selector evidence through `bof3_harness` only if missing or stale.
 
 ## Scope rules
 
-- Use the executor brief/diff/rung ledger without re-deriving the search.
-- Verify measurements under the owning effective compiler and unchanged flags. Flag catalogs and compiler-variant batches are not review or exhaustion gates. An opt-in permuter requires a cited residual and parent authorization.
-- Run scoped `just check` (ruff, `$bof3-harness source symbols`, `validate_sources`) only for a required repo gate. Do not run `just check-all` or rebuild `brief`/m2c/Rizin/index without a concrete finding.
+- Reuse executor brief/diff/rung ledger. Don't repeat search.
+- Verify owning compiler and unchanged flags. No flag catalog or variant batches for review/exhaustion. Permuter requires opt-in, cited residual and parent authorization.
+- Scoped `just check` (ruff, `bof3_harness({"action":"source symbols"})`, `validate_sources`) only for required repo gate. Never run `just check-all` or rebuild `brief`/m2c/Rizin/index without concrete finding.
 
-Stop at the first answered question.
+Stop at first answered question.
 
 ## Review protocol
 
-1. Run live `$bof3-harness lift asm-diff`/`$bof3-harness lift byte-match` for the selector.
+1. Run live selector `bof3_harness({"action":"lift asm-diff"})`/`bof3_harness({"action":"lift byte-match"})`.
 2. Parse metadata.
-3. Search for banned aids.
-4. Inspect writer-reported paths only; do not use `find -newermt`, repo-wide boundary/hygiene surveys or cross-transaction attribution.
+3. Check banned aids.
+4. Inspect writer-reported paths only. No `find -newermt`, repo-wide boundary/hygiene surveys or cross-transaction attribution.
 5. Spot-check one payload.
 
-Rebuild for determinism only when evidence requires it. Check staging/orphan
-`linker.ld` only when the claim depends on it. Return item/overall verdicts and
-all consequential findings/repairs.
-Include optional experiments/proposals only when the verdict requires them.
+Rebuild for determinism only on evidence. Check staging/orphan `linker.ld` only if claim depends on it. Return item/overall verdicts and consequential findings/repairs. Include experiments/proposals only when verdict requires.
 
 ## Verdict items
 
 | # | Check | Requirement |
 | --- | --- | --- |
-| 1 | Exact claim | fresh `$bof3-harness lift byte-match` exits 0; `$bof3-harness lift status` cache supplies no acceptance |
+| 1 | Exact claim | fresh `bof3_harness({"action":"lift byte-match"})` exits 0; `bof3_harness({"action":"lift status"})` cache supplies no acceptance |
 | 2 | Aids | no register bindings, `REGISTER_PIN`, `CLOBBER_*`, `barrier()`, artificial empty asm or alias/no-op substitutes; historical matches/reviews are **not** exemptions. Keep manifest-owned `WEAK_SYMBOL_AT`; reject handwritten asm, asm-renamed externs and unauthorized `INCLUDE_ASM`. Removed-aid lifts require fresh clean-C matching and independent review |
 | 3 | Semantics | types, signedness, flow, data ownership, names, header order are credible |
 | 4 | Bindings | new game function bindings have local reviewed map+ABI+binding or shared SDK ownership; do not block unchanged pre-existing debt |
-| 5 | Map/Splat | changed facts pass `$bof3-harness source symbols`, `$bof3-harness source splat` |
+| 5 | Map/Splat | changed facts pass `bof3_harness({"action":"source symbols"})`, `bof3_harness({"action":"source splat"})` |
 | 6 | Hygiene | `git diff --check` clean; no secrets, `inputs/`, or unintended staged files; `git diff --cached --quiet` allowed |
 | 7 | Non-exact | inspect best candidate / live first diff, mismatch, attempts, prior handoffs |
 | 8 | Partial→exact | identify the decisive experiment, compare pre/post diffs |
@@ -47,29 +44,15 @@ Include optional experiments/proposals only when the verdict requires them.
 | Coherent partial, nothing left | `pass` + empty experiments + explicit ladder attestation, only under the exhaustion gate |
 | Rejected semantics/types, invalid ownership/boundary, approval/safety, external tool blocker | `block`: never ordinary non-exactness |
 
-No evidence-free repeat or reviewer-required restoration. Separate coherent partial
-retention from exact acceptance. Review range proofs and new conversion/flow effects
-before retaining a higher score. Retention keeps `needs-fix` / `repair`,
-`ladder_exhausted:false` and truthful byte/gate failures; it never advances exact
-cleanup. A missing original instruction at a smaller size is not an exact match.
+No unsupported repeats or reviewer-required restoration. Review ranges and conversion/flow effects before retaining higher scores. Coherent partial retention keeps `needs-fix` / `repair`, `ladder_exhausted:false` and truthful byte/gate failures. Never advance to exact cleanup. Smaller size with missing instruction isn't exact.
 
 ## Exhaustion gate
 
-After the ladder and every failed experiment, lifter and reviewer search live
-diff/source/compiler/nearby-function evidence for safe plausible candidates outside
-the ladder/ledger. Record searches and each candidate's support/rejection. Any
-supported candidate requires `needs-fix`, `ladder_exhausted:false` and a ranked
-experiment predicting size/frame/CFG/branch/offset/instruction/register effects.
-Set `ladder_exhausted:true` only when none remain. Skipped rungs and vague allocation guesses prove no exhaustion.
+After ladder and every failed experiment, lifter and reviewer search live diff/source/compiler/nearby functions beyond ladder and ledger. Record searches, candidate support and rejections. Any supported safe candidate requires `needs-fix`, `ladder_exhausted:false` and ranked experiment predicting size/frame/CFG/branch/offset/instruction/register effects. Set `ladder_exhausted:true` only when none remain. Skips and vague allocation guesses prove nothing.
 
 ## Item 8 (partial→exact) output
 
-Propose reusable wording/evidence for an authorized reference writer; do not edit
-references or accept matching rules. Separate reusable investigation methods from
-function-specific winning spellings. Preserve preconditions, rejected interactions
-and evidence limits; one exact result does not prove universal compiler causality.
-For function-only results, return `lesson: none` with evidence. Omit selector/address, percentages, transient state and dates.
-Apply `sharing-nonmatches.md` to sharing decisions.
+Propose wording/evidence for authorized writer. Never edit references or accept rules. Separate reusable methods from local spellings. Preserve preconditions, rejected interactions and limits: one match proves no universal compiler cause. Function-only → `lesson: none` with evidence. Omit selector/address, percentages, transient state and dates. Apply `sharing-nonmatches.md` to sharing.
 
 ## Workflow translation
 

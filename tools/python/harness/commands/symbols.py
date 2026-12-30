@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from ..domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP
 from ..domain.manifests import load_target_manifests
@@ -37,6 +37,7 @@ def _normalize_rewrite_events(before: str, after: str) -> list[str]:
     bindings against the canonical map instead of discovering a silent rewrite
     at link time.
     """
+
     def rows(text: str) -> dict[str, str]:
         found: dict[str, str] = {}
         for line in text.splitlines():
@@ -62,29 +63,43 @@ def _normalize_rewrite_events(before: str, after: str) -> list[str]:
         before_seq = [line.strip() for line in before.splitlines() if line.strip()]
         after_seq = [line.strip() for line in after.splitlines() if line.strip()]
         if before_seq != after_seq:
-            events.append(f"~ reordered {len(after_seq)} rows into canonical order (content unchanged)")
+            events.append(
+                f"~ reordered {len(after_seq)} rows into canonical order (content unchanged)"
+            )
     return events
 
 
 def run_normalize(args: argparse.Namespace) -> int:
     root = _root(args)
     changed = False
+    rows = []
     for target in _targets(root, args.target):
         path = map_path(root, target)
         symbols = load_map(path)
         text = format_map(symbols)
         before = path.read_text(encoding="utf-8") if path.is_file() else ""
+        relative = path.relative_to(root).as_posix()
+        rewrites = _normalize_rewrite_events(before, text)
         if path.is_file() and before == text:
-            emit_text(f"unchanged {path.relative_to(root)}")
+            rows.append({"target": target, "path": relative, "state": "unchanged"})
             continue
         changed = True
         if args.write:
             write_map(path, symbols)
-            emit_text(f"wrote {path.relative_to(root)}")
+            state = "wrote"
         else:
-            emit_text(f"would write {path.relative_to(root)}")
-        for event in _normalize_rewrite_events(before, text):
-            emit_text(f"normalize rewrite [{target}]: {event}")
+            state = "would-write"
+        rows.append(
+            {
+                "target": target,
+                "path": relative,
+                "state": state,
+                "rewrites": [
+                    f"normalize rewrite [{target}]: {event}" for event in rewrites
+                ],
+            }
+        )
+    emit_json({"schema": "harness.symbol-normalize/v1", "targets": rows})
     return 1 if changed and not args.write else 0
 
 
@@ -101,7 +116,7 @@ def run_check(args: argparse.Namespace) -> int:
     errors = symbol_findings(root, target, manifests=manifests)
     if errors:
         raise ValueError("; ".join(errors))
-    emit_text("symbol maps: OK")
+    emit_json({"status": "ok"})
     return 0
 
 
@@ -116,7 +131,6 @@ def run_preflight(args: argparse.Namespace) -> int:
     """
     import subprocess
     from harness.common.io import repo_layout
-    from harness.common.logging import emit_json
     from harness.domain.symbols import load_target_bindings, resolve_address_symbol
     from harness.domain.claims import manifest_source_paths
     from harness.match._asm_resolve import object_path_for_source
@@ -152,12 +166,20 @@ def run_preflight(args: argparse.Namespace) -> int:
                 compile_object(root, source, object_path)
             except (RuntimeError, ValueError) as exc:
                 findings.append(
-                    {"target": target, "source": str(source), "symbol": None, "compile_error": str(exc)[:200]}
+                    {
+                        "target": target,
+                        "source": str(source),
+                        "symbol": None,
+                        "compile_error": str(exc)[:200],
+                    }
                 )
                 continue
             compiled += 1
             result = subprocess.run(
-                [str(nm), "-u", str(object_path)], capture_output=True, text=True, check=False
+                [str(nm), "-u", str(object_path)],
+                capture_output=True,
+                text=True,
+                check=False,
             )
             for line in result.stdout.splitlines():
                 fields = line.split()
@@ -165,29 +187,24 @@ def run_preflight(args: argparse.Namespace) -> int:
                     name = fields[1]
                     if name not in bindings and resolve_address_symbol(name) is None:
                         findings.append(
-                            {"target": target, "source": str(source), "symbol": name, "compile_error": None}
+                            {
+                                "target": target,
+                                "source": str(source),
+                                "symbol": name,
+                                "compile_error": None,
+                            }
                         )
     unbound = [item for item in findings if item["symbol"]]
     errors = [item for item in findings if not item["symbol"]]
-    if getattr(args, "json", False):
-        emit_json(
-            {
-                "schema": "harness.symbol-preflight/v1",
-                "compiled": compiled,
-                "bound": not unbound,
-                "unbound": unbound,
-                "compile_errors": errors,
-            }
-        )
-        return 0
-    for item in unbound:
-        emit_text(f"unbound reference: {item['symbol']} ({item['source']} -> {item['target']})")
-    for item in errors:
-        emit_text(f"compile error: {item['source']}: {item['compile_error']}")
-    if unbound:
-        emit_text(f"preflight: {len(unbound)} unbound external reference(s); {compiled} source(s) compiled")
-    else:
-        emit_text(f"preflight: all external references bound ({compiled} source(s) compiled)")
+    emit_json(
+        {
+            "schema": "harness.symbol-preflight/v1",
+            "compiled": compiled,
+            "bound": not unbound,
+            "unbound": unbound,
+            "compile_errors": errors,
+        }
+    )
     return 0
 
 
@@ -213,10 +230,9 @@ def run_bindings(args: argparse.Namespace) -> int:
         if drift:
             raise ValueError(
                 "generated bindings drifted; regenerate with "
-                "'bin/harness source symbols bindings --write': "
-                + "; ".join(drift)
+                "'bin/harness source symbols bindings --write': " + "; ".join(drift)
             )
-        emit_text("symbol bindings: OK")
+        emit_json({"status": "ok"})
         return 0
     for target in _targets(root, args.target, manifests=manifests):
         output = root / OUT_ROOT / "bindings" / target / "symbols.c"
@@ -226,9 +242,9 @@ def run_bindings(args: argparse.Namespace) -> int:
         if args.write:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(content, encoding="utf-8")
-            emit_text(output.relative_to(root))
+            emit_json({"output": output.relative_to(root).as_posix()})
         else:
-            emit_text(content, end="")
+            emit_json(dict(bindings=content.splitlines()))
     return 0
 
 
@@ -249,18 +265,26 @@ def run_baseline(args: argparse.Namespace) -> int:
     }
     pending = {category: rows for category, rows in pending.items() if rows}
     if not pending:
-        emit_text("naming baseline: up to date")
+        emit_json({"status": "up-to-date"})
         return 0
     if not args.write:
-        for category, rows in sorted(pending.items()):
-            for row in rows:
-                emit_text(f"would record ({category}): {row}")
+        emit_json(
+            {
+                "status": "pending",
+                "pending": {
+                    category: rows for category, rows in sorted(pending.items())
+                },
+            }
+        )
         return 1
     added = merge_naming_baseline(root, debt)
-    for category, rows in sorted(added.items()):
-        for row in rows:
-            emit_text(f"recorded ({category}): {row}")
-    emit_text(f"wrote {SYMBOL_NAMING_BASELINE_RELATIVE}")
+    emit_json(
+        {
+            "status": "recorded",
+            "recorded": {category: rows for category, rows in sorted(added.items())},
+            "path": SYMBOL_NAMING_BASELINE_RELATIVE,
+        }
+    )
     return 0
 
 
@@ -284,7 +308,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--source",
         help="check this one candidate source against the target's bindings instead of the manifest sources",
     )
-    preflight.add_argument("--json", action="store_true")
     preflight.set_defaults(handler=run_preflight)
     baseline = sub.add_parser(
         "baseline",

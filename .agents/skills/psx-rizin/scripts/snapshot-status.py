@@ -63,22 +63,18 @@ def main() -> int:
             "analysis rz-project": {
                 "command": "status",
                 "target": target,
-                "json": True,
-                "decode_json": True,
             }
         }
         for target in selected
     ]
-    requests.append(
-        {"analysis query": {"command": "status", "json": True, "decode_json": True}}
-    )
+    requests.append({"analysis query": {"command": "status"}})
     *snapshots, index = run_actions(root, requests)
     records = [
         target_record(root, target, known[target], snapshot)
         for target, snapshot in zip(selected, snapshots, strict=True)
     ]
     fresh = sum(
-        bool(record["snapshot"].get("json", {}).get("fresh")) for record in records
+        bool(record["snapshot"].get("result", {}).get("fresh")) for record in records
     )
     report = {
         "schema": "bof3.skill-rizin-snapshot-status/v1",

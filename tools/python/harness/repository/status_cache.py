@@ -4,19 +4,18 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import zlib
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import Integer, LargeBinary, Text, inspect, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, Text
 
+from harness.repository.central import open_store
 from harness.repository.core import SqliteRepository
 from harness.repository.memory import InMemoryCache
-from harness.repository.paths import status_cache_path
-from harness.repository.sqlite_reader import open_reader
 
 STATUS_CACHE_SCHEMA = "harness.decomp-status-cache/v12"
 
@@ -26,14 +25,14 @@ class StatusCacheBase(DeclarativeBase):
 
 
 class CacheMetadata(StatusCacheBase):
-    __tablename__ = "metadata"
+    __tablename__ = "status_metadata"
 
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class CacheResult(StatusCacheBase):
-    __tablename__ = "results"
+    __tablename__ = "status_results"
 
     target: Mapped[str] = mapped_column(Text, primary_key=True)
     source: Mapped[str] = mapped_column(Text, primary_key=True)
@@ -43,10 +42,28 @@ class CacheResult(StatusCacheBase):
 
 
 class CacheInspection(StatusCacheBase):
-    __tablename__ = "inspections"
+    __tablename__ = "status_inspections"
 
     key: Mapped[str] = mapped_column(Text, primary_key=True)
-    value: Mapped[str] = mapped_column(Text, nullable=False)
+    value: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+
+
+_MAX_INSPECTION_BYTES = 8 << 20
+
+
+def _compress_inspection(raw: str) -> bytes:
+    data = raw.encode()
+    if len(data) > _MAX_INSPECTION_BYTES:
+        raise ValueError("oversized status inspection")
+    return zlib.compress(data, level=3)
+
+
+def _decompress_inspection(data: bytes) -> str:
+    stream = zlib.decompressobj()
+    raw = stream.decompress(data, _MAX_INSPECTION_BYTES + 1)
+    if not stream.eof or stream.unused_data or len(raw) > _MAX_INSPECTION_BYTES:
+        raise ValueError("invalid compressed status inspection")
+    return raw.decode()
 
 
 def _validate_identity(target: str, source: str, address: int) -> dict[str, str]:
@@ -65,31 +82,27 @@ class StatusCacheRepository(SqliteRepository):
     """Receipt storage for match-status results and compiler inspections."""
 
     def __init__(self, root: Path, *, read_only: bool = False) -> None:
-        self.root = root
-        self.read_only = read_only
         self._pending_inspections: dict[str, str] = {}
         self._inspections = InMemoryCache[str, str | None](
             "status.inspections", maxsize=1024
         )
-        self.path = status_cache_path(root)
-        if read_only:
-            connection = open_reader(self.path)
-            connection.row_factory = sqlite3.Row
-            super().__init__(connection, root=root, owned=True, read_only=True)
-            try:
-                value = self._schema_value()
-                if value != STATUS_CACHE_SCHEMA:
-                    raise ValueError("status cache schema is stale")
-            except BaseException:
-                self.close()
-                raise
-            return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        connection = sqlite3.connect(self.path)
+        connection = open_store(root, read_only=read_only)
         connection.row_factory = sqlite3.Row
-        super().__init__(connection, root=root, owned=True)
+        super().__init__(connection, root=root, owned=True, read_only=read_only)
         try:
-            self._initialize_schema()
+            if read_only:
+                if not inspect(self._engine).has_table(CacheMetadata.__tablename__):
+                    raise FileNotFoundError("status cache not initialized")
+                if self._schema_value() != STATUS_CACHE_SCHEMA:
+                    raise ValueError("status cache schema is stale")
+            else:
+                self._initialize_schema()
+            columns = inspect(self._engine).get_columns(CacheInspection.__tablename__)
+            if not any(
+                column["name"] == "value" and isinstance(column["type"], LargeBinary)
+                for column in columns
+            ):
+                raise ValueError("status inspections require explicit BLOB migration")
         except BaseException:
             self.close()
             raise
@@ -100,10 +113,10 @@ class StatusCacheRepository(SqliteRepository):
         if value == STATUS_CACHE_SCHEMA:
             self.commit()
             return
-        self.execute("DROP TABLE IF EXISTS results")
-        self.execute("DROP TABLE IF EXISTS inspections")
-        self.write(delete(CacheMetadata))
-        StatusCacheBase.metadata.create_all(self._engine)
+        if value is not None:
+            CacheResult.__table__.drop(self._engine)
+            CacheInspection.__table__.drop(self._engine)
+            StatusCacheBase.metadata.create_all(self._engine)
         validated_metadata = self.validated(
             CacheMetadata, {"key": "schema", "value": STATUS_CACHE_SCHEMA}
         )
@@ -130,9 +143,12 @@ class StatusCacheRepository(SqliteRepository):
                     CacheInspection.key.in_(batch)
                 )
             )
-            found = {
-                row.key: row.value for row in self.validated_many(CacheInspection, rows)
-            }
+            found = {}
+            for row in self.validated_many(CacheInspection, rows):
+                try:
+                    found[row.key] = _decompress_inspection(row.value)
+                except (ValueError, zlib.error):
+                    continue
             for key in batch:
                 self._inspections.set(key, found.get(key))
 
@@ -167,7 +183,7 @@ class StatusCacheRepository(SqliteRepository):
         validated = self.validated_many(
             CacheInspection,
             (
-                {"key": key, "value": value}
+                {"key": key, "value": _compress_inspection(value)}
                 for key, value in self._pending_inspections.items()
             ),
         )
@@ -214,6 +230,7 @@ class StatusCacheRepository(SqliteRepository):
         for start in range(0, len(sources), 500):
             rows = self.query(
                 select(
+                    CacheResult.target,
                     CacheResult.source,
                     CacheResult.address,
                     CacheResult.fingerprint,
@@ -223,13 +240,13 @@ class StatusCacheRepository(SqliteRepository):
                     CacheResult.source.in_(sources[start : start + 500]),
                 )
             )
-            for row in rows:
-                key = row["source"], row["address"]
+            for row in self.validated_many(CacheResult, rows):
+                key = row.source, row.address
                 if key not in members:
                     continue
                 expected = _validate_identity(target, *key)
                 try:
-                    record = json.loads(row["record"])
+                    record = json.loads(row.record)
                 except (ValueError, TypeError):
                     record = None
                 if not isinstance(record, dict) or any(
@@ -237,7 +254,7 @@ class StatusCacheRepository(SqliteRepository):
                 ):
                     result[key] = ("", None)
                 else:
-                    result[key] = (row["fingerprint"], record)
+                    result[key] = (row.fingerprint, record)
         return result
 
     def put(

@@ -6,13 +6,13 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
-from harness.analysis.index import connect
+from harness.analysis.refresh import connect_fresh
 from harness.macros.queries import macro_uses_payload
 from harness.types.queries import type_usages_payload
 
 
 def relationship_rows(root: Path, target: str) -> dict[int, dict]:
-    with closing(connect(root)) as connection:
+    with closing(connect_fresh(root, targets=(target,))) as connection:
         functions = connection.target_functions_identity(target)
         by_id = {row[0]: row[1] for row in functions}
         members = defaultdict(list)

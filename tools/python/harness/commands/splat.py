@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_json
 
 from ..domain.layout import parse_splat_layout
 from ..domain.manifests import load_target_manifests
@@ -118,7 +118,9 @@ def _legacy_stub_candidates(root: Path, manifest) -> list[tuple[Path, Path, int]
         if boundary.kind != "c" or not boundary.source or not boundary.name:
             continue
         source = Path(boundary.source)
-        if source.parts and source.parts[0] == SOURCE_ROOT:
+        if source.parts[:2] == (OUT_ROOT, "target-units") or (
+            source.parts and source.parts[0] == SOURCE_ROOT
+        ):
             owner = root / source.with_suffix(".c")
         else:
             owner = source_dir / source.with_suffix(".c")
@@ -295,15 +297,7 @@ def _sdk_slot_report(root: Path, manifest) -> list[dict]:
     destination.write_text(
         json.dumps(rows, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    for row in rows:
-        where = (
-            f"{row['object']}@{row['object_offset']}"
-            if row["object"]
-            else "no matching sdk object"
-        )
-        emit_text(
-            f"sdk-slot {row['status']} {row['function']} {row['name']} ({row['bytes']} B) {where}"
-        )
+    emit_json({"sdk_slots": rows})
     return rows
 
 
@@ -354,7 +348,9 @@ def run(args: argparse.Namespace) -> int:
                 emit_error(result.stderr, end="")
         else:
             _project_regenerated_stubs(root, manifest)
-            emit_text(f"{manifest.id.value}: {_summary(root, manifest)}")
+            emit_json(
+                dict(target=manifest.id.value, asm_files=len(list(output.rglob("*.s"))))
+            )
             _sdk_slot_report(root, manifest)
     elif result.returncode == 0:
         _project_regenerated_stubs(root, manifest)

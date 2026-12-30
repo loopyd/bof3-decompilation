@@ -11,7 +11,7 @@ from dataclasses import field
 from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 STATES = ("open", "in-progress", "blocked", "done")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.md\Z")
@@ -365,16 +365,19 @@ def consolidate(root: Path, review: Path, apply: bool, backup: Path | None) -> i
         if backup.exists():
             raise ValueError("backup directory already exists")
         check_path(backup.parent)
-    if replay:
-        emit_text(
-            f"Already consolidated: {canonical} {digest(candidate)} (read-only no-op)"
+    summary = dict(
+        canonical=canonical,
+        sha256=digest(candidate),
+        sources={name: digest(raw) for name, raw in sources.items()},
+    )
+    if replay or not apply:
+        emit_json(
+            dict(
+                **summary,
+                status="unchanged" if replay else "preview",
+                review_required=not replay,
+            )
         )
-        return 0
-    emit_text(f"replace {canonical} {digest(candidate)}")
-    for name, raw in sources.items():
-        emit_text(f"{'source' if name == canonical else 'delete'} {name} {digest(raw)}")
-    if not apply:
-        emit_text("Preview only; independent semantic review required before --apply.")
         return 0
     assert backup is not None
     directory = root / "docs" / "plans"
@@ -434,5 +437,5 @@ def consolidate(root: Path, review: Path, apply: bool, backup: Path | None) -> i
         raise ValueError(
             f"consolidation failed: {exc}; recovery: {backup}; restoration failures: {failures}"
         ) from exc
-    emit_text(f"Applied; verified original recovery bytes: {backup}")
+    emit_json(dict(**summary, status="applied", backup=str(backup)))
     return 0

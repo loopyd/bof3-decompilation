@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import hashlib
 import os
 import subprocess
@@ -49,9 +50,12 @@ def test_public_all_dry_run_preserves_files_index_worktrees_and_import_cache(rep
     result = invoke(repo, "--all", "--dry-run", PYTHONPYCACHEPREFIX=str(caches))
     assert result.returncode == 0, result.stderr
     for category in ("ledger", "evidence", "session-history", "worktree"):
-        assert f"[{category}]" in result.stdout
-    assert "Estimated savings:" in result.stdout and "bytes" in result.stdout
-    assert "DRY RUN" in result.stdout
+        assert category in {
+            item["category"]
+            for item in json.loads(result.stdout)["result"]["operations"]
+        }
+    assert json.loads(result.stdout)["result"]["estimated_bytes"] >= 0
+    assert json.loads(result.stdout)["result"]["dry_run"]
     assert fingerprint(repo) == before
     assert not caches.exists()
     explicit = invoke(
@@ -70,9 +74,9 @@ def test_public_live_cleanup_reports_savings_and_preserves_default_exclusions(re
     age(evidence.parent)
     result = invoke(repo)
     assert result.returncode == 0, result.stderr
-    assert "Removed 1 operation" in result.stdout
-    assert "Estimated savings:" in result.stdout
-    assert "Observed free-space change:" in result.stdout
+    assert len(json.loads(result.stdout)["result"]["operations"]) == 1
+    assert "estimated_bytes" in json.loads(result.stdout)["result"]
+    assert "observed_bytes" in json.loads(result.stdout)["result"]
     assert not (repo / "ledger").exists() and evidence.exists()
 
 
@@ -88,7 +92,7 @@ def test_public_help_and_invalid_root(repo):
     ):
         assert flag in help_result.stdout
     invalid = invoke(repo.parent, "--dry-run")
-    assert invalid.returncode != 0 and "Git" in invalid.stderr
+    assert invalid.returncode != 0 and "Git" in invalid.stdout
 
 
 def test_cleanup_wipes_pycache_with_dry_run_and_live(repo):
@@ -100,7 +104,9 @@ def test_cleanup_wipes_pycache_with_dry_run_and_live(repo):
     keep = write(repo, "tools/python/harness/common/keep.txt", b"keep")
     dry = invoke(repo, "--dry-run")
     assert dry.returncode == 0, dry.stderr
-    assert "[pycache]" in dry.stdout
+    assert "pycache" in {
+        item["category"] for item in json.loads(dry.stdout)["result"]["operations"]
+    }
     assert cache.exists()
     live = invoke(repo)
     assert live.returncode == 0, live.stderr

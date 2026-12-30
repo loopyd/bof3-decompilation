@@ -2,15 +2,11 @@
 
 ## Separate identities
 
-PS1 RAM is constrained → games load code/data modules into reused address ranges. Two files can both execute at `0x80180000` at different times with no semantic relationship.
-
-Identity key:
+Limited PS1 RAM forces reuse. Unrelated modules may execute at `0x80180000` at different times. Key by source and load, never address alone:
 
 ```text
 <source-path>#<sha256>@<load-base>:<load-size>
 ```
-
-Never key only by address.
 
 ## Discovery
 
@@ -49,7 +45,7 @@ Keep source + runtime analysis projects separate when bytes differ materially.
 
 ## Entrypoint tables / callback registration
 
-Entrypoints may be: fixed first instruction · header field · init/update/render/destroy callback table · state-machine table · function pointers copied into a global manager · script/native opcode handlers. Trace writes to callback tables + subsequent `jalr` targets; record manual xrefs from each indirect call site to each validated target.
+Check fixed first instruction, header field, init/update/render/destroy callbacks, state-machine table, function pointers copied to a global manager and script/native opcode handlers. Trace callback writes through subsequent `jalr` targets. Add manual xrefs for each validated call-site/target pair.
 
 ## Relocations
 
@@ -61,7 +57,7 @@ relative = runtime - overlay_load_base
 
 ## Asset formats driving control flow
 
-Even code-focused tasks: inventory formats that drive control flow: TIM textures/palettes, TMD/HMD models, VAB/VAG + XA audio, STR/MDEC video, memory-card saves/replays, script/bytecode, level/room archives, animation/collision data. A script opcode table can explain indirect call fan-out; a replay/save can expose otherwise unreachable paths.
+Inventory control-flow inputs even for code tasks: TIM textures/palettes, TMD/HMD models, VAB/VAG + XA audio, STR/MDEC video, memory-card saves/replays, script/bytecode, level/room archives and animation/collision data. Opcode tables can explain indirect call fan-out; replays/saves can expose otherwise unreachable paths.
 
 ## Bulk overlay workflow
 

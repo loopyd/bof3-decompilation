@@ -55,6 +55,9 @@ extern s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
  *           0x38-byte frame and returns nothing. Row byte roles, the
  *           0x80143E6C counter role and the 0x80145EC4 pair role in this
  *           overlay are not established, so the accesses stay offset-based.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void spawnRandomRows(void) {
   u32 answer;

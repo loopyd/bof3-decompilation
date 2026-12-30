@@ -7,6 +7,7 @@ binary = "out/binaries/emi/boss/boss021/16.bin"
 splat = "config/targets/emi/boss/boss021/16/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
     "src/bof3/boss/callWorkStepTable7.c",
     "src/bof3/boss/callSecondaryHandler6.c",
@@ -18,8 +19,6 @@ support_sources = [
     "out/bindings/emi/boss/boss021/16/symbols.c",
     "src/bof3/boss/publishBattleHooks16.c",
     "src/bof3/boss/callIndexedHandler14.c",
-    "src/bof3/boss/publishNoopStepData.c",
-    "src/bof3/boss/publishWorkStepHandler2.c",
     "src/bof3/boss/noopHandler52.c",
     "src/bof3/boss/noopHandler46.c",
     "src/bof3/boss/noopHandler38.c",

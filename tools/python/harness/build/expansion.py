@@ -155,6 +155,7 @@ def preprocess_source(root: Path, source: Path) -> str:
         arguments, environment = configured_command(
             root, source, output, allow_grouped=True, preprocess=True
         )
+        environment.pop("BOF3_COMPILER_TRIAL", None)
         result = run_bounded(root, arguments, env=environment, output_limit=_LIMIT)
         if result["failure"] or result["exit_code"] != 0:
             raise RuntimeError(

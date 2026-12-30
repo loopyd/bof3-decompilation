@@ -1,55 +1,26 @@
 # Text operations
 
-Use `$bof3-harness` and its
-references. Keep CLI arguments in order.
+Use `bof3_harness` with action `catalog` for fields. Preserve CLI argument order.
 
 - [Establish coverage](#establish-coverage)
 - [Extract and analyze](#extract-and-analyze)
 - [Modify safely](#modify-safely)
 
-Run `$bof3-harness` for owned products
-under `build/tools/rust/bof3-text/release`. Use `doctor` with `component` set to
-`text` for read-only diagnosis. `PSX_BOF3_TEXT` selects an explicit alternate
-for direct text dispatch. Record overrides. Use owned products for acceptance
-and Pages. `$bof3-harness` takes
-a new ZIP path and includes required texture and EMI sources.
+Use `bof3_harness` products under `build/tools/rust/bof3-text/release` for acceptance and Pages. Diagnose read-only with `doctor` component `text`. Record `PSX_BOF3_TEXT` overrides for direct dispatch. Supply a new ZIP path for packaging. Harness includes required texture and EMI sources.
 
 ## Establish coverage
 
-Run `$bof3-harness` after disc
-extraction. Run `$bof3-harness`
-on the full root with `--strict`. Retain JSON and exit status together.
-Inspect `disc_membership`, `verification`, `blockers` and unresolved ranges.
-Require every original identity and EMI descriptor, disjoint physical extents,
-current policy, proven consumers, encoding, references and safe writes.
-Confirm unchanged documents reproduce whole inputs and each layout passes
-edit and overflow checks. Missing checks block completion. Rendering remains
-optional and cannot resolve source gaps.
+After disc extraction run `bof3_harness` on full root with `--strict`. Keep JSON and exit status together. Inspect `disc_membership`, `verification`, `blockers` and unresolved ranges. Require every original identity and EMI descriptor, disjoint physical extents, current policy, proven consumers, encoding, references and safe writes. Require unchanged documents to reproduce whole inputs. Check edits and overflow per layout. Missing checks block completion. Optional rendering cannot close source gaps.
 
-Count matching EMI exports, project XML, `license_data.dat` and track-2 WAV
-only as derivatives. Investigate all unqualified extras, including altered
-WAV files. A scanner miss proves nothing about text ownership. Keep EU and
-JP qualification separate. Require original reader evidence before promoting
-any source or enabling writes.
+Count matching EMI exports, project XML, `license_data.dat` and track-2 WAV as derivatives only. Investigate unqualified extras including altered WAVs. Scanner misses prove nothing about ownership. Qualify EU and JP separately. Require original reader evidence before promotion or writes.
 
 ## Extract and analyze
 
-`$bof3-harness text extract-corpus` exports
-verified banks, inline strings, supported record names and US executable ASCII into a new
-tree with `manifest.json`. Use an existing parent and a new destination outside
-the source tree. Each exported document must parse back and
-reproduce its original bytes. Any export failure makes the operation fail; retain
-the manifest and inspect failures before claiming coverage.
+`bof3_harness({"action":"text extract-corpus"})` exports verified banks, inline strings, supported record names and US executable ASCII with `manifest.json`. Choose new destination outside source tree under existing parent. Every document must parse back and reproduce original bytes. Any export failure fails operation. Retain manifest and inspect failures before claiming coverage.
 
-For a single source, use `index`, `extract`, `analyze` and `query`. `index` lists
-supported banks and literal layouts, including executable ASCII. Its `rows` count
-covers strings or names for literal layouts; bank-only counts are null. Use
-`--entry` for an EMI entry and `--class` for a bank class. Executables refuse EMI
-selectors. The registry documents `$bof3-harness`.
+For one source use `index`, `extract`, `analyze` and `query`. `index` lists supported banks and literal layouts including executable ASCII. Literal `rows` counts strings or names. Bank-only counts are null. Use `--entry` for EMI and `--class` for bank class. Executables reject EMI selectors.
 
-`analyze` emits diagnostic `bof3.text-analysis/v1` reports. Literal allocations
-include encoded size, spare capacity, required terminator bytes and the original
-allocation bytes. Use `extract` for documents accepted by `pack`.
+`analyze` emits diagnostic `bof3.text-analysis/v1` with encoded size, spare capacity, required terminator bytes and original literal allocations. Use `extract` for packable documents.
 
 For SHOP's card-choice labels, extract AFLDKWA entry 0 and FIRST entry 11 with
 `--class battle` into separate version 3 bank documents. In bank 0, row 29 is
@@ -76,10 +47,7 @@ Edit only each string's `text`. Retain its consumers, output, codec,
 optional width 1..8 and zero padding, within four bytes. The three-ID format
 requires three ordered hex conversions with optional width 1..2 and zero padding;
 literal ASCII is allowed within 17 encoded bytes and 11 formatted bytes.
-Other percent sequences and output expansion are refused. Pack to a new executable:
-
-Use `$bof3-harness text pack`.
-Omit EMI selectors. Support covers the exception screen, `FILE NOT FOUND`, CD
+Other percent sequences and output expansion are refused. Use `bof3_harness({"action":"text pack"})` for a new executable without EMI selectors. Support covers the exception screen, `FILE NOT FOUND`, CD
 interrupt and command names, fixed BIOS diagnostics and BIOS formats. `analyze`
 reports their capacities, including NUL, and output paths. The shared CD `?` holds
 one ASCII character plus NUL and retains twelve pointer references. Literal labels
@@ -472,50 +440,18 @@ includes each matching entry. Controlled runtime checks verify the
 names, encounter families, regions and battle or substitution contexts remain
 unverified.
 
-Analysis reports archive offsets, encoded size, original capacity, command operands
-and shared rows. Terminators inside operands are not string boundaries. Trailing
-string segments are structural observations; trace the consumer before naming
-option semantics. `query` and corpus `search` match displayed literals across
-commands. Their default offset is the containing string; `--match-offset` selects
-the actual match.
+Analysis reports archive offsets, encoded size, original capacity, command operands and shared rows. Operand terminators never mark string boundaries. Trace consumers before assigning option semantics to trailing segments.
 
-Without a class selector, `query` also searches the supported literal layouts,
-including executable ASCII. For EMI sources, select one entry, a comma-separated
-list or `all`. Omit entry selectors for the executable. Literal JSON results retain
-source identities and allocation metadata; their default anchor includes the full
-allocation. `--match-offset` selects matched bytes. Corpus `search` also includes
-verified literal fields. Use `--root out/extracted` with `build-index` and `search`
-to include the executable; the default `BIN` root includes only files below `BIN`.
-Literal results retain `source_schema`, codec, allocation and consumer metadata;
-`class` is null. A class selector restricts search to banks or heuristic instances.
-`--verify-entries` reproduces every selected row, regardless of `--limit`.
+`query` and corpus `search` match displayed literals across commands. Default offset anchors containing string or full literal allocation. `--match-offset` selects matched bytes. Without class, `query` includes supported literals and executable ASCII. Select one EMI entry, comma-separated list or `all`. Omit executable entry selectors. Corpus `search` includes verified literal fields. Use `--root out/extracted` with `build-index` and `search` for executable coverage. Default `BIN` root covers only its subtree. Literal JSON keeps source identities, `source_schema`, codec, allocation and consumer metadata with null `class`. Class selectors restrict search to banks or heuristic instances. `--verify-entries` reproduces every selected row regardless of `--limit`.
 
 ## Modify safely
 
-For bank edits, use a freshly extracted version 3 JSON document. Preserve `source`, `fingerprint`
-and `source_sha256`. The required SHA-256 binds the entire original archive;
-packing also checks its path, entry, load address and class. Re-extract old or
-stale documents instead of synthesizing provenance.
+Use fresh version 3 bank JSON. Preserve `source`, `fingerprint` and `source_sha256`. Required SHA-256 binds whole archive. Packing also checks path, entry, load address and class. Re-extract stale or old documents. Never synthesize provenance.
 
-Edit row text with the supported command grammar. Keep shared rows identical and
-fit the entire encoded row, including its trailing strings, into its original
-capacity. Empty slots have no allocation. Unsupported bytes remain `{byte(0xNN)}`;
-unknown characters must not be approximated.
+Use supported command grammar. Keep shared rows identical. Fit entire encoded row including trailing strings into original capacity. Empty slots lack allocation. Keep unsupported bytes as `{byte(0xNN)}`. Never approximate unknown characters.
 
-Use `$bof3-harness text validate`, `$bof3-harness text pack`.
-Outputs are create-new. A raw `--latch ENTRY:OFFSET+LENGTH` document is heuristic
-and supports only an exact-length patch. Bank edits retain the original pointer
-tables and allocations. Relocation requires a separately evidenced layout and
-complete reference ownership.
+Run `bof3_harness({"action":"text validate"})`, then `bof3_harness({"action":"text pack"})` with create-new outputs. Raw `--latch ENTRY:OFFSET+LENGTH` documents are heuristic and require exact-length patches. Preserve bank pointer tables and allocations. Relocation requires separately proven layout and complete reference ownership.
 
-Re-extract the edited output and confirm intended text. Compare changed byte
-ranges against the original allocations and hash the original again. Keep byte
-results separate from optional rendering observations. To establish a rendering
-claim, use disposable images and bounded emulator missions to observe the edited
-consumer, including choices and substitutions when affected. A launch or
-successful pack is not a rendering result.
+Re-extract output and verify intended text. Compare changed ranges to original allocations. Rehash original. Report optional rendering separately. Observe edited consumer in disposable images with bounded emulator missions, including affected choices and substitutions. Launch or pack success cannot prove rendering.
 
-Checked states from the current software GPU preserve VRAM and GP1 controls but
-omit the GP0 drawing area and offset. After restoring, let the original game
-reissue that environment before assessing pixels. Record the environment
-commands and the scene's GPU ingress in the same observation.
+Current software GPU states preserve VRAM and GP1 controls but omit GP0 drawing area and offset. After restore wait for original game to reissue environment before assessing pixels. Record environment commands and scene GPU ingress together.

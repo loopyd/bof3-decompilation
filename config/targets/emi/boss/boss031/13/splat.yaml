@@ -33,7 +33,8 @@ segments:
   - - 72
     - c
     - publishWorkStepHandler
-    - '@source: src/bof3/boss/publishWorkStepHandler.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss031/13'
     - '@behavior: Step-0 setup of this overlay state machine: loads the current enemy work record pointer published at 0x801EB4E8 and stores three words into it, the data row pointer 0x800C1AB8 at offset 0xEC, the byte-indexed handler dispatcher 0x800C1978 at offset 0xE4 and the in-row data word 0x800C1AC4 at offset 0xE8, then stores 2 into the state byte at offset 1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls the shared boss step helper 0x8014D978.'
   - - 160
     - c

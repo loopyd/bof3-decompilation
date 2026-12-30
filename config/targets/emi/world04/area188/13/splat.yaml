@@ -181,8 +181,10 @@ segments:
     - queueUiElementBlock
     - '@source: src/bof3/world/queueUiElementBlock.c'
   - - 7588
-    - asm
+    - c
     - stampTieredMapSquare
+    - '@source: src/bof3/world/stampTieredMapSquare.c'
+    - '@behavior: Stamp four tiered map squares via func_801A4BC0: row y=60 at x=15,16 size 192; row y=59 at x=15,16 size 161.'
   - - 7676
     - c
     - queueSharedUiElement

@@ -21,7 +21,7 @@ from pathlib import Path
 from harness.common.cli import add_root_argument, run_main
 from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 _PRINTABLE = re.compile(rb"[\x20-\x7e]{4,}")
 _JR_RA = 0x03E00008
@@ -156,17 +156,7 @@ def run(args) -> int:
     report = collect_data_candidates(
         args.root.resolve(), args.targets, limit=args.limit
     )
-    if args.json:
-        emit_json(report, indent=2)
-        return 0
-    emit_text(f"data candidates: targets={report['targets']} total={report['total']}")
-    for row in report["candidates"]:
-        emit_text(
-            f"{row['target']}@{row['virtual_start']} {row['name']} "
-            f"kind={row['kind']} size={row['size']} "
-            f"in_image={row['in_image_pointers']} jr_ra={row['has_jr_ra']}"
-        )
-    emit_text(report["limits"])
+    emit_json(report, indent=2)
     return 0
 
 
@@ -175,7 +165,6 @@ def build_parser() -> "argparse.ArgumentParser":
         prog="bin/harness analysis data-candidates", description=__doc__
     )
     parser.add_argument("targets", nargs="*", help="target ids (default: all)")
-    parser.add_argument("--json", action="store_true")
     parser.add_argument("--limit", type=int, default=200)
     add_root_argument(parser)
     parser.set_defaults(handler=run)

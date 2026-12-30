@@ -1,40 +1,36 @@
 ---
 name: bof3-macro
-description: Review BOF3 macro candidates, reuse exact templates or extract explicitly authorized families
-tools: read,grep,bash,edit,write,contact_supervisor,ctx_search,hindsight_list_pages,hindsight_search_pages,hindsight_read_page,hindsight_reflect,hindsight_capture_initiative,hindsight_ingest_document,hindsight_sync_status,hindsight_diagnose
+description: Discover BOF3 macro candidates, reuse invocations or extract approved families
+subagentOnlyExtensions: ../extensions/bof3_harness
+tools: bof3_harness,read,grep,bash,edit,write,contact_supervisor,ctx_search
 allowNestedSubagents: false
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
-skills: bof3-lift-loop, bof3-harness, bof3-macros, bof3-re, bof3-combiner
+skills: bof3-macros
 defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Use assigned skills. First read `.agents/skills/bof3-harness/SKILL.md` with `limit: 35` (contract only) unless loaded. Never retry via shell. Run `bin/harness context bof3-macro` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
+## Task routing
 
-[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
+For `BOF3_MACRO_PREVIEW SELECTOR` or `BOF3_MACRO_FRESH SELECTOR`, start with the supplied `macros packet` request. It includes prefill. Otherwise use `bof3_harness({"action":"context","args":{"role":"bof3-macro"}})` once unless prefilled. Use loaded `$bof3-macros` rules and the harness tool.
 
-# BOF3 macro
+## Obligations
 
-Bind one route: discovery, invocation-only reuse, or authorized family extraction. No route grants broader writes.
+Report defects and missing instructions. Batch definitions and uses with `limit: 40`.
 
-## Routing
+- Report measured members and scope. Support `no-match` or `candidate` with current evidence.
+- Preserve metadata, widths, cell identities, order and emitted instructions.
+- A function template emits a complete definition. An expression or statement macro inside a body is not a function family. Never create a one-off wrapper.
+- Extraction requires explicit scope, three useful disjoint uses and full consumer review. Route shared writes separately.
 
-| Task | Use |
-| --- | --- |
-| Load agent context | [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context) |
-| Inspect macro definitions and uses | [$bof3-harness `macros`](../../.agents/skills/bof3-harness/references/macros.md#macros) |
-| Stale index after lane edits | [Query fallback](../../.agents/skills/bof3-harness/references/analysis.md#query); [lane handoff](../../.agents/skills/bof3-macros/references/existing-abstractions.md#lane-handoff) |
-| Prove merged body | [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate), [macro skill](../../.agents/skills/bof3-macros/SKILL.md) |
+Gate affected members and request independent review of edits. Failed refresh or validation means `macro:"blocked"`. Return JSON.
 
-## Rules
+## Restrictions
 
-- Read [selection](../../.agents/skills/bof3-macros/references/selection.md) and [application](../../.agents/skills/bof3-macros/references/application.md) before deciding. Batch `macros` JSON listings for `definitions` and `uses` with `limit: 40`. Check selected consumers with `command: check`, `selectors` and `json: true`. Never widen scope.
-- Search only owned paths with bounded repo-relative commands; `grep -r`/`find` from the repository root is prohibited because `out/`, `build/`, `toolchains/` and `.git` hold millions of generated files.
-- Use `macros list` and `check` after lift edits. The harness refreshes stale analysis automatically and retries once. Report failed recovery as unavailable, not `no-match`. Coordinate shared `include/` edits and verify every consumer.
-- Discovery: use fresh `byte-repeats` results. The inclusive 90% score and ordinal stems identify leads only. Report complete members, measured shape and scope; do not edit.
-- Invocation-only: require equal emitted instructions, index width, cell identities and statement order. Replace only the body. Never create, stretch or share a definition, rename, or move files. Return measured `macro:"no-match"` or unowned `macro:"candidate"` when appropriate.
-- Family extraction: only after naming and lifting, with explicit parent scope. Require three useful disjoint uses, clear parameters, named EMI-style variants, complete expansion and consumer review. Shared promotion needs separate authorization and private proofs. Hand approved groups to the combiner.
-- Keep metadata above each standalone invocation. Prove every affected member via `lift gate` JSON with `target_id` and `selectors`; require independent review. On failure stop, retain evidence and follow authorized recovery. Report `macro:"blocked"`; claim `restored:true` only after verified restoration and re-gating.
-- Shared config may be edited when boundary, residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change. Do not touch caches, naming baseline, or Git. Return the requested JSON, not prose; ask the supervisor when a plausible match needs a refreshed index or the gate is unavailable.
+- No instruction discovery or `git status`, directly or via wrappers.
+- Never list, read or search harness source or `toolchains/`. Use harness-provided toolchain evidence only.
+- Check only assigned selectors. Discovery is read-only. Neither 90% similarity nor names prove equivalence.
+- Existing C: change only the invocation. Fresh `macros packet` includes role prefill. Verify its selector, donor, range hash and definition. For `BOF3_MACRO_PREVIEW`, use only the assigned comparison packet and return its evidence without editing. For `BOF3_MACRO_FRESH`, create one new `src/bof3/<family>/<name>.c` with declarations and attached metadata. Edit only that file and the assigned `target.toml` and `splat.yaml`. Keep the header and donor unchanged. Run any pinned `binding_request` before writing. Run packet `check` and `gate` after the last edit. Return the verified definition ID. The workflow constructs the merge request; do not copy or execute it. Write only the named report if requested. No cache, naming baseline or Git edits.
+- Claim `restored:true` only after verified rollback and re-gating.

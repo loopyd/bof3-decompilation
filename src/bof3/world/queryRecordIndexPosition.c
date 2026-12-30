@@ -65,8 +65,8 @@ extern u8 D_80146254;
  *           words, no call is made, and the frame holds only a reconstruction
  *           slot no instruction touches.
  * @status partial
- * @match 74.24
- * @residual Same size. The query X stays in $a0 instead of moving to $t2.
+ * @match 93.94
+ * @residual 62/66 at 264 bytes versus pinned 49/66. X subtraction at +156 and sign handling precede completed radius add/shift instead of following it.
  *           The scale and radius use $a3 instead of $v1, the radius loads
  *           before both origins, and the Y product uses $t1 instead of $a3.
  */
@@ -83,6 +83,7 @@ s8 queryRecordIndexPosition(s32 x, s32 y) {
   s32 ox;
   s32 dx;
   s32 dy;
+  s32 radius;
 
   (void)unusedFrameSlot;
   count = D_80146254;
@@ -95,17 +96,15 @@ s8 queryRecordIndexPosition(s32 x, s32 y) {
         scaleOrRadius = workRecordScaleState[offset];
         sx = *(s32 *)(scaledPositionXState + offset) * scaleOrRadius;
         sy = *(s32 *)(scaledPositionYState + offset) * scaleOrRadius;
-        oy = *(s32 *)(sharedPositionYState + offset);
-        ox = *(s32 *)(sharedPositionXState + offset);
-        scaleOrRadius = (recordRadiusTable[offset] + 3) << 15;
-        dx = ox + sx - x;
+        oy = *(s32 *)(sharedPositionYState + offset) + sy;
+        ox = *(s32 *)(sharedPositionXState + offset) + sx;
+        radius = (recordRadiusTable[offset] + 3) << 15;
+        dx = ox - x;
         dx = dx >= 0 ? dx : -dx;
-        if (dx < scaleOrRadius) {
-          dy = oy + sy - y;
-          if (dy < 0) {
-            dy = -dy;
-          }
-          if (dy < scaleOrRadius) {
+        if (dx < radius) {
+          dy = oy - y;
+          dy = dy >= 0 ? dy : -dy;
+          if (dy < radius) {
             return i;
           }
         }

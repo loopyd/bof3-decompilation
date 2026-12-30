@@ -49,8 +49,7 @@ Verify commands with installed `rizin -h`/`<cmd>?`. Read the [PS1 playbook](rizi
 
 ## Headless shell pattern
 
-Use `$bof3-harness analysis rizin`.
-Use one independent Rizin invocation per JSON command or `rzpipe`; store stderr separately.
+`bof3_harness({"action":"analysis rizin"})`: one independent invocation per JSON command or `rzpipe`. Store stderr separately.
 
 ## PS1 decompiler plugin
 
@@ -70,16 +69,14 @@ Inspect loaded `pdz?`/`pdza?`; use `Lcj` for plugin names/build versions.
 | `pdzao` | Inspect the active native memory context |
 | `pdze` | Show the output-directory environment setting (`DEC_SAVE_DIR`) |
 
-Use current Rizin analysis/supplied context for ordinary function commands. Exclude
-authored references from original-only inputs. Treat generated C as a hypothesis
-until byte/contract/data/placement review.
+Ordinary function commands use current Rizin analysis/supplied context. Exclude authored references from original-only inputs. Verify generated C against bytes, contracts, data and placement.
+
 The [overlay command guide](../../../../third_party/rz-psxdec/README.md#overlay-state)
 owns metadata, address evidence, mount ordering and context limits.
 
 ## Runtime starting commands
 
-Use `$bof3-harness runtime`.
-Select embedded missions/arguments through `$psx-emulator`.
-Supply licensed inputs and fresh output; the harness records settings/input
-identities and validates captures. Keep GDB disabled for maintained missions.
+Run `bof3_harness({"action":"runtime"})` with `$psx-emulator` embedded missions/arguments,
+licensed inputs and fresh output. The harness records settings/input identities
+and validates captures. Keep GDB disabled for maintained missions.
 Follow [runtime analysis](runtime-and-replays.md) for authorized manual sessions.

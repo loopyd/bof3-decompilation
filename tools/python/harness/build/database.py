@@ -54,8 +54,12 @@ class CompilationDatabase:
 
     def write(self) -> Path:
         output = self.root / "compile_commands.json"
-        entries = [
-            self.entry(path) for path in sorted((self.root / SOURCE_ROOT).rglob("*.c"))
-        ]
+        from harness.domain.target_units import materialize
+
+        units = materialize(self.root)
+        sources = set((self.root / SOURCE_ROOT).rglob("*.c"))
+        sources.difference_update(self.root / name for name in units.values())
+        sources.update(self.root / name for name in units)
+        entries = [self.entry(path) for path in sorted(sources)]
         output.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
         return output

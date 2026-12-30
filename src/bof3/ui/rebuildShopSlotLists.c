@@ -17,6 +17,9 @@
  *           D_801E6254 with 0xFF, arms the frame timer phaseTimer with 3,
  *           advances the UI sub-step byte and switches the frontend-local mode
  *           through setFrontLocalMode with the bare constant 2.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 /* After the visible slots are marked, i is dead as a slot index. The guarded
  * clear loop reuses it as a byte offset: 2 * i addresses the first remaining

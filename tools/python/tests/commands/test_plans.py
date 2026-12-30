@@ -101,11 +101,19 @@ def test_persistence_preview_apply_and_replay(tmp_path):
     assert cli(root, "consolidate", str(review)).returncode == 0
     review.unlink()
     first = cli(root, "status")
-    assert first.returncode == 0 and "A1.01 (open)" in first.stdout
+    assert first.returncode == 0 and any(
+        row["id"] == "A1.01" and row["state"] == "open"
+        for row in json.loads(first.stdout)["items"]
+    )
     assert cli(root, "status").stdout == first.stdout
     (root / "docs/plans/canonical.md").write_text(document("done"))
-    assert "A1.01 (done)" in cli(root, "status").stdout
-    assert '"done": 1' in cli(root, "list").stdout
+    assert any(
+        row["id"] == "A1.01" and row["state"] == "done"
+        for row in json.loads(cli(root, "status").stdout)["items"]
+    )
+    assert (
+        json.loads(cli(root, "list").stdout)["plans"][0]["counts"]["steps"]["done"] == 1
+    )
 
 
 @pytest.mark.parametrize(
@@ -363,7 +371,10 @@ def test_inherited_and_unit_dependencies(tmp_path):
     directory = tmp_path / "docs/plans"
     directory.mkdir(parents=True)
     (directory / "canonical.md").write_text(text)
-    assert "Inherited Depends: A1@unit" in cli(tmp_path, "status").stdout
+    assert any(
+        row.get("inherited", {}).get("depends") == "A1@unit"
+        for row in json.loads(cli(tmp_path, "status").stdout)["items"]
+    )
     with pytest.raises(ValueError, match="cycle"):
         _plans.parse_plan(text.replace("Depends: A1@unit", "Depends: B1.01@unit"))
 
@@ -385,6 +396,9 @@ def test_blocked_gate_fields_survive_status(tmp_path):
     result = cli(tmp_path, "status")
     assert result.returncode == 0
     for item in parsed.items:
-        assert f"{item.id} ({item.state})" in result.stdout
+        row = next(
+            row for row in json.loads(result.stdout)["items"] if row["id"] == item.id
+        )
+        assert row["state"] == item.state
         for key, value in item.fields.items():
-            assert f"{key}: {value}" in result.stdout
+            assert row["fields"][key] == value

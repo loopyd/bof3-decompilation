@@ -11,24 +11,17 @@ metadata:
 
 # BOF3 types
 
-Identify and refine BOF3 types, fields, layouts, and prototypes from original accesses and consumers. Apply only evidence-backed representation edits in authorized scope.
-
 ## Task delegation
 
-| Task | Read first |
-| --- | --- |
-| Target contract and declaration ownership | `$bof3-re` |
-| Type refinement, casts, layout, declaration movement | [Type application](references/type-application.md) |
-| Editing boundaries and recovery | `$bof3-re` |
-| Harness type facts and checks | `$bof3-harness types` |
-| Spelling-only names | `$bof3-naming` |
-| Macro extraction | `$bof3-macros` |
-| Lifting and byte gates | `$bof3-re` |
+- Representation, casts and declaration movement: [Type application](references/type-application.md).
+- Target contracts, declaration ownership, editing boundaries, recovery, lifting and byte gates: `$bof3-re`.
+- Spelling only: `$bof3-naming`. Macro extraction: `$bof3-macros`.
+- For a function-emitting template, verify the expanded signature, argument widths, storage and ABI for every emitted function. Keep metadata on each invocation. For an expression macro, check promotions, signedness and evaluation in each enclosing function. Neither form proves a shared type. Route shared definition edits separately.
 
 ## Workflow
 
-1. Resolve target and selected functions. Inspect `$bof3-harness types`; use `--kind uses`, `storage`, or `all` for other facts. Missing or stale evidence blocks conclusions.
-2. Before representation edits, cast reduction, or declaration movement, read [type application](references/type-application.md). Reuse target, shared, and PsyQ declarations; prove layout and ABI from original instructions and all consumers. Indexed storage leads and casts are insufficient.
-3. Before edits read `$bof3-re`. Capture owned PRE, exact/partial measurements, and complete consumers; edit declarations and affected C directly; serialize shared writes.
-4. Run `$bof3-harness types` and inspect consumer coverage, layout conflicts, unknowns, and native results. Check shared declarations under every owning target and obtain independent semantic review.
-5. Report accepted refinements, measured preservation, unresolved layouts, and unfinished scope. Selected success does not complete a target; record successful matches through `$bof3-re` after the current live byte gate.
+1. Resolve target and selected functions. Inspect `bof3_harness({"action":"types"})` facts. For other views use `--kind uses`, `storage` or `all`. Missing or stale evidence blocks conclusions.
+2. Before edits read Type application and `$bof3-re`. Prove layout and ABI from original instructions and all consumers, not indexed storage leads or casts.
+3. Capture owned PRE, exact/partial measurements and all consumers. Edit authorized declarations and affected C directly. Serialize shared writes.
+4. Follow Type application checks and independent semantic review. Record matches through `$bof3-re` only after current live byte gate.
+5. Report accepted refinements, measured preservation, unresolved layouts and unfinished scope. Selected success does not complete a target.

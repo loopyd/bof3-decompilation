@@ -1,10 +1,9 @@
 # Manuals and source catalog
 
-Provenance catalog for explicitly scoped external research, not routine reading.
-Use bundled topic references and original evidence for ordinary missions. When
-research needs outside knowledge, prefer primary sources, verify against pinned
-inputs, and capture reusable rules in the owning reference. Catalog does not imply
-public access or redistribution rights; link proprietary/confidential mirrors,
+Use this catalog only for explicitly scoped external research. Otherwise use bundled
+references and original evidence. Prefer primary sources, verify against pinned
+inputs and save reusable rules in the owning reference. Listing implies neither
+public access nor redistribution rights. Link proprietary/confidential mirrors;
 never bundle their contents.
 
 Contents: [tiers](#tiers), [Rizin](#rizin-tier-a),

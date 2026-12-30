@@ -7,6 +7,7 @@ actingBattlerIndexState = 0x80146374;
 battleSourceRecordState = 0x8014638C;
 selectActiveWorkSequence = 0x8014D6B8;
 stepActiveWorkSequence = 0x8014DAEC;
+appendRenderPrim = 0x8014E5A0;
 submitPositionEffect = 0x8019651C;
 submitBattleRecord = 0x80196718;
 claimFreeActionSlot = 0x801E590C;

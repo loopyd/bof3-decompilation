@@ -6,7 +6,7 @@ import argparse
 import sys
 
 from harness.common.cli import run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 from ..common.io import repo_layout
@@ -19,7 +19,7 @@ def run_share(args: argparse.Namespace) -> int:
         parse_function_id(args.function), compiler=args.compiler
     )
     url = toolchain.publish(payload)
-    emit_text(url)
+    emit_json({"url": url})
     return 0
 
 

@@ -3,6 +3,7 @@ markBattlerTargetReady = 0x800A9820;
 updateBattleWorkPass = 0x800AF764;
 battleFlagsState = 0x801462E8;
 renderPairXState = 0x80149308;
+appendRenderPrim = 0x8014E5A0;
 sampleMapHeight = 0x8015477C;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkState = 0x801EEC04;

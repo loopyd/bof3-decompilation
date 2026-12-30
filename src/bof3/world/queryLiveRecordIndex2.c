@@ -46,12 +46,9 @@ extern u8 D_80146254;
  * storage of its own, the prologue is a bare addiu $sp,-0x8 and the epilogue a
  * bare addiu $sp,0x8, and no instruction in the 0x10C original bytes touches a
  * $sp offset. Declaring one 8-byte local restores that reservation; the name
- * and type are a reconstruction choice constrained only by the slot size. A
- * payload cmp against the area086 twin at 0x801F34F8 proved 266 of 268 bytes
- * equal, the two differing bytes being the absolute jump target that shifts by
- * the 0x6EC span delta, so the clone adapter was declined and this body keeps
- * the twin's proven statement order. Flagged for independent review; removing
- * the declaration leaves only the frame-size residual.
+ * and type are a reconstruction choice constrained only by the slot size.
+ * The area086 implementation at 0x801F34F8 differs only in the relocated
+ * internal jump. Removing the declaration changes the frame size.
  */
 /* @source 0x801F3BE4
  * @behavior Scans the byte record count at 0x80146254 entries of the
@@ -69,12 +66,9 @@ extern u8 D_80146254;
  *           reconstruction slot no instruction touches. The payload span
  *           0x801F3BE4-0x801F3CEF is one complete function with its own 0x8-byte
  *           frame and one jr $ra epilogue, so data and carve are ineligible.
- * @status partial
- * @match 80.60
- * @residual 54 of 67 instructions match at the original 268 bytes. At +0x54
- *           the compiler loads Y before X. The original multiplies X first,
- *           loads both origins before the radius and adds the Y product in
- *           the first distance comparison's branch delay slot.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s8 queryLiveRecordIndex(s16 x, s16 y) {
   u32 unusedFrameSlot[2];
@@ -85,11 +79,14 @@ s8 queryLiveRecordIndex(s16 x, s16 y) {
   s32 fx;
   s32 fy;
   s32 scale;
-  s32 sy;
   s32 radius;
-  s32 sx;
-  s32 oy;
-  s32 ox;
+  s32 scaledX;
+  s32 scaledY;
+  s32 centerY;
+  s32 baseY;
+  s32 centerX;
+  s32 dx;
+  s32 dy;
 
   (void)unusedFrameSlot;
   count = D_80146254;
@@ -101,29 +98,18 @@ s8 queryLiveRecordIndex(s16 x, s16 y) {
     offset = 0;
     do {
       if (partyWorkRecordTable[offset] != 0) {
-        s32 dx;
-        s32 centerY;
-
         scale = workRecordScaleState[offset];
-        sx = *(s32 *)(scaledPositionXState + offset) * scale;
-        sy = *(s32 *)(scaledPositionYState + offset);
-        centerY = sy * scale;
-        oy = *(s32 *)(sharedPositionYState + offset);
-        ox = *(s32 *)(sharedPositionXState + offset);
-        radius = recordRadiusTable[offset];
-        radius = (radius + 2) << 15;
-        centerY = oy + centerY;
-        ox += sx;
-        dx = ox - fx;
-        if (dx < 0) {
-          dx = -dx;
-        }
-        if (dx < radius) {
-          s32 dy = centerY - fy;
-          if (dy < 0) {
-            dy = -dy;
-          }
-          if (dy < radius) {
+        scaledX = *(s32 *)(scaledPositionXState + offset) * scale;
+        scaledY = *(s32 *)(scaledPositionYState + offset) * scale;
+        baseY = *(s32 *)(sharedPositionYState + offset);
+        centerX = *(s32 *)(sharedPositionXState + offset);
+        centerX += scaledX;
+        centerY = baseY + scaledY;
+        radius = (recordRadiusTable[offset] + 2) << 15;
+        dx = centerX - fx;
+        if ((dx >= 0 ? dx : -dx) < radius) {
+          dy = centerY - fy;
+          if ((dy >= 0 ? dy : -dy) < radius) {
             return i;
           }
         }

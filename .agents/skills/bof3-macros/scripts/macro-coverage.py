@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fast macro-coverage lookup: is a suggested opportunity already covered?
 
-Compacts the "check the candidate against $bof3-harness macros before proposing
+Compacts the "check the candidate against the bof3_harness macros action before proposing
 an extraction" protocol (bof3-combiner discovery.md, bof3-macros selection.md)
 into one call. Only the FIRST discovery of a new macro opportunity runs through
 parent adjudication; a selector already represented by a recorded candidate lead
@@ -25,8 +25,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from macro_common import (  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools/python"))
+from harness.macros.handoff import (
     candidate_covers,
     decode_envelopes,
     macros_request,

@@ -21,12 +21,12 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  *           store fills the call delay slot, and the 0x18-byte frame only keeps
  *           $ra across the call. Takes no arguments, returns nothing and reads
  *           or writes no other state.
- * @status partial
- * @match 85.71
- * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRaiseFlagCall(void) {
-  volatile u16 *flags = &battleFlagsState;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

@@ -332,6 +332,6 @@ def check_report(
         "findings": findings,
         "incomplete": any(row["status"] == "unavailable" for row in blocking),
         "passed": not blocking,
-        "live": "not measured here; run bin/harness lift gate for the same selectors",
+        "live": "not measured here; use `bof3_harness` action `lift gate` for the same selectors",
         "definitions": [_definition(row) for row in definitions],
     }

@@ -43,6 +43,9 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 *
  * pair entry i at vertex 1, the centre plus entry (i + 1) & 0x1F at vertex 2,
  * marks the primitive semi-transparent with 1 and queues the 0x1C-byte
  * triangle on output list 3. Returns nothing.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderScaledRing(u8 scale) {
   s32 vertices[64][2];

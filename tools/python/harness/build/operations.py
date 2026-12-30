@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.common.paths import BUILD_ROOT, SOURCE_ROOT
+from harness.common.paths import BUILD_ROOT, OUT_ROOT, SOURCE_ROOT
 
 import errno
 import fcntl
@@ -33,24 +33,20 @@ def cmake_target_for_directory(source_directory: str) -> str:
 
 def _has_missing_source(root: Path, generated: Path) -> bool:
     """Detect removed repository sources without treating build outputs as inputs."""
+    root = root.resolve()
+    source_prefix = f"{root / SOURCE_ROOT}/"
+    unit_prefix = f"{root / OUT_ROOT}/target-units/"
     pattern = re.compile(
-        rf"(?:[A-Za-z]:)?[^\s:|]+/{re.escape(SOURCE_ROOT)}/[^\s:|]+\.(?:c|s|S)"
+        rf"(?:{re.escape(source_prefix)}|{re.escape(unit_prefix)})[^\s:|]+\.(?:c|s|S)\b"
     )
     with generated.open(encoding="utf-8", errors="ignore") as graph:
-        candidates = {
-            token
+        sources = {
+            name
             for line in graph
-            if f"/{SOURCE_ROOT}/" in line
-            for token in line.split()
-            if f"/{SOURCE_ROOT}/" in token
-            and (".c" in token or ".s" in token or ".S" in token)
+            if source_prefix in line or unit_prefix in line
+            for name in pattern.findall(line)
         }
-    sources = {Path(name) for token in candidates for name in pattern.findall(token)}
-    source_root = root.resolve() / SOURCE_ROOT
-    return any(
-        source.is_relative_to(source_root) and not source.is_file()
-        for source in sources
-    )
+    return any(not Path(name).is_file() for name in sources)
 
 
 def configure(root: Path) -> Path:

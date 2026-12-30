@@ -27,7 +27,7 @@ function build() {
     '--tmpfs', '/tmp:rw,noexec,nosuid,size=64m', '-v', `${site}:/site`, image], { input, encoding: 'utf8' });
   const results = JSON.parse(stdout);
   assert.equal(results.length, 1);
-  assert.equal(results[0].status, 'ok', results[0].stderr);
+  assert.equal(results[0].status, 'ok', JSON.stringify(results[0].error ?? null));
   assert.equal(results[0].exit_code, 0);
 }
 

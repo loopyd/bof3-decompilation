@@ -7,6 +7,9 @@
  * symbols, and 0x80148584 receives bit 1 of the active selection slot flag word
  * when bit 1 of that word is set and bit 17 is clear.
  * @source 0x80097EC0
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initSelectionGridBand(void) {
   BattleSelectionState *state;

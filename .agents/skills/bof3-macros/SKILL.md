@@ -11,31 +11,25 @@ metadata:
 
 # BOF3 macros
 
-Run one explicit route below. A lift handoff reuses an existing definition. Anauthorized family lane extracts a new template after naming and lifting.
+A function template expands a standalone invocation into a complete C definition. Identify it by the bound definition ID and the emitted symbol for each selector. Expression and statement macros inside a function do not establish function identity, a lift donor or a combiner family. Keep their metadata on the enclosing definition.
+
+Lift handoffs reuse existing definitions. Reject single-purpose wrappers. New function templates require explicit extraction authority, a common operation and at least three useful disjoint uses. Keep unrelated operations in ordinary C.
+
+For `BOF3_MACRO_PREVIEW SELECTOR`, request one `macros packet` with `compare:true` and return evidence only. For `BOF3_MACRO_FRESH SELECTOR`, omit `compare`. Use the packet prefill instead of preflight and stop on selector, donor, range hash or definition drift. Verify original ranges, target bindings, definition, declarations and invocation. A donor comparison uses the donor profile, not the target gate. Preview writes nothing. With fresh lift authority, create one new `src/bof3/<family>/<name>.c`, include the unchanged header, attach target metadata directly above the invocation and update only the target claim and Splat placement. Run packet `check` and `gate` again after metadata edits. Verify the new source, consumers and metadata under the target profile. Send compatible groups to the parent for `combiner packet` after independent review.
 
 ## Task delegation
 
-| Task | Read first |
-| --- | --- |
-| Choose extraction, explain value | [Selection](references/selection.md) |
-| Apply edits, recover failed writes | [Application](references/application.md), `$bof3-re` |
-| Review existing macro | [Existing abstractions](references/existing-abstractions.md) |
-| Native build, compiler execution | `$bof3-re` |
-| Lifting or match repair | `$bof3-re` |
+- Discovery and extraction value: [Selection](references/selection.md).
+- Review or invocation reuse: [Existing abstractions](references/existing-abstractions.md).
+- Before edits or recovery: [Application](references/application.md) and `$bof3-re`. Delegate native builds, compiler execution, lifting and match repair to `$bof3-re`.
 
 ## Workflow
 
-1. RUN: `scripts/macro-preflight.py TARGET --selector SELECTOR --state CAMPAIGN_STATE` and bind target, members, paths, mission bounds. Reusing startup and supplied evidence replaces manual list/check sequence.
-2. Reuse `selector_coverage`; run `macro-coverage.py` only for missing coverage. Escalate only new candidates. See [selection](references/selection.md) for inclusive 90% search, ordinal calibration and stale-index limits.
-3. IF STALE ANALYSIS: Invoke `$bof3-harness macros list`/`$bof3-harness macros check`. You may retry once with step #2. Never hand-edit caches. Report failed recovery as unavailable.
-4. READ + FILTER: Inspect every selected member + require the instruction floor/top-N, at least three uses, size-first ranking, and human value. STOP if inelligable.
-5. READ: [application](references/application.md) and `$bof3-re` before edits. Edit authorized source, relevant `include/` headers and manifests. Coordinate shared writes and check every consumer.
-6. REVIEW: parameter mapping, every use site, evaluation count, side effects, precedence, conversions, aliasing, volatility, and all consumers.
-7. RUN: `$bof3-harness macros` for fresh mechanical facts, then one `$bof3-harness lift gate` per affected target covering every affected selector. Obtain independent review; missing coverage blocks acceptance.
-8. RETURN: compact scope, parameter mapping, edits or no-op reason, consumer gates, review and outstanding obligations. Preserve frozen membership, attempt limits and failure evidence. Send verified lessons and corrections to the parent for one Hindsight and skill update. One extraction never closes a campaign.
+1. Bind target, members, paths and mission limits. For discovery, follow selection preflight once. Reuse startup evidence and coverage. Escalate only new candidates.
+2. Inspect every selected member. Stop if selection fails instruction floor, top N, use count, size-first ranking or human value.
+3. Apply authorized changes only. Run `bof3_harness({"action":"macros","args":{"command":"check"}})`, then one `bof3_harness({"action":"lift gate"})` per affected target covering all affected selectors. Require full consumer coverage and independent review.
+4. Return scope, parameter mapping, edits or no-op reason, consumer gates, review and open duties. Send verified lessons and corrections to parent for one Hindsight and skill update. One extraction never closes a campaign.
 
 ## Restrictions
 
-- Only requery per `$bof3-harness macros` for a distinct gap.
-- Discovery is read-only.
-- Failed recovery is not a no-match. Never apply an unverified match.
+Discovery is read-only. Requery `bof3_harness({"action":"macros"})` only for distinct gaps. For stale analysis use `list` or `check` for serialized refresh and one retry. Never edit caches. Failed recovery means unavailable, not no-match. Never apply unverified matches.

@@ -11,6 +11,9 @@ extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
  * replicating the signed average of the three channels into all three fields;
  * otherwise it steps each channel one unit toward the average, leaving it
  * unchanged when it already equals the average. It returns 1.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 blendPaletteChannels(u32 immediateGrayscale) {
   s32 result;

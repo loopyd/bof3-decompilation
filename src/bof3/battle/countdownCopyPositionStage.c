@@ -8,6 +8,9 @@ void updateBattleWorkPass(void); /* @source 0x800AF764 */
  *   updateBattleWorkPass, sets counter +0x10 to -14, clears byte +0x09, subtracts
  *   24 from halfword +0x2E and byte +0x0A from halfword +0x30, sets byte
  *   +0x0A to 1, and advances work byte +0x01.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void countdownCopyPositionStage(void)
 {

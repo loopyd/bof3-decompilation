@@ -108,14 +108,18 @@ def test_query_cli_exposes_current_repetitions(
                 "exe/test",
                 "--root",
                 str(tmp_path),
-                "--json",
                 "--kind",
                 "repetitions",
             ]
         )
         == 0
     )
-    assert '"kind": "constant"' in capsys.readouterr().out
+    import json
+
+    assert any(
+        row["kind"] == "constant"
+        for row in json.loads(capsys.readouterr().out)["records"]
+    )
 
 
 def test_generated_source_is_excluded_and_stale_source_fails_closed(

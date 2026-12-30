@@ -243,13 +243,16 @@ def check_report(
         )
     from harness.decomp import metadata
 
-    result = metadata.report(
-        root,
-        target,
-        check=True,
-        selectors=tuple(sorted(consumers)) if selected else (),
-        manifests=manifests,
-    )
+    from harness.common.lease import wait_for_writer
+
+    with wait_for_writer():
+        result = metadata.report(
+            root,
+            target,
+            check=True,
+            selectors=tuple(sorted(consumers)) if selected else (),
+            manifests=manifests,
+        )
     result["findings"].extend(coverage_findings)
     result["operation"] = "naming"
     result["scope"]["selectors"] = sorted(str(value) for value in selected)

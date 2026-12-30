@@ -14,6 +14,9 @@
  *           passes the loader gate advances the battle front-end state byte
  *           battleDispatchStep that dispatchStateTableAd20 uses to select
  *           entry 1 of the battlerSnapshotHandlers handler table, which is this handler.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void audioSelectionEmiStream(void) {
   volatile u8* state;

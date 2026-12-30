@@ -1,17 +1,9 @@
-#include "bof3/bof3.h"
-
-void markBattlerTargetReady(u8 arg0);
-void clearQueuedSlotState(void);
+#include "bof3/emi/forwardBattleRaiseHelper.h"
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * markBattlerTargetReady consumes and that pickTargetStoreGlobal publishes. It lives
  * outside this overlay, so it keeps its address-qualified name. */
 extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
-
-/* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind the
- * same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it keeps
- * its address-qualified name. */
-extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEF58
  * @behavior Reads the shared battle byte at 0x80146384 with an unsigned byte
@@ -34,8 +26,4 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  * @match 100.00
  * @residual none
  */
-void forwardBattleRaiseHelper(void) {
-  markBattlerTargetReady(battleTargetCode);
-  battleFlagsState |= 4;
-  clearQueuedSlotState();
-}
+EMI_DEFINE_FORWARD_BATTLE_RAISE_HELPER(forwardBattleRaiseHelper, battleTargetCode);

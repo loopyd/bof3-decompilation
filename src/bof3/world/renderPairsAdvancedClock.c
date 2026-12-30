@@ -68,6 +68,9 @@ extern s8 D_801F4548[];
  *           further along the layer's row step and, when present, emits a second
  *           quad with the second byte offset of the layer. Takes no arguments and
  *           returns no value.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPairsAdvancedClock(void) {
   void* record;

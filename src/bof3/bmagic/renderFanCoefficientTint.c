@@ -70,6 +70,9 @@ s32 GetGraphType(void);
  *           the first rim vertex pair is sampled at the phase published on the
  *           previous pass and the second at the phase advanced by 0x100 per
  *           pass, so the sixteen phases 0x100 to 0x1000 close the circle.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderFanCoefficientTint(
     void) {

@@ -35,6 +35,7 @@ def disassemble_original(
         [
             str(objdump_path),
             "-D",
+            "-z",
             "-b",
             "binary",
             "-m",
@@ -64,6 +65,7 @@ def disassemble_linked(
         [
             str(objdump_path),
             "-d",
+            "-z",
             f"--start-address=0x{address:X}",
             f"--stop-address=0x{address + size:X}",
             str(linked_path),

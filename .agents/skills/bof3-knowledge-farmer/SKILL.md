@@ -1,36 +1,14 @@
 ---
 name: bof3-knowledge-farmer
-description: Harvest reusable BOF3 matching rules from completed lanes or parent recoveries. Check saved gates, attempt history, source diffs and Pi session ledgers without replaying work.
-metadata:
-  compatibility: "Linux; Python 3.12+; BOF3 checkout"
-  version: "1.0.0"
+description: Merge and deduplicate matching lessons from exact BOF3 lifts, reviewed retained partials and verified macro extraction or reuse in matching-knowledge.md.
 ---
 
 # BOF3 knowledge farmer
 
-## Purpose
+Read the [publication protocol](references/protocol.md). Use only assigned evidence and the reports or packets it names. Never replay a command or start a new investigation.
 
-Explain which change closed a measured mismatch and when another author should try it.
+1. Check each selector and its pins. Route `macro` entries before ordinary `exact` entries. Reject missing or contradictory evidence.
+2. Search [matching knowledge](../bof3-re/references/matching-knowledge.md) for the instruction pattern, C form and synonyms. Read nearby rules and compare across the group.
+3. Merge overlapping lessons into the most specific existing rule. Add only a new, measured distinction. Re-read edited passages and return the protocol receipt.
 
-## Task Registry
-
-| Task | Owner |
-| --- | --- |
-| Summarize a group, find related rules or inspect named Pi runs | [harvest.py](scripts/harvest.py) |
-| Check attempts, sweep receipts, source hashes and diffs | [evidence.py](scripts/evidence.py), called by `harvest.py` |
-| Decide what to publish and report | [Protocol](references/protocol.md) |
-
-## Workflow
-
-1. Run `bin/harness context bof3-knowledge-farmer` once unless prefilled. Read the protocol once.
-2. Run the workflow's batch command or `python3 -B .agents/skills/bof3-knowledge-farmer/scripts/harvest.py out/GROUP.json`. Check blocked rows and gaps first.
-3. Compare the retained change with the closest measured alternative. Use the returned reference lines to check for duplicates. Request only missing context.
-4. Apply the protocol's edit limit, run the skill checks and return the result.
-
-## Obligations
-
-Account for every assigned lane. Keep evidence in the handoff and generic rules in the references. Use `$skill-master`, `$technical-writing`, `$unslop` and `$caveman` for concise edits.
-
-## Restrictions
-
-Use saved evidence only. Never change source, inputs, gates, caches, workflows or Git. Do not run a lift, replay session commands, publish partial results or resolve macro leads.
+Only the assigned writer may edit the matching reference. Never change source, reports, other references, agents, workflows or Git. Do not store a second lesson catalog.

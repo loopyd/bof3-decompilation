@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[4]
 
 def test_bin_harness_json_batch_runs_nodes_in_order() -> None:
     payload = [
-        {"skill generate": {"check": "true"}},
-        {"build prelude": {"json": "true"}},
+        {"catalog": {"node": "lift gate"}},
+        {"build prelude": {}},
     ]
     result = subprocess.run(
         [str(ROOT / "bin/harness"), "--json-stdin"],
@@ -25,12 +25,12 @@ def test_bin_harness_json_batch_runs_nodes_in_order() -> None:
     outputs = json.loads(result.stdout)
     assert len(outputs) == 2
     assert all(item["exit_code"] == 0 and item["status"] == "ok" for item in outputs)
-    assert "bof3-harness skill is current" in outputs[0]["stdout"]
-    assert "include/stdint.h" in outputs[1]["stdout"]
+    assert outputs[0]["result"]["action"] == "lift gate"
+    assert outputs[1]["result"]["path"] == "include/stdint.h"
 
 
 def test_bin_harness_json_batch_rejects_invalid_input() -> None:
-    for payload in ([], {"argv": []}, [{"unknown node": {}}], [{"skill generate": []}]):
+    for payload in ([], {"argv": []}, [{"unknown node": {}}], [{"catalog": []}]):
         result = subprocess.run(
             [str(ROOT / "bin/harness")],
             input=json.dumps(payload),

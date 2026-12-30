@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ..common.cli import add_root_argument, run_main
 from ..common.io import repo_layout
-from ..common.logging import emit_text, emit_warning
+from ..common.logging import emit_json, emit_warning
 from .base import PythonScriptSubmoduleToolchain
 
 
@@ -114,7 +114,7 @@ class DecompPermuterToolchain(PythonScriptSubmoduleToolchain):
         self.write_compile_script(directory)
         self.assemble_target(directory)
         self.write_settings(directory, function)
-        emit_text(f"prepared {directory} ({len(base.splitlines())} lines)")
+        emit_json(dict(directory=str(directory), lines=len(base.splitlines())))
 
     def preprocess(self, source: Path) -> str:
         command = [

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 _SIDE_PLACEHOLDER = "--"
+INSTRUCTION_WINDOW_LIMIT = 256
 
 
 def _relative(path: str, root: Path) -> str:
@@ -163,13 +164,26 @@ def _window_rows(rows: list[_AlignedRow], context: int) -> list[_AlignedRow]:
     return windowed
 
 
-def comparison_window(payload: dict, context: int, offset: int, limit: int) -> dict:
+def comparison_windows(
+    payload: dict, context: int, offset: int, limit: int, *, instruction_window: bool
+) -> dict:
     outputs = payload["outputs"]
-    aligned = _align_rows(
-        _instruction_lines(Path(outputs["original"])),
-        _instruction_lines(Path(outputs["current"])),
-    )
+    original = _instruction_lines(Path(outputs["original"]))
+    current = _instruction_lines(Path(outputs["current"]))
+    aligned = _align_rows(original, current)
     rows = [row for row in _window_rows(aligned, context) if row.index < len(aligned)]
+    windows = {"window": _row_page(rows, offset, limit)}
+    if (
+        instruction_window
+        and max(len(original), len(current)) <= INSTRUCTION_WINDOW_LIMIT
+    ):
+        windows["instruction_window"] = _row_page(
+            aligned, 0, 2 * INSTRUCTION_WINDOW_LIMIT
+        )
+    return windows
+
+
+def _row_page(rows: list[_AlignedRow], offset: int, limit: int) -> dict:
     end = offset + limit
     return {
         "total": len(rows),

@@ -8,6 +8,9 @@ extern void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @s
  * and its own two-byte label record; otherwise the shared label row is used.
  * After the loop the same byte selects the final cursor pass.
  * @source 0x800B0B0C
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void drawBattlePanelSlots(s16 base_x, s16 base_y) {
   s16 cursor_y;

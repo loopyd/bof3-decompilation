@@ -16,7 +16,7 @@ from harness.common.config import ActionInput
 from harness.common.lease import BUSY_MESSAGE
 from harness.common.resources import cpu_capacity
 from harness.common.stages import measure_stages, stage, stage_timings
-from harness.common.logging import emit_json, emit_text, get_log
+from harness.common.logging import emit_json, get_log
 from .inspection import KINDS, check_batch, check_report, list_report
 
 
@@ -172,7 +172,6 @@ def _run_with_output(args: argparse.Namespace) -> int:
         getattr(args, "all", False) or getattr(args, "targets_file", None)
     ):
         raise SystemExit("--output requires a single-target naming operation")
-    args.json = True  # a receipt implies its JSON form
     root = args.root.resolve()
     path = output if output.is_absolute() else root / output
     if not path.resolve().is_relative_to(root / OUT_ROOT):
@@ -226,6 +225,18 @@ def run_operation(args: ActionInput) -> int:
 
 
 def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
+    if args.action == "packet":
+        from .packet import PacketRequest, packet_report
+
+        request = PacketRequest(
+            target=args.target,
+            selectors=args.selectors,
+            offset=args.offset,
+            proposals=args.proposals,
+            generation=args.generation,
+        )
+        emit_receipt(args, packet_report(args.root, request))
+        return 0
     if args.action == "list" and getattr(args, "selectors", None):
         from harness.domain.ids import normalize_target_id
         from harness.familiars.symbols import symbol_batch
@@ -244,15 +255,15 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
     if args.action == "list" and getattr(args, "offset", 0):
         raise ValueError("offset requires selectors")
     if args.action == "profiles":
-        from harness.repository.paths import rename_receipts_path
         from harness.repository.rename_store import open_rename_repository
 
         if not 1 <= args.limit <= 100:
             raise ValueError("profile limit must be between 1 and 100")
-        rows = []
-        if rename_receipts_path(args.root).is_file():
+        try:
             with open_rename_repository(args.root, read_only=True) as repository:
                 rows = repository.batch_profiles(args.limit)
+        except FileNotFoundError:
+            rows = []
         emit_json([row.model_dump(mode="json") for row in rows])
         return 0
     if args.action == "batch":
@@ -275,34 +286,7 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
             attach_pre_capture(args, result)
         if args.timings and not args.apply:
             result["timings"] = stage_timings()
-        if args.json or args.timings:
-            emit_receipt(args, result)
-            return 0 if result["passed"] else 1
-        records = result["records"]
-        applied = sum(1 for record in records if record["applied"])
-        emit_text(
-            f"naming batch: rows={len(records)} applied={applied} "
-            f"passed={result['passed']} refusals={len(result['refusals'])}"
-        )
-        tally: dict[str, int] = {}
-        for record in records:
-            if record["applied"]:
-                continue
-            codes = (
-                ",".join(sorted({row["code"] for row in record["refusals"]})) or "clean"
-            )
-            tally[codes] = tally.get(codes, 0) + 1
-            scope = record["scope"]
-            emit_json(
-                {
-                    "target": scope["target"],
-                    "old": scope["old"],
-                    "new": scope["new"],
-                    "codes": codes.split(",") if codes != "clean" else [],
-                }
-            )
-        if tally:
-            emit_text("refusals by code: " + json.dumps(tally, sort_keys=True))
+        emit_receipt(args, result)
         return 0 if result["passed"] else 1
     if args.action == "rename":
         from .evidence import capture_pre
@@ -390,24 +374,32 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
             timings["apply"] = round(time.monotonic() - stage_start, 3)
             timings["stages"] = stage_timings()
             result["pre_capture"] = capture
+            if result.get("target_section") and result.get("applied"):
+                from harness.common.files import read_file
+                from hashlib import sha256
+                from harness.domain.target_units import split_units
+
+                authored = read_file(args.root, result["local_data_consumer"])
+                section = split_units(authored.decode())[result["target_section"]]
+                result["source_sha256"] = sha256(authored).hexdigest()
+                result["unit_sha256"] = sha256(section.encode()).hexdigest()
             result["timings"] = timings
             with (bundle / "result.json").open("x", encoding="utf-8") as receipt:
                 json.dump(result, receipt, indent=2, sort_keys=True)
                 receipt.write("\n")
+            if (
+                result.get("target_section")
+                and result.get("passed")
+                and result.get("applied")
+            ):
+                result = {
+                    key: value
+                    for key, value in result.items()
+                    if key not in ("consumer_preservation", "proof")
+                }
+                result["receipt"] = str((bundle / "result.json").relative_to(args.root))
         else:
             result["timings"] = timings
-        if getattr(args, "json", False):
-            emit_receipt(args, result)
-            return 0 if result["passed"] else 1
-        if "members" in result:
-            emit_text(
-                f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"
-            )
-        else:
-            emit_text(
-                f"naming rename: {json.dumps(result['scope'], sort_keys=True)} "
-                f"applied={result['applied']} passed={result['passed']}"
-            )
         emit_receipt(args, result)
         return 0 if result["passed"] else 1
     elif args.action == "check" and (args.all or args.targets_file):
@@ -426,7 +418,7 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
         )
         jobs = default_jobs() if args.jobs is None else args.jobs
         reports = check_in_parallel(args.root, targets, jobs)
-        if args.json and not args.summary:
+        if not args.summary:
             emit_json(reports, indent=2)
             return 0 if all(report["passed"] for report in reports) else 1
         summaries = []
@@ -437,7 +429,7 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
                 codes[finding["code"]] = codes.get(finding["code"], 0) + 1
             if not report["passed"]:
                 failed += 1
-            if codes or not report["passed"] or not args.summary:
+            if codes or not report["passed"]:
                 summaries.append(
                     {
                         "target": report["scope"]["target"],
@@ -446,12 +438,7 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
                         "findings": codes,
                     }
                 )
-        if args.json:
-            emit_json({"targets": len(reports), "failed": failed, "reports": summaries})
-        else:
-            for summary in summaries:
-                emit_json(summary)
-            emit_text(f"targets={len(reports)} failed={failed}")
+        emit_json({"targets": len(reports), "failed": failed, "reports": summaries})
         return 0 if failed == 0 else 1
     elif args.action == "check":
         if args.preserve_from is not None:
@@ -465,39 +452,29 @@ def _execute_operation(args: ActionInput, rows: list[dict] | None) -> int:
     else:
         result = list_report(args.root, args.target, kind=args.kind, limit=args.limit)
     attach_pre_capture(args, result)
-    if args.json:
-        emit_receipt(args, result)
-        return 0 if result["passed"] else 1
-    emit_text(
-        f"naming {result['action']}: {json.dumps(result['scope'], sort_keys=True)}"
-    )
-    for row in result["records"]:
-        emit_json(row)
-    for declaration in result.get("declarations", ()):
-        emit_json(declaration)
-    if "preservation" in result:
-        emit_text(
-            f"preservation.passed={result['preservation']['passed']} "
-            f"delivery.passed={result['delivery']['passed']}"
-        )
-        for view in result["preservation"]["views"]:
-            emit_text("preservation view=" + json.dumps(view, sort_keys=True))
-        for blocker in result["delivery"]["blockers"]:
-            emit_text("delivery blocker=" + json.dumps(blocker, sort_keys=True))
-    if "consumers" in result:
-        emit_text("consumers=" + json.dumps(result["consumers"]))
-    for finding in result["findings"]:
-        emit_json(finding)
-    emit_text(
-        f"records={result['total']} truncated={result['truncated']} "
-        f"incomplete={result['incomplete']} passed={result['passed']}"
-    )
+    emit_receipt(args, result)
     return 0 if result["passed"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness naming")
     actions = parser.add_subparsers(dest="action", required=True)
+    packet = actions.add_parser(
+        "packet", help="inspect selected naming debt and consumers"
+    )
+    add_root_argument(packet)
+    packet.add_argument("target", metavar="TARGET")
+    packet.add_argument("--selectors", action="append", required=True)
+    from harness.common.fields import json_object
+
+    packet.add_argument("--offset", type=int, default=0)
+    packet.add_argument("--generation", help="pin the naming packet generation")
+    packet.add_argument(
+        "--proposals",
+        type=json_object,
+        help="validate a kind:name to spelling or null mapping against the pinned packet",
+    )
+    packet.set_defaults(handler=run)
     profiles = actions.add_parser(
         "profiles", help="read recent timed batch apply receipts"
     )
@@ -508,7 +485,6 @@ def build_parser() -> argparse.ArgumentParser:
     add_root_argument(batch)
     batch.add_argument("--plan", required=True, metavar="FILE")
     batch.add_argument("--jobs", type=int, default=4)
-    batch.add_argument("--json", action="store_true")
     batch.add_argument(
         "--output",
         type=Path,
@@ -540,12 +516,11 @@ def build_parser() -> argparse.ArgumentParser:
         action.add_argument(
             "target", metavar="TARGET", nargs="?" if name == "check" else None
         )
-        action.add_argument("--json", action="store_true")
         action.add_argument(
             "--output",
             type=Path,
             metavar="NEW_FILE",
-            help="save JSON receipt exclusively; implies --json",
+            help="save JSON receipt exclusively; existing files are refused before work starts",
         )
         if name == "list":
             action.add_argument("--selectors", action="append")

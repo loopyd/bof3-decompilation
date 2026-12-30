@@ -28,11 +28,9 @@ Combine tool evidence; do not rely on one decompiler.
 
 ## Compiler identification
 
-Before tuning C:
+Before tuning C, pin PsyQ/runtime library and GCC/CC1 versions, flags, assembler/preprocessor behavior, optimization level, small-data/GP options, signed-char and ABI details, language extensions and linker ordering/alignment.
 
-| Pin | Evidence |
-|---|---|
-| PsyQ/runtime library version; GCC/CC1 version + flags; assembler/preprocessor behavior; optimization level; small-data/GP options; signed-char + ABI details; source language extensions; linker ordering/alignment | library signatures; startup code; generated idioms; object metadata; debug strings; project/toolchain history; controlled compilation experiments |
+Check library signatures, startup code, generated idioms, object metadata, debug strings, project/toolchain history and controlled compilation experiments.
 
 ## Repository structure
 
@@ -69,9 +67,8 @@ Signature/signedness · source expression order · temporary lifetime · switch 
 
 ## Build comparison
 
-Use harness comparisons; `bin/build-diff` is not wired:
+`bin/build-diff` isn't wired. Prefer `bof3_harness({"action":"lift asm-diff"})` and `bof3_harness({"action":"lift byte-match"})` for covered comparisons. Use `bof3_harness({"action":"lift permute"})` for variations and `bof3_harness({"action":"lift status"})` for progress. Record SHA-256/byte differences.
 
-Use `$bof3-harness lift asm-diff`, `$bof3-harness lift byte-match`, `$bof3-harness lift permute`, `$bof3-harness lift status`.
 Outside this repo, a `build-diff`-style wrapper can read build settings from environment variables:
 
 ```bash
@@ -80,8 +77,6 @@ PSX_EXPECTED=expected/SLUS.bin \
 PSX_ACTUAL=build/SLUS.bin \
 build-diff
 ```
-
-Record SHA-256/byte differences; prefer `$bof3-harness lift asm-diff`/`$bof3-harness lift byte-match` for covered comparisons.
 
 ## Reproducibility
 

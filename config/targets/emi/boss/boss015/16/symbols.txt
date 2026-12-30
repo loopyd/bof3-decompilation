@@ -9,6 +9,7 @@ noopStub = 0x800C1928;
 initModeProgress4B = 0x800C1930;
 invokeHelperArg = 0x800C197C;
 resourceStepData = 0x800C199C;
+stepParameterTable = 0x800C19A8;
 battleStateFlags = 0x80146328;
 battleFrontHookState = 0x801463A4;
 battleFrontendHookState = 0x801463A8;

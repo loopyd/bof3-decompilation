@@ -764,7 +764,7 @@ segments:
   - - 61552
     - c
     - dispatchPendingEffects
-    - '@source: src/bof3/battle/dispatchPendingEffects.c'
+    - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 61620
     - c
     - resolveDamagePendingEffects
@@ -1062,7 +1062,7 @@ segments:
   - - 75504
     - c
     - dispatchScratchMotion
-    - '@source: src/bof3/battle/dispatchScratchMotion.c'
+    - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 75572
     - c
     - initScratchWorkState
@@ -1076,7 +1076,7 @@ segments:
   - - 75832
     - c
     - dispatchOffsetMotion
-    - '@source: src/bof3/battle/dispatchOffsetMotion.c'
+    - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 75900
     - c
     - applyModeOffsetPair
@@ -1181,7 +1181,7 @@ segments:
   - - 80736
     - c
     - dispatchMotionIntegration
-    - '@source: src/bof3/battle/dispatchMotionIntegration.c'
+    - '@source: src/bof3/battle/battle03DispatchTables.c'
   - - 80804
     - c
     - initScratchMotionFields

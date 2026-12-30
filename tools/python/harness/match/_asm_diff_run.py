@@ -144,6 +144,7 @@ def _asm_diff_compare(
     manifests: Mapping[str, TargetManifest] | None = None,
     emitted: list[EmittedRange] | None = None,
     on_linked: Callable[[Path], None] | None = None,
+    on_phase: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Run the link, byte-match, placement, size, and diagnostic steps.
 
@@ -213,6 +214,8 @@ def _asm_diff_compare(
     canonical_bindings = request.canonical_bindings
     if canonical_bindings is None and manifest is not None:
         canonical_bindings = _target_bindings(repo, manifest)
+    if on_phase is not None:
+        on_phase("link")
     byte_match, compiled_bytes = function_bytes_match(
         object_path,
         function_name=function_name,
@@ -389,6 +392,8 @@ def _asm_diff_compare(
 
     shutil.copyfile(current_compiler_asm, output_dir / "compiler.s")
 
+    if on_phase is not None:
+        on_phase("disassemble")
     original_objdump = disassemble_original(
         objdump_path=objdump_path,
         original_bytes_path=original_bytes_path,
@@ -401,6 +406,8 @@ def _asm_diff_compare(
         size=len(compiled_bytes),
     )
 
+    if on_phase is not None:
+        on_phase("compare")
     original_lines = extract_instructions(original_objdump)
     current_lines = extract_instructions(linked_objdump)
 
@@ -429,6 +436,7 @@ def _asm_diff_compare(
         current_lines=current_lines,
         linked_path=linked_path,
     )
+    payload["original_sha256"] = image_evidence["original_sha256"]
     if request.image_evidence:
         payload["function_image"] = image_evidence
     write_json(output_dir / "summary.json", payload)

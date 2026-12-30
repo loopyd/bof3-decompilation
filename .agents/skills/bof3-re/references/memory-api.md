@@ -1,8 +1,6 @@
 # Memory API
 
-`include/base/` and `include/memory/` are sole fixed-RAM/hardware/scratchpad API;
-no raw address casts. Macros cast only; access occurs on read/write. Qualify `type`
-directly. Prefer reviewed target-local symbol/field once ownership/layout known.
+Use only `include/base/` and `include/memory/` for fixed RAM, hardware and scratchpad. No raw address casts. Macros only cast; reads/writes access memory. Qualify `type` directly. Prefer reviewed local symbol/field once ownership/layout known.
 
 `include/base/types.h`: `u8` through `u64`, `s8` through `s64`, `f32`, `f64`.
 `include/base/compiler.h`: ordinary `NO_SIBLING_CALLS` preserves real `jal`.
@@ -32,7 +30,4 @@ PSX_REF(Entity * volatile, addr);           /* volatile cell */
 PSX_REF(volatile Entity * volatile, addr);  /* both */
 ```
 
-Qualifying `SPAD_PTR_SLOT` type cannot force cell reload. Use
-`PSX_REF(Entity * volatile, SPAD_ADDRESS(off))` only with original per-evaluation
-reload evidence. Volatility needs asynchronous/hardware-mutation evidence, not
-matching preference. Live owning asm-diff/byte-match required.
+`SPAD_PTR_SLOT` type qualifiers cannot force cell reload. `PSX_REF(Entity * volatile, SPAD_ADDRESS(off))` requires original per-evaluation reloads. Volatility requires asynchronous/hardware mutation evidence, never match preference. Require live owning asm-diff/byte-match.

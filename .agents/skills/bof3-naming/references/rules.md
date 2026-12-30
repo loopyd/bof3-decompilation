@@ -2,71 +2,37 @@
 
 ## Contents
 
-- [Authority and scope](#authority-and-scope)
-- [Evidence and identity](#evidence-and-identity)
-- [Name schema](#name-schema)
-- [Shared names and ordinals](#shared-names-and-ordinals)
-- [Maps, data and source paths](#maps-data-and-source-paths)
-- [Spelling invariants](#spelling-invariants)
-- [Evidence retention and stopping](#evidence-retention-and-stopping)
-- [Acceptance and recovery](#acceptance-and-recovery)
-- [Branch constraints](#branch-constraints)
+- [Naming rules](#naming-rules)
+  - [Contents](#contents)
+  - [Authority and scope](#authority-and-scope)
+  - [Evidence and identity](#evidence-and-identity)
+  - [Name schema](#name-schema)
+  - [Shared names and ordinals](#shared-names-and-ordinals)
+  - [Maps, data and source paths](#maps-data-and-source-paths)
+  - [Spelling invariants](#spelling-invariants)
+  - [Evidence retention and stopping](#evidence-retention-and-stopping)
+  - [Acceptance and recovery](#acceptance-and-recovery)
+  - [Branch constraints](#branch-constraints)
 
 ## Authority and scope
 
-The caller selects targets, selectors, operations and write paths. Workers accept
-`audit-target TARGET` or `apply TARGET SELECTOR...`; a saved-receipt review belongs
-to `bof3-reviewer`, not the audit/apply worker. An audit writes evidence only.
-A packet, preview, successful link or generated report grants no semantic approval
-or wider write authority. Missing prerequisites go to the parent.
+Caller selects targets, selectors, operations and write paths. Workers accept `audit-target TARGET` or `apply TARGET SELECTOR...` only. Audits write evidence only. `bof3-reviewer` reviews saved receipts. Packets, previews, links and reports grant neither semantic approval nor wider scope. Send missing prerequisites to parent.
 
-The parent owns HEAD, dirty-state adoption, cross-target reconciliation, recovery
-and publication. Workers do not query or mutate Git, install dependencies, spawn
-children, edit the naming baseline, or modify shared maps, headers, indexes or
-caches outside explicit authority. Shared config may be edited when boundary,
-residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.
-Task scope does not expand through a dry run.
-Representation belongs to `$bof3-types`, extraction to
-`$bof3-macros`, and successful-match metadata to
-`$bof3-re`.
+Parent owns HEAD, dirty-state adoption, cross-target reconciliation, recovery and publication. Workers never query or mutate Git, install dependencies, spawn children or edit naming baseline. Shared maps, headers, indexes and caches need explicit authority. Report every shared-config edit. Require boundary, residency, compiler-flag or naming-gap evidence. Delegate representation to `$bof3-types`, extraction to `$bof3-macros` and successful-match metadata to `$bof3-re`.
 
-Use exact caller and packet paths. Directory inventories, recursive residual
-searches, campaign history and session discovery are not naming evidence. Hash
-known artifacts directly. A filename collision is handled by the transaction,
-not by searching for a free slot or inventing a synonym. A missing or inconsistent
-path goes to the parent. Another payload requires explicit authority.
+Use exact caller and packet paths. Hash known artifacts directly. Directory inventories, recursive residual searches, campaign history and session discovery supply no naming evidence. Let transaction resolve filename collisions. Never hunt free slots or invent synonyms. Report missing or inconsistent paths to parent. Another payload requires explicit authority.
 
 ## Evidence and identity
 
-Read `$bof3-re` for the
-shared obligations. Identity is target-qualified `@source` plus reviewed original
-boundaries, not filename, neighboring symbol, raw prefix or equal address.
-Prove behavior from complete original instructions, callers and consumers.
-Macro bodies and declarations establish C ABI; absent arguments or residual
-register values do not. An unclamped table index has no proven runtime bound just
-because a finite pointer run is visible.
+Identify by target-qualified `@source` and reviewed original boundaries, never filenames, neighbors, raw prefixes or equal addresses. Prove behavior from complete original instructions, callers and consumers. Macro bodies and declarations establish C ABI. Absent arguments and residual registers do not. Finite pointer runs cannot bound unclamped runtime indexes.
 
-For data, establish storage section, finite extent, element width, initializer or
-runtime consumer, and owner independently. Content kind is not storage section;
-a typedef or bytes alone proves neither. Keep unknown facts and `INFERRED:`
-observations with their missing verification. A useful outcome can be an unresolved
-row with its next bounded question. An absent list row does not cancel an explicitly
-authorized selector; leaving selected semantic debt unchanged does not close it.
+For data, establish section, finite extent, element width, initializer or runtime consumer and owner independently. Distinguish content kind from storage section. Neither typedefs nor bytes alone prove either. Record unknowns and `INFERRED:` observations with missing verification. Return unresolved rows with next bounded question. Missing list rows never cancel explicit selectors. Unchanged semantic debt stays open.
 
-A foreign reference needs a proven supplier. Lexical callers, successful links and
-equal overlay addresses do not establish residency. Foreign propagation requires
-identical complete reviewed carve bytes in an explicitly selected consumer, or a
-reviewed executable supplier with no other payload covering the address.
-`foreign-ownership` and `foreign-conflict` remain blockers. Parent-selected fan-out
-migrates consumers together without alternate spellings.
+Prove foreign suppliers. Lexical callers, successful links and equal overlay addresses cannot prove residency. Require identical complete reviewed carve bytes in explicitly selected consumer or reviewed executable supplier with no overlapping payload. `foreign-ownership` and `foreign-conflict` block propagation. Migrate parent-selected consumers together without alternate spellings.
 
 ## Name schema
 
-A semantic name has at most four camelCase tokens and 48 characters, starts
-lowercase and names the work. Its leading token is a functional category.
-Recorded vocabulary includes `render`, `state`, `input`, `resource`, `audio`,
-`text`, `ai`, `menu`, `save`, `math`, `table` and `boot`; another accurate category
-is legal. `func`, `helper`, `sub`, `temp`, `misc` and `unknown` are refused.
+Use lowercase-first camelCase, at most four tokens and 48 characters. Name work by functional category first. Recorded categories include `render`, `state`, `input`, `resource`, `audio`, `text`, `ai`, `menu`, `save`, `math`, `table` and `boot`. Other accurate categories allowed. Reject `func`, `helper`, `sub`, `temp`, `misc` and `unknown`.
 
 Names omit composed target tokens and trailing addresses. Record offsets and
 widths belong to typed views. All semantic function and data names omit
@@ -84,27 +50,11 @@ Preserve braces and assembly/Splat function order. Use C89 block comments.
 
 ## Shared names and ordinals
 
-One target has one name per address and unique semantic spellings. Two targets
-of one source parent may share a role spelling with identical or different bytes;
-`shared_with` records the byte relation and the identity matrix calls the role
-`same_parent_role`. Different case for one role remains a `case_variant` refusal.
-Reviewed identical bodies form one identity decision, not separate guesses.
-Every affected target still proves its own complete contribution.
+Require one name per address and unique semantic spellings per target. Targets under one source parent may share a role despite byte differences. `shared_with` records byte relation. Identity matrix records `same_parent_role`. Reject case differences as `case_variant`. Decide reviewed identical bodies together. Prove each target's full contribution separately.
 
-An already-named member can anchor a shared rename without a write. Separate
-target units keep separate files; the allocator chooses the smallest free numbered
-filename when needed. Identifier and filename suffixes are not interchangeable
-identity evidence. A collision permits a more specific evidenced object word,
-not an invented role.
+Already-named members can anchor shared renames without writes. Keep target files separate. Allocator picks smallest free numbered filename when needed. Never interchange identifier and filename suffixes as identity evidence. Resolve collisions with evidenced object words, never invented roles.
 
-An ordinal is a last resort when no evidence separates the roles and complete
-instructions agree except for mechanical immediate constants or addresses, or are
-byte-identical. Table bases, passed constants, carried pointers and record access
-offsets can be mechanical differences; that does not prove equal semantics.
-A qualifying sibling carries the same stem. Same-target or family siblings may
-qualify. The packet's `shape_pairs` uses complete-span `same_shape` comparison;
-`ordinal_check_contract` states its boundary. A refusal is a parent question,
-not permission to inspect checker internals.
+Use ordinals only when roles remain indistinguishable and complete instructions match exactly or differ only by mechanical immediates or addresses. Table bases, passed constants, carried pointers and record offsets may differ mechanically without proving equal semantics. Require same-stem sibling in target or family. Packet `shape_pairs` uses complete-span `same_shape` comparison bounded by `ordinal_check_contract`. Send refusals to parent. Never inspect checker internals to bypass them.
 
 Trailing digits and a single trailing capital letter need the same shape licence.
 Spelled positions such as `EntryTwo`, `TwentyFive`, `LastStep` and Roman positions
@@ -161,67 +111,23 @@ field is separately selected. Lexical use counts are leads, not role proof.
 
 ## Evidence retention and stopping
 
-The saved dry run is mandatory for an already-authored rename. Apply validates
-the same names, complete planned edits and captured live inputs; it does not prove
-that semantic review happened. Capture full PRE bytes, existence and safe file
-identities for every planned path before mutation. Use OS-default creation and
-preserve file-type, symlink, inode and hardlink guards. Never capture, check or
-restore permission bits, or use metadata-preserving copies. A later reconstruction
-is not a PRE image.
+Save mandatory dry run for already-authored renames. Apply validates names, complete edits and captured live inputs, not semantic review. Before mutation capture full PRE bytes, existence and safe identities for every planned path. Use OS-default creation. Preserve file-type, symlink, inode and hardlink guards. Never capture, check or restore permissions, copy metadata or reconstruct PRE later.
 
-Receipts use exclusive new outputs and capture directories. Keep failures and
-superseded previews under distinct paths. Never redirect stdout over naming JSON,
-overwrite a receipt, delete a failed capture, or retry a refusal with a different
-name, narrower plan or wider ownership. Changed names or plans need fresh previews
-when the owning continuation decision permits them. An out-of-scope planned path
-stops before apply. Transaction limits do not grant ownership.
+Use exclusive new outputs and capture directories. Keep failed and superseded previews distinct. Never redirect stdout over naming JSON, overwrite receipts, delete failed captures or retry refusals by changing names, narrowing plans or widening ownership. Changed names or plans require authorized continuation and fresh previews. Stop before apply on out-of-scope paths. Limits grant no authority.
 
-A known raw caller alias absent from preview edits and PRE capture stops that row
-before apply. It stays blocked until the parent supplies a supported capture and
-transaction disposition. Workers do not extend the plan manually or invent a
-copy-only PRE. This does not retroactively validate incomplete historical captures.
+If preview edits or PRE omit a known raw caller alias, block row until parent supplies supported capture and transaction disposition. No manual extensions, copy-only PRE or retroactive validation of incomplete captures.
 
-`owned_spelling_check` covers planned edit paths only. Acceptance requires
-`checked:true`, no unreadable paths and no old-spelling residuals. Its file rows
-include planned configuration paths; it is not a request for another absence scan.
-Missing caller coverage or a required receipt path goes to the parent.
+`owned_spelling_check` covers planned paths including configuration. Require `checked:true`, readable paths and zero old-spelling residuals. Never repeat absence scans. Report missing caller coverage or required receipt paths to parent.
 
 ## Acceptance and recovery
 
-Already-exact naming lanes select measured exact bodies only. Exact functions
-stay exact. Unselected partials preserve complete measurements and compiled image.
-A separately authorized retained-partial spelling edit preserves body,
-`@status partial`, `@match` and `@residual` byte for byte, with unchanged percentage,
-compared/matched sizes and first mismatch. Improvement, regression, transition to
-exactness, body edits or metadata canonicalization are outside that exception.
-Nonzero partial results are expected evidence, not passing exactness. Use
-`naming check --preserve-from PLAN` for the supported captured-transaction branch.
-It compares complete linked PRE/POST function images and mismatch results over
-the full affected closure. Keep `exact` and `preserved-partial` outcomes separate;
-a passing preservation check is not an exact lift-gate pass. See the playbook for
-plan fields, current limits and target-stage obligations.
+Already-exact lanes require measured exact bodies. Keep exacts exact. Preserve full measurements and compiled images of unselected partials. Separately authorized retained-partial spelling preserves body, `@status partial`, `@match` and `@residual` byte for byte. Keep percentage, compared/matched sizes and first mismatch unchanged. No improvement, regression, transition to exactness or metadata canonicalization. Nonzero partial results are evidence, never exact passes. Follow [preservation](lane-playbook.md#retained-partial-naming-preservation) for complete linked PRE/POST images, mismatch checks, limits and delivery duties.
 
-The combined naming check determines affected functions, including discovered
-callers. Resolve transitive translation-unit consumers for header edits and foreign
-consumers through their owning targets. Incomplete/truncated coverage is a blocker.
-Clean selected records can coexist with a failing whole-target report. A byte gate
-neither approves names nor closes excluded debt. Full-target completion needs an
-untruncated inventory and a disposition for every authorized row.
+Require complete combined coverage including discovered callers, transitive header translation units and foreign consumers through owning targets. Truncation blocks acceptance. Clean selections may coexist with whole-target failure. Byte gates neither approve names nor close excluded debt. Target completion requires untruncated inventory and disposition for every authorized row.
 
-On the first failed required gate, stop with the batch applied and preserve its
-unique evidence for parent recovery. Do not restore, retry or discard history
-without the owning decision. A transaction's internal refused-proof rollback is
-not permission for worker-initiated recovery. Parent whole-target comparison and
-independent review precede acceptance. A snapshot becomes stale after config
-renames; refresh automatically before the next indexed read, outside pinned transactions.
+At first failed required gate stop applied. Keep unique evidence for parent recovery. No restore, retry or discarded history without owning decision. Internal refused-proof rollback grants no worker recovery authority. Require parent whole-target comparison and independent review before acceptance.
 
-Reports separate applied, unchanged, blocked and verification-only rows. A no-op
-needs a reason. Keep one structured, receipt-derived row list; optional Markdown
-is a pointer, not a second rationale ledger. State actual command history, status,
-coverage, skips and gaps, not intended names or a fabricated self-hash. Worker
-Git/publication remain parent-owned; evidence-only shards do not close a row or
-target. Parent measures final tool counts and wall time from available transcripts;
-workers do not discover their own sessions to estimate cost.
+Separate applied, unchanged, blocked and verification-only rows. Explain no-ops. Keep one receipt-derived structured list. Optional Markdown points to it. Report actual commands, status, coverage, skips and gaps, not intentions or fabricated self-hashes. Evidence-only shards close neither row nor target. Parent measures final tool counts and wall time from available transcripts. Workers never discover sessions to estimate cost.
 
 ## Branch constraints
 

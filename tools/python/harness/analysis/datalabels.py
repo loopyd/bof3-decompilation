@@ -21,7 +21,7 @@ from harness.domain.layout import parse_splat_text
 from harness.domain.manifests import load_target_manifests
 from harness.domain.symbols import load_target_symbols
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 #: Kinds that are decisive on their own: every word is an in-image pointer, or the
 #: range is mostly printable text.
@@ -191,21 +191,7 @@ def collect_label_findings(root: Path, target_ids: list[str]) -> dict:
 
 def run(args: argparse.Namespace) -> int:
     report = collect_label_findings(args.root.resolve(), args.targets)
-    if args.json:
-        emit_json(report, indent=2)
-    else:
-        for row in report["findings"]:
-            emit_text(
-                f"{row['target']} {row['virtual_start']} {row['name']} "
-                f"{row['kind']} size={row['size']} "
-                f"pointers={row['pointers']}/{row['words']} "
-                f"sample={' '.join(row['sample'][:3])}"
-            )
-        emit_text(
-            f"data-labelled-asm: {report['count']} data ranges, "
-            f"{report['asm_scanned']} asm ranges and "
-            f"{report['windows_scanned']} windows scanned"
-        )
+    emit_json(report, indent=2)
     if args.check and report["count"]:
         return 1
     return 0
@@ -223,7 +209,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "targets", nargs="*", help="target ids; default is every target"
     )
-    parser.add_argument("--json", action="store_true")
     parser.add_argument(
         "--check",
         action="store_true",

@@ -22,6 +22,7 @@ from harness.repository.models import (
     DuplicateMember,
     Function,
     FunctionCandidate,
+    RelocationFingerprint,
     MetadataRow,
     SelectedMapFingerprint,
     SourceFingerprint,
@@ -197,6 +198,10 @@ class ReverseIndexRepository(
 
     def insert_functions(self, rows: Iterable[Mapping[str, Any]]) -> None:
         self.write_models(Function, rows)
+
+    def insert_relocations(self, rows):
+        if rows:
+            self.execute_many(sqlite_insert(RelocationFingerprint.__table__), rows)
 
     def insert_symbol(self, target: str, address: int, name: str, kind: str) -> None:
         self.insert_symbols([(target, address, name, kind)])
@@ -1258,6 +1263,7 @@ def open_index_repository(
     manifests: Mapping[str, Any] | None = None,
     targets: Sequence[str] | None = None,
     validate_status: bool = False,
+    naming_projection: bool = False,
     retain_macro_layout: bool = False,
     manifest_loader=None,
 ) -> ReverseIndexRepository:
@@ -1290,6 +1296,7 @@ def open_index_repository(
                 root,
                 manifests=manifests,
                 manifest_loader=manifest_loader,
+                naming_projection=naming_projection,
                 targets=targets,
             )
         repository = ReverseIndexRepository(

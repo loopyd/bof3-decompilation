@@ -141,11 +141,20 @@ def _row(
     metadata = value[2] if len(value) >= 3 else None
     if isinstance(metadata, str):
         name = metadata
+        owners = []
         for extra in value[3:]:
             if isinstance(extra, str) and extra.startswith("@source:"):
                 source = extra.split(":", 1)[1].strip()
             elif isinstance(extra, str) and extra.startswith("@behavior:"):
                 behavior = extra.split(":", 1)[1].strip()
+            elif isinstance(extra, str) and extra.startswith("@target:"):
+                owners.append(extra.split(":", 1)[1].strip())
+        if owners:
+            from .target_units import unit_path
+
+            if not source or len(owners) != 1 or value[1] != "c":
+                raise ValueError("target-qualified C row requires one owner and source")
+            source = unit_path(owners[0], source)
     elif isinstance(metadata, dict):
         name = metadata.get("name")
         source = metadata.get("source")

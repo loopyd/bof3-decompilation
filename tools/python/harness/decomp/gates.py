@@ -12,6 +12,7 @@ from harness.build.operations import cmake_target_for_source
 from harness.match.validation import check_evidence, validate_partial_evidence
 from harness.common.commands import command as canonical
 from harness.common.commands import tool_id
+from harness.common.config import ActionOutput
 from harness.common.digests import digest
 from harness.common.lease import require_writer
 from harness.common.process import run_bounded
@@ -184,8 +185,8 @@ def check_candidate(
     gates = []
     for position, command in enumerate(
         (
-            canonical("asm-diff", gate_selector, "--json", "--detail", "full"),
-            canonical("byte-match", gate_selector, "--json"),
+            canonical("asm-diff", gate_selector, "--detail", "full"),
+            canonical("byte-match", gate_selector),
         ),
         1,
     ):
@@ -200,6 +201,13 @@ def check_candidate(
             "function": function,
             "source": record["request"]["source"],
         }
+        envelope = ActionOutput.model_validate(
+            json.loads(gate["stdout"], object_pairs_hook=unique_object)
+        )
+        if envelope.exit_code != gate["exit_code"]:
+            raise ValueError("native gate exit mismatch")
+        payload = envelope.result
+        evidence = json.dumps(payload, separators=(",", ":"), allow_nan=False)
         if gate["exit_code"] == 1:
             validate_partial_evidence(
                 root,
@@ -209,13 +217,10 @@ def check_candidate(
                 function=function,
                 source=record["request"]["source"],
                 exit_code=gate["exit_code"],
-                output=gate["stdout"],
+                output=evidence,
             )
-        elif not check_evidence(check, gate["exit_code"], gate["stdout"], root)[
-            "passed"
-        ]:
+        elif not check_evidence(check, gate["exit_code"], evidence, root)["passed"]:
             raise ValueError("lift native gate evidence is invalid")
-        payload = json.loads(gate["stdout"], object_pairs_hook=unique_object)
         original_path = Path(payload["original_binary"])
         expected_path = Path(record["facts"]["original"]["path"])
         if original_path != (

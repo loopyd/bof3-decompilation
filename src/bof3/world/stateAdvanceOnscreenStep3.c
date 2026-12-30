@@ -39,6 +39,9 @@ void renderRecordTexturedQuad(void);
  *           the record's step byte at +2, the byte the overlay dispatcher
  *           indexes, is advanced by one. Takes no arguments and returns
  *           nothing; the frame is 0x18 bytes and only keeps $ra.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateAdvanceOnscreenStep(
     void) {

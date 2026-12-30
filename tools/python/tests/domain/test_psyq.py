@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 import zipfile
 
 from harness.toolchain.requirements import staged_psyq_member
@@ -82,7 +83,10 @@ def test_psyq_report_scans_nested_lift(tmp_path: Path, capsys) -> None:
     captured = capsys.readouterr()
 
     assert code == 0
-    assert "SomeSdkCall = 0x80010000" in captured.out
+    assert (
+        dict(name="SomeSdkCall", address=0x80010000)
+        in json.loads(captured.out)["referenced"]
+    )
 
 
 def test_stage_psyq_sdk_from_tree(tmp_path: Path) -> None:

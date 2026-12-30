@@ -18,19 +18,20 @@ extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  *           invokes the shared helper at 0x801E5988 with no arguments, the
  *           store filling the call delay slot. The pointer cell is loaded
  *           before the 0x18-byte frame is created, that frame only keeps $ra
- *           across the helper call. The halfword read-modify-write preserves
- *           the shared object's volatile access. Nothing is returned and no other state is read or
+ *           across the helper call, and the halfword address stays in one
+ *           register across the read-modify-write, so it is written through a
+ *           local pointer. Nothing is returned and no other state is read or
  *           written. The 0x4C-byte body is byte-identical to the exact lift at
  *           0x801F01E4 (MAGIC008.EMI#0), which seeded this source.
- * @status partial
- * @match 85.00
- * @residual Volatile halfword access leaves an extra instruction and a four-byte size surplus.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void stateRaiseFlagInvoke(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    volatile u16 *flags = &battleFlagsState;
+    u16 *flags = (u16 *)&battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

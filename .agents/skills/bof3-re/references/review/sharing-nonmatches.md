@@ -1,20 +1,14 @@
 # Sharing non-matches
 
-One-selector non-exact escalation policy. No publication authority here;
-parent owns `$bof3-harness analysis scratchpad`.
+Single-selector escalation only. Parent owns publication via `bof3_harness({"action":"analysis scratchpad"})`.
 
 | Decision | Conditions |
 |---|---|
-| Shareable restored partial | Reviewed Splat `c` or `asm` function boundary; restored authored metadata-resolved lift source exists; payload passes local `$bof3-harness analysis scratchpad` checks. |
+| Shareable restored partial | Reviewed Splat `c` or `asm` function boundary; restored authored metadata-resolved lift source exists; payload passes local `bof3_harness({"action":"analysis scratchpad"})` checks. |
 | Not shareable | Boundary is data-leading/non-function, unreviewed, or mismatched; or source is absent. |
 
-Missing ABI/call ownership/analyzer confidence/Rizin evidence/clean-C solution
-does not disqualify otherwise eligible function; public scratch explores those gaps.
+Missing ABI, call ownership, analyzer confidence, Rizin evidence or clean-C solution alone doesn't disqualify: public scratch explores gaps.
 
-Verify claimed failure reason; distinguish payload-context defect from eligibility.
-Generated source using typedef/extern/type absent from preview is tooling finding.
-Name missing declaration; require focused regression test before accepting fix.
-Adding one requires explicit user request; missing coverage remains a blocker. Never alter map/Splat
-facts merely to make payload shareable.
+Verify failure cause. Missing preview typedef/extern/type used by generated source → tooling defect, not ineligibility. Name declaration. Fix acceptance requires focused regression test; adding one needs explicit user request. Missing coverage blocks. Never alter map/Splat for sharing.
 
-Record one: scratch URL; `not shareable: <layout/source reason>`; `publication failure: <error>`. A scratch is public escalation evidence, never lift acceptance; a prior URL never replaces a new mission or live exact check.
+Record scratch URL, `not shareable: <layout/source reason>` or `publication failure: <error>`. Public scratch proves escalation only. Prior URL never replaces new mission or live exact check.

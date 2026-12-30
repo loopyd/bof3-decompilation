@@ -16,7 +16,7 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 from harness.common.models import HarnessRecord, dataclass
 from harness.common.paths import OUT_ROOT
 
@@ -289,7 +289,7 @@ def run(args: argparse.Namespace) -> int:
         ) as exc:
             render_task("FAIL", task.label, str(exc).replace("\n", "; "), tasks)
             raise
-    emit_text(f"setup: {len(tasks)}/{len(tasks)} tasks passed")
+    emit_json(dict(tasks=len(tasks), passed=len(tasks)))
     return 0
 
 

@@ -17,6 +17,9 @@ venv:
 setup *args: venv
     @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.setup {{ args }}
 
+maintenance *args:
+    @{{ root }}/bin/harness database maintenance {{ args }}
+
 doctor: venv
     @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.doctor
 
@@ -69,7 +72,7 @@ check-audio: venv
 check-textures: venv
     @printf '%s\n' '[{"textures build":{}}]' | {{ root }}/bin/harness
     @just check-media textures
-    @printf '%s\n' '[{"textures categories":{"arguments":["--json"]}}]' | {{ root }}/bin/harness
+    @printf '%s\n' '[{"textures categories":{}}]' | {{ root }}/bin/harness
 
 # Full gate: every pytest unit plus the shared scoped gate.
 check-all: check

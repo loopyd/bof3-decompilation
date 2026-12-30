@@ -243,7 +243,9 @@ def test_report_reuses_a_content_addressed_cache(tmp_path: Path, monkeypatch) ->
         return _diff(request)
 
     first = decomp_status.build_report(tmp_path, ("exe/logo",), diff_runner=cached_diff)
-    cache_path = tmp_path / "out/matching/status-cache.sqlite"
+    from harness.repository.paths import reverse_index_path
+
+    cache_path = reverse_index_path(tmp_path)
     cache_before = cache_path.read_bytes()
     second = metadata.report(tmp_path, "exe/logo")
 

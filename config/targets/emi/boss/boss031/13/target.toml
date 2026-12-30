@@ -7,11 +7,11 @@ binary = "out/binaries/emi/boss/boss031/13.bin"
 splat = "config/targets/emi/boss/boss031/13/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
     "src/bof3/boss/publishHooksOwnerRequest.c",
     "src/bof3/boss/callWorkStepTable14.c",
     "src/bof3/boss/callSecondaryHandler9.c",
-    "src/bof3/boss/publishWorkStepHandler.c",
     "src/bof3/boss/stateAccumulateEnemyRearm.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.

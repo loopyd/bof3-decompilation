@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import ConfigDict, TypeAdapter, create_model
-from sqlalchemy import Integer, Text
+from pydantic import ConfigDict, StrictBytes, TypeAdapter, create_model
+from sqlalchemy import Boolean, Float, Integer, LargeBinary, String
 
 from harness.common.models import HarnessModel
 from harness.repository import models as orm
@@ -22,8 +22,14 @@ class RepositorySchema(HarnessModel):
 def _python_type(column) -> type[Any]:
     if isinstance(column.type, Integer):
         return int
-    if isinstance(column.type, Text):
+    if isinstance(column.type, Boolean):
+        return bool
+    if isinstance(column.type, Float):
+        return float
+    if isinstance(column.type, String):
         return str
+    if isinstance(column.type, LargeBinary):
+        return StrictBytes
     raise TypeError(f"unsupported repository column type: {column.type!r}")
 
 

@@ -29,8 +29,10 @@ segments:
     - asm
     - selectStatusByMode
   - - 84
-    - asm
+    - c
     - clearMapSquare
+    - '@source: src/bof3/world/clearMapSquare.c'
+    - '@behavior: Clears four map squares by stamping zero-sized column regions at (57,3), (58,3), (57,2) and (58,2).'
   - - 172
     - c
     - advanceCounterUnlessMode

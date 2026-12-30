@@ -108,6 +108,7 @@ class TargetManifest(HarnessRecord):
     # claims, ``source_dir`` remains the inventory root (legacy compatibility
     # mode).
     sources: tuple[str, ...] = ()
+    target_sources: tuple[str, ...] = ()
     support_sources: tuple[str, ...] = ()
     headers: tuple[str, ...] = ()
     # Generated PsyQ weak-binding source (relative to the repo root).  Every
@@ -564,6 +565,14 @@ def _parse_manifest(path: Path, content: bytes) -> TargetManifest:
             f"unsupported target manifest schema in {path}: {raw.get('schema')!r}"
         )
     target_id = normalize_target_id(str(raw["id"]))
+    from .target_units import unit_path
+
+    target_sources = _parse_path_claims(raw, "target_sources")
+    sources = _parse_path_claims(raw, "sources")
+    if set(target_sources).intersection(
+        sources + _parse_path_claims(raw, "support_sources")
+    ):
+        raise ValueError(f"duplicate target-qualified source in {path}")
     psyq = raw.get("psyq", {})
     libraries = {
         name: tuple(str(member) for member in value.get("members", []))
@@ -614,7 +623,9 @@ def _parse_manifest(path: Path, content: bytes) -> TargetManifest:
         libraries=libraries,
         library_confidence=library_confidence,
         library_evidence=library_evidence,
-        sources=_parse_path_claims(raw, "sources"),
+        sources=sources
+        + tuple(unit_path(target_id.value, source) for source in target_sources),
+        target_sources=target_sources,
         support_sources=_parse_path_claims(raw, "support_sources"),
         headers=_parse_path_claims(raw, "headers"),
         psyq_source=_parse_single_path_claim(raw, "psyq_source"),
@@ -650,7 +661,20 @@ def load_manifest_generation(
         if manifest.id.value in manifests:
             raise ValueError(f"duplicate target manifest: {manifest.id.value}")
         manifests[manifest.id.value] = manifest
-    claims = cache.collect_claim_files(root, manifests, read_claim=read_claim)
+    if (
+        read_manifest is None
+        and read_claim is None
+        and any(m.target_sources for m in manifests.values())
+    ):
+        from .target_units import materialize
+
+        materialize(root, manifests=manifests)
+    claims = cache.collect_claim_files(
+        root,
+        manifests,
+        read_claim=read_claim,
+        generation=fingerprint if read_manifest is None else None,
+    )
     if not cache.has_validation(root, fingerprint, claims.fingerprint):
         _validate_companions(manifests)
         _validate_replicas(manifests)

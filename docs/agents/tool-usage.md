@@ -13,7 +13,7 @@ Context-heavy commands accept `--detail minimal|normal|full`:
 | `normal` | daily iteration | labeled metrics or the first bounded diff hunk |
 | `full` | debugging/tool development | complete rows, function records, or diff |
 
-`normal` is the text default. Plain `--json` remains full for automation.
+The harness always returns compact JSON. Use `result` for structured data and `logs` for diagnostics.
 `-o FILE` always writes the complete artifact. For payload commands such as
 `m2c`, use `-o` and open only the file you need to edit.
 
@@ -24,9 +24,9 @@ Run commands from the repository root. Use `bin/harness setup --component NAME` 
 | Component | First read | Editing guide |
 | --- | --- | --- |
 | `text` | `bin/harness text index out/extracted/BIN/WORLD00/AREA000.EMI` | [Inspect, extract, validate and pack text](../../tools/rust/bof3-text/docs/commands.md) |
-| `textures` | `bin/harness textures categories --json` | [Choose a graphics workflow](../../tools/rust/bof3-textures/README.md) |
-| `objects` | `bin/harness objects query out/extracted/BIN/WORLD00/AREA001.EMI --object 0 --json` | [Export, import and verify AREA records](../../tools/rust/bof3-objects/README.md#command-line-round-trip) |
-| `audio` | `bin/harness audio index --mode music --disc-root out/extracted --json` | [Extract, render and pack audio](../../tools/rust/bof3-audio/README.md) |
+| `textures` | `bin/harness textures categories` | [Choose a graphics workflow](../../tools/rust/bof3-textures/README.md) |
+| `objects` | `bin/harness objects query out/extracted/BIN/WORLD00/AREA001.EMI --object 0` | [Export, import and verify AREA records](../../tools/rust/bof3-objects/README.md#command-line-round-trip) |
+| `audio` | `bin/harness audio index --mode music --disc-root out/extracted` | [Extract, render and pack audio](../../tools/rust/bof3-audio/README.md) |
 
 `bin/harness NAME build` publishes the executable and libraries under `build/tools/rust/bof3-NAME/release/`. Use `bin/harness NAME package OUTPUT.zip` for a source distribution. Keep game files and editable exports private. The text command honors `PSX_BOF3_TEXT` when set.
 
@@ -58,8 +58,8 @@ The older `type TARGET OLD -> NEW` form still means identity maintenance.
 ## Calls and symbol relationships
 
 ```sh
-bin/harness analysis query --json --limit 20 call-graph 'BIN/ETC/BATE.EMI#0@0x801D259C'
-bin/harness analysis query --json --limit 20 symbol-tree exe/slus_004_22@0x801654F4
+bin/harness analysis query --limit 20 call-graph 'BIN/ETC/BATE.EMI#0@0x801D259C'
+bin/harness analysis query --limit 20 symbol-tree exe/slus_004_22@0x801654F4
 ```
 
 `familiars` reads current reviewed inputs for these queries without a reverse
@@ -79,9 +79,9 @@ or stale declarations cannot confirm an edge. See the
 ## Naming facts and checks
 
 ```sh
-bin/harness naming list TARGET --kind debt --limit 20 --json
-bin/harness naming list TARGET --kind identifiers --json
-bin/harness naming check TARGET TARGET@0xADDRESS --json
+bin/harness naming list TARGET --kind debt --limit 20
+bin/harness naming list TARGET --kind identifiers
+bin/harness naming check TARGET TARGET@0xADDRESS
 ```
 
 Use `symbols`, `references`, `files` or `all` for other factual views. Lists do
@@ -105,10 +105,10 @@ record requires the live full-range byte gate before editing and a final recheck
 ## Type facts and checks
 
 ```sh
-bin/harness types list TARGET --kind declarations --limit 20 --json
-bin/harness types list TARGET --kind uses --json
-bin/harness types list TARGET --kind storage --json
-bin/harness types check TARGET TARGET@0xADDRESS --json
+bin/harness types list TARGET --kind declarations --limit 20
+bin/harness types list TARGET --kind uses
+bin/harness types list TARGET --kind storage
+bin/harness types check TARGET TARGET@0xADDRESS
 ```
 
 Declarations include identity, fields, sizes, constraints and conflicts. Uses
@@ -286,7 +286,7 @@ bin/harness analysis query symbols NAME
 bin/harness analysis query variables NAME
 bin/harness analysis query types [NAME] [--target TARGET] [--untyped] [--detail full]
 bin/harness analysis query type-uses [NAME] [--target TARGET]
-bin/harness types list TARGET --kind storage --json
+bin/harness types list TARGET --kind storage
 bin/harness analysis query status
 ```
 
@@ -384,7 +384,7 @@ by lifted functions (BSS globals vs file-backed tables/strings, with reference
 counts) — the data-labeling and table-extraction backlog. Each region links any
 indexed type candidates with their evidence class, status, width, and blocker;
 this linkage is triage evidence, never a promoted layout. `--all` widens to
-unlifted functions, `--json` for tooling.
+unlifted functions.
 
 `flag-search` suggests compiler flags from known profiles. `permute` searches
 source shapes in a disposable workspace. `promote` validates the canonical
@@ -515,7 +515,7 @@ not establish an end-to-end status speedup.
 | `bin/harness source validate` | validate source ownership and generated snapshots | report only |
 | `bin/harness lift gate` | combined per-selector native gates | terminal PASS/FAIL |
 | `bin/harness lift sweep` | measure clean-C candidate shapes in one call | terminal table |
-| `bin/harness lift next` | rank the next lift candidate | terminal or `--json` |
+| `bin/harness lift next` | rank the next lift candidate | JSON result |
 | `bin/harness lift campaign` | lift campaign bookkeeping | `out/reviews/lift-campaign/` |
 | `bin/harness context <role>` | load role context once before discovery | terminal |
 | `bin/harness decomp diagnose` / `audit` | parent lift diagnosis and retained candidate audit | retained evidence |

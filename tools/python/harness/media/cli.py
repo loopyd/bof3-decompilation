@@ -6,9 +6,34 @@ import argparse
 import os
 
 from harness.common.io import repo_layout
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_json
 from harness.common.process import exec_tool
 from harness.toolchain.media import MediaBuilder
+
+_JSON_OPERATIONS = {
+    "objects": {"index", "query", "verify"},
+    "textures": {
+        "categories",
+        "ranges",
+        "query",
+        "unpack",
+        "pack",
+        "verify",
+        "coverage",
+    },
+}
+
+
+def native_arguments(component: str, arguments: list[str]) -> list[str]:
+    if "--json" in arguments:
+        raise ValueError("output_format_fixed")
+    if not arguments or arguments[0] == "package":
+        return arguments
+    if component in {"text", "audio"} or arguments[0] in _JSON_OPERATIONS.get(
+        component, ()
+    ):
+        return [*arguments, "--json"]
+    return arguments
 
 
 def _dispatch(args: argparse.Namespace) -> int:
@@ -16,8 +41,7 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.operation == "build":
         paths = builder.build(args.component)
         if not args.arguments:
-            for path in paths.products:
-                emit_text(path)
+            emit_json({"products": [str(path) for path in paths.products]})
             return 0
         binary = paths.binary
         arguments = args.arguments
@@ -27,7 +51,7 @@ def _dispatch(args: argparse.Namespace) -> int:
             emit_error(f"PSX_BOF3_TEXT overrides the text command: {override}")
         binary = override or builder.executable(args.component)
         arguments = [args.operation, *args.arguments]
-    return exec_tool(str(binary), arguments)
+    return exec_tool(str(binary), native_arguments(args.component, arguments))
 
 
 def operation_parser(component: str) -> argparse.ArgumentParser:

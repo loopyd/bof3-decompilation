@@ -11,42 +11,33 @@ metadata:
 
 # BOF3 test units
 
-For file/module ownership or unit selection, read [unit map](references/unit-map.md)
-before resolving scope; use known mappings rather than rescanning. Unmapped files are
-gaps, not guessed ownership. `run-check`/`run-all` need recipe inspection, not unit-map
-loading unless diagnosing file/unit failure.
+Inspect `justfile` for gate membership. Read the [unit map](references/unit-map.md)
+for ownership, selection or failure diagnosis, not routine shared/full runs.
 
 ## Select mode
 
-| Mode | Action / completion |
+| Mode | Action in order |
 | --- | --- |
-| `unit-map FILE...` | Resolve every file/module via unit map; report unmapped entries |
-| `run-check` | `just check`; recipe-owned shared gates, including text tests and corpus checks |
-| `run-unit UNIT` | `just check-unit UNIT` or `sh .agents/skills/bof3-test/scripts/check-unit.sh UNIT`; unit tests plus shared gate |
-| `run-all` | `just check-all`; every unit undeselected plus shared gate |
-| `optimize` | Run optimization protocol below; reviewed changes, preserved assertions, measured before/after |
+| `unit-map FILE...` | Resolve each file/module. Report gaps, never guess. |
+| `run-check` | `just check`: shared gates including text tests and corpus checks |
+| `run-unit UNIT` | `just check-unit UNIT` or `sh .agents/skills/bof3-test/scripts/check-unit.sh UNIT`: unit tests then shared gates |
+| `run-all` | `just check-all`: shared gates then every unit, no deselection |
+| `optimize` | Follow protocol below |
 
-`justfile` owns exact gate membership. Inspect recipes before reporting; never infer pass from an earlier stage. Collection: `pytest --collect-only -q tools/python/tests`; verify nothing deselected and report actual count rather than stale totals.
+Check collection with `pytest --collect-only -q tools/python/tests`. Report actual
+selected/deselected/skipped counts, tool count, wall time, method, gate results,
+unreached stages and uncovered invariants. Suite PASS never implies recipe PASS.
+Parent archives measurements.
 
 ## Optimization protocol
 
-1. Measure unit: `pytest -q tools/python/tests/<unit> --durations=20`. Identify slow fixtures and tests before editing.
-2. Prefer shared/session fixtures, then memoized test-only helpers, then proven duplicate removal. Preserve assertions.
-3. Delete a test only with written duplication proof and explicit user approval. Historical `test_distinct_target_shared_sequence_cli` deletion kept proof at its deletion site; it grants no new deletion permission.
-4. Record before/after wall-clock. Run the affected unit plus `just check`.
-5. Run `just check-all` only when shared fixtures or cross-unit infrastructure gained consumers beyond checked units. Report actual gates and failures.
+1. Time `pytest -q tools/python/tests/<unit> --durations=20`. Identify slow tests and fixtures.
+2. Prefer shared/session fixtures, then memoized test-only helpers. Delete duplicates only with written proof and explicit user approval.
+3. Compare wall times. Run affected unit and `just check`. Add `just check-all` only if shared fixtures or cross-unit infrastructure gained consumers beyond checked units.
 
 ## Ownership
 
-`tools/python/tests/<unit>/` owns tests. Shared fixtures remain at test root.
-`pyproject.toml` supplies cross-test `pythonpath` and overrides `norecursedirs` so
-`build` unit is collected. Unit map owns folder/module details.
-
-Reviewed optimization scope: `tools/python/tests/**`, `check`/`check-unit` recipes in
-`justfile`, pytest config in `pyproject.toml`. No production behavior/output changes,
-dependencies or weakened assertions. New regression tests require explicit user
-request; running existing checks grants no test-addition authority.
-
-Return tool count, wall time, method, selected/deselected/skipped counts, each gate
-status. Suite PASS never implies recipe PASS; name unreached stages and uncovered
-invariants. Parent archives measurements; reusable rules belong here.
+Limit reviewed edits to `tools/python/tests/**`, `justfile` recipes `check`/`check-unit`
+and pytest config in `pyproject.toml`. Preserve `pythonpath`, `norecursedirs` override
+for `build` collection and all assertions. No production behavior/output changes or
+new dependencies. Add regression tests only on explicit user request.

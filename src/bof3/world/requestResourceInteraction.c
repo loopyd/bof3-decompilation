@@ -46,6 +46,9 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  * selected resource is then requested through the shared resident helper at
  * 0x8014D6B8 and the mode byte at 0x01 is set to 2. Takes no arguments and
  * returns nothing.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void requestResourceInteraction(void) {
   Area12114WorkRecord* work;

@@ -1,0 +1,7 @@
+{
+  "key": "combiner-dispatchers",
+  "target": "emi/battle/battle/03",
+  "refs": ["emi/battle/battle/03@801dfa1c"],
+  "combinerPreview": true,
+  "definition": "__shared__:include/bof3/emi/dispatchers.h:44:EMI_DEFINE_DISPATCHER"
+}

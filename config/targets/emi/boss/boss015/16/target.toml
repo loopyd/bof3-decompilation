@@ -7,9 +7,9 @@ binary = "out/binaries/emi/boss/boss015/16.bin"
 splat = "config/targets/emi/boss/boss015/16/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
     "src/bof3/boss/callStateTable19Boss.c",
-    "src/bof3/boss/publishWorkStepHandler1.c",
     "src/bof3/boss/initModeProgress4B.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.

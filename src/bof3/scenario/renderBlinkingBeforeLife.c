@@ -56,7 +56,11 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           down by one and, when it reaches zero, advances work byte +0x1 by
  *           one; it stores no scenario progress. Every field and the cursor are
  *           reloaded after the two calls because those stores may alias them,
- *           and the count halfword is read again for each pass. */
+ *           and the count halfword is read again for each pass.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
 void renderBlinkingBeforeLife(void) {
   u8* record;
   u8* prim;

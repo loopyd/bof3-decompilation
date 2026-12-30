@@ -32,6 +32,8 @@ segments:
   - - 72
     - c
     - publishWorkStepHandler4
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss028/16'
   - - 160
     - c
     - callWorkTable2184Boss

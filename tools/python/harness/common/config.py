@@ -1,53 +1,30 @@
-"""Serializable Pydantic v2 input/output config objects for harness actions.
-
-Every harness command funnels through :func:`harness.common.cli.run_main`,
-which parses arguments into an :class:`ActionInput` config object and reports
-the outcome as an :class:`ActionOutput` config object.  Both are Pydantic v2
-models, so an action's input and output are validated, typed, and
-JSON-serializable rather than ad-hoc ``argparse.Namespace`` / ``int`` values.
-
-``bin/harness`` also accepts a JSON array of command field maps over a stdin
-pipe (or with ``--json-stdin``) and emits ordered :class:`ActionOutput` JSON
-responses capturing exit code, status, detail and stdout/stderr streams.
-"""
+"""Validated registry inputs and compact JSON action envelopes."""
 
 from __future__ import annotations
 
-import warnings
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import ConfigDict, Field, RootModel, model_validator
+from pydantic import ConfigDict, Field, JsonValue, RootModel, model_validator
 
 from harness.common.models import FrozenHarnessModel, HarnessModel
 
-# A ``--json`` flag is conventionally named ``json``, which shadows the
-# deprecated ``BaseModel.json`` method.  The shadow is intended (the field must
-# be reachable as ``args.json``), so keep the one-time notice quiet.
-warnings.filterwarnings("ignore", message='Field name "json"')
-
 
 class ActionInput(HarnessModel):
-    """Serializable input config for one harness action.
-
-    The ``json`` flag is declared explicitly because the bare name shadows
-    ``BaseModel.json``; an extra of that name would be unreachable behind the
-    method.  Every other argument an action's parser defines arrives as a
-    validated extra that keeps its parsed type (paths, lists, flags) for direct
-    use by the handler.
-    """
-
     model_config = ConfigDict(extra="allow", validate_assignment=True)
 
-    json: bool = False
 
-
-class ActionRequest(RootModel[dict[str, dict[str, Any]]]):
-    """A single registry node and its parser-defined fields."""
+class ActionRequest(RootModel[dict[str, dict[str, JsonValue]]]):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def single_node(self) -> ActionRequest:
         if len(self.root) != 1:
             raise ValueError("each batch entry must be a single-key object")
+        node, fields = next(iter(self.root.items()))
+        if not node or node != " ".join(node.split()):
+            raise ValueError("invalid action key")
+        if {"json", "decode_json"} & fields.keys():
+            raise ValueError("output_format_fixed")
         return self
 
 
@@ -55,14 +32,27 @@ class ActionBatch(RootModel[list[ActionRequest]]):
     root: list[ActionRequest] = Field(min_length=1)
 
 
+class ActionError(FrozenHarnessModel):
+    code: str
+    message: str | None = None
+
+
 class ActionOutput(FrozenHarnessModel):
-    """Serializable output config reporting one harness action's outcome."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    exit_code: int | None = Field(default=0, ge=0)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+    exit_code: int = Field(default=0, ge=0)
     status: Literal["ok", "error"] = "ok"
-    detail: str | None = None
-    stdout: str | None = None
-    stderr: str | None = None
-    result: Any = None
+    result: dict[str, JsonValue] | list[JsonValue] = Field(default_factory=dict)
+    error: ActionError | None = None
+    logs: list[dict[str, JsonValue]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def consistent(self) -> ActionOutput:
+        if (self.status == "ok") != (self.exit_code == 0):
+            raise ValueError("inconsistent action status")
+        return self
+
+    def compact(self) -> dict:
+        data = self.model_dump(mode="json", exclude_none=True)
+        if not self.logs:
+            del data["logs"]
+        return data

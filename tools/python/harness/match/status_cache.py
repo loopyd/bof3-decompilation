@@ -190,7 +190,14 @@ def source_fingerprint(source: Path, target_fingerprint: str) -> str:
 class MatchStatusCache(StatusCacheRepository):
     """SQLite-backed, throwaway cache whose misses are always safe to recompute."""
 
-    def __init__(self, root: Path, *, read_only: bool = False) -> None:
+    def __init__(
+        self,
+        root: Path,
+        *,
+        read_only: bool = False,
+        cached_inspections_only: bool = False,
+    ) -> None:
+        self.cached_inspections_only = cached_inspections_only
         self.programs: StatusPrograms | None = None
         super().__init__(root, read_only=read_only)
 

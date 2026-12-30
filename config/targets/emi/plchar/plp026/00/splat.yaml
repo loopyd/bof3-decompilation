@@ -43,8 +43,10 @@ segments:
     - asm
     - routeSampleProbeSequence
   - - 1684
-    - asm
+    - c
     - markAnimationBitExpires
+    - '@source: src/bof3/plchar/markAnimationBitExpires11.c'
+    - '@behavior: Decrements work byte 0x0A. On expiry only, projects the position using the doubled route offsets, marks animation bit 0 on a matching slot, attempts to claim the projected cell with fractional-axis retries, and increments step byte 0x02. Always polls stepActiveWorkSequence before returning.'
   - - 2096
     - c
     - stepClearReportsDone

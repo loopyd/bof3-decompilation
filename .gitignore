@@ -1,3 +1,6 @@
+/tools/python/harness/.env
+/tools/python/harness/.hf-token
+
 # Python
 __pycache__/
 *.pyc

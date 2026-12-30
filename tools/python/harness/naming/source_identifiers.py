@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from harness.common.files import read_file
 from harness.common.lexicon import mask_c_text
 from harness.domain.functions import (
     mask_function_attributes,
@@ -264,9 +266,36 @@ def _statement_declarations(body: str) -> list[str]:
     return declarations
 
 
-def collect_source_identifiers(
-    root: Path, target: str, *, manifests=None
-) -> list[dict[str, Any]]:
+def identifier_example(statements: list[str], name: str) -> str | None:
+    """Show a defining or derived expression and a distinct use."""
+    token = re.compile(rf"\b{re.escape(name)}\b")
+    matches = [s for s in statements if token.search(s)]
+    if not matches:
+        return None
+    assignment = re.compile(r"^\w+\s*=(?!=)")
+    expression = next((s for s in matches if assignment.match(s)), matches[0])
+    uses = [s for s in matches if s != expression]
+    use = next((s for s in uses if "(" in s), uses[-1] if uses else None)
+    if use and len(use) > 75:
+        call = re.match(r"(\w+)\((.*)\);$", use)
+        if call and not re.search(r"\([^()]*,[^()]*\)", call[2]):
+            slots = [
+                str(i)
+                for i, arg in enumerate(call[2].split(","), 1)
+                if token.search(arg)
+            ]
+            use = f"{call[1]} slots {','.join(slots)}" if slots else None
+    example = " ".join(filter(None, [expression, use]))
+    return example if len(example) <= 160 else example[:157] + "..."
+
+
+def source_implementations(
+    root: Path,
+    target: str,
+    *,
+    manifests=None,
+    selected: dict[str, set[int]] | None = None,
+):
     """Report lexical names; unsupported source forms remain explicit failures."""
     from harness.domain.ids import normalize_target_id
 
@@ -276,11 +305,13 @@ def collect_source_identifiers(
     if target not in manifests:
         raise ValueError(f"unknown target: {target}")
     manifest = manifests[target]
-    rows = []
     for relative in sorted(set(manifest.sources + manifest.support_sources)):
-        if not relative.endswith(".c"):
+        if not relative.endswith(".c") or (
+            selected is not None and relative not in selected
+        ):
             continue
-        text = (root / relative).read_text(encoding="utf-8")
+        content = read_file(root, relative)
+        text = content.decode("utf-8")
         try:
             records = parse_function_records(text, validate_progress=False)
         except ValueError as error:
@@ -289,6 +320,8 @@ def collect_source_identifiers(
             ) from error
         expanded = None
         for record in records:
+            if selected is not None and record.address not in selected[relative]:
+                continue
             implementation = text[
                 record.implementation_start : record.implementation_end
             ]
@@ -313,8 +346,9 @@ def collect_source_identifiers(
                         "implementation_kind": "function",
                         "configured_expansion": True,
                     }
+            rows = []
             signature, body = _signature_and_body(implementation)
-            tokens = _IDENTIFIER.findall(mask_c_text(implementation))
+            tokens = Counter(_IDENTIFIER.findall(mask_c_text(implementation)))
             selector = f"{target}@{record.address:08X}"
             for kind, statements in (
                 ("argument", _parameter_declarations(signature)),
@@ -336,11 +370,22 @@ def collect_source_identifiers(
                                 "name": name,
                                 "source": relative,
                                 "line": record.line,
-                                "uses": tokens.count(name),
+                                "uses": tokens[name],
                                 "declaration": " ".join(statement.split()),
                                 **provenance,
                             }
                         )
+            yield relative, content, record, function, implementation, rows
+
+
+def collect_source_identifiers(
+    root: Path, target: str, *, manifests=None
+) -> list[dict[str, Any]]:
+    rows = [
+        row
+        for *_, identifiers in source_implementations(root, target, manifests=manifests)
+        for row in identifiers
+    ]
     return sorted(
         rows, key=lambda row: (row["selector"], row["kind"] != "argument", row["name"])
     )

@@ -3,6 +3,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 s32 GetGraphType(void);
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F0550
  * @behavior Queues a draw-mode packet on ordering-table index 2, selecting

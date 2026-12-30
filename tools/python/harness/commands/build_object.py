@@ -8,7 +8,7 @@ from pathlib import Path
 
 from harness.build.objectfile import RelocatableObjectInspector
 from harness.common.cli import run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 
 def _jsonable(value):
@@ -42,11 +42,7 @@ def run(args: argparse.Namespace) -> int:
             data, args.entry_symbol, limit=args.limit
         )
     report = _jsonable(record)
-    if args.json:
-        emit_json(report, indent=2)
-    else:
-        emit_text(f"{args.object}: {args.entry_symbol} ({args.mode})")
-        emit_json(report, indent=2)
+    emit_json(report)
     return 0
 
 
@@ -60,7 +56,6 @@ def build_parser() -> argparse.ArgumentParser:
         default="inspect",
     )
     parser.add_argument("--limit", type=int, default=64 << 20)
-    parser.add_argument("--json", action="store_true")
     parser.set_defaults(handler=run)
     return parser
 

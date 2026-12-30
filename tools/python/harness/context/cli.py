@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from ..context.base import PROFILES, render_context
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
@@ -149,19 +149,20 @@ def _selector(value: str):
 
 def _run(args: argparse.Namespace) -> int:
     if getattr(args, "documented_placeholder", False):
-        emit_text(_documented_placeholder_usage(args.role), end="")
+        emit_json({"context": _documented_placeholder_usage(args.role)})
         return 0
-    emit_text(
-        render_context(
-            args.root.resolve(),
-            args.role,
-            args.function,
-            target=args.target_compatibility,
-            mode=args.mode,
-            cleanup=args.cleanup,
-            section=args.section,
-        ),
-        end="",
+    emit_json(
+        {
+            "context": render_context(
+                args.root.resolve(),
+                args.role,
+                args.function,
+                target=args.target_compatibility,
+                mode=args.mode,
+                cleanup=args.cleanup,
+                section=args.section,
+            )
+        }
     )
     return 0
 
@@ -199,14 +200,16 @@ def _documented_placeholder_usage(role: str) -> str:
             "naming-opportunity TARGET ID",
             "combiner-opportunity TARGET ID",
         ),
-        "reverse": ("bin/harness context reverse TARGET@0xADDRESS",),
-        "review": ("bin/harness context review TARGET@0xADDRESS",),
+        "reverse": (
+            '`bof3_harness({"action":"context","args":{"role":"reverse","scope":["TARGET@0xADDRESS"]}})`',
+        ),
+        "review": (
+            '`bof3_harness({"action":"context","args":{"role":"review","scope":["TARGET@0xADDRESS"]}})`',
+        ),
     }[role]
     lines = [
         "===== context prefill contract =====",
-        "This invocation is a documented placeholder quoted verbatim from the .pi",
-        "agent files (bin/harness context cleanup CANONICAL_REQUEST... or",
-        "bin/harness context reverse|review SELECTOR). It is a documentation",
+        "This `bof3_harness` context placeholder is a documentation",
         "self-check, not a request: nothing was parsed and no target context is",
         "emitted. The owning agent substitutes one real canonical invocation:",
     ]

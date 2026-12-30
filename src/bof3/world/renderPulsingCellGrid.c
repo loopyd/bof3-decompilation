@@ -99,6 +99,9 @@ extern s32 GetGraphType(void);
  *           by (extent * (work u16 at 0x38)) / 0x10000, and queues the cell
  *           through 0x80155A08 with both coordinates shifted left by 16. Takes
  *           no arguments and returns nothing.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPulsingCellGrid(
     void) {

@@ -6,7 +6,7 @@ import argparse
 
 from harness.common.cli import run_main
 from harness.common.io import repo_layout
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 from harness.toolchain.media import MediaBuilder
 from harness.media.cli import build_media_parser, operation_parser
 
@@ -28,7 +28,7 @@ def build_main(argv: list[str] | None = None) -> int:
 
 
 def run_export_driver(args: argparse.Namespace) -> int:
-    emit_text(MediaBuilder(repo_layout()).export_driver())
+    emit_json({"driver": str(MediaBuilder(repo_layout()).export_driver())})
     return 0
 
 

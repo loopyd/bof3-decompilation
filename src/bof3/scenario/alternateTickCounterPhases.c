@@ -15,6 +15,9 @@ extern u8 D_80149333;
  * same counter with 0x80149328 plus the step. On the second tick it clears
  * both halfword counters, republishes mode 2 and toggles the phase. Other
  * phase values do nothing. The sole caller passes 10 and ignores the return.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void alternateTickCounterPhases(u8 step) {
     u8 *phase = &scenarioWindowState;

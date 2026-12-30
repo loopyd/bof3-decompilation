@@ -53,6 +53,9 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  * centre conditionally grows the frame to 0x38 bytes (83/129). Recomputing
  * the high halves at the last two calls restores the 0x30-byte frame and
  * shift instructions, with 0xA6 held in $s6 across the second call.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 requestWorldCodeNeighbour(
     s32 colPosition, s32 rowPosition) {

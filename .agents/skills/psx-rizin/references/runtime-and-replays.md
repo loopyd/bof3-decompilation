@@ -2,28 +2,21 @@
 
 ## Tool roles
 
-PCSX-Redux Agentic owns runtime evidence: execution and memory breakpoints, native
-CPU/device queries, bounded trace capture and embedded Lua missions. Use the
-`$psx-emulator` for inspection and captures.
-Maintained runtime uses interpreter/debugger; its GDB server stays disabled.
-Separately authorized manual GDB sessions need explicit server settings and recorded
-port; examples use 3333. Keep Rizin as reproducible static database. Record core,
-firmware/BIOS, sync settings, disc hash, region and movie format/version. Movies
-from external tools are research inputs, not interchangeable emulator replays.
-Passed receipts establish captured inputs and behavior, not deterministic replay
-or hardware fidelity.
+Use Rizin for the static database and `$psx-emulator` for PCSX-Redux Agentic
+inspection and capture: execution/memory breakpoints, native CPU/device queries,
+bounded traces and embedded Lua missions. Maintained runs use interpreter/debugger
+with GDB disabled. Manual GDB requires separate authorization, explicit server
+settings and a recorded port (examples: 3333).
+
+Record core, firmware/BIOS, sync settings, disc hash, region and movie format/version.
+External movies are research inputs, not interchangeable replays. Passed receipts
+prove captured inputs and behavior, not deterministic replay or hardware fidelity.
 
 ## Replay corpus definition
 
-More than emulator movies:
-
-1. built-in attract-mode demos
-2. native replay/ghost files
-3. memory-card saves
-4. scripted cutscenes/tutorials
-5. debug menu/level-select paths
-6. external TAS/input movies
-7. newly recorded minimal reproductions
+Include built-in attract-mode demos, native replay/ghost files, memory-card saves,
+scripted cutscenes/tutorials, debug menu/level-select paths, external TAS/input
+movies and newly recorded minimal reproductions.
 
 Search executables/assets for "demo", "replay", "ghost", "record", controller buffers, frame counters, save identifiers; validate discoveries dynamically.
 
@@ -51,15 +44,11 @@ Exec breakpoints for entry/return; read/write watchpoints for fields or overlay 
 
 ## Narrowing an unknown behavior
 
-1. Record a movie reaching the behavior.
-2. Create a nearby savestate/checkpoint.
-3. Compare memory before/after the event.
-4. Find writes to changed fields.
-5. Break on the writer; inspect the call chain.
-6. Add exec breakpoints to candidate functions.
-7. Replay the exact input.
-8. Merge confirmed addresses/arguments into Rizin.
-9. Negative/control replay where the event does not occur.
+1. Record a movie reaching the event and save a nearby checkpoint/savestate.
+2. Compare memory before/after. Find writes to changed fields.
+3. Break on the writer, inspect the call chain and set exec breakpoints on candidates.
+4. Replay identical input. Merge confirmed addresses/arguments into Rizin.
+5. Run a negative control without the event.
 
 ## Overlay tracing
 

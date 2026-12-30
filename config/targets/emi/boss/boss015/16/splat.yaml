@@ -33,7 +33,8 @@ segments:
   - - 72
     - c
     - publishWorkStepHandler1
-    - '@source: src/bof3/boss/publishWorkStepHandler1.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss015/16'
     - '@behavior: Step-0 setup of this overlay''s work state machine: publishes three words into the current enemy work record loaded from 0x801EB4E8 -- the data row pointer 0x800C199C into +0xEC, the step dispatcher dispatchIndexedHandler into +0xE4 and the data pointer 0x800C19A8 (0x800C199C + 0xC, inside that same row) into +0xE8 -- then stores 2 into the state byte at +1 of the work record the main program publishes at the scratchpad pointer cell 0x1F800044 and calls func_8014D978. That state byte is the value callStateTable19Boss indexes its twelve-word 0x800C19B0 run by, and this function is that run''s entry 0, so writing 2 selects its third entry, 0x801E35D8. No jal reaches this function and the 0x800C19B0 word is its only in-image reference, so it is an overlay entry reached from outside the payload.'
   - - 160
     - c

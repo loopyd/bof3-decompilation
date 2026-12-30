@@ -11,8 +11,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bof3-macros" / "scripts"))
-from macro_common import normalize_selector, run_harness, state_candidates
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools/python"))
+from harness.macros.handoff import normalize_selector, run_harness, state_candidates
 
 
 def request(command, target, **fields):
@@ -20,8 +20,6 @@ def request(command, target, **fields):
         "combiner": {
             "command": command,
             "target": target,
-            "json": True,
-            "decode_json": True,
             **fields,
         }
     }
@@ -51,7 +49,12 @@ def unpack(bundle, label, row):
         or payload.get("passed") is not True
         or payload.get("incomplete")
     ):
-        message = row.get("detail") or row.get("stderr") or row.get("stdout")
+        error = row.get("error")
+        message = (
+            str(error.get("message") or error.get("code") or "")
+            if isinstance(error, dict)
+            else str(error or "")
+        )
         if not message and isinstance(payload, dict):
             message = str(payload.get("findings") or "failed; see member evidence")
         bundle["errors"].append(f"{label}: {(message or 'invalid response')[-600:]}")
@@ -155,9 +158,7 @@ def validate(target, selectors, limit):
                 "lift gate": {
                     "target_id": target,
                     "selectors": selectors,
-                    "json": True,
                     "generation": True,
-                    "decode_json": True,
                 }
             },
         ]

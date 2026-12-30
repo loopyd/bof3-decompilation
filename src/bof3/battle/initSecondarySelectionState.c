@@ -6,38 +6,38 @@
  * bytes through their own symbols, and the saved bytes are copied into the
  * state row 0x8014857A..0x8014857C.
  * @source 0x8009AF84
- * @status partial
- * @match 63.04
- * @residual 29/46 instructions, 184 bytes. At +0x0000 the original builds
- *   the state base in a0 for stores at 0 and 0x6C. Separate symbol-relative
- *   stores change the load schedule and constant registers.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void initSecondarySelectionState(void) {
-  BattleSelectionState *sel;
+  u8 *sel;
   u8 group;
   u8 scroll;
   u8 cursor;
   u8 eight;
 
-  sel = &battleSelectionState;
+  sel = (u8 *)&battleSelectionState;
   eight = 8;
+  *sel = 1;
+  sel += 0x6C;
   selectionStreamState = 2;
-  sel->first = 1;
-  selectionBandPhaseState = 2;
   group = savedGroup;
   scroll = savedScroll;
   cursor = savedCursor;
   selectionStreamPhaseState = 1;
+  selectionStreamSpanState = eight;
+  selectionBandPhaseState = 2;
   selectionCursorSentinelState = 0xFF;
   panelBandX = -0xAA;
-  selectionStreamSpanState = eight;
-  selectionRowLimitState = eight;
   selectionBandOffsetState = 0;
   selectionRowSavedState = 0;
   panelBandY = 0x3F;
   selectionGroup = group;
   selectionScroll = scroll;
   selectionStateCursor = cursor;
-  sel->field_6C = 0;
+  *sel = 0;
+  selectionRowLimitState = eight;
+
   selectionPanelModeState = 0;
 }

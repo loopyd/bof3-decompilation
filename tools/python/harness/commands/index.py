@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from ..analysis.index import connect, index_path, rebuild
 from ..analysis.refresh import ensure_index
@@ -24,7 +24,7 @@ def run(args: argparse.Namespace) -> int:
         build=rebuild,
         location=index_path,
     )
-    emit_text(path.relative_to(root))
+    emit_json({"path": str(path.relative_to(root))})
     return 0
 
 

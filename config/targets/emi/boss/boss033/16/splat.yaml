@@ -33,7 +33,8 @@ segments:
   - - 72
     - c
     - publishStepDataBoss
-    - '@source: src/bof3/boss/publishStepDataBoss.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss033/16'
     - '@behavior: Step-0 setup of this overlay work state machine: publishes three words into the current enemy work record loaded from 0x801EB4E8 -- the data row pointer 0x800C2744 into offset 0xEC, the handler dispatcher callIndexedHandler into offset 0xE4 and the data pointer 0x800C2750, that same row plus 0xC, into offset 0xE8 -- then stores 2 into the state byte at +1 of the scratch work object published at the scratchpad pointer cell 0x1F800044 and calls the shared main-program helper func_8014D978. That state byte is the value callStateTable275Boss indexes its code-pointer run based at 0x800C275C by, and this function is that run entry 0, which holds this address, so writing 2 selects its third entry 0x801E35D8 instead of re-entering this installer; no jal in this payload names this address. The state byte store fills the call delay slot and the 0x18-byte frame only keeps the return address at 0x10. The roles of the three published words and of state 2 are not established beyond the order they drive.'
   - - 160
     - c

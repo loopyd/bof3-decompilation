@@ -80,6 +80,9 @@ typedef struct ScenarioSce15ef000ScreenPoint {
  * halfword offsets the body addresses, 0x18/0x1A, 0x20/0x22, 0x28/0x2A and
  * 0x30/0x32, so one address-taken array of that entry type keeps them together
  * and in memory across the calls.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderTranslucentSectorFan(
     const void* origin, s16 extent, s32 channel_mask) {

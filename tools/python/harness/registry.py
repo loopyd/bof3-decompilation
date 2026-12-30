@@ -19,7 +19,61 @@ def _lift(name: str, help: str) -> Action:
     )
 
 
+_PRUNE_TABLES = """calls cross_target_calls data_references duplicate_groups duplicate_members
+function_candidates functions relocation_fingerprints
+macro_definitions macro_input_fingerprints macro_templates macro_uses metadata pi_events pi_files pi_grams
+pi_metric_dimensions pi_metrics pi_postings psyq_evidence rename_metadata rename_plans rename_receipts
+rename_records selected_map_fingerprints source_fingerprints status_inspections status_metadata status_results
+symbols targets type_candidates type_conflicts type_constraints type_declaration_occurrences type_declarations
+type_fields type_input_fingerprints type_occurrences type_usages unconfirmed_candidates unresolved_calls xrefs""".split()
+
+
 DOMAINS: Mapping[str, Domain] = {
+    "database": Domain(
+        "report and prune the central reverse store",
+        task_delegation="database maintenance and model-scoped pruning",
+        workflow="Report first. Apply only a reviewed plan with the same scope and explicit apply:true.",
+        actions={
+            "maintenance": Action(
+                "inspect all models and optionally prune or compact",
+                "harness.commands.database",
+                kind="passthrough",
+            ),
+            "prune": Action(
+                "inspect or prune one model",
+                "harness.commands.database",
+                kind="passthrough",
+            ),
+            **{
+                f"prune-{table.replace('_', '-')}": Action(
+                    f"inspect or prune {table}",
+                    "harness.commands.database",
+                    kind="passthrough",
+                )
+                for table in _PRUNE_TABLES
+            },
+        },
+    ),
+    "pi": Domain(
+        "inspect authorized Pi session ledgers",
+        task_delegation="session metrics and indexed tool-event search",
+        workflow=(
+            "Use ledger with an explicit parent and time window. Use search with "
+            "one or more keywords for scoped event metadata, not message bodies."
+        ),
+        actions={
+            "ledger": Action(
+                "summarize scoped Pi sessions and child runs", "harness.pi.cli"
+            ),
+            "search": Action(
+                "search indexed Pi events by keyword", "harness.pi.search"
+            ),
+            "aggregate": Action(
+                "group scoped session metrics by indexed dimensions",
+                "harness.pi.aggregate",
+            ),
+        },
+    ),
     "cleanup": Domain(
         "assess or remove disposable local outputs",
         task_delegation="repository output cleanup and workspace hygiene",
@@ -60,22 +114,22 @@ DOMAINS: Mapping[str, Domain] = {
             kind="passthrough",
         ),
     ),
-    "skill": Domain(
-        "generate and check harness skill documentation",
-        task_delegation="harness skill generation and drift checking",
-        actions={
-            "generate": Action(
-                "generate or check the bof3-harness skill from live registry metadata",
-                "harness.commands.skill",
-            ),
-        },
+    "catalog": Domain(
+        "inspect live harness actions and fields",
+        task_delegation="action discovery, input fields and examples",
+        actions={},
+        passthrough=Action(
+            "list actions or describe one node without executing it",
+            "harness.commands.catalog",
+            kind="passthrough",
+        ),
     ),
     "runtime": Domain(
         "bounded PCSX-Redux command and capture missions",
         workflow=(
             "Read mission bounds (`$psx-emulator`). Use `command=run` "
             "with BIOS, fresh output, one mission or script and an entry point. Pass mission "
-            "strings in `argument`. Set `decode_json: true` to inspect the receipt in `result`."
+            "strings in `argument`. Inspect the receipt in `result`."
         ),
         task_delegation="emulator mission control and capture",
         actions={},
@@ -161,8 +215,7 @@ DOMAINS: Mapping[str, Domain] = {
         "build, run and package the Rust BOF3 audio tools",
         workflow=(
             "Extract banks or music, edit the package, pack into a fresh directory and verify "
-            "against the original. Keep archive and cue identities. For native JSON reports pass "
-            "`--json` in `arguments` and `decode_json: true` alongside it."
+            "against the original. Keep archive and cue identities."
         ),
         task_delegation="audio toolchain build and operation dispatch",
         actions={
@@ -299,6 +352,18 @@ DOMAINS: Mapping[str, Domain] = {
             "clone": Action(
                 "generate a self-contained clone of a byte-identical duplicate lift",
                 "harness.commands.clone",
+            ),
+            "packet": Action(
+                "collect pinned lane evidence or finalize a retained source with findings",
+                "harness.commands.lane_packet",
+            ),
+            "first-pass": Action(
+                "measure supported compiler probes before model dispatch",
+                "harness.commands.first_pass",
+            ),
+            "family": Action(
+                "measure a pinned family of named C edits and report assembly changes",
+                "harness.commands.sweep_family",
             ),
             "sweep": Action(
                 "measure many clean-C candidate shapes in one call",
@@ -455,8 +520,7 @@ DOMAINS: Mapping[str, Domain] = {
         "index, query, verify, unpack, and pack BOF3 graphics",
         workflow=(
             "Unpack a classified source. Edit its PNG or APNG, preserve palette and layout, pack "
-            "to fresh output, then reopen and verify. For JSON reports pass `--json` in "
-            "`arguments` and `decode_json: true` alongside it."
+            "to fresh output, then reopen and verify."
         ),
         task_delegation="texture build, packaging, extraction and verification",
         actions={

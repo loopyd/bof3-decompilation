@@ -26,8 +26,10 @@ segments:
   vram: 2149526532
   subsegments:
   - - 4
-    - asm
+    - c
     - setFromGateRow
+    - '@source: src/bof3/world/setFromGateRow5.c'
+    - '@behavior: Stores 0xFFFF to status D_801490A8, then copies bytes from row arrays D_801F4130/D_801F4131 at index D_801490C7*2 into work fields 0x18/0x1C.'
   - - 92
     - c
     - noopHandler

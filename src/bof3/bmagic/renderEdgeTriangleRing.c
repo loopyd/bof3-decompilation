@@ -24,6 +24,9 @@ extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
  *           work byte B. Submit eight 28-byte packets with their depth keys
  *           through helper 0x800AF0F8 at record 0x801EB4E0 words 34 and 38,
  *           then PopMatrix. Takes no arguments and returns no value.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderEdgeTriangleRing(void) {
   s32 keys[8];

@@ -12,6 +12,7 @@ sources = []
 support_sources = [
     "out/bindings/emi/bmagic/magic172/03/symbols.c",
     "src/bof3/bmagic/magic17203DispatchTables.c",
+    "src/bof3/bmagic/dispatchWorkState4.c",
     "src/bof3/bmagic/forwardBattleIdleFlag2.c",
     "src/bof3/bmagic/mathAddPairCountdown.c",
     "src/bof3/bmagic/stateCountdownRelease2.c",

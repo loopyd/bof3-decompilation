@@ -183,7 +183,7 @@ def test_analysis_readiness_live_target_output_ceiling() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr.decode()
-    assert json.loads(result.stdout)["schema"] == "bof3.analysis-readiness/v3"
+    assert json.loads(result.stdout)["result"]["schema"] == "bof3.analysis-readiness/v3"
     assert len(result.stdout) <= 2_500
     assert result.stdout.count(b"\n") <= 100
 
@@ -295,7 +295,7 @@ def test_fresh_snapshots_and_index_are_not_rebuilt(tmp_path: Path, monkeypatch) 
     with redirect_stdout(output):
         assert index.run(Namespace(root=tmp_path)) == 0
     assert status_calls == ["fresh/a", "fresh/b"]
-    assert output.getvalue() == "out/index/reverse.sqlite\n"
+    assert json.loads(output.getvalue())["path"] == "out/index/reverse.sqlite"
     assert rebuilt is False
 
 

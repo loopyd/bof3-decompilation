@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import json
 from time import perf_counter_ns
 from typing import Any
 
 from harness.common import profiling
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 from .inspection import KINDS, check_report, list_report
 from .queries import macros_payload, macro_uses_payload
 
@@ -44,6 +43,30 @@ def _query_uses(args: argparse.Namespace, connection) -> list[dict[str, Any]]:
 
 
 def run(args: argparse.Namespace) -> int:
+    if args.action == "bind":
+        from .packet import bind_reuse
+
+        emit_json(bind_reuse(args.target, args.selector, args.generation))
+        return 0
+    if args.action == "review":
+        from .review import review_report
+
+        result = review_report(args.target, args.selector, args.definition)
+        emit_json(result)
+        return 0 if result["passed"] else 1
+    if args.action == "packet":
+        from .packet import packet_report
+
+        emit_json(
+            packet_report(
+                args.root,
+                args.target,
+                args.selector,
+                compare=args.compare,
+                post_lift=args.post_lift,
+            )
+        )
+        return 0
     started = perf_counter_ns()
     result = (
         check_report(
@@ -62,35 +85,46 @@ def run(args: argparse.Namespace) -> int:
     )
     if work := profiling.active:
         work.elapsed("macro_inspection_ns", started)
-    if args.json:
-        emit_json(result, indent=2)
-    else:
-        emit_text(
-            f"macros {result['action']}: {json.dumps(result['scope'], sort_keys=True)}"
-        )
-        for row in result["records"]:
-            emit_json(row)
-        for declaration in result.get("definitions", ()):
-            emit_json(declaration)
-        if "consumers" in result:
-            emit_text("consumers=" + json.dumps(result["consumers"]))
-        for finding in result["findings"]:
-            emit_json(finding)
-        emit_text(
-            f"records={result['total']} truncated={result['truncated']} "
-            f"incomplete={result['incomplete']} passed={result['passed']}"
-        )
+    if args.action == "check" and args.compact:
+        result["definition_count"] = len(result["definitions"])
+        result["definitions"] = [
+            row["id"]
+            for row in result["definitions"]
+            if row["classification"] == "body_emitting_template"
+        ]
+    emit_json(result, indent=2)
     return 0 if result["passed"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness macros")
     actions = parser.add_subparsers(dest="action", required=True)
+    review = actions.add_parser("review", help="review an installed function template")
+    review.add_argument("target")
+    review.add_argument("selector")
+    review.add_argument("definition")
+    review.set_defaults(handler=run)
+    bind = actions.add_parser(
+        "bind", help="apply only proven resident imports for a verified reuse packet"
+    )
+    for key in ("target", "selector", "generation"):
+        bind.add_argument(key)
+    bind.set_defaults(handler=run)
+    packet = actions.add_parser("packet")
+    add_root_argument(packet)
+    packet.add_argument("target")
+    packet.add_argument("selector")
+    packet.add_argument(
+        "--compare",
+        action="store_true",
+        help="compile the donor and relink at the target address; not a live target gate",
+    )
+    packet.add_argument("--post-lift", action="store_true")
+    packet.set_defaults(handler=run)
     for name in ("list", "check"):
         action = actions.add_parser(name)
         add_root_argument(action)
         action.add_argument("target", metavar="TARGET")
-        action.add_argument("--json", action="store_true")
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="definitions")
             action.add_argument("--limit", type=int)
@@ -99,6 +133,11 @@ def build_parser() -> argparse.ArgumentParser:
             )
         else:
             action.add_argument("selectors", metavar="SELECTOR", nargs="*")
+            action.add_argument(
+                "--compact",
+                action="store_true",
+                help="return definition IDs instead of full bodies",
+            )
         action.set_defaults(handler=run)
     return parser
 

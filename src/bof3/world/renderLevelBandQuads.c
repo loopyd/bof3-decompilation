@@ -59,6 +59,9 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @sourc
  *           kind 1 and size 0x28. The accumulator rises by the level per band.
  *           Takes the signed level as its only argument and returns nothing; the
  *           0x50-byte frame holds $ra and $s0 through $s7 and $fp.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderLevelBandQuads(s32 level) {
   SVECTOR* vec;

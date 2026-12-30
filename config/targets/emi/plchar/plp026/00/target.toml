@@ -9,6 +9,7 @@ load_address = 0x801CE400
 
 sources = [
     "src/bof3/plchar/dispatchWorkStep32.c",
+    "src/bof3/plchar/markAnimationBitExpires11.c",
 ]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [

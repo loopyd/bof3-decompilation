@@ -28,7 +28,7 @@ inputs, not standing dependencies.
 | Request | Owner |
 | --- | --- |
 | Lift, match, target/source/map/layout, duplicates | `bof3-re` |
-| Harvest matching lessons from verified lanes or parent recoveries | `.agents/skills/bof3-knowledge-farmer/SKILL.md` |
+| Harvest, compact and deduplicate verified matching lessons in `bof3-re/references/matching-knowledge.md` | `bof3-knowledge-farmer` |
 | Autonomous campaign or resume | `bof3-lift-loop` |
 | Pi session metrics and campaign performance checks | `bof3-performance` |
 | Text corpus extraction, analysis, modification and tool refinement | `bof3-text` |
@@ -36,12 +36,14 @@ inputs, not standing dependencies.
 | Type representation / struct work | `bof3-types`|
 | Macro opportunies / source deduplication | `bof3-macros` |
 | Combining files into coherent units | `bof3-combiner` |
-| Harness CLI/JSON operation and registry nodes | `bof3-harness` |
+| Harness actions and registry discovery | `bof3_harness` tool: `{"action":"catalog"}` or `{"action":"catalog","args":{"node":"lift gate"}}` |
 | Testing | `bof3-test` |
 | Change planning / implementation | Shared `openspec-propose` , `openspec-apply-change`, `openspec-update-change` |
 | Static PSX evidence / Behavioral & runtime PSX evidence | `psx-rizin` & `psx-emulator` |
 
 ## Tool calling rules
+
+- Call `bof3_harness` with `{"action":"domain action","args":{}}` or `{"batch":[{"domain action":{}}]}`. A bare domain denotes a passthrough action. Skill examples name the tool, not a shell command. Use the assigned role prefill once. See [harness usage](docs/agents/harness.md).
 
 - Work directly from user's request.
 - Use repository-relative commands without `cd`.

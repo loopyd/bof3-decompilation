@@ -11,7 +11,7 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 
 from ..analysis.coordination import analysis_writer
 from ..analysis.engine import find_engine
@@ -37,11 +37,7 @@ def run_query(args: argparse.Namespace) -> int:
 
 def run_status(args: argparse.Namespace) -> int:
     payload = status(_root(args), args.target)
-    if args.json:
-        emit_json(payload, indent=2)
-    else:
-        emit_text(f"{payload['target']}: {'fresh' if payload['fresh'] else 'stale'}")
-        emit_text(f"snapshot: {payload['snapshot']}")
+    emit_json(payload)
     return 0 if payload["fresh"] else 1
 
 
@@ -49,7 +45,9 @@ def run_analyze(args: argparse.Namespace) -> int:
     root = _root(args)
     with analysis_writer(root):
         project = analyze_project(root, args.target)
-    emit_text(project.snapshot.relative_to(root))
+    emit_json(
+        {"target": args.target, "snapshot": str(project.snapshot.relative_to(root))}
+    )
     return 0
 
 
@@ -64,8 +62,6 @@ def build_parser() -> argparse.ArgumentParser:
         command = sub.add_parser(name, help=help_text)
         command.add_argument("target")
         command.set_defaults(handler=handler)
-    status_parser = sub.choices["status"]
-    status_parser.add_argument("--json", action="store_true")
     analyze = sub.add_parser("analyze", help="rebuild generated snapshot using Rizin")
     analyze.add_argument("target")
     analyze.set_defaults(handler=run_analyze)

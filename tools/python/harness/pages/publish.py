@@ -67,7 +67,7 @@ def build_revision(root: Path, revision: str, output: Path) -> None:
                 )
             (response,) = json.loads(result.stdout)
             if response["status"] != "ok" or response["exit_code"] != 0:
-                raise RuntimeError(response["stderr"])
+                raise RuntimeError(response["error"])
         finally:
             git(root, "worktree", "remove", "--force", str(checkout))
 

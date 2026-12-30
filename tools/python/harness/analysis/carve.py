@@ -25,12 +25,12 @@ from harness.common.directory import validate_repo_path
 from harness.common.files import atomic_write
 from harness.common.paths import leaf_stat
 from harness.domain.manifests import load_target_manifests
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from .boundary import BoundaryInputs
 from .probe import probe_carve
 
-EXAMPLE = "bin/harness analysis carve emi/etc/shop/00@0xADDRESS 0x2C28:0x2D78 --json"
+EXAMPLE = "bin/harness analysis carve emi/etc/shop/00@0xADDRESS 0x2C28:0x2D78"
 
 
 def _parse_range(text: str) -> tuple[int, int]:
@@ -65,15 +65,7 @@ def run(args: argparse.Namespace) -> int:
         if leaf_stat(root, path) is not None:
             raise ValueError(f"carve output already exists: {path}")
         atomic_write(root, args.output, content.encode(), exclusive=True)
-    if args.json:
-        emit_text(content, end="")
-    else:
-        emit_text(f"carve {target} [{start:#x},{end:#x}) name={name}")
-        emit_text(f"status: {report['status']}")
-        for run_row in report["runs"]:
-            emit_text(f"  {run_row['phase']}: rc={run_row.get('returncode')}")
-        emit_text(f"  workspace: {report['workspace']}")
-        emit_text(report["limits"])
+    emit_json(report, indent=2)
     return 0 if report["status"] == "supported" else 1
 
 
@@ -84,7 +76,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("selector", help="TARGET@0xADDRESS (target-qualified)")
     parser.add_argument("range", help="START:END file offsets of the carve")
     parser.add_argument("--name", help="C identifier for the carved asm range")
-    parser.add_argument("--json", action="store_true")
     parser.add_argument("-o", "--output", help="new out/**/*.json report")
     add_root_argument(parser)
     parser.set_defaults(handler=run)

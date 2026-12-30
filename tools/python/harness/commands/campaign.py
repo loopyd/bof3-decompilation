@@ -18,7 +18,7 @@ from pathlib import Path
 
 from harness.common.cli import run_main
 from harness.common.io import repo_layout
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_json
 
 USAGE = (
     "usage: bin/harness lift campaign add SELECTOR exact|partial "
@@ -138,10 +138,12 @@ def _campaign_bookkeeping(root: Path, args: list[str]) -> int:
         + "\n"
     )
 
-    emit_text(f"added {len(added)} disposition(s)")
-    emit_text(
-        f"TOTALS {rows['totals']} | sdk-linked {rows['totals']['sdk']} "
-        f"| in-scope unlifted {rows['in_scope_unlifted']}"
+    emit_json(
+        {
+            "added": len(added),
+            "totals": rows["totals"],
+            "in_scope_unlifted": rows["in_scope_unlifted"],
+        }
     )
     return 0
 
@@ -181,10 +183,14 @@ def _refresh(root: Path, changed: list[str]) -> None:
             cwd=root,
         ).returncode
     if status == 0:
-        emit_text("index OK")
+        emit_json({"step": "index", "exit_code": 0})
     else:
-        emit_text(
-            "index rc=1 (stale snapshot from an active lane; rebuild at next boundary)"
+        emit_json(
+            {
+                "step": "index",
+                "exit_code": status,
+                "note": "stale snapshot from an active lane; rebuild at next boundary",
+            }
         )
     just = shutil.which("just") or str(root / "just")
     with _CHECK_LOG.open("w") as log:
@@ -196,11 +202,15 @@ def _refresh(root: Path, changed: list[str]) -> None:
             cwd=root,
         ).returncode
     if status == 0:
-        emit_text("just check OK")
+        emit_json({"step": "just-check", "exit_code": 0})
     else:
-        tail = _CHECK_LOG.read_text().splitlines()[-2:]
-        for line in tail:
-            emit_text(line)
+        emit_json(
+            {
+                "step": "just-check",
+                "exit_code": status,
+                "tail": _CHECK_LOG.read_text().splitlines()[-2:],
+            }
+        )
 
 
 def _run(args: argparse.Namespace) -> int:

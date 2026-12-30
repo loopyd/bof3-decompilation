@@ -24,6 +24,9 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
  *           1 and 2, otherwise 0x15, and append a slot-5 draw-mode packet.
  *           No incoming argument is read and no return value is produced.
  *           Work-field roles remain offset-anchored.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderThirtyTrianglesSampled(void)
 {

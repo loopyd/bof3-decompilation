@@ -2,381 +2,326 @@
 
 ## Selection
 
-Assemble a wave with `$bof3-harness lift batch`. It returns
-`{key, target, refs}` lanes over disjoint targets, ordered by surviving boundary
-size, and applies the screens a per-target `$bof3-harness lift next` cannot: claimed
-addresses, `div`/`break` traps, in-payload pointer-run heads and SDK-mapped
-addresses. Validate every returned ref with `$bof3-harness lift m2c`
-before the wave launches. Treat its `skipped` list as follow-ups rather than
-candidates: `data_head` needs a boundary split under the target contract, and
-`sdk_address` belongs to the combined SDK map. Pass `--exclude SELECTOR` for a
-ref that only ever measured partial, so a closed dead end stops taking a lane.
+Call `bof3_harness` directly after startup. Parent queries `lift status`
+directly. Save full envelope and exit before filtering. Nonzero exit blocks clean
+baseline. Quarantine invalid rows separately with evidence. Freeze membership,
+not acceptance. Reuse inspections only on matching selector, report key, paths
+and hashes. Recheck changed targets and affected consumers; reserve full status
+for baseline, coverage gaps and final reconciliation. Never skip final gates.
 
-A lane with a supplied selector does not re-select: it starts from that ref.
-
-For admission, save the full `lift status` envelope and capture the harness exit
-before filtering. A nonzero exit is not a clean baseline. Reconcile invalid rows
-separately and retain quarantine evidence. Reuse the frozen baseline for queue
-membership, not acceptance. Recheck changed targets and affected consumers;
-reserve full status for baseline and final reconciliation. For handoffs record
-selector, report key, exact paths and input hashes. Reuse inspections only on
-matching inputs. Missing or changed inputs require fresh evidence; mandatory
-final gates always run.
+- Fresh: `bof3_harness({"action":"lift batch"})` returns disjoint `{key, target, refs}` by
+  surviving boundary size. Unlike single-target `lift next`, it screens claimed
+  addresses, `div`/`break` traps, in-payload pointer-run heads and SDK addresses.
+  Pass `exclude: SELECTOR` for partial-only refs. Validate each returned ref with
+  `bof3_harness({"action":"lift m2c"})`. Follow up `skipped`: `data_head` needs target-owned
+  boundary split; `sdk_address` belongs to combined SDK map.
+- All partials: save `out/<campaign>/baseline.json`. Supply `allPartials: true`,
+  fresh `campaign` matching `^[a-z0-9-]+$` and complete `selectors` array or
+  whitespace-separated list (`^[a-z0-9_/-]+@[a-f0-9]{8}$` per ref). No saved
+  queue, explicit `lanes` or push. Workers read only assigned baseline row.
+- Supplied selector: no reselection. Harness resolves registry refs. Return
+  data/no-op/blocked instead of substituting. Parent selects follow-ups with
+  `lift next`. Give costly `emi/etc/game/00`, `emi/battle/battle/15` and
+  `emi/battle/battle/03` fewer selectors.
 
 ## Launch
 
-Use [workflow file](../../../../.pi/workflows/bof3-lift-lanes.js), never a session-built
-lane loop. Queue any number of uniquely keyed function items. Ten workers take
-the earliest available item, skipping busy targets. Each runs its own stages;
-reviewers default to medium thinking. No Git branches. Reserve one extra child slot
-for the independent, serialized knowledge farmer.
+Queue full inventory once in [workflow file](../../../../.pi/workflows/bof3-lift-lanes.js).
+Unique keys, one function per lift item. Ten dedicated lift slots take earliest
+eligible items, skipping busy or held targets. Refill while support runs. Allow
+separate support capacity (19 active chains total).
+No Git branches, overlapping workflows or `mission:false`.
 
 ```js
 subagent_workflow({
   file: ".pi/workflows/bof3-lift-lanes.js",
   async: false,
-  args: { harvestEvery: 10, lanes: [
+  args: { parentSession: "<PARENT_JSONL>", lanes: [
     { key: "l1", target: "<TARGET>", refs: ["<DISC_ID>#<INDEX>@0xADDRESS"] },
     { key: "l2", target: "<TARGET>", kind: "partial",
-      refs: ["<DISC_ID>#<INDEX>@0xADDRESS"] }
+      refs: ["<DISC_ID>#<INDEX>@0xADDRESS"], ledger: [{shape: "<SHAPE>", measured: "<RESULT>"}] }
   ] },
-  options: { globalConcurrencyLimit: 11, control: { activeNoticeAfterMs: 3600000 } }
+  options: { globalConcurrencyLimit: 20, control: { activeNoticeAfterMs: 3600000 } }
 })
 ```
 
-Keep the parent turn active through the foreground workflow so successor launches
-remain authorized. Never bypass or retry a post-stop refusal in the stopped turn.
-Queue the whole inventory once. Resume with `args: { resumeQueue: true }` and the
-first receipt's `details.missionId` as `options.missionId`. Never overlap invocations.
-For recovery, inspect the checkpoint and affected selectors first. Compare live
-source, target and compiler pins with retained evidence. Recheck changed members;
-reserve full status for coverage gaps or final reconciliation. Preserve the baseline
-and completed stages. Reconcile interrupted children and verify restoration before
-readmission. `mission:false` is unsupported.
-Returned does not mean exact. On `resumeQueue`, `inspectRecovery: true` lists
-open work; pass a canonical `target@address` instead for one history. Import
-prior `importPartials: [{lane, selector, report}]` with `inventory` path.
-Recheck pins before edits. The coordinator schedules and resumes only; each lane
-owns its own recovery, drift checks, integration, verification and restoration,
-and files one report per lane. A prior unresolved row rejoins the ordinary lift
-queue once automatically, resuming from the inspected checkpoint instead of a
-replay; a further retry requires `retryLanes: [{selector, evidence}]` naming the
-changed evidence. Without it, the row stays unresolved and does not run again. Each report carries the
-history, residual, native gate and symbol evidence with pinned gate member
-`gate`. `DIFFER` stays open. `MATCH` also requires `diff_check: 0`,
-`match_percent: 100`, matching `source_sha256`, `symbols`, `review` and
-`residual: "none"`. Require `pending:false` before writer-lane acceptance.
+Keep foreground parent turn active through launch and successors. Never bypass
+or retry post-stop refusal in stopped turn. Set notice threshold above on every
+batch: default four minutes can trigger `needs_attention` during normal gates.
+With active goal, call `update_goal` every turn, including after re-gating or
+commit. Save next `wait` or `ready` before returning; prior `wait` expires.
+Foreground children return `parent_decision` instead of waiting. Resolve before
+readmission.
 
-Raise the open-tool notice threshold on every batch: pass
-`options: { control: { activeNoticeAfterMs: 3600000 } }`. The default is four
-minutes, and a target gate routinely runs longer, so each lane fires
-`needs_attention` control events while it is working normally. Every such event
-starts a parent turn, and under a goal an undecided turn pauses the campaign.
-With the threshold above the longest gate, only a real failure or a supervisor
-request wakes the parent.
+### Models and attempts
 
-End every parent turn with a goal disposition, never prose alone. A saved `wait`
-does not survive into a new turn: replying without `update_goal` leaves no
-disposition and the goal pauses on the next checkpoint. After re-gating or
-committing, save the next `wait` (or `ready`) in the same turn.
+`WORKFLOW_MODELS` supplies defaults. Override with `args.stageModels`, then item
+`stageModels` (item wins). Keys: `lift`, `review`, `macroReview`, `repair`, `macro`,
+`naming`, `namingDebt`, `undefinedSymbols`, `preview`; batch only `harvest`, `performance`.
+Keep settings on resume. Use `ninerouter/qwen-combo:xhigh` for previews,
+routine naming, knowledge harvest and performance checks. Use
+`ninerouter/gpt-combo:medium` for all lift attempts, repairs, reviews, macro work, naming
+debt, undefined symbols and delivery. `stageModels.lift` selects one model. `args.models`
+replaces list, `args.model` selects one, lane `models` replaces its ladder.
+Mix objects and `provider/model:thinking` strings (`ninerouter/qwen-combo:medium`).
+Pi dispatch requires suffix, not separate argument. Levels: `off`, `minimal`,
+`low`, `medium`, `high`, `xhigh`, `max`. Empty lists or malformed entries block launch.
 
-Pass `ledger` on a lane to hand it the closed shapes from earlier runs: an array of
-`{shape, measured}` entries from the target's earlier reports.
-Rows whose measurement is the same emitted class - same instruction and byte counts, same
-first mismatch - are one closed class, not two experiments; the workflow collapses them
-and reports the attempt count behind each class. Four rows of `42/46; 184->176` describe
-one dead end, so assemble distinct measurements instead. The
-brief then lists them as closed history the lane must not re-author or re-measure, and
-requires it to say which shape it is deliberately not repeating. Assemble it before
-launch; the workflow cannot read files.
+Fresh and ordinary partials start on the first default rung. Explicit partial ladders, recovery, retained handoffs and all-partial campaigns start on the last rung. For a matched benchmark pass `singleAttempt:true` with ordinary partials and previews only. For adaptive comparisons set `attemptLimit:2` instead. These bounded packet benchmarks permit one scored sweep per attempt. Keep each final finding under 240 characters; return the generated result unchanged. Never escalate an incomplete or failed sweep. Benchmarks require a scored sweep to escalate. Check `retry.same_assembly` and the lane’s pinned measurements before proposing a new shape. Do not repeat a measured shape on unchanged inputs. A complete scored attempt may escalate with a distinct evidence-backed `next_fix` even if the first mismatch stays put. Set `sweepLimit` from 1 to 50 (default 50 native sweep batches per attempt, up to 250 across five attempts). A plateau closes only the tested hypothesis. Derive another from compiler evidence and continue inside the same packet until the sweep budget, deadline, review handoff or concrete blocker. Never repeat closed shapes. The model selects experiments from the loaded matching knowledge; no prescribed ladder. Compact partial receipts omit duplicate pins; the report retains full evidence. Each later attempt reads
+cumulative report and targets recorded residual. Use `repair` after ladder, at
+most five attempts per item. A 100% PASS ends lifting without a reviewer. After
+five nonmatches review non-exact rows once. Null `next_fix` or a repeated proposal
+on unchanged source without `changed_evidence` closes that probe. In full pinned
+partial lanes, a verified nonmatch advances to independent reassessment even
+with no open proposal or zero submissions. Use the remaining attempts to seek
+new evidence, not to rerun closed probes. Report null if none is supported.
+Other lanes require an open proposal to retry. No per-rung
+probe quota or repair-round grant. Respect probe deadline and closeout window.
 
-Three lane kinds, one workflow. `kind: "naming"` is naming debt rather than lifting: the
-function already matches, only its identity is open, so the lane runs one namer on the
-lowest rung and no model rung is spent. Select those rows with
-`$bof3-harness naming`, which reports each semantic name's token count,
-length and violations; the name must satisfy the schema in
-`$bof3-naming`. A naming lane reports
-`naming-applied`, `naming-no-change`, `naming-deferred` or `naming-blocked`; it prefers
-`$bof3-harness naming`, reading the printed plan
-before the combined operation captures the full planned PRE bytes into its
-`out/naming` evidence bundle and writes the owned surface. An applied rename keeps
-the owning measurement or is restored.
+### Planned partial requests
 
-Scope a naming lane to functions authored in its own target. A function whose body lives in
-another target is also named in a shared prototype or macro, so a single-target rename forks
-the name into two spellings; those rows are deferred with a fan-out inventory instead of
-renamed. A selector must also be measured exact: renaming a partial proves nothing, because
-the gate fails on a body nobody edited, so the lane reports it blocked for a lift instead.
-Verify once per lane - one naming check and, only if something was edited, one gate
-covering every selector - because a gate on a large target builds the whole target.
+For `BOF3_PLANNED`, use the assigned `lift packet` request with `experiment:{}`. Outside a lane, start with `lift first-pass` using `selector`, a future Unix `probe_deadline` and `experiment:{"limit":1}`. Inspect with `lift packet` using the same selector, deadline, returned `packet` and `experiment:{"offset":0}`. Page via `next_offset`. Submit `lift family` with that packet, deadline and `experiment:{"plan":"<plan>","candidates":["<identity>"]}` from the current response. Reinspect after every batch. To propose edits use `experiment.proposals` on inspection, not a raw sweep. Send only `origin:lifter`, `family`, `edits` and `hypothesis:{cause,target,line,stage,reason}`. A changed plan invalidates the old selection. An empty eligible pool requires a distinct supported proposal or a specific evidence blocker. Only the assigned final gate can close a live lane.
 
-Edit `WORKFLOW_MODELS` in `.pi/workflows/bof3-lift-lanes.js` or override via
-`args.stageModels` and item `stageModels` (item wins). Every selector accepts
-`provider/model:thinking` or `{provider, model, thinking}`. `lift` also accepts
-a ladder in JS. Other keys: `review`, `macroReview`, `repair`, `macro`, `naming`,
-`namingDebt`, `undefinedSymbols`, and batch-only `harvest` and `performance`. Keep settings on resume.
+A `reviewable` proposal is not an eligible candidate. Request its digest via `lift packet` with the same selector, packet, deadline and `experiment:{"request_review":"<proposal digest>"}`. The workflow assigns `review-body` to a separate read-only reviewer and resumes the same attempt with its completed run ID. The harness verifies the packet, baseline, rendered body and decision before admitting any measurement. A changed standalone automatic integer requires `ranges` evidence for each local as well as arithmetic, access and control-flow review. The reviewer must establish the value range across every definition and use. Address-taken storage, pointer casts, memory-width and qualifier changes cannot use this exception. Blocked proposals stay excluded. Neither a reviewer ID alone nor a pre-measurement acceptance grants publication rights.
 
-The default ladder contains `{provider:"ninerouter",model:"qwen-combo",thinking:"medium"}`
-then `{provider:"ninerouter",model:"qwen-combo",thinking:"medium"}`. `args.models` replaces
-that list; `args.model` selects one entry. A lane's `models` replaces its ladder.
-Entries accept objects with `provider`, `model` and `thinking`, or fully qualified
-strings such as `ninerouter/qwen-combo:medium`. Lists may mix both forms. Strings
-normalize to objects and require an explicit thinking suffix. Thinking is the union
-`"off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max"`. Empty override
-lists and malformed entries fail before launch. Dispatch uses Pi Subagents'
-`provider/model:thinking` suffix, not a separate thinking argument.
+### Ownership and preflight
 
-A fresh lane starts on the first rung. A lane marked `kind: "partial"` starts on the
-strongest rung because the cheap rung already produced its residual. Each later rung
-reads the cumulative lane report and targets the recorded residual. Keep only
-changed best sources under `-attempt-N/<source_path>`. Reuse unchanged snapshots.
-Return `match_percent`, `source_path`, `source_sha256`, `snapshot_path`, `residual`
-and `next_fix` per partial. Verify the snapshot and live source before editing.
-Stop on drift or missing evidence. Never overwrite intervening work.
+Workers alone run probes. Edit only target-owned `src/bof3/**`, owning header,
+`splat.yaml`, `symbols.txt` and `target.toml`. Route shared `include/` naming/macro
+edits, config, layout and naming baseline to authorized serialized writer. Check
+all consumers. Harness serializes index refresh. No Git outside writer lane.
+Use private disposable scratch under `out/`. After verification remove only own
+disposable files. Record packet paths in the cumulative report. Keep `packet.json`,
+`*.response.json`, pins and snapshots. Reuse the packet on retry only after a live
+`final_gate` confirms selector and all generation pins. Use the new deadline.
 
-A 100% gate PASS ends the lift rung. Run at most five attempts per item, using
-`repair` after the configured rungs. Review once after five nonmatches. A null
-`next_fix` or a repeated proposal without `changed_evidence` on unchanged source
-closes only that probe. Keep blocked items in the queue. Require independent
-review for exact work. Each rung returns a compact `ledger` of the
-shapes it measured, and the next rung, review and repair all inherit it. The ledger is
-knowledge, not a spent budget: every shape on it is closed, and the receiving rung has
-no fixed probe quota. Continue from each improved candidate. On a plateau, identify
-the first divergent pass and require a distinct hypothesis before another sweep. Every `harvestEvery`
-finished items (default 10), queue one harvest of verified exact lessons. Flush the
-last short group at drain. Never delay lane refill for harvest. Report unresolved
-bindings in `undefined_symbols`; the namer must establish ownership, scope and
-reuse, then check consumers. Keep unresolved debt in the queue.
+For partial campaigns call `lift batch` with the `partial` selector array, `limit` and a future Unix `probe_deadline`. Use its `lanes` directly; selection runs the native first pass and fills `firstPass`. Reconcile `blocked` separately. For one selector, `lift first-pass` returns the same intake without a lane wrapper. Preserve `exhausted` as unresolved without a model launch. Send `review` to the parent for semantic and native checks. Do not count either as a completed lift. Model-only benchmarks omit this step and must disclose the different route.
 
-One disjoint target per lane. Lane writes target-owned `src/bof3/**`, owning header,
-and target `splat.yaml`/`symbols.txt`/`target.toml`. Route shared headers,
-config and layout changes to the authorized writer lane. Verify all consumers. The harness serializes index
-refresh; a separate assigned serialized writer lane owns the naming baseline,
-authorized shared changes and Git delivery. Report every shared-config change.
-No ordinary lane, reviewer, namer or harvest child runs `git add`,
-`git commit` or `git push`; only the writer lane commits the batch after
-re-gating every selector. Preserve unrelated dirty work. Worst-first targets
-`emi/etc/game/00`, `emi/battle/battle/15`, `emi/battle/battle/03` get fewer selectors.
+Existing partial, first attempt or recovery: reconcile pins, then follow
+[partial probes](../../bof3-re/SKILL.md#partial-probes). The packet supplies the
+baseline gate. Do not run fresh-source preflight.
 
-Batch lane evidence before per-selector work: run
-`python3 .agents/skills/bof3-lift-loop/scripts/lift-preflight.py SELECTOR...` once per
-fresh lane. Stream the bundle without saving it. Keep
-scratch in a disposable lane-specific directory and retain pins and native
-receipts. It collapses, in one call, the lane
-brief (payload_offset, carve_probe_range, data_table_probe, mission), the
-`bin/objdump` disassembly of the carve range, an `analysis carve` attempt and a
-`lift m2c` C seed. The bundle's carve_probe_range is your carve source; never
-re-derive offsets from splat.yaml by hand, and never re-run the preflight for a
-selector unless you edit its candidate. A carve or m2c error inside the bundle is
-expected for an unwired gap, so wire the splat boundary first, then re-run m2c. Fall
-back to `lane-brief.py` or `function-brief.py` alone only when the bundle is
-unavailable, and run `python3 .agents/skills/bof3-naming/scripts/naming-lane.py
-SELECTOR...` once per naming lane (`--no-check` reuses a supplied packet PRE). Use
-`bin/harness lift gate --target TARGET SELECTORS...` for combined rechecks and
-`bin/harness lift asm-compare TARGET@ADDRESS --context 3` for aligned mismatch rows.
-Do not author ad hoc objdump/difflib or receipt JSON parser scripts. Use
-`bin/objdump` for PSX/EMI disassembly; host `objdump` cannot decode MIPS ELF.
-Work each selector to a gated candidate early: within about six discovery calls past
-the preflight, write the best clean C to the lane source and run the live gate. The
-gate's asm-diff and byte-match are the feedback loop, so iterate on the measured
-mismatch instead of more probes, and spend at most two discovery calls per failed
-step. The gate printing `no authored source` before the first write is the expected
-baseline, not a defect. Do not call hindsight reflection or capture mid-lift unless
-the bundle and the gate leave you genuinely blocked, and run `analysis index` or
-`rz-project` only when the gate reports stale inputs - never speculatively, and never
-wrap a harness call in a needless 900/1800 timeout.
-Bounded repo-relative paths only: `find /`, home/tmp-wide scans, and searches
-outside owned paths are prohibited. For a named harness defect, inspect
-`tools/python/harness/`; report missing tools or paths to the parent instead of
-searching the filesystem.
+For a single selector, request `lift packet` with `selector` only. A verified `bof3-namer` result goes unchanged into lane `intake` for direct naming. Use `kind:"naming"` for selected debt and `namingPreview:true` for read-only inventory. Preview cannot claim resolution. A successful packet-first exact result also routes to naming. Recheck the live PRE before any edit; never reuse pre-macro hashes after a rewrite.
 
-Harness resolves registry refs. Freeze supplied membership; report data/no-op/blocked
-instead of substituting selectors. Parent chooses follow-up with `lift next TARGET`.
-A gate that answers `no authored source` while the target's config changed means the lane
-turned a row over without finishing it. Revert that target rather than keeping a
-promotion nobody proved, and leave the boundary for a lane that can close it.
+For an authorized single partial set `retainImprovement:true`. A gain goes to independent semantic review before publication. Only the reviewed candidate digest may be installed; a rejected candidate leaves the baseline intact. The next attempt rechecks the retained generation and snapshot. Choose `findings.variant` only from `sweep_batch.improved_candidates` after semantic review. The harness requires a strict percentage gain and equal original, baseline and candidate sizes. It snapshots the previous source, updates measured progress and re-gates. A retained partial remains open and never counts as exact. Omit the flag for read-only benchmarks.
+
+For an unclaimed function, use the same packet. If `route` is `bof3-macro`, pass the result unchanged as the lane's `intake` to skip the lifter. `lift batch` includes eligible macro intakes. Reuse rechecks `macros packet`; extraction passes the pinned identity directly to `combiner extract`. Set `macroPreview:true` for a read-only native donor comparison, never lift credit. Set `combine:true` on an authorized lane or batch; lane `combine:false` opts out. Exact final gates may supply `macro_intake` with `post_lift:true`. Count the installed anchor once and preserve its source, claim and metadata. Shared writes queue in order. Only uniquely owned local naming packets outside a section writer’s complete owner set may overlap it. Extraction, merge and unknown ownership drain local work first. Inspect `dispatchMetrics.sharedOrder` and `disjointLocalLanes`. For extraction, run the returned `binding_request` before private proofs or anchor edits. For reuse, run any pinned macro `binding_request` before installation. Never infer a binding from an overlay address alone. After independent review, name the new target-local invocation and gate it before merging. A failed naming check blocks consolidation. When two lanes propose the same family, the later writer must reclassify against the promoted definition, verify its own bytes and use the reuse path. The separate merge and independent verification cover all installed members. To merge an already installed family directly, supply `combine:true`, one exact selector and its `definition` ID. Use `combinerPreview:true` instead for read-only inspection. Stop on unavailable evidence. If no intake was supplied, the fresh lifter returns a detected handoff before editing.
+
+For `pendingPromotions`, confirm the prior writer stopped, inspect its run and retained files, then resume the same mission with `resumeQueue:true` and `resumePromotion:{lane,runId,stopped:true,evidence}`. The saved private review pins the two source hashes. `combiner resume-promotion` rechecks those proofs before edits or verifies a fully installed extraction for independent review. Partial writes and drift require reconciliation; never infer success or replay private writes.
+
+Packet-first `route:lift` includes preflight. Read `preflight.path` only when present. Otherwise submit the candidate directly. Never search the catalog for shell or file tools. Stop if a required tool is unavailable.
+
+Outside packet lanes, run `python3 .agents/skills/bof3-lift-loop/scripts/lift-preflight.py SELECTOR...` once. Bundle includes [lane-brief.py](../scripts/lane-brief.py)
+(`payload_offset`, `carve_probe_range`, `data_table_probe`, `mission`),
+`bin/objdump` disassembly and `lift m2c` seed. Reviewed boundaries use the full `reviewed_range`; only unreviewed gaps need `analysis carve`. Use supplied
+range, never hand-compute from Splat. Only repeat preflight after candidate edit.
+For unwired gaps expect carve/m2c errors: wire eligible boundary then rerun m2c.
+Only if bundle unavailable use lane brief or `$bof3-re` function brief alone.
+
+Reuse one unpiped reverse prefill and original asm/bytes. Use `m2c`/`m2ctx` only
+for concrete gaps. Search target declarations then bounded siblings, excluding
+generated/session trees. No `find /`, home/tmp-wide scans or searches outside
+owned paths. Use `bof3_harness`. Never read or search harness source.
+Report defects and missing tools or paths. Host `objdump` cannot decode MIPS ELF. No ad hoc disassembly, diff
+or receipt JSON scripts.
 
 ## Failure handling and redelivery
 
-The workflow records one class for every non-exact lane termination:
-`provider-exhausted` (retries exhausted on a provider 402/503), `timeout` (the budget
-hit mid-authoring), `crash` (an early non-zero exit with no other evidence), or `stopped`
-(the wave stopped before settlement) - evidence-first from recorded events, never a
-transcript. A timed-out or stopped lane leaves a checkpoint receipt: its owned-path write
-set, last reported verified state, and reported next step (or `reportUnavailable` when it
-returned nothing). The workflow redelivers a failed target once, carrying that receipt in
-the replacement's opening context; resume from the inspected state instead of re-deriving
-it, verify its pins before editing, and never overwrite intervening work. A second failure
-on the same target stops redelivery; a further retry requires
-`retryLanes: [{selector, evidence}]` naming changed evidence, with no replay of
-unchanged inputs.
+Classify from stage events, not transcript: `provider-exhausted` (insufficient
+balance, 429/502/503), `timeout`, `crash` (other failure), `stopped` (unsettled).
+Inspect checkpoint receipt: owned paths, last verified state, next step or
+`reportUnavailable`. Workflow redelivers non-naming infrastructure failures
+once per target. Verify pins before edits. Never replay unchanged inputs or
+overwrite intervening work. Further recovery follows [Recovery](#recovery).
 
-Before treating a link failure as a matching problem, run
-`source symbols preflight TARGET [--source PATH]`: it compiles the candidate and reports
-external references the composed bindings do not resolve, so bind the missing `symbols.txt`
-rows first. It is advisory - the lift gate's link stage stays authoritative. The gate's
-normalize stage names each rewritten `symbols.txt` row; re-validate your bindings against
-the canonical order it reports.
+Before diagnosing link mismatch, use `source symbols preflight` for target and
+optional source. Bind unresolved externals in `symbols.txt`. Preflight advisory;
+`lift gate` link stage authoritative. Revalidate rewritten rows in normalize order.
 
 ## Routing and evidence
 
-- Explicit JSON `results`: one row per supplied selector, lane/target identity,
-  final `gate.verdict`. Nested attempt statuses or narrative never trigger review.
-  Missing/malformed/contradictory rows block. Same parser for initial and repaired
-  results. Reviewer top-level `workflow: accepted|repair|blocked`; unknown blocks.
-  Repair requires at least one authored partial row and each such row's `source_path`/`source_sha256` plus reviewer
-  `repair:{lever,proposal_sha256,evidence_pins:[{path,sha256}]}`. Use stable eligible
-  kebab-case lever, retained proposed source/shape hash and nonempty distinct-path
-  evidence pins. Hashes are 64 lowercase hex. Missing/invalid identity blocks.
-  Routing compares content pins; lane-native gates authenticate artifacts,
-  eligibility, native fidelity and semantics. Preserve exact/data/no-op/blocked
-  rows in membership/history; repair only authored partial candidates.
-- Result rows carry `outcome` exact|partial|data|no-op|blocked; one row per supplied ref, including unchanged exact rows on repair. Gate PASS describes the final live gate; copy `input_generation` from the corresponding lift gate `result.members` entry (generation:true, json:true, decode_json:true); the target_inputs hash covers headers, maps and layout. Include input hashes for source, headers, map, manifest, Splat and compiler inputs used, plus inspection paths and selector-qualified gate results. Missing pins mean recheck, never inferred reuse. Evidence, naming, ordered attempts and lever consumption are other fields, never selector rows.
-- Return `ledger:[{attempt:N,shape,measured,disposition:retained|reverted|superseded}]`: the compact history that travels to the next rung, review and repair; one short factual row per measured shape, including reverted ones.
-- Runtime acceptance stays in separate fence; child `output:false`. Bound output
-  files append notice that breaks strict JSON routing. Aggregate retains actual
-  reports, run IDs and artifact references.
-- Format failure: report-only retained-child probe, with no new lift. Saved-file validity/runtime attestation alone never proves routable output.
-- Reuse one unpiped reverse prefill and original asm/bytes. `m2c`/`m2ctx` only for
-  concrete gaps. Search target declarations, then bounded siblings; exclude
-  generated/session trees.
+Return explicit JSON `lane`, `target`, `results`. One unique row per supplied
+`selector`, including unchanged exact rows on repair. Set `outcome` to `exact`,
+`partial`, `data`, `no-op` or `blocked` and report final live `gate.verdict`.
+Missing, malformed or contradictory rows block. Same parser on repair. Narrative,
+nested attempts, evidence and naming are not selector rows. Only exact PASS or
+`no-op` with PASS routes as exact; no-op does not prove a new match.
+
+- Request `generation:true` on `lift gate`.
+  Copy `input_generation` from matching `result.members` entry. Retain inspection
+  paths, selector-qualified results and hashes for source, headers, map, manifest,
+  Splat and compiler. Missing pins require recheck.
+- Recovery/all-partials exact: `gate` needs `verdict: "PASS"`, `bytes: "MATCH"`,
+  `exit_code: 0`, `diff_check: 0` and evidence starting `MATCH <selector> `.
+  Require `score: 100`, `residual: "none"`, `symbols`, owned `source_path`,
+  `source_sha256` equal to generation `source`, `target_inputs` and `compiler`
+  (`v1:` prefix on compiler digest). Digests: 64 lowercase hex. `DIFFER` stays open.
+- Partial: numeric `score` (0–100), `source_path` under `src/bof3/`
+  ending `.c` without `..`, `source_sha256`, `snapshot_path`, `residual` and
+  `next_fix` (null if no supported probe). Missing handoff blocks.
+- Read-only reviewer returns top-level `workflow: accepted|repair|blocked`.
+  Unknown blocks. Acceptance dispositions review only, never promotes partials.
+  Repair needs authored partials, their source paths/hashes and
+  `repair:{lever,proposal_sha256,evidence_pins:[{path,sha256}]}`. Require stable
+  eligible kebab-case lever, retained proposal source/shape hash and nonempty
+  distinct-path pins. No single-execution loop proposals. Valid proposal remains
+  blocked for follow-up. Native gates authenticate artifacts, eligibility,
+  fidelity and semantics, not routing hashes.
+- Child `output:false`; bound files append notices that break strict JSON.
+  Keep runtime acceptance in separate fence. Aggregate retains reports, run IDs
+  and artifact refs. Format failure: report-only retained-child probe, no new lift.
+  Valid file/runtime attestation alone cannot establish routable output.
 
 ## Lift and naming
 
-**PsyCO - PsyQ SDK fast path.** When the preflight bundle reports
-`psyq.sdk_external`, PsyCO has already identified the symbol from the stub's
-`(trampoline, funcnum)` fingerprint - resolved from the bundled seed, no SDK map
-required (the map is only a cross-check). The preflight's `psyq.psyco` carries
-the settled `symbol`, `trampoline`, `funcnum` and raw `evidence`. The stub is a
-dispatch trampoline: its `li/jr` body is SDK library code, never game code, so
-it is never lifted and needs no c-segment source. A `psyq.sdk_external` selector
-is a call-site gap, not a lift - resolve it at the caller. Follow the preflight's
-`caller_work`: its `required_work` names the caller ("resolve caller X") and each
-caller's `source_path`. Add the SDK prototype as an extern declaration in that
-caller source (e.g. `extern int rand(void);` - the convention every other file
-calling the symbol already uses), then wire and gate. The SDK symbol itself is a
-linked thunk, not a lift: keep it an `asm` Splat segment (never `c`), and its
-`lift gate` answering `no authored source` is the resolved linked disposition -
-not a failure. Splat emits the thunk `.s`, the SDK slot `exact_sdk` line is the
-byte evidence, and the call indexes as a `callee`. Do not re-derive identity,
-lift the stub, or read `tools/python/harness/` source; these facts live here and
-in the `psyco.py` docstring. An unresolved funcnum (no `symbol`) means append
-`(trampoline, funcnum) -> symbol` to `config/psyco-seed.json` once settled, so
-later lanes resolve it from the seed.
+Use the assigned `lift packet` for single-selector intake. An unclaimed `asm`
+boundary routes to a lift or macro. A claimed `c` boundary routes to naming on
+exact or supplies the measured partial. Stop on conflicting ownership. For
+`route:lift`, supply `findings.fresh` with C89 `declarations`, `function` and a single-line `behavior`. The harness allocates an unused path and publishes the measured source, manifest and Splat row together. For both new and partial C, submit
+findings to the returned `final_gate`. On terminal acknowledgement reply DONE. The extension forwards the result. A fresh native mismatch with a pinned snapshot and measured proposal admits one initial recovery sweep. Later attempts still require measured progress.
+Never handwrite the automatic report or reconstruct pins.
 
-1. Before first edit, classify eligible levers (`$bof3-re`).
-   Data-shaped bytes: `analysis data-candidates`. Fragment/head in another segment
-   or bare `bin`: `analysis carve`, probe only; the writer lane owns layout. Byte-identical
-   exact sibling: `$bof3-harness lift clone`. Clean-C shape alternatives: bounded `$bof3-harness lift sweep`.
-   Revisit eligibility only on new evidence.
-2. Prepare evidenced name/module plus filename/Splat/map/header/manifest agreement
-   before first gate; the name must satisfy the schema in
-   `$bof3-naming`. Unknown roles keep their raw
-   `func_<ADDRESS>` placeholder with missing evidence.
-3. Batch edited selectors in one `$bof3-harness lift gate`.
-   One native measurement per selector yields instruction and byte comparisons;
-   symbols/Splat once per target, internal race retries. No repeated checks on
-   unchanged candidate. Keep existing-C pre-edit diagnosis and required companion/
-   owned-diff checks.
-4. Exact PASS skips lane reviewer. Non-exact goes to distinct reviewer for proposed
-   solution and evidence-backed repair until acceptance, a genuine blocker or
-   reviewed ladder exhaustion.
-5. Naming mode after PASS confirms ownership agreement without rewriting correct
-   source. Any later edit invalidates gate and requires another. Request missing
-   naming evidence; never invent semantic roles.
+**PsyCO.** [psyco.py](../scripts/psyco.py) supports `identify` and bounded `scan`.
+`psyq.sdk_external` identifies an SDK `li/jr`
+trampoline, not game code. Bundled seed resolves `(trampoline, funcnum)`;
+SDK map only cross-checks. Use `psyq.psyco` fields `symbol`, `trampoline`,
+`funcnum`, raw `evidence`. Never re-derive settled identities or inspect harness
+source. For missing `symbol`, append `(trampoline, funcnum) -> symbol` to
+`config/psyco-seed.json` through writer only after proof.
 
-## Knowledge harvest
+Follow `caller_work.required_work` and caller `source_path`. Declare extern
+(e.g. `extern int rand(void);`) in caller, wire and gate. Keep thunk `asm`, never
+`c`. Splat emits `.s`; `exact_sdk` proves bytes and call indexes as `callee`.
+Thunk gate `no authored source` means resolved linked disposition, not failure.
 
-Dispatch `bof3-knowledge-farmer` with completed exact lanes only. Serialize reference writes without delaying refill. The [harvest protocol](../../bof3-knowledge-farmer/references/protocol.md) owns evidence checks, the three-edit limit and the result format. Keep macro leads with the cleaner.
+1. Before editing classify `$bof3-re` levers. Data: `analysis data-candidates`.
+   Fragment, cross-segment head or bare `bin`: `analysis carve` probe only.
+   Byte-identical exact sibling: `bof3_harness({"action":"lift clone"})`. Route clean-C
+   alternatives to `$bof3-re`. Revisit only on new evidence.
+2. Diagnose existing C before edits. Align evidenced name/module, filename,
+   Splat, map, header and manifest per `$bof3-naming`. Unknown role: retain
+   `func_<ADDRESS>` and record missing evidence.
+3. Aim for first clean C and live gate within about six discovery calls after
+   preflight. Batch edited selectors in `bof3_harness({"action":"lift gate"})`. One native
+   measurement per selector covers instruction and byte comparisons. Symbols/Splat
+   once per target; gate retries races. Use `lift asm-compare` with `context: 3`
+   for aligned mismatch rows. Preserve companion and owned-diff checks. Avoid
+   repeated gates on unchanged candidates. Re-gate any subsequent edit.
+4. Before writing, `no authored source` is expected. After config changes without
+   proved promotion, restore owned target changes and leave boundary for follow-up.
+   Use measured mismatch, not speculative discovery. Limit discovery to two calls
+   per failed step. Reflect/capture mid-lift only if bundle and gate leave a real
+   blocker. Run `analysis index` or `rz-project` only for stale gate inputs.
+   Avoid needless 900/1800 timeouts.
+5. Report `undefined_symbols`. Namer proves ownership, scope and reuse, verifies
+   consumers and re-gates. Keep unresolved debt queued. After PASS confirm naming
+   agreement without rewriting correct source or inventing roles.
+
+`kind: "naming"`: one lowest-rung namer, no lift rung. Select measured exact
+functions via `bof3_harness({"action":"naming"})` token counts, length and violations. Block
+partials for lifting. Defer bodies authored elsewhere with fan-out inventory to
+avoid splitting shared prototype/macro spellings. Run `$bof3-naming` once per
+lane (`no_check: true` reuses packet PRE). Inspect printed plan before combined
+operation captures full planned PRE bytes in `out/naming` and writes owned paths.
+One `naming check` per lane; if edited, one gate covering all selectors. Preserve
+owning measurement or restore. Report `naming-applied`, `naming-no-change`,
+`naming-deferred` or `naming-blocked`.
+
+## Matching knowledge
+
+The workflow groups ten finished lanes at a time and flushes the remainder at close. One `bof3-knowledge-farmer` at a time merges and compacts lessons in [matching knowledge](../../bof3-re/references/matching-knowledge.md). Lifters do not maintain the reference. Skip empty groups, previews, naming-only work, uninstalled candidates and no-ops. Exact lessons require native evidence. Retained partials also require independent confirmation of the retained digest and remain explicitly partial.
+
+Inspect `harvest` for run IDs and disposition. Resume pending groups with the queue. Reconcile a failed or interrupted writer against its actual edits before relaunch. The [publication protocol](../../bof3-knowledge-farmer/references/protocol.md) governs evidence and deduplication. No training or database ingestion.
 
 ## Cumulative history
 
-Record every writer command and outcome, including queries and failures. Pass the
-full ordered attempt/lever ledger to review/repair, not report tails. Preserve
-missing-history notes; gaps do not impose an execution allowance. Repeated
-experiments require changed evidence explaining the expected effect. Routing keys
-sorted selector/source hashes, lever, proposal hash and deduplicated evidence
-hashes. Paths remain required in reports but do not key repetition. Identical
-content blocks another repair; wording, copied paths, counters, rounds and ledgers
-cannot bypass this.
+Maintain one cumulative JSON report per lane at assigned path. No `report.json`
+copies. Read before edits. Record every writer command/outcome including queries,
+failures, history gaps, evidence pins, sweep totals, exact receipts and residuals.
+Save only changed best partial C at `-attempt-N/<source_path>`. Reuse unchanged
+snapshot path. Never overwrite prior snapshots.
 
-Use `$bof3-harness lift sweep` for eligible shape alternatives, without call or variant quotas.
-No per-variant diff loop or local compile/compare harness. Keep the owning compiler
-and flags fixed; flag catalogs and compiler-variant batches are not lane rungs.
-At a stall, follow compiler and runtime evidence (`$bof3-re`).
-`$bof3-harness lift permute` still requires parent authorization. No lane `just check`,
-`just check-all` or `just check-unit`. Retain best coherent partial and owned facts
-for review; revert regressions. The owning lane restores its target; the writer
-lane owns batch restoration.
+Supply `ledger` before launch as `[{shape, measured}]` from prior reports;
+workflow cannot read files. Same instruction/byte counts and first mismatch form
+one closed class (four `42/46; 184->176` rows count as four attempts, one dead end).
+Name the shape deliberately skipped. Return
+`ledger:[{attempt:N,shape,measured,disposition:retained|reverted|superseded}]`
+for every measured shape. Carry full ordered history through rungs, review and
+repair. Gaps impose no allowance. Repetition requires changed evidence and expected
+effect. Compare sorted selector/source hashes, lever, proposal hash and deduplicated
+evidence hashes. Paths required but copied paths, wording, counters, rounds or
+ledger changes cannot authorize identical content.
+
+Resume from the best verified partial. Require a new `$bof3-re` hypothesis
+at plateau. `lift permute` requires parent authorization. No lane `just check`,
+`just check-all` or `just check-unit`. Preserve owned facts and revert regressions.
 
 ## Recovery
 
-The coordinator schedules and resumes only. The ten target-disjoint lift lanes
-own implementation, recovery, drift checks, integration, verification and
-restoration of their own targets; a separate assigned serialized writer lane
-owns authorized shared changes and delivery. Ordinary lanes never run Git.
+Resume with `args: { resumeQueue: true }`, original `details.missionId` as
+`options.missionId`, no replacement lanes. `inspectRecovery: true` previews first
+10 open rows; supply canonical `target@address` instead for one history. Import
+`importPartials: [{lane, selector, report}]` with original measured `inventory`
+path. Inspection/import launches nothing. Prior unresolved rows rejoin once
+on resume unless marked `requiresEvidence`. Such rows and further retries need
+`retryLanes: [{selector, evidence}]` with new evidence (1–512 characters).
 
-A resumed lane inspects the checkpoint and affected selectors first, compares
-live source, target and compiler pins with retained evidence, and reconciles
-against the inspected state instead of replaying. Hold drift and missing pins.
-Review exact rows without probing. Fresh partial gates are reconciled against
-source, target, inventory and history before re-admission, and the lane reruns
-authoritative gates before returning. Preserve rejected inputs and reports.
+Preserve baseline, completed stages, rejected inputs and reports. Reconcile
+interrupted children, restoration, prior ledger and checkpoint against live
+source, snapshot, target, compiler and inventory before readmission. Stop on
+overlap, unexplained drift or missing pins. Verify exact evidence without new
+probes. Route partials through [ownership and preflight](#ownership-and-preflight).
+Require current authoritative gates before return.
 
-Run `python3 .agents/skills/bof3-lift-loop/scripts/lane-packet.py SELECTOR`
-once in the recovery lane. Keep stdout in private scratch for sweeps. An exact
-`gate` needs review, not another probe. For partials read `gate`, `diff.first_mismatch`,
-`diff.window` and `diff.compiler.passes` together. Name the missing fact before
-another lookup. Diff bounds: 1–256 rows, 0–32 context. Check status, exit code,
-detail and stderr before reading results. Exit 1 with measured DIFFER is not
-an invocation failure. Exit 2 or absent evidence stops the probe.
-
-Run `python3 .agents/skills/bof3-lift-loop/scripts/sweep-family.py PACKET BATCH VARIANTS... --probe-deadline UNIX`.
-`--check-only` checks syntax, not native equivalence. `--retry-of ID` links retries.
-The wrapper submits one text sweep without `json`, `decode_json` or `keep_best`. Check all
-anchors, overlap, intermediate substitutions, member names and C89 scopes
-before submitting controls and compatible combinations together. After a
-failure fix the generator and submit only the corrected unscored tail. Retain
-`sweep_batch`, response path and digest, carried count and retry ID. Separate
-new scores from cumulative ledger length. A failed wrapper proves no ceiling.
+Retain `sweep_batch`, response path/digest, carried count and retry ID.
+Separate new scores from cumulative ledger length. Failure proves no ceiling.
 
 ## Performance checkpoint
 
-Queue one function per lift item. Supply the parent session JSONL as `parentSession`.
-Across missions carry `finishedFunctions` as `priorFinished` and the last cleared
-`assessedThrough` plus `priorConfirmations` from `inspectConfirmations:true` on the same mission. The routine board lists `confirmationCheckpoints`. Every 50 finished lift items, including unresolved outcomes,
-stop admission and run `bof3-performance` over the parent and child histories.
-New recovery items count once. Rungs and naming-only items do not advance the count. On `performanceBlocked`,
-inspect the report, fix every issue and verify each test before resuming the same
-mission with `performanceConfirmation: {checkpoint: 50, confirmed: true, fixes:
-[{id, change, test, evidence, passed: true}]}` using the actual checkpoint and
-reported IDs. Never confirm missing evidence or failed checks. This confirmation
-is separate from immutable queue inputs. A missing or invalid assessment blocks.
-
-Foreground children must return `parent_decision` instead of waiting for a supervisor.
-Resolve those decisions before readmission. `macros list` and `macros check` refresh
-stale analysis or wait for the writer, then revalidate. Wait for the command. Never
-accept stale evidence or defer refresh to the parent. Request `generation:true`
-with `json:true` on `lift gate`; keep member fingerprints and native evidence.
+Supply parent JSONL as `parentSession`. Across missions carry `finishedFunctions`
+as `priorFinished`, last cleared `assessedThrough` and `priorConfirmations` from
+`inspectConfirmations:true` on original mission. Board lists `confirmationCheckpoints`.
+Every 50 finished lift items pause admission for `bof3-performance` over parent
+and child histories. Count unresolved outcomes and new recovery items once,
+not rungs or naming-only items. On `performanceBlocked`, fix every issue and
+verify each test. Resume same mission with actual checkpoint and reported IDs:
+`performanceConfirmation: {checkpoint: 50, confirmed: true, fixes: [{id, change, test, evidence, passed: true}]}`.
+Keep confirmation separate from immutable inputs. Missing/invalid assessment
+blocks. Never confirm failed tests or absent evidence.
 
 ## Serial batch close
 
-After all lanes terminate, the assigned serialized writer lane regenerates Splat
-for changed targets, refreshes index and builds only changed target objects with
-`$bof3-harness build`.
-Never full `$bof3-harness build` or `just build`. Verify every resolved/named
-function compiles scoped and meets source-organization standard. Record `$bof3-harness lift status`
-coverage delta; reconcile naming-baseline rows for newly introduced raw spellings.
-Acceptance requires domain evidence. Batch counts never prove whole-game
-closure.
+After lanes terminate, serialized writer regenerates changed Splat, refreshes
+index and uses `bof3_harness({"action":"build"})` only for changed target objects. Never full
+`bof3_harness({"action":"build"})` or `just build`. Check scoped compilation and source
+organization for each resolved/named function. Reconcile `bof3_harness({"action":"lift status"})`
+delta against baseline and naming baseline against new raw spellings.
+
+Independently verify retained changes, every selector's native gate, consumers,
+symbols, metadata and applicable project/skill tests. No reviewer dispatch for
+exact lifts. Writer owns batch restoration and commits verified changes only.
+Preserve unrelated work. No push. All-partials delivery needs `remaining:0`,
+`reconciled:true`, `checks:"passed"`, evidence, commits and `push:false`.
+Require `pending:false` and domain evidence for acceptance, not batch counts.
 
 ## Macro handoff
 
-For a staged campaign, close naming and lifting first. The writer lane refreshes stale inputs, then the coordinator assigns `bof3-macro` a `$bof3-macros`. Use the inclusive 90% search and ordinal siblings for discovery only. Require independent review and full native evidence before `bof3-cleaner` combines approved families with `$bof3-combiner`.
+Close naming and lifting before staged extraction. Writer refreshes stale inputs;
+coordinator assigns `bof3-macro` via `$bof3-macros`. Wait for `macros list` and
+`macros check` to refresh or wait for writer and revalidate. Never defer refresh
+to parent. Inclusive 90% search and ordinal siblings serve discovery only. Require
+independent review and full native evidence before `bof3-cleaner` combines
+approved families via `$bof3-combiner`.
 
-An invocation-only handoff applies an existing macro only when emitted instructions, index width, cell identities and statement order match an exact user.
+Invocation-only: match emitted instructions, index width, cell identities and
+statement order against exact user. Never create macros, edit shared definitions
+or extract across targets. Report `applied` (re-gate every affected selector at
+100% and require macro reviewer acceptance), `no-match`, `blocked` (stop lane)
+or `candidate` (repeated shape without owner).
 
-Outcomes are `applied`, `no-match`, `candidate` and `blocked`. `applied` re-gates every
-affected selector at 100% and needs the reviewer's acceptance; a
-`blocked` stage stops the lane. A repeated shape with no macro owner is a `candidate`:
-Pass `campaignState` on launch and resume. Reuse preflight coverage; only if absent run `python3 .agents/skills/bof3-macros/scripts/macro-coverage.py --state CAMPAIGN_STATE SELECTOR`. Record covered shapes without re-adjudication. Only first discoveries send members, measured shape and targets to the parent. After checkpointing, give `bof3-cleaner` the actual state path and originating lane for `$bof3-combiner` intake (`combiner-validate.py --state CAMPAIGN_STATE --lane LANE`). Rejected candidates stay recorded leads. Adjudication alone closes nothing. Invocation-only lanes never create macros, edit shared definitions or extract across targets.
+Pass `campaignState` on launch and resume. Reuse preflight coverage or request
+missing coverage via `$bof3-macros` with state and selector. Record covered shapes
+without re-adjudication. Send parent only first discoveries: members, measured
+shape and targets. After checkpoint give cleaner actual state path and originating
+lane for combiner intake. Rejected candidates remain leads. Adjudication alone
+closes nothing.

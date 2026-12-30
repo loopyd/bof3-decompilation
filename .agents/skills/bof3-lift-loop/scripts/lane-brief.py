@@ -6,19 +6,16 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import runpy
 import sys
 from typing import Any
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "python"))
 
+from harness.decomp.brief import briefs
 from harness.domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP, parse_function_id
 
 ROOT = Path(__file__).resolve().parents[4]
-FUNCTION_BRIEF = (
-    ROOT / ".agents" / "skills" / "bof3-re" / "scripts" / "function-brief.py"
-)
 
 
 def selector(value: str) -> tuple[str, int]:
@@ -30,7 +27,7 @@ def selector(value: str) -> tuple[str, int]:
 
 
 def compact_mission(raw: dict[str, Any]) -> dict[str, Any]:
-    payload = raw.get("json")
+    payload = raw.get("result")
     result: dict[str, Any] = {"exit_code": raw.get("exit_code")}
     if isinstance(payload, dict):
         result.update(
@@ -54,16 +51,21 @@ def compact_mission(raw: dict[str, Any]) -> dict[str, Any]:
         for key in ("callers", "callees", "sdk_callees", "unresolved_calls"):
             value = payload.get(key)
             result[f"{key}_count"] = len(value) if isinstance(value, list) else 0
-    elif raw.get("stdout"):
-        result["stdout"] = raw["stdout"][-1000:]
-    if raw.get("stderr"):
-        result["stderr"] = raw["stderr"][-1000:]
+    error = raw.get("error")
+    if error is not None:
+        message = (
+            str(error.get("message") or error.get("code") or "")
+            if isinstance(error, dict)
+            else str(error)
+        )
+        if message:
+            result["error"] = message[-1000:]
     return result
 
 
 def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
     asm = raw.get("asm_diff")
-    asm_payload = asm.get("json") if isinstance(asm, dict) else None
+    asm_payload = asm.get("result") if isinstance(asm, dict) else None
     asm_summary: dict[str, Any] = {}
     if isinstance(asm, dict):
         asm_summary["exit_code"] = asm.get("exit_code")
@@ -88,8 +90,15 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
                 for key, value in outputs.items()
                 if key in ("diff", "original", "current")
             }
-    if isinstance(asm, dict) and asm.get("stderr"):
-        asm_summary["stderr"] = asm["stderr"][-1000:]
+    if isinstance(asm, dict) and asm.get("error") is not None:
+        error = asm["error"]
+        message = (
+            str(error.get("message") or error.get("code") or "")
+            if isinstance(error, dict)
+            else str(error)
+        )
+        if message:
+            asm_summary["error"] = message[-1000:]
 
     report: dict[str, Any] = {
         "function": raw.get("function"),
@@ -99,6 +108,7 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
         "load_address": raw.get("load_address"),
         "payload_offset": raw.get("payload_offset"),
         "carve_probe_range": raw.get("carve_probe_range"),
+        "reviewed_range": raw.get("reviewed_range"),
         "source": raw.get("source"),
         "local_declarations": raw.get("local_declarations"),
         "data_table_probe": raw.get("data_table_probe"),
@@ -109,7 +119,7 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
         },
         "rizin": {
             "exit_code": (raw.get("rizin") or {}).get("exit_code"),
-            "json": (raw.get("rizin") or {}).get("json"),
+            "result": (raw.get("rizin") or {}).get("result"),
         },
         "mission": compact_mission(raw.get("mission") or {}),
     }
@@ -127,7 +137,6 @@ def compact_brief(raw: dict[str, Any], prepared: bool) -> dict[str, Any]:
 def lane_records(
     root: Path, target: str, addresses: list[int], prepare: bool
 ) -> list[dict]:
-    briefs = runpy.run_path(str(FUNCTION_BRIEF))["briefs"]
     records = []
     for start in range(0, len(addresses), 64):
         group = addresses[start : start + 64]

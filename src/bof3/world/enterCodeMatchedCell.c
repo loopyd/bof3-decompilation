@@ -91,6 +91,9 @@ void selectScrollCellEnter(
  *           signed route-step equality against the truncated coordinate minus
  *           an immediate) and the entry call is the 0x801F4510 signature with
  *           a constant code.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 enterCodeMatchedCell(
     s32 arg0, s32 arg1) {

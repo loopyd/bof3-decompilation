@@ -20,12 +20,9 @@ extern void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
  *           Finally it reserves a 0x100-by-0x100 texture window, installs its
  *           draw mode and fills the inner rectangle from (arg0 + 2, arg1 + 2)
  *           with width arg2 - 4 and height arg3 - 4 through fillFlatRectangle.
- * @status partial
- * @match 97.64
- * @residual 331 of 339 instructions match at 0x54C bytes. In the third quad,
- *           the CLUT argument, odd-width load and right-edge arithmetic precede
- *           the y0 store. The width sum uses s1 instead of v0, and the UV sum
- *           adds t1 to s4 in reverse operand order.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
 {
@@ -33,7 +30,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     POLY_FT4* primitive;
     s32       x;
     s32       bottom_y;
-    s32       half_copy;
+    u16       half_copy;
     s32       sy;
     s32       clut_x;
     s32       left_x;
@@ -98,7 +95,8 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     primitive->v2 -= 3;
     primitive->clut = GetClut(clut_x, 0x1e1);
 
-    width_plus_1 = arg2 + 1;
+    x = arg2 + 1;
+    width_plus_1 = x;
     narrow_width = (u16)width_plus_1;
 
     if (GetGraphType() != 1) {
@@ -146,15 +144,15 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
     primitive = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(primitive);
     SetSemiTrans(primitive, 1);
-    right_base = arg0 + half_copy;
-    primitive->y0 = (s16)sy;
+    right_base = arg0 + x;
     primitive->x0 = (s16)(right_base + two);
-    x = half_copy + odd_width;
-    primitive->x1 = (s16)(right_base + (x + two));
+    primitive->y0 = (s16)sy;
+    primitive->x1 = (s16)(right_base + (x + odd_width + two));
     primitive->y1 = (s16)sy;
     primitive->x2 = (s16)(right_base + two);
     primitive->y2 = (s16)bottom_y;
-    primitive->x3 = (s16)(right_base + (x + two));
+    x = right_base + (x + odd_width + two);
+    primitive->x3 = (s16)x;
     primitive->y3 = (s16)bottom_y;
     primitive->u0 = 0u;
     primitive->v0 = 0u;

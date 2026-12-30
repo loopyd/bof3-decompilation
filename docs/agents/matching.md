@@ -57,7 +57,7 @@ coordinators for one function.
 
 ## Exact duplicate groups
 
-Use `bin/harness analysis query duplicates TARGET@0xADDRESS --json` for the complete
+Use `bin/harness analysis query duplicates TARGET@0xADDRESS` for the complete
 exact-byte candidate group. Match one deterministic representative, then
 validate each reviewed member in its owning target. Promotion sequence:
 
@@ -113,7 +113,7 @@ Splat, or maps.
 
 ```sh
 bin/harness lift status [TARGET...]
-bin/harness lift status exe/logo --json -o out/status.json
+bin/harness lift status exe/logo -o out/status.json
 ```
 
 Results: `exact`, `partial`, `invalid`. An improved, reviewed coherent

@@ -49,9 +49,7 @@ def _check(
 ) -> dict[str, Any]:
     argv = command(tool, selector or target)
     if tool == "asm-diff":
-        argv += ["--json", "--detail", "full"]
-    elif tool == "byte-match":
-        argv += ["--json"]
+        argv += ["--detail", "full"]
     return {
         "command": " ".join(argv),
         "argv": argv,

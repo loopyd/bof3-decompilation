@@ -15,6 +15,7 @@ support_sources = [
     "src/bof3/bmagic/recordWithinPositionRadius2.c",
     "src/bof3/bmagic/forwardBattleIdleFlag6.c",
     "src/bof3/bmagic/stateInitWorkSlots.c",
+    "src/bof3/bmagic/dispatchWorkState5.c",
     "src/bof3/bmagic/stateResetWorkRecord.c",
     "src/bof3/bmagic/stateAdvanceTintCountdown.c",
     "src/bof3/bmagic/stateScanNearbySlots.c",

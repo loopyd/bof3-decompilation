@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_json, emit_text
+from harness.common.logging import emit_json
 from harness.build.driver import run_compiler
 from harness.build.arguments import parse_arguments
 from harness.build.dispatch import inspect_compiler
@@ -21,7 +21,7 @@ from .translation import prepare_translation
 def run_translation(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     source = args.source.resolve()
-    emit_text(prepare_translation(root, source, sys.stdin.read()), end="")
+    sys.stdout.write(prepare_translation(root, source, sys.stdin.read()))
     return 0
 
 
@@ -97,7 +97,12 @@ def _run_receipt(args: argparse.Namespace) -> int:
 def _cmake_rows(inventory: dict):
     """Project the pinned capture into separate CMake list elements."""
     for source, grouped in inventory["sources"].items():
-        row = dict(inventory["profiles"][source], source=source, grouped=grouped)
+        row = dict(
+            inventory["profiles"][source],
+            source=source,
+            authored=inventory["target_units"].get(source, source),
+            grouped=grouped,
+        )
         yield json.dumps(row).replace(";", r"\u003b")
 
 
@@ -125,7 +130,7 @@ def _run_report(operation, *, extra_rows=None) -> int:
             emit_json(result)
             if extra_rows:
                 for row in extra_rows(result):
-                    emit_text(row)
+                    print(row)
             sys.stdout.flush()
         return 0
     except BrokenPipeError:

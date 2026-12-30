@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from harness.common.paths import COMPILER_FLAGS_RELATIVE, BOF3_SOURCE_PREFIX, OUT_ROOT
+from harness.domain.target_units import is_unit
 
 import hashlib
 import json
@@ -258,7 +259,11 @@ def compare_selected_member(request: AsmDiffRequest, *, layout: RepoLayout) -> d
 
 
 def compare_selected_members(
-    requests: list[AsmDiffRequest], *, layout: RepoLayout, generation=None
+    requests: list[AsmDiffRequest],
+    *,
+    layout: RepoLayout,
+    generation=None,
+    candidate=None,
 ) -> dict[int, dict]:
     """Render multiple member diagnostics under one live compilation and guard set."""
     if not requests:
@@ -296,6 +301,7 @@ def compare_selected_members(
             2 * 1024 * 1024,
             requests=requests,
             generation=generation,
+            candidate=candidate,
         )
         return {int(address): payload for address, payload in comparison.report.items()}
 
@@ -465,6 +471,7 @@ def _render_selected(
         current_lines=current_lines,
         linked_path=linked,
     )
+    payload["original_sha256"] = comparison["original_sha256"]
     if request.image_evidence:
         payload["function_image"] = {
             "original_sha256": comparison["original_sha256"],
@@ -475,11 +482,18 @@ def _render_selected(
 
 
 def _compare_members(
-    root, source, output_name, output_limit, *, requests=(), generation=None
+    root,
+    source,
+    output_name,
+    output_limit,
+    *,
+    requests=(),
+    generation=None,
+    candidate=None,
 ):
     if (
         relative(source) != source
-        or not source.startswith(BOF3_SOURCE_PREFIX)
+        or not (source.startswith(BOF3_SOURCE_PREFIX) or is_unit(root, root / source))
         or not source.endswith(".c")
     ):
         raise ValueError(
@@ -518,13 +532,14 @@ def _compare_members(
             "-o",
             str(output),
         ]
-        dispatch = prepare_dispatch(root, arguments)
+        dispatch = prepare_dispatch(root, arguments, candidate=candidate)
         stack.callback(dispatch.close)
         includes = stack.enter_context(
             closing(
                 IncludeSnapshot(
                     root,
                     source_path,
+                    image=candidate.image if candidate else None,
                     forced=tuple(
                         Path(item["path"]) for item in dispatch.state["forced_inputs"]
                     ),
@@ -568,13 +583,15 @@ def _compare_members(
 
         guard()
         dispatch.validate()
-        produced = produce_object(root, arguments)
+        produced = produce_object(root, arguments, candidate=candidate)
         guard()
         if produced["invocation_fingerprint"] != dispatch.fingerprint:
             raise ValueError("fresh producer invocation differs from comparison inputs")
         producer_paths = artifacts - {linked, linked.with_suffix(linked.suffix + ".ld")}
         producer_watch = stack.enter_context(closing(PathWatch(producer_paths)))
-        production = verify_production(root, arguments, produced["sha256"])
+        production = verify_production(
+            root, arguments, produced["sha256"], candidate=candidate
+        )
         if (
             production["receipt"] != produced["receipt"]
             or production["invocation_fingerprint"] != dispatch.fingerprint

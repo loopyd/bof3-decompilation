@@ -128,7 +128,12 @@ def _generation(path: Path) -> tuple[int, ...]:
         info = path.lstat()
     except FileNotFoundError:
         return ()
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    from contextlib import closing
+    from harness.repository.sqlite_reader import open_reader
+
+    with closing(open_reader(path)) as connection:
+        version = connection.execute("PRAGMA schema_version").fetchone()[0]
+    return info.st_dev, info.st_ino, version
 
 
 def _try_current(root, opener, options):

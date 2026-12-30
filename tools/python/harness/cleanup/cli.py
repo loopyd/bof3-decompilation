@@ -7,7 +7,7 @@ import argparse
 from harness.cleanup.inventory import Options, assess, estimate_bytes
 from harness.cleanup.operations import execute
 from harness.common.cli import add_root_argument, run_main
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_json
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -43,10 +43,6 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def space(value: int) -> str:
-    return f"{value / 1024**3:.3f} GiB ({value:,} bytes)"
-
-
 def run(args: argparse.Namespace) -> int:
     options = Options(
         worktrees=args.all or args.with_worktrees,
@@ -54,30 +50,37 @@ def run(args: argparse.Namespace) -> int:
         evidence=args.all or args.with_evidence,
     )
     plan = assess(args.root, options)
-    for operation in plan.operations:
-        emit_text(f"PLAN [{operation.category}] {operation.path}")
-        emit_text(
-            f"  {operation.reason}; allocated estimate: {space(estimate_bytes([operation]))}"
-        )
-    for skipped in plan.skipped:
-        emit_text(f"SKIP {skipped.path}: {skipped.reason}")
-    if plan.unreadable_processes:
-        emit_text(
-            "Process visibility gap: cannot inspect same-user PIDs "
-            + ", ".join(map(str, plan.unreadable_processes))
-        )
+    report = {
+        "dry_run": args.dry_run,
+        "planned": len(plan.operations),
+        "operations": [
+            {
+                "category": operation.category,
+                "path": operation.path,
+                "reason": operation.reason,
+                "estimated_bytes": estimate_bytes([operation]),
+            }
+            for operation in plan.operations
+        ],
+        "skipped": [
+            {"path": skipped.path, "reason": skipped.reason} for skipped in plan.skipped
+        ],
+        "unreadable_processes": list(plan.unreadable_processes),
+        "estimated_bytes": plan.estimated_bytes,
+    }
     if args.dry_run:
-        emit_text(
-            f"DRY RUN: {len(plan.operations)} planned operations; no changes made."
-        )
-        emit_text(f"Estimated savings: {space(plan.estimated_bytes)}")
+        emit_json(report)
         return 0
-    result = execute(plan)
+    result = execute(plan, emit=lambda _message: None)
+    report["removed"] = [
+        {"category": operation.category, "path": operation.path}
+        for operation in result.completed
+    ]
+    report["removed_bytes"] = result.estimated_bytes
+    report["observed_bytes"] = result.observed_bytes
     if result.error:
-        emit_error(f"Cleanup stopped: {result.error}")
-    emit_text(f"Removed {len(result.completed)} operation(s).")
-    emit_text(f"Estimated savings: {space(result.estimated_bytes)}")
-    emit_text(f"Observed free-space change: {space(result.observed_bytes)}")
+        report["error"] = result.error
+    emit_json(report)
     return 1 if result.error else 0
 
 

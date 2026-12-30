@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.common.paths import COMPILER_FLAGS_RELATIVE
+from harness.common.paths import COMPILER_FLAGS_RELATIVE, target_manifest_relative
 
 from pathlib import Path
 import sqlite3
@@ -14,7 +14,7 @@ from harness.build.compiler import (
 )
 from harness.common.files import read_file
 from harness.familiars.consumers import SourceScan
-from harness.domain.ids import normalize_target_id
+from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.inspection import InspectionScope
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
@@ -114,6 +114,153 @@ def list_report(root: Path, target: str, *, limit: int | None = None) -> dict:
     return result
 
 
+def packet_report(
+    root: Path,
+    target: str,
+    selectors: tuple[str, ...],
+    *,
+    definition: str | None = None,
+    verify: bool = False,
+) -> dict:
+    root = root.resolve()
+    target = _target(root, target)
+    anchors = InspectionScope(target=target).select(selectors)
+    if not anchors:
+        raise ValueError("packet requires at least one anchor selector")
+    listing = list_report(root, target)
+    if (
+        not listing["passed"]
+        or listing["incomplete"]
+        or listing["truncated"]
+        or listing["families_truncated"]
+    ):
+        raise ValueError(f"incomplete combiner listing: {listing['findings'][:1]}")
+    matches = [
+        family
+        for family in listing["invocation_families"]
+        if (definition is None or family["definition_id"] == definition)
+        and anchors <= {parse_function_id(row["selector"]) for row in family["members"]}
+    ]
+    if len(matches) != 1:
+        raise ValueError(
+            "anchors must resolve to exactly one compatible invocation family"
+        )
+    family = matches[0]
+    members = [
+        {
+            key: row[key]
+            for key in ("selector", "source", "claim", "reviewed_size", "profile")
+        }
+        for row in listing["records"]
+        if row["source"] in family["source_members"]
+    ]
+    if not members or any(not row["selector"] for row in members):
+        raise ValueError("missing authored source member selector")
+    indexed = {
+        (source, parse_function_id(selector))
+        for source, identities in family["source_members"].items()
+        for selector in identities
+    }
+    authored = {(row["source"], parse_function_id(row["selector"])) for row in members}
+    if indexed != authored or len(authored) != len(members):
+        raise ValueError("indexed and authored source membership disagree")
+    profiles = []
+    lines = {row["selector"]: row["line"] for row in family["members"]}
+    selectors = []
+    compact = []
+    for row in members:
+        if not row["profile"] or not row["reviewed_size"] or not row["claim"]:
+            raise ValueError("incomplete source member evidence")
+        if row["profile"] not in profiles:
+            profiles.append(row["profile"])
+        selectors.append(str(parse_function_id(row["selector"])))
+        compact.append(
+            [
+                family["sources"].index(row["source"]),
+                profiles.index(row["profile"]),
+                row["reviewed_size"],
+                row["claim"]["status"],
+                lines.get(row["selector"]),
+            ]
+        )
+    if verify:
+        from harness.context.base import render_context
+
+        checked = check_report(root, target, tuple(selectors))
+        measured = {
+            str(parse_function_id(row["selector"])): row.get("measurement") or {}
+            for row in checked["records"]
+            if row.get("selector")
+        }
+        exact = {
+            ref
+            for ref, row in measured.items()
+            if row.get("state") == "live"
+            and row.get("status") == "exact"
+            and row.get("original_size")
+            and row["original_size"] == row.get("current_size")
+        }
+        complete = (
+            checked["passed"]
+            and not checked["incomplete"]
+            and not checked["truncated"]
+            and set(selectors) <= exact
+            and len(exact) == len(checked["records"])
+        )
+        return dict(
+            operation="combiner",
+            action="packet",
+            target=target,
+            definition=family["definition_id"],
+            prefill=render_context(root, "bof3-cleaner"),
+            family_size=len(lines),
+            source_members=len(selectors),
+            source_count=len(family["sources"]),
+            already_grouped=family["already_grouped"],
+            profile_count=len(profiles),
+            selectors=selectors,
+            native_exact=len(exact),
+            checked=len(checked["records"]),
+            findings=checked["findings"][:3],
+            passed=complete,
+        )
+    return {
+        "operation": "combiner",
+        "action": "packet",
+        "scope": {"target": target, "selectors": sorted(map(str, anchors))},
+        "definition": family["definition_id"],
+        "already_grouped": family["already_grouped"],
+        "family_size": len(lines),
+        "profiles": profiles,
+        "columns": [
+            "source_index",
+            "profile_index",
+            "reviewed_size",
+            "status",
+            "invocation_line_or_null",
+        ],
+        "order": "validation_request.args.selectors; zero-based source and profile indexes",
+        "source_members": compact,
+        "paths": {
+            "sources": family["sources"],
+            "manifest": target_manifest_relative(target),
+            "splat": load_target_manifests(root)[target].splat,
+            "compiler_flags": COMPILER_FLAGS_RELATIVE,
+        },
+        "validation_request": {
+            "action": "combiner",
+            "args": {
+                "command": "check",
+                "target": target,
+                "selectors": selectors,
+            },
+        },
+        "findings": [],
+        "incomplete": False,
+        "passed": True,
+    }
+
+
 def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> dict:
     root = root.resolve()
     target = _target(root, target)
@@ -165,7 +312,7 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
             "findings": [],
             "incomplete": False,
             "passed": True,
-            "live": "not measured here; pass the members as selectors or run bin/harness lift gate",
+            "live": 'not measured here; pass the members as selectors or use `bof3_harness({"action":"lift gate","args":{"selectors":["TARGET@ADDRESS"]}})`',
         }
     )
     result["operation"] = "combiner"

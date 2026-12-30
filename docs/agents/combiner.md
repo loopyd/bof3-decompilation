@@ -5,9 +5,9 @@ direct source/claim/layout edits, consumer review and owned recovery. The harnes
 lists current facts and checks mechanical preservation.
 
 ```sh
-bin/harness combiner list emi/etc/game/00 --limit 10 --json
-bin/harness combiner check emi/etc/game/00 emi/etc/game/00@80197378 --json
-bin/harness source metadata check emi/etc/game/00 emi/etc/game/00@80197378 --json
+bin/harness combiner list emi/etc/game/00 --limit 10
+bin/harness combiner check emi/etc/game/00 emi/etc/game/00@80197378
+bin/harness source metadata check emi/etc/game/00 emi/etc/game/00@80197378
 ```
 
 Every action requires one explicit target. Check selectors are canonical

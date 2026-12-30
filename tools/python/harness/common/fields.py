@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from functools import cache
 import importlib
 import json
 import math
@@ -27,7 +28,16 @@ def _narrow(parser, action_name: str | None, action):
     return parser
 
 
+@cache
+def _ledger_fields() -> argparse.ArgumentParser:
+    from harness.pi.cli import build_parser
+
+    return build_parser()
+
+
 def parser_for(domain: str, action_name: str | None, action):
+    if action.module == "harness.pi.cli" and action.entry == "main":
+        return _ledger_fields()
     if action.module == "harness.commands.decomp_status":
         return importlib.import_module("harness.decomp.status_args").status_parser()
     module = importlib.import_module(action.module)
@@ -62,6 +72,24 @@ def _actions(parser: argparse.ArgumentParser):
         if action.dest in _SKIP_DEST or action.option_strings[:1] == ["-h"]:
             continue
         yield action
+
+
+def json_object(value: str) -> dict:
+    from harness.common.io import unique_object
+
+    result = json.loads(value, object_pairs_hook=unique_object)
+    if not isinstance(result, dict):
+        raise argparse.ArgumentTypeError("expected a JSON object")
+    return result
+
+
+def json_array(value: str) -> list:
+    from harness.common.io import unique_object
+
+    result = json.loads(value, object_pairs_hook=unique_object)
+    if not isinstance(result, list):
+        raise argparse.ArgumentTypeError("expected a JSON array")
+    return result
 
 
 def _type_name(action) -> str:
@@ -100,16 +128,17 @@ def _meta(action) -> str:
     return ", ".join(parts)
 
 
-def _field_line(action) -> str:
-    return f"- `{action.dest}` ({_meta(action)})"
+def _field_lines(parser):
+    groups = {}
+    for action in _actions(parser):
+        groups.setdefault(_meta(action), []).append(f"`{action.dest}`")
+    return [f"- {', '.join(names)} ({meta})" for meta, names in groups.items()]
 
 
 def field_lines(parser: argparse.ArgumentParser | None) -> list[str]:
     if parser is None:
         return ["Fields:", "- `arguments` (list[str], forwarded CLI arguments)"]
-    lines = ["Fields:"]
-    for action in _actions(parser):
-        lines.append(_field_line(action))
+    lines = ["Fields:", *_field_lines(parser)]
     subparsers = next(
         (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)),
         None,
@@ -119,7 +148,7 @@ def field_lines(parser: argparse.ArgumentParser | None) -> list[str]:
         lines.append(f"- `command` (str, required, choices={names})")
         lines.append("Subcommands:")
         for name, subparser in subparsers.choices.items():
-            subfields = [_field_line(action) for action in _actions(subparser)]
+            subfields = _field_lines(subparser)
             lines.append(f"- `{name}`:")
             lines.extend(f"  {field}" for field in (subfields or ["- no fields"]))
     return lines
@@ -225,16 +254,12 @@ def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
             EXAMPLE_FIELDS[node] if node in EXAMPLE_FIELDS else _example_fields(parser)
         )
     argv_from_fields(parser, node, fields)
-    if "--json" in fields.get("arguments", []):
-        fields = {**fields, "decode_json": True}
     return json.dumps([{node: fields}], separators=(",", ":"))
 
 
 def _truth(value) -> bool:
     if isinstance(value, bool):
         return value
-    if isinstance(value, str) and value.lower() in {"true", "false"}:
-        return value.lower() == "true"
     raise ValueError("flag value must be true or false")
 
 
@@ -282,6 +307,12 @@ def _field_argv(parser: argparse.ArgumentParser, fields: dict) -> list[str]:
                 omitted_position = key
             continue
         value = remaining.pop(key)
+        if action.type in (json_object, json_array):
+            if action.type is json_array and not isinstance(value, list):
+                raise ValueError(f"{key} requires an array")
+            if action.type is json_object and not isinstance(value, dict):
+                raise ValueError(f"{key} requires an object")
+            value = json.dumps(value, separators=(",", ":"), allow_nan=False)
         if action.nargs == 0:
             enabled = _truth(value)
             for candidate in actions:
@@ -347,4 +378,6 @@ def argv_from_fields(
         or not all(isinstance(item, str) for item in arguments)
     ):
         raise ValueError(f"{node} accepts only arguments: list[str]")
+    if "--json" in arguments:
+        raise ValueError("output_format_fixed")
     return [_scalar(item, "arguments") for item in arguments]

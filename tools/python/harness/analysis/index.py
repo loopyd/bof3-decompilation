@@ -14,7 +14,7 @@ from .coordination import analysis_reader
 if TYPE_CHECKING:
     from ..repository.reverse_index import ReverseIndexRepository
 
-SCHEMA_VERSION = "bof3.reverse-index/v21"
+SCHEMA_VERSION = "bof3.reverse-index/v22"
 
 
 def index_path(root: Path) -> Path:

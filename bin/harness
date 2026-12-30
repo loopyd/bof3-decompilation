@@ -20,11 +20,9 @@ fi
 policy=override
 missing_status=2
 missing_hint=''
-isolated=''
 case "$domain $action" in
     "context "*)
         policy=agent
-        isolated=-S
         ;;
   "audio "* | "emi archive" | "media disc" | "text "*)
         policy=native
@@ -89,19 +87,4 @@ case "$policy" in
         ;;
 esac
 
-if [ "$domain" = "context" ]; then
-    # The bounded compatibility mode needs the ambient interpreter; the stable
-    # default stays site-isolated. Both require a stdlib-only-capable Python.
-    for arg in "$@"; do
-        case "$arg" in
-            --mode=compatibility | compatibility) isolated='' ;;
-        esac
-    done
-    probe="$("$PYTHON" -S -c 'import sys; print("agent-context-python") if sys.version_info >= (3, 11) else None' 2>/dev/null || true)"
-    if [ "$probe" != "agent-context-python" ]; then
-        printf 'invalid Python interpreter (requires Python 3.11+): %s\n' "$PYTHON" >&2
-        exit 2
-    fi
-fi
-
-exec "$PYTHON" $isolated -m harness.cli "$@"
+exec "$PYTHON" -m harness.cli "$@"

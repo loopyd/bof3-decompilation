@@ -32,6 +32,9 @@ extern u32 claimFreeActionSlot(u32 kind, u32 mode); /* @source 0x801E590C */
  *           bytes 9 and 0xA to one and zero, publish the work pointer at 0x74,
  *           and increment work byte 0xB. Advance work byte 1 after the calls.
  *           Otherwise reset work byte 9 to four and decrement work byte 1.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void decrementCountersQueueAction(void) {
     u32 offset;

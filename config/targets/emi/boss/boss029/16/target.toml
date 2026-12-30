@@ -7,6 +7,7 @@ binary = "out/binaries/emi/boss/boss029/16.bin"
 splat = "config/targets/emi/boss/boss029/16/splat.yaml"
 load_address = 0x800C1800
 
+target_sources = ["src/bof3/boss/installIndexedStep.c"]
 sources = [
     "src/bof3/boss/callWorkStepTable10.c",
 ]

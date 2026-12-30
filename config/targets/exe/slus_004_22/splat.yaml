@@ -31,7 +31,13 @@ segments:
     vram: 0x8014aa04
     subsegments:
       - [0xb4204, c, noopHandler2, '@source: src/bof3/boot/noopHandler2.c']
-  - [0xb420c, bin, pre_boot_loop]
+  - name: code_8014aa0c
+    type: code
+    start: 0xb420c
+    vram: 0x8014aa0c
+    subsegments:
+      - [0xb420c, asm, func_8014AA0C]
+  - [0xb42b8, bin, retained_b42b8]
   - name: boot
     type: code
     start: 0xb42c8
@@ -340,13 +346,40 @@ segments:
       - [0xe3d14, asm, func_8017A514]
       - [0xe3de4, asm, func_8017A5E4]
   - [0xe3e1c, bin, post_emi_gap_0xe3e1c]
+  - name: code_8017a620
+    type: code
+    start: 0xe3e20
+    vram: 0x8017a620
+    subsegments:
+      - [0xe3e20, asm, GetTPage]
+  - [0xe3ef0, bin, retained_e3ef0]
   - name: cluster_11
     type: code
     start: 0xe408c
     vram: 0x8017a88c
     subsegments:
       - [0xe408c, asm, func_8017A88C]
-  - [0xe40c8, bin, post_emi_gap_0xe40c8]
+  - name: code_8017a8c8
+    type: code
+    start: 0xe40c8
+    vram: 0x8017a8c8
+    subsegments:
+      - [0xe40c8, asm, CatPrim]
+  - [0xe40ec, bin, retained_e40ec]
+  - name: code_8017a904
+    type: code
+    start: 0xe4104
+    vram: 0x8017a904
+    subsegments:
+      - [0xe4104, asm, SetSemiTrans]
+  - [0xe412c, bin, retained_e412c]
+  - name: code_8017aa6c
+    type: code
+    start: 0xe426c
+    vram: 0x8017aa6c
+    subsegments:
+      - [0xe426c, asm, SetTile]
+  - [0xe4280, bin, retained_e4280]
   - name: cluster_12
     type: code
     start: 0xe4b30
@@ -372,13 +405,61 @@ segments:
     subsegments:
       - [0xe51cc, asm, func_8017B9CC]
   - [0xe5240, bin, post_emi_gap_0xe5240]
+  - name: code_8017c2d8
+    type: code
+    start: 0xe5ad8
+    vram: 0x8017c2d8
+    subsegments:
+      - [0xe5ad8, asm, SetDrawMode]
+  - [0xe5b30, bin, retained_e5b30]
+  - name: code_8017c7d8
+    type: code
+    start: 0xe5fd8
+    vram: 0x8017c7d8
+    subsegments:
+      - [0xe5fd8, asm, func_8017C7D8]
+  - [0xe6030, bin, retained_e6030]
+  - name: code_8017ca0c
+    type: code
+    start: 0xe620c
+    vram: 0x8017ca0c
+    subsegments:
+      - [0xe620c, asm, func_8017CA0C]
+  - [0xe6290, bin, retained_e6290]
+  - name: code_8017dfa0
+    type: code
+    start: 0xe77a0
+    vram: 0x8017dfa0
+    subsegments:
+      - [0xe77a0, asm, _bu_init]
+  - [0xe77ac, bin, retained_e77ac]
+  - name: code_8017e028
+    type: code
+    start: 0xe7828
+    vram: 0x8017e028
+    subsegments:
+      - [0xe7828, asm, InitCARD]
+      - [0xe787c, asm, StartCARD]
   - name: cluster_15
     type: code
     start: 0xe78b4
     vram: 0x8017e0b4
     subsegments:
       - [0xe78b4, asm, func_8017E0B4]
-  - [0xe78e4, bin, post_emi_gap_0xe78e4]
+  - name: code_8017e0e4
+    type: code
+    start: 0xe78e4
+    vram: 0x8017e0e4
+    subsegments:
+      - [0xe78e4, asm, InitCARD2]
+  - [0xe78f0, bin, retained_e78f0]
+  - name: code_8017e0f4
+    type: code
+    start: 0xe78f4
+    vram: 0x8017e0f4
+    subsegments:
+      - [0xe78f4, asm, StartCARD2]
+  - [0xe7900, bin, retained_e7900]
   - name: cluster_16
     type: code
     start: 0xe7904
@@ -386,6 +467,13 @@ segments:
     subsegments:
       - [0xe7904, asm, func_8017E104]
   - [0xe7910, bin, post_emi_gap_0xe7910]
+  - name: code_8017e16c
+    type: code
+    start: 0xe796c
+    vram: 0x8017e16c
+    subsegments:
+      - [0xe796c, asm, _patch_card]
+  - [0xe79f4, bin, retained_e79f4]
   - name: cluster_17
     type: code
     start: 0xe7a24
@@ -407,6 +495,13 @@ segments:
     subsegments:
       - [0xe7bd4, asm, rand]
   - [0xe7be4, bin, post_emi_gap_0xe7b1c_tail]
+  - name: code_8017eccc
+    type: code
+    start: 0xe84cc
+    vram: 0x8017eccc
+    subsegments:
+      - [0xe84cc, asm, InitHeap]
+  - [0xe84d8, bin, retained_e84d8]
   - name: cluster_19
     type: code
     start: 0xe84dc
@@ -421,6 +516,34 @@ segments:
     subsegments:
       - [0xe84ec, asm, func_8017ECEC]
   - [0xe84f8, bin, post_emi_gap_0xe84f8]
+  - name: code_8017ed3c
+    type: code
+    start: 0xe853c
+    vram: 0x8017ed3c
+    subsegments:
+      - [0xe853c, asm, OpenEvent]
+  - [0xe8548, bin, retained_e8548]
+  - name: code_8017ed7c
+    type: code
+    start: 0xe857c
+    vram: 0x8017ed7c
+    subsegments:
+      - [0xe857c, asm, EnableEvent]
+  - [0xe8588, bin, retained_e8588]
+  - name: code_8017edac
+    type: code
+    start: 0xe85ac
+    vram: 0x8017edac
+    subsegments:
+      - [0xe85ac, asm, CloseTh]
+  - [0xe85b8, bin, retained_e85b8]
+  - name: code_8017edbc
+    type: code
+    start: 0xe85bc
+    vram: 0x8017edbc
+    subsegments:
+      - [0xe85bc, asm, ChangeTh]
+  - [0xe85c8, bin, retained_e85c8]
   - name: cluster_21
     type: code
     start: 0xe860c
@@ -429,6 +552,13 @@ segments:
       - [0xe860c, asm, func_8017EE0C]
       - [0xe861c, asm, func_8017EE1C]
   - [0xe862c, bin, post_emi_gap_0xe862c]
+  - name: code_8017eebc
+    type: code
+    start: 0xe86bc
+    vram: 0x8017eebc
+    subsegments:
+      - [0xe86bc, asm, ChangeClearPAD]
+  - [0xe86c8, bin, retained_e86c8]
   - name: cluster_22
     type: code
     start: 0xe89cc

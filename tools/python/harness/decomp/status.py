@@ -13,6 +13,8 @@ from typing import Any, Iterable
 from ..common.digests import json_sha256
 from ..domain.manifests import TargetManifest, load_target_manifests
 from ..domain.ids import normalize_target_id
+from ..domain.functions import parse_function_records
+from ..domain.tags import count_function_metadata, lift_lifecycle, parse_progress_tags
 from ..match.asm_diff import (
     run_asm_diff_one,
 )
@@ -170,6 +172,63 @@ def build_report(
     return StatusReport(root, manifests).render(records, metadata=False)
 
 
+def partial_inventory(root: Path, target_ids: Iterable[str] = ()) -> dict[str, Any]:
+    """Use current receipts and mark uncached claims without launching native builds."""
+    inventory = load_target_manifests(root)
+    manifests = _select_targets(inventory, target_ids)
+    try:
+        cache = MatchStatusCache(root, read_only=True, cached_inspections_only=True)
+    except (OSError, ValueError, sqlite3.DatabaseError):
+        cache = None
+    try:
+        records, misses = _build_preflight(
+            root, manifests, cache, all_manifests=inventory
+        )
+        if cache is not None:
+            cache.validate()
+    finally:
+        if cache is not None:
+            cache.close()
+    measured = sum(row["status"] in ("exact", "partial") for row in records)
+    for items in misses.values():
+        metadata = {}
+        for item in items:
+            _, source, address, _, _, _ = item
+            if source not in metadata:
+                text = source.read_text(encoding="utf-8")
+                metadata[source] = (
+                    {
+                        r.address: (r.spelling, r.metadata)
+                        for r in parse_function_records(text)
+                    }
+                    if count_function_metadata(text) > 1
+                    else {address: (source.stem, text)}
+                )
+            name, text = metadata[source][address]
+            status = lift_lifecycle(text)
+            record = _metadata_record(item)
+            record.update(
+                function=name,
+                status="unverified" if status == "exact" else status,
+                reason="No current native receipt",
+            )
+            if status == "partial":
+                progress = parse_progress_tags(text)
+                if progress:
+                    record["reason"] += ": " + progress[2]
+            records.append(record)
+    records.sort(key=lambda row: (row["target"], row["source"], row["address"] or ""))
+    report = StatusReport(root, manifests).render(records, metadata=False)
+    report["mode"] = "inventory"
+    report["measured"] = measured
+    for group in [report, *report["targets"]]:
+        counts = group["lifts"]
+        counts["unverified"] = (
+            counts["total"] - counts["exact"] - counts["partial"] - counts["invalid"]
+        )
+    return report
+
+
 def _metadata_record(item: tuple) -> dict[str, Any]:
     """One metadata-valid lift whose native status was deliberately not compared."""
 
@@ -298,11 +357,13 @@ def status_page(
         raise ValueError("status cursor outside result set")
     end = start + len(rows)
     totals = report["lifts"]
+    measured = report.get("measured", totals["exact"] + totals["partial"])
     return {
+        **({"mode": report["mode"]} if "mode" in report else {}),
         "schema": "bof3.decomp-status-page/v1",
         "lifts": totals,
-        "measured": totals["exact"] + totals["partial"],
-        "unmeasured": totals["total"] - totals["exact"] - totals["partial"],
+        "measured": measured,
+        "unmeasured": totals["total"] - measured,
         "coverage_error": report["coverage_error"],
         "target_count": len(report["targets"]),
         "state": state,

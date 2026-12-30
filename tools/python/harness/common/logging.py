@@ -1,16 +1,4 @@
-"""Unified JSON event/object logging framework for harness output.
-
-Every harness operation emits its operational output through this module:
-structured results, findings and receipts as JSON objects and events, status
-and human-readable lines as text, and errors and warnings on the error
-stream. Routing all operational output through one emission path keeps the
-harness uniform and machine-readable. Static help and usage text is not
-operational logging and stays with argparse/direct output.
-
-The receipt convention is preserved here: an operation run with ``--output``
-(which implies ``--json``) writes the exact result JSON to an exclusively
-reserved receipt stream in addition to stdout (see :meth:`HarnessLog.receipt`).
-"""
+"""Compact JSON result, receipt and diagnostic emission."""
 
 from __future__ import annotations
 
@@ -20,29 +8,13 @@ import logging
 import os
 import sys
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import field
 from enum import Enum
+from functools import cache
 from typing import Any, Mapping, TextIO
 
 from harness.common.models import HarnessRecord, dataclass
-
-
-try:
-    from colorama import Fore, Style, init as colorama_init
-except ModuleNotFoundError:  # pragma: no cover - optional third-party dependency
-
-    class _ColorFallback:
-        MAGENTA = "\x1b[35m"
-        RED = "\x1b[31m"
-        YELLOW = "\x1b[33m"
-        CYAN = "\x1b[36m"
-        GREEN = "\x1b[32m"
-        RESET_ALL = "\x1b[0m"
-
-    Fore = Style = _ColorFallback()
-
-    def colorama_init() -> None:
-        return None
 
 
 class LogLevel(str, Enum):
@@ -63,35 +35,19 @@ LEVEL_NAMES = {
     "info": logging.INFO,
     "debug": logging.DEBUG,
 }
-LEVEL_COLORS = {
-    logging.CRITICAL: Fore.MAGENTA,
-    logging.ERROR: Fore.RED,
-    logging.WARNING: Fore.YELLOW,
-    logging.INFO: Fore.CYAN,
-    logging.DEBUG: Fore.GREEN,
-}
 
 
-class ColorFormatter(logging.Formatter):
-    """Format harness log records with optional level colors."""
-
-    def __init__(self, *, use_color: bool) -> None:
-        super().__init__("%(levelname)s%(container_tag)s %(message)s")
-        self.use_color = use_color
-
+class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        level_name = record.levelname
-        container = getattr(record, "container", None)
-        record.__dict__["container_tag"] = f" [{container}]" if container else ""
-        if self.use_color:
-            color = LEVEL_COLORS.get(record.levelno, "")
-            if color:
-                record.levelname = f"{color}{level_name}{Style.RESET_ALL}"
-        try:
-            return super().format(record)
-        finally:
-            record.levelname = level_name
-            del record.__dict__["container_tag"]
+        return json.dumps(
+            {
+                "level": record.levelname.lower(),
+                "source": record.name,
+                "message": record.getMessage(),
+            },
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
 
 
 @dataclass(frozen=True)
@@ -127,18 +83,10 @@ class Logger:
         selected = settings or LogSettings(
             verbosity=verbosity, quiet=quiet, no_color=no_color
         )
-        colorama_init()
         handler = logging.StreamHandler()
-        handler.setFormatter(
-            ColorFormatter(
-                use_color=not selected.no_color
-                and not os.environ.get("HARNESS_NO_COLOR")
-            )
-        )
+        handler.setFormatter(JsonFormatter())
         self._level = self.resolve_level(selected.verbosity, quiet=selected.quiet)
-        self._use_color = not selected.no_color and not os.environ.get(
-            "HARNESS_NO_COLOR"
-        )
+        self._use_color = False
         self._configured = True
         root = logging.getLogger()
         root.handlers.clear()
@@ -188,15 +136,10 @@ class Logger:
         if not self.enabled(level):
             return False
         target = stream if stream is not None else sys.stderr
-        text = str(message)
-        if self._configured:
-            record = logging.LogRecord("harness", level, __file__, 0, text, (), None)
-            if container:
-                record.container = container
-            formatted = ColorFormatter(use_color=self._use_color).format(record) + "\n"
-        else:
-            formatted = text + "\n"
-        target.write(formatted)
+        record = logging.LogRecord(
+            container or "harness", level, __file__, 0, str(message), (), None
+        )
+        target.write(JsonFormatter().format(record) + "\n")
         return True
 
     def get(self, name: str) -> logging.Logger:
@@ -264,8 +207,7 @@ class LogEvent(HarnessRecord):
 class HarnessLog:
     """Single emission path for one harness operation's operational output.
 
-    Structured values leave as JSON objects/events, status and summary lines
-    leave as text, and errors and warnings leave on the error stream. When a
+    Results and diagnostics are compact JSON objects. When a
     ``receipt`` stream is bound, :meth:`receipt` writes the exact result JSON
     to it as well as to stdout.
     """
@@ -310,7 +252,16 @@ class HarnessLog:
     ) -> None:
         """Emit a JSON object or row (a structured event) on stdout."""
         stream = self.stdout
-        stream.write(json.dumps(value, indent=indent, sort_keys=sort_keys) + end)
+        stream.write(
+            json.dumps(
+                value,
+                separators=(",", ":"),
+                allow_nan=False,
+                ensure_ascii=False,
+                sort_keys=sort_keys,
+            )
+            + end
+        )
         if flush:
             stream.flush()
 
@@ -318,36 +269,28 @@ class HarnessLog:
         """Emit a named JSON event object on stdout."""
         self.json(LogEvent(kind=kind, payload=payload, fields=fields).to_record())
 
-    def text(
-        self, message: object = "", *, end: str = "\n", flush: bool = False
-    ) -> None:
-        """Emit a human-readable status or summary line on stdout."""
-        stream = self.stdout
-        stream.write(f"{message}{end}")
-        if flush:
-            stream.flush()
-
     def error(self, message: object, *, end: str = "\n", flush: bool = False) -> None:
         """Emit an error line on stderr when the configured level admits it."""
         if not LOG.enabled(logging.ERROR):
             return
-        stream = self.stderr
-        stream.write(f"{message}{end}")
+        LOG.emit(logging.ERROR, message, stream=self.stderr)
         if flush:
-            stream.flush()
+            self.stderr.flush()
 
     def warning(self, message: object, *, end: str = "\n", flush: bool = False) -> None:
         """Emit a warning line on stderr when the configured level admits it."""
         if not LOG.enabled(logging.WARNING):
             return
-        stream = self.stderr
-        stream.write(f"{message}{end}")
+        LOG.emit(logging.WARNING, message, stream=self.stderr)
         if flush:
-            stream.flush()
+            self.stderr.flush()
 
     def receipt(self, result: dict, *, indent: int = 2) -> None:
         """Write the exact result JSON to the bound receipt stream and stdout."""
-        text = json.dumps(result, indent=indent, sort_keys=True) + "\n"
+        text = (
+            json.dumps(result, separators=(",", ":"), allow_nan=False, sort_keys=True)
+            + "\n"
+        )
         if self._receipt is not None:
             self._receipt.write(text)
             self._receipt.flush()
@@ -355,6 +298,24 @@ class HarnessLog:
 
 
 _DEFAULT = HarnessLog()
+_RESULT_SINK = ContextVar("harness_result_sink", default=None)
+
+
+@cache
+def _result_adapter():
+    from pydantic import ConfigDict, JsonValue, TypeAdapter
+
+    return TypeAdapter(JsonValue, config=ConfigDict(strict=True, allow_inf_nan=False))
+
+
+@contextmanager
+def collect_results(stream):
+    rows = []
+    token = _RESULT_SINK.set((stream, rows))
+    try:
+        yield rows
+    finally:
+        _RESULT_SINK.reset(token)
 
 
 def get_log() -> HarnessLog:
@@ -371,12 +332,28 @@ def emit_json(
     flush: bool = False,
 ) -> None:
     """Emit a JSON object or row through the default log."""
+    sink = _RESULT_SINK.get()
+    if (
+        sink is not None
+        and sink[0] is sys.stdout
+        and isinstance(value, (dict, list))
+        and not (
+            isinstance(value, dict)
+            and (
+                "level" in value
+                and "message" in value
+                or value.get("event") == "status"
+            )
+        )
+    ):
+        try:
+            row = _result_adapter().validate_python(value)
+        except ValueError:
+            pass
+        else:
+            sink[1].append(row)
+            return
     _DEFAULT.json(value, indent=indent, sort_keys=sort_keys, end=end, flush=flush)
-
-
-def emit_text(message: object = "", *, end: str = "\n", flush: bool = False) -> None:
-    """Emit a human-readable line through the default log."""
-    _DEFAULT.text(message, end=end, flush=flush)
 
 
 def emit_error(message: object, *, end: str = "\n", flush: bool = False) -> None:

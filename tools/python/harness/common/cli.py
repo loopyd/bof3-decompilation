@@ -11,7 +11,7 @@ from typing import Any, Callable, Generic, TypeVar
 
 from harness.common.process import ProcessCleanupError
 from harness.common.io import repo_layout
-from harness.common.logging import emit_error, emit_text
+from harness.common.logging import emit_error, emit_json
 
 try:
     from harness.common.config import ActionInput, ActionOutput
@@ -68,7 +68,7 @@ def resolved_root(args: argparse.Namespace) -> Path:
 
 def render_task(status: str, label: str, detail: str, tasks: Sequence[Any]) -> None:
     """Render one setup/doctor-style task line with aligned labels."""
-    emit_text(f"[{status}] {label:<{max(len(task.label) for task in tasks)}}  {detail}")
+    emit_json(dict(task=label, status=status, detail=detail))
 
 
 #: Parser-carried dispatch fields kept out of an action's input config.

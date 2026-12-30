@@ -1,0 +1,137 @@
+{
+  "key": "unseen-controls",
+  "controls": [
+    {
+      "selector": "emi/boss/boss055/16@800c2244",
+      "source": "src/bof3/boss/resetScratchState.c",
+      "source_sha256": "a8bf963aa951bdaa756596aa8b302b5682de6e0a1c57fbea0fc812bd4526e25c",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 22,
+              "end": 22,
+              "replacement": "  scratch[0x11][1] = 3;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 22,
+              "end": 22,
+              "replacement": "  scratch[0x11][1] = 2;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "d09962e0b0dabe6f2eb71fe7b36b3816f07f1a42201cc55db6d53c56243d987d",
+      "before_sha256": "02881a2e941a91e253c971c02d597e3817a3236f14d1e46952106998d26cb06f",
+      "expected_match_percent": {
+        "before": 92.86,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/etc/commu01/07@801d42dc",
+      "source": "src/bof3/ui/drawEntryListFrame.c",
+      "source_sha256": "56d87ca983a48a590b3d6ea22742ce34595f1e7a63df925d57f7762c19a94f32",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 33,
+              "end": 33,
+              "replacement": "    rows = (height >> 4) - 1;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 33,
+              "end": 33,
+              "replacement": "    rows = (height >> 3) - 1;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "03216b6e60281706d4a298c6088491f515ec4c3e7000cb90c796ebd22db22027",
+      "before_sha256": "0c75a776ef6620955323b9c773edbe27a57b07841c547267932c26338bf8a610",
+      "expected_match_percent": {
+        "before": 99.02,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/bmagic/magic060/00@801ef76c",
+      "source": "src/bof3/bmagic/renderStringPixelPen.c",
+      "source_sha256": "542e7c7d3ec63496f5d1bc4225252779631c8e05d26c3705ca96dbcea3f33a8e",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 50,
+              "end": 50,
+              "replacement": "  if (GetGraphType() == 2) {"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 50,
+              "end": 50,
+              "replacement": "  if (GetGraphType() == 1) {"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "44a4e0fff9e740ace82e08a8971dab275011842ed4f54291cee95900a39c2c7d",
+      "before_sha256": "4b27de97429fa70374200855d6379a18fe8734fc9cb3427534bbd507c48af1cc",
+      "expected_match_percent": {
+        "before": 92.73,
+        "after": 100.0
+      }
+    },
+    {
+      "selector": "emi/scenario/sce10eff/00@801d13c0",
+      "source": "src/bof3/scenario/advanceScratchProgressUntil16.c",
+      "source_sha256": "649c25998d964c398019f5d9f74bb593af53f0af99c4e2a4930bb7818e9847fa",
+      "variants": [
+        {
+          "name": "before",
+          "edits": [
+            {
+              "start": 18,
+              "end": 18,
+              "replacement": "    scratch[10] += 3;"
+            }
+          ]
+        },
+        {
+          "name": "after",
+          "edits": [
+            {
+              "start": 18,
+              "end": 18,
+              "replacement": "    scratch[10] += 2;"
+            }
+          ]
+        }
+      ],
+      "original_sha256": "94301fe0011e64109fadf8d1ebb3c2067f89d83ceca0ef136bad82832cf7bb5a",
+      "before_sha256": "8887ed250c7c8eb8feeaff8f81b843841505ae92287dd5d086a6d9006d91f3d0",
+      "expected_match_percent": {
+        "before": 96.43,
+        "after": 100.0
+      }
+    }
+  ]
+}

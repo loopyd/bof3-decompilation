@@ -46,11 +46,6 @@ def validate_structure(connection: sqlite3.Connection) -> None:
     from harness.analysis.index import SCHEMA_VERSION
     from harness.repository.schema import collect_indexes, required_schema
 
-    quick_check = connection.execute("PRAGMA quick_check(1)").fetchone()
-    if quick_check is None or quick_check[0] != "ok":
-        raise ValueError(f"reverse index integrity check failed: {quick_check}")
-    if connection.execute("PRAGMA foreign_key_check").fetchall():
-        raise ValueError("reverse index foreign key check failed")
     schema = required_schema()
     tables = {
         row[0]
@@ -66,6 +61,11 @@ def validate_structure(connection: sqlite3.Connection) -> None:
         expected_foreign_keys,
         expected_indexes,
     ) in schema.items():
+        quick_check = connection.execute(f'PRAGMA quick_check("{table}")').fetchone()
+        if quick_check is None or quick_check[0] != "ok":
+            raise ValueError(f"reverse index integrity check failed: {quick_check}")
+        if connection.execute(f'PRAGMA foreign_key_check("{table}")').fetchone():
+            raise ValueError("reverse index foreign key check failed")
         actual_columns = tuple(
             tuple(row[1:7])
             for row in connection.execute(f'PRAGMA table_xinfo("{table}")')
@@ -90,10 +90,22 @@ def validate_structure(connection: sqlite3.Connection) -> None:
         )
 
 
-def _validate_fingerprints(connection, repository, targets: Sequence[str]) -> None:
+class StaleNamingSources(ValueError):
+    def __init__(self, repository: RepositoryLayout, target: str):
+        super().__init__(
+            f"stale reverse index source fingerprints for {target}; run just index"
+        )
+        self.repository = repository
+        self.target = target
+
+
+def _validate_fingerprints(
+    connection, repository, targets: Sequence[str], *, naming_target: str | None = None
+) -> None:
     from harness.macros.index import macro_input_digest
     from harness.types.inputs import type_input_digest
 
+    prior_sources = {}
     projections = (
         (
             "selected_map_fingerprints",
@@ -142,6 +154,22 @@ def _validate_fingerprints(connection, repository, targets: Sequence[str]) -> No
                 rows[row[0]].append(tuple(row[1:]))
             for target in group:
                 values = list(expected[target])
+                if target == naming_target:
+                    if table == "source_fingerprints":
+                        current = dict(values)
+                        authored = set(repository.manifests[target].sources)
+                        prior_sources = {
+                            path: digest
+                            for path, digest in rows[target]
+                            if path in authored
+                            and path.endswith(".c")
+                            and current.get(path) != digest
+                        }
+                    if prior_sources and table != "selected_map_fingerprints":
+                        values = [
+                            (path, prior_sources.get(path, digest), *rest)
+                            for path, digest, *rest in values
+                        ]
                 if table == "type_input_fingerprints":
                     valid = metadata.get(f"type_inputs:{target}") == type_input_digest(
                         values
@@ -157,6 +185,8 @@ def _validate_fingerprints(connection, repository, targets: Sequence[str]) -> No
                     raise ValueError(
                         f"stale reverse index {label} for {target}; run just index"
                     )
+    if prior_sources:
+        raise StaleNamingSources(repository, naming_target)
 
 
 def _validated_layout(
@@ -261,6 +291,7 @@ def validate_index(
     manifests: Mapping[str, TargetManifest] | None = None,
     manifest_loader=None,
     targets: Sequence[str] | None = None,
+    naming_projection: bool = False,
 ) -> RepositoryLayout:
     """Validate index structure and the input fingerprints in scope.
 
@@ -337,14 +368,19 @@ def validate_index(
                 layout=repository.splats[target],
                 files=repository.files,
             )
-        _validate_fingerprints(
-            connection, repository, sorted(seen if scope is None else seen & scope)
-        )
         if scope is None:
             if seen != set(loaded):
                 raise ValueError("stale reverse index target coverage; run just index")
         elif not scope <= seen:
             raise ValueError("stale reverse index target coverage; run just index")
+        _validate_fingerprints(
+            connection,
+            repository,
+            sorted(seen if scope is None else seen & scope),
+            naming_target=next(iter(scope))
+            if naming_projection and scope and len(scope) == 1
+            else None,
+        )
         return repository
     except (sqlite3.DatabaseError, ValueError, KeyError) as exc:
         if isinstance(exc, SnapshotBinaryError):
@@ -356,6 +392,27 @@ def validate_index(
         if isinstance(exc, ValueError):
             raise
         raise ValueError("invalid reverse index; run just index") from exc
+
+
+def require_stable_layout(
+    root: Path,
+    layout_repository: RepositoryLayout,
+    *,
+    targets: frozenset[str] | None = None,
+) -> RepositoryLayout:
+    from harness.domain.repository_layout import load_repository_layout
+
+    live = load_repository_layout(root, targets=targets)
+    captured = layout_repository.files
+    if (
+        captured.root != live.files.root
+        or captured.canonical_paths != live.files.canonical_paths
+        or captured.digests != live.files.digests
+        or captured.absent_paths != live.files.absent_paths
+        or layout_repository.manifests != live.manifests
+    ):
+        raise ValueError("repository inputs changed during reverse index rebuild")
+    return live
 
 
 def validate_candidate_index(
@@ -377,20 +434,7 @@ def validate_candidate_index(
         if layout_repository is None or root is None:
             validate_structure(connection)
         else:
-            from harness.domain.repository_layout import load_repository_layout
-
-            live = load_repository_layout(root)
-            captured = layout_repository.files
-            if (
-                captured.root != live.files.root
-                or captured.canonical_paths != live.files.canonical_paths
-                or captured.digests != live.files.digests
-                or captured.absent_paths != live.files.absent_paths
-                or layout_repository.manifests != live.manifests
-            ):
-                raise ValueError(
-                    "repository inputs changed during reverse index rebuild"
-                )
+            live = require_stable_layout(root, layout_repository)
             validate_status_index(connection, root, repository=live)
         actual_targets = {
             row[0] for row in connection.execute("SELECT id FROM targets")

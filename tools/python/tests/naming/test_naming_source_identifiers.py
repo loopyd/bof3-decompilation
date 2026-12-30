@@ -80,10 +80,50 @@ def test_discovery_reports_identifier_uses(tmp_path: Path) -> None:
     assert row["uses"] == 2
 
 
+def test_packet_separates_function_argument_local_and_symbol_debt(
+    tmp_path: Path,
+) -> None:
+    from harness.naming.packet import _evidence
+
+    root = _repo(tmp_path)
+    source = _source(root)
+    source.write_text(
+        SOURCE.replace("local_value", "tmp0")
+        .replace("value", "arg0")
+        .replace("tmp0 = arg0;", "tmp0 = arg0 + D_80100040;")
+    )
+    relative = source.relative_to(root).as_posix()
+    (unit,) = si.source_implementations(
+        root, "exe/test", selected={relative: {0x80100000}}
+    )
+    _, content, record, name, implementation, identifiers = unit
+    members = {
+        (member.kind, member.name): member
+        for member, _ in _evidence(
+            "exe/test@80100000",
+            relative,
+            record,
+            name,
+            implementation,
+            identifiers,
+            {},
+            "exact",
+        )
+    }
+    assert set(members) == {
+        ("function", "func_80100000"),
+        ("argument", "arg0"),
+        ("local", "tmp0"),
+        ("symbol", "D_80100040"),
+    }
+    assert "*cell = tmp0;" in members["local", "tmp0"].example
+    assert source.read_bytes() == content
+
+
 def test_cli_exposes_list_check_and_the_rename_transaction() -> None:
     from harness.naming import cli
 
     choices = cli.build_parser()._subparsers._group_actions[0].choices
-    assert set(choices) == {"list", "check", "rename", "batch", "profiles"}
+    assert set(choices) == {"list", "check", "rename", "batch", "profiles", "packet"}
     rename = choices["rename"]
     assert rename.get_default("dry_run") is False

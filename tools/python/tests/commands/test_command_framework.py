@@ -66,4 +66,4 @@ def test_mixed_domain_build_passthrough_reaches_owner(capsys) -> None:
 
     assert cli.main(["build", "exe/nonexistent@0x80000000"]) == 2
     captured = capsys.readouterr()
-    assert "unknown target" in captured.err
+    assert "unknown target" in captured.out and not captured.err

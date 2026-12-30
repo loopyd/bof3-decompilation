@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801448EB @kind unknown */
-extern u8 uiMode; /* @source 0x801448EB */
+extern s8 uiMode; /* @source 0x801448EB */
 /* @source 0x801448EC @kind unknown */
-extern u8 fairyProgress; /* @source 0x801448EC */
+extern s8 fairyProgress; /* @source 0x801448EC */
 /* @source 0x801448ED @kind unknown */
-extern u8 fairySlotIndexState; /* @source 0x801448ED */
+extern s8 fairySlotIndexState; /* @source 0x801448ED */
 
-void startFrontendSession(void); /* @source 0x8015C088 */
+s32 startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2C68
  * @behavior Runs the shared front-end startup helper at 0x8015C088 and then
@@ -28,10 +28,15 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  *           without a zero return; world00/area037/13 at 0x801F3ADC carries
  *           the 0xD third byte with that zero return in a two-store body.
  *           The helper sets flag bits; the inspected original callers discard
- *           its incidental address in $v0, so no result is declared here.
- * @status partial
- * @match 68.75
- * @residual Constant scratch register and final two byte-store scheduling differ.
+ *           its incidental address in $v0, so no result is declared here. The
+ *           value-returning prototype of the helper keeps $v0 clear through
+ *           the call so the three literals allocate to $v1, matching the exact
+ *           sibling menuInitFrontendSelector4 (world00/area037/13,
+ *           0x801F3ADC), whose zero return compiles to the addu $v0,$zero,
+ *           $zero in the branch slot before jr $ra.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 initStateSelectorTriple(void) {
   startFrontendSession();

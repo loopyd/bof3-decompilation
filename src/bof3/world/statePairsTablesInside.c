@@ -68,25 +68,9 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           payload under out/binaries with the lui and jump words masked finds
  *           this 0x198-byte body only at 0x801F3AD0 of this payload, so no
  *           byte-identical sibling exists and clone was declined.
- *
- *           Residual: the body compiles to the original 0x198 bytes and 73 of
- *           its 102 instructions match. The first mismatch is instruction 5,
- *           the signed halfword at +0x36: the original keeps that read in the
- *           leading block, in a0, and shifts it in place there, while this
- *           source's allocator sinks the read past the route-byte store, reuses
- *           the head pointer's v1 for it and moves the table pointer to a1, so
- *           the table block's store order follows the allocation instead of the
- *           original's. Splitting the cell reads across a head pointer and a
- *           table pointer (kept here) and moving the read before or after the
- *           route store both measured the same 73 instructions; the two-pointer
- *           variants that also keep the old pointer live across the third read
- *           measured 50 to 62 and 404 bytes. Register placement of that read is
- *           the smallest missing evidence.
- * @status partial
- * @match 71.57
- * @residual Instruction 5: the +0x36 halfword read is sunk past the route-byte
- *           store into v1 instead of staying in the leading block in a0, and the
- *           table block's store order follows that allocation.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void statePairsTablesInside(
     void) {
@@ -101,23 +85,24 @@ void statePairsTablesInside(
   head[8] = FIELD_REF(s16, head, 0x3A) == 0;
   index = FIELD_REF(s16, head, 0x36);
 
-  work = D_1F800044;
-  FIELD_REF(u16, work, 0x36) = D_801F4464[index * 2];
-  FIELD_REF(u16, work, 0x3A) = D_801F4465[index * 2];
-  FIELD_REF(u16, work, 0x3E) = D_801F445C[index];
-  work[2]++;
-  FIELD_REF(u16, work, 0x30) = 0;
-  FIELD_REF(u16, work, 0x2E) = D_801F4460[index];
-
-  work = D_1F800044;
-  limit = 0x10000;
+  {
+    u8 *slot = D_1F800044;
+    u16 pair;
+    FIELD_REF(u16, slot, 0x36) = D_801F4464[index * 2];
+    FIELD_REF(u16, slot, 0x3A) = D_801F4465[index * 2];
+    FIELD_REF(u16, slot, 0x3E) = D_801F445C[index];
+    pair = D_801F4460[index];
+    slot[2]++;
+    work = D_1F800044;
+    FIELD_REF(u16, slot, 0x30) = 0;
+    FIELD_REF(u16, slot, 0x2E) = pair;
+  }
   if (work[8] != 0) {
     s32 d;
 
     d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
-    if (d < 0) {
-      d = -d;
-    }
+    d = d >= 0 ? d : -d;
+    limit = 0x10000;
     if (d > 0x8000) {
       goto done;
     }
@@ -127,9 +112,8 @@ void statePairsTablesInside(
     s32 d;
 
     d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
-    if (d < 0) {
-      d = -d;
-    }
+    d = d >= 0 ? d : -d;
+    limit = 0x10000;
     if (d > 0x8000) {
       goto done;
     }

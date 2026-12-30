@@ -7,6 +7,9 @@
  * four 6-byte corners and stores each transformed corner plus the matching
  * motion-record position halfword into the destination quad.
  * @source 0x801F3708
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void seedRotationMatrix(void* arg0, void* arg1, s16* arg2) {
   World00Area024Quad*       src;

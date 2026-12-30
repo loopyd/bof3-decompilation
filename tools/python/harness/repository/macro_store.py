@@ -318,6 +318,54 @@ class MacroRepositoryMixin:
             for row in rows
         ]
 
+    def exact_family_sources(self, members: list[str]):
+        for start in range(0, len(members), 500):
+            batch = members[start : start + 500]
+            marks = ",".join("?" for _ in batch)
+            yield from self.rows(
+                f"""
+                SELECT d.id, d.source, d.compiled_symbol, p.source_path, p.sha256
+                FROM functions d JOIN macro_input_fingerprints p
+                  ON p.target_id=d.target_id AND p.input_kind='source_claim'
+                  AND substr(d.source, -length(p.source_path))=p.source_path
+                WHERE d.id IN ({marks}) AND d.lift_status='exact'
+                  AND d.compiled_symbol IS NOT NULL
+                """,
+                batch,
+            )
+
+    def exact_macro_donors(self, selector: str, *, family: list[str] | None = None):
+        match = "d.reviewed_sha256=f.reviewed_sha256"
+        if family:
+            match = "d.id IN (" + ",".join("?" for _ in family) + ")"
+        return self.rows(
+            f"""
+            SELECT d.id AS donor, d.compiled_symbol, d.target_id, d.address,
+                   u.source_path AS source, u.source_line, u.definition_id,
+                   u.arguments, h.name, h.parameters, h.source_path AS header,
+                   h.source_sha256 AS header_sha256, p.sha256 AS source_sha256,
+                   d.reviewed_sha256, d.reviewed_size
+            FROM functions f
+            JOIN functions d ON {match}
+                AND d.reviewed_size=f.reviewed_size
+            JOIN macro_uses u ON u.function_id=d.id AND u.target_id=d.target_id
+            JOIN macro_definitions h ON h.id=u.definition_id
+            JOIN macro_input_fingerprints p ON p.target_id=d.target_id
+                AND p.source_path=u.source_path AND p.input_kind='source_claim'
+            WHERE f.id=? AND f.lifted=0 AND f.reviewed=1 AND f.size=f.reviewed_size
+                AND f.analyzer_sha256=f.reviewed_sha256 AND f.instruction_count>=3
+                AND f.contains_data=0 AND f.trivial_kind IS NULL
+                AND d.lift_status='exact' AND d.reviewed=1 AND d.size=d.reviewed_size
+                AND d.analyzer_sha256=d.reviewed_sha256 AND d.contains_data=0
+                AND d.trivial_kind IS NULL AND d.compiled_symbol IS NOT NULL
+                AND h.classification='body_emitting_template' AND h.generated=0
+                AND h.diagnostic IS NULL AND u.generated=0
+                AND h.owner_target IN ('__shared__', f.target_id)
+            ORDER BY d.compiled_symbol=f.compiled_symbol DESC, d.id, h.id
+            """,
+            (*(family or ()), selector),
+        )
+
     def authored_function_ids(self, target: str) -> list[str]:
         return [
             str(row["id"])

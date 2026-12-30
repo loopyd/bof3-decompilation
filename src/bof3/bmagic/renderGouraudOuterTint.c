@@ -54,6 +54,9 @@ s32 GetGraphType(void);
  *           vertices 0 and 1, takes the constant 1 in every channel, while the
  *           outer pair, vertices 2 and 3, takes its colour from the three
  *           stored cells at 0x1F800008, 0x1F80000A and 0x1F80000C.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void renderGouraudOuterTint(void) {
   u8 *work;

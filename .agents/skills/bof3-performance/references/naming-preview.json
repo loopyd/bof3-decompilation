@@ -1,0 +1,20 @@
+{
+  "lanes": [
+    {
+      "key": "naming-border",
+      "kind": "naming",
+      "target": "emi/etc/game/00",
+      "refs": ["emi/etc/game/00@801aeba0"],
+      "namingPreview": true,
+      "expectedDebt": {"function": ["func_801AEBA0"], "argument": ["arg0", "arg1", "arg2", "arg3", "arg4"], "symbol": ["func_801AF0F4"]}
+    },
+    {
+      "key": "naming-selection",
+      "kind": "naming",
+      "target": "emi/battle/battle/15",
+      "refs": ["emi/battle/battle/15@8009efb8"],
+      "namingPreview": true,
+      "expectedDebt": {"local": ["arg0", "arg1"]}
+    }
+  ]
+}

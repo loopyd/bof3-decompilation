@@ -1,0 +1,94 @@
+{
+  "key": "positive-controls",
+  "controls": [
+    {
+      "selector": "exe/slus_004_22@8014ae9c",
+      "source": "src/bof3/boot/clearBootOtEntry.c",
+      "original_sha256": "b7aa981f9283ec68437027db8a0745563702dafc74d4932375d52005147a64b1",
+      "before_sha256": "44111a02a91d4de38806a02b237cecf2ec77b8bdda43db68846fcd4d167c9515",
+      "expected_match_percent": {"before": 94.12, "after": 100.0},
+      "source_sha256": "3c5c6252e3a53575b45e614c51e4e33e3f32942a84f1181bf2ee16ac794ce871",
+      "variants": [
+        {"name": "before", "edits": [{"start": 12, "end": 13, "replacement": "  work[0x2e] = 0;\n  work[0x2d] = 0;"}]},
+        {"name": "after", "edits": [{"start": 12, "end": 13, "replacement": "  work[0x2d] = 0;\n  work[0x2e] = 0;"}]}
+      ]
+    },
+    {
+      "selector": "exe/slus_004_22@8014b0f0",
+      "source": "src/bof3/boot/linkRenderOtPackets.c",
+      "original_sha256": "b53402a17946cf582ae30aea36cd553a783c4b6856b15d582efb3a5234b57175",
+      "before_sha256": "9f42d339aecf045973ad472a4887ca75e51ec3c966fb17fc6e3ed8adf745ede6",
+      "expected_match_percent": {"before": 97.14, "after": 100.0},
+      "source_sha256": "13d6aa5aea4ff7a879ce77b3097b70c32a72cf1ed32e978966dbc51008ea9bfd",
+      "variants": [
+        {"name": "before", "edits": [{"start": 14, "end": 14, "replacement": "  u32   index;"}]},
+        {"name": "after", "edits": [{"start": 14, "end": 14, "replacement": "  s32   index;"}]}
+      ]
+    },
+    {
+      "category": "pointer lifetime",
+      "selector": "emi/battle/battle/15@800b0a54",
+      "source": "src/bof3/battle/stepPanelDown.c",
+      "original_sha256": "0039340d29ee51b0561f5d48af02a5ccb554c41043cd93df3898faf96a240728",
+      "before_sha256": "1c27910d3c63cb5609e232ec7d9737c4b0522456ff0f646074aef64249098d76",
+      "expected_match_percent": {"before": 78.26, "after": 100.0},
+      "source_sha256": "3f62b7ec42807535cb33a67110c2796190a58e0e1452d9a08e64c085c9df8d02",
+      "variants": [
+        {"name": "before", "edits": [{"start": 22, "end": 22, "replacement": "    draw_task = task;"}]},
+        {"name": "after", "edits": [{"start": 22, "end": 22, "replacement": "    draw_task = (BattlePanelTask*)panelTaskRoot;"}]}
+      ]
+    },
+    {
+      "category": "address calculation",
+      "selector": "exe/slus_004_22@8014b020",
+      "source": "src/bof3/boot/rebuildBootRenderTables.c",
+      "original_sha256": "b76585b44b19a2099e2d826c65d937e37435c3cba2571e79561bd705f736965f",
+      "before_sha256": "0d9ec0ec84a103e0f1d1fbe8741692f08f1ca3d4fb54dc36e1bbfe72112d3aed",
+      "expected_match_percent": {"before": 48.08, "after": 100.0},
+      "source_sha256": "67849aafef2b456410ba539f516003434b53559f5cf4e55bd94c48b7f3e72990",
+      "variants": [
+        {"name": "before", "edits": [{"start": 34, "end": 34, "replacement": "    *ordering_table = (u32*)(packet_table + page_offset + index * 4);"}]},
+        {"name": "after", "edits": [{"start": 34, "end": 34, "replacement": "    *ordering_table = (u32*)(page_offset + (u32)(packet_table + index * 4));"}]}
+      ]
+    },
+    {
+      "category": "structure access",
+      "selector": "exe/slus_004_22@8014b6b4",
+      "source": "src/bof3/callback/initCallbackSlots.c",
+      "original_sha256": "ce79a5660c877f93832bb95032f3df245cf031cd2a7bc4f7aa973fc33e3e78f0",
+      "before_sha256": "3ac7430bd84322511d89972b5786670eb6e32928dd16a0dfbce54cc361bbe238",
+      "expected_match_percent": {"before": 88.24, "after": 100.0},
+      "source_sha256": "63f187619f91b5fed460ad21b9da13277c03da7f80c55973174a9168d6d46f5a",
+      "variants": [
+        {"name": "before", "edits": [{"start": 28, "end": 28, "replacement": "    context = context_base + context_offset;"}]},
+        {"name": "after", "edits": [{"start": 28, "end": 28, "replacement": "    context = gameCallbackSlotTable[i].unk_0c;"}]}
+      ]
+    },
+    {
+      "category": "branch arrangement",
+      "selector": "emi/battle/battle/15@800b0398",
+      "source": "src/bof3/battle/panelStepLeftRight.c",
+      "original_sha256": "614b3bf3e60a696563422ad1d1b8177bfc3649431f9675cb1072c6a1db6e3fba",
+      "before_sha256": "d37ec945c8651add8ea3ac6923d45561966e89b1e7940917d8d104f16dedea81",
+      "expected_match_percent": {"before": 70.0, "after": 100.0},
+      "source_sha256": "611e3023795a1184e4f3c653f41cf065a968a4ec78e0a7aafe45298acc3c21f8",
+      "variants": [
+        {"name": "before", "edits": [{"start": 30, "end": 41, "replacement": "  if (task->unk_0A != 0) {\n    if (task->x < 0x42) {\n      task->x += 0x20;\n    } else {\n      task->x = 0x42;\n    }\n  } else {\n    if (task->x < 0x43) {\n      task->x = 0x42;\n    } else {\n      task->x -= 0x20;\n    }"}]},
+        {"name": "after", "edits": [{"start": 30, "end": 41, "replacement": "  if (task->unk_0A == 0) {\n    if (task->x < 0x43) {\n      task->x = 0x42;\n    } else {\n      task->x -= 0x20;\n    }\n  } else {\n    if (task->x < 0x42) {\n      task->x += 0x20;\n    } else {\n      task->x = 0x42;\n    }"}]}
+      ]
+    },
+    {
+      "category": "register allocation",
+      "selector": "exe/slus_004_22@8014e5a0",
+      "source": "src/bof3/render/appendRenderPrim.c",
+      "original_sha256": "c0a82988fc26dcff2f251c18ac7de015ec44559179361c0ff5b32ea09d4e3b89",
+      "before_sha256": "462788e486096bed91e503851e80e4a055a15076975ae4aa7674d18b964553cb",
+      "expected_match_percent": {"before": 65.0, "after": 100.0},
+      "source_sha256": "7d30062465328aa10138e8cfcbdc605a9d370b8ba23029080805cd9f2d50e26b",
+      "variants": [
+        {"name": "before", "edits": [{"start": 21, "end": 21, "replacement": "  if ((primitive + size) < (u8*)(framePageIndexState * 0x9000 + 0x80028fcc)) {"}]},
+        {"name": "after", "edits": [{"start": 21, "end": 21, "replacement": "  if ((u8*)(framePageIndexState * 0x9000 + 0x80028fcc) > (primitive + size)) {"}]}
+      ]
+    }
+  ]
+}

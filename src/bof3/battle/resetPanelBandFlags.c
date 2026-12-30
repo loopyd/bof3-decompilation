@@ -2,6 +2,9 @@
 
 /* @behavior Initializes a battle panel state from the active work record.
  * @source 0x8009B160
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void resetPanelBandFlags(void) {
   u8 *work;

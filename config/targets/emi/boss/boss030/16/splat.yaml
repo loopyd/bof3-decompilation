@@ -33,7 +33,8 @@ segments:
   - - 72
     - c
     - publishWorkStepData
-    - '@source: src/bof3/boss/publishWorkStepData.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss030/16'
     - '@behavior: Step-0 setup of this overlay work state machine: publishes this payload data row pointer 0x800C1AB4 into +0xEC of the current enemy work record from 0x801EB4E8, the step dispatcher 0x800C18A0 into +0xE4 and the in-row data pointer 0x800C1ACC into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.'
   - - 160
     - c
@@ -57,7 +58,8 @@ segments:
   - - 308
     - c
     - publishWorkStepData2
-    - '@source: src/bof3/boss/publishWorkStepData2.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss030/16'
     - '@behavior: Step setup of this overlay''s work state machine: publishes the in-row data pointer 0x800C1AC0 into +0xEC of the current enemy work record from 0x801EB4E8, the step dispatcher 0x800C198C into +0xE4 and the in-row data pointer 0x800C1AD4 into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978. The body''s own address word is entry 3 of the 0x800C1B0C step run and entry 0 of the 0x800C1B18 state run, its only in-image references, so no jal of this payload names it.'
   - - 396
     - c

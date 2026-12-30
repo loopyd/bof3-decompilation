@@ -9,6 +9,9 @@
  *   three) or of the 280-byte-stride table at 0x801EB6E4 (larger indices),
  *   which selects the s16 modifier table at 0x800B497C; the signed result is
  *   divided by 10000, negated and returned as a sign-extended s16.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 s32 mathNegatedScaleRoll(u32 unused, u8 selector)
 {

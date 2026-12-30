@@ -14,7 +14,7 @@ from harness.analysis.index_snapshot import snapshot_for
 from harness.analysis.project import analyze_project
 from harness.analysis.snapshot import snapshot_path
 from harness.domain.manifests import load_target_manifests
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 from harness.pages.export import write_snapshot
 
 
@@ -54,9 +54,9 @@ def prepare_index(root: Path, cache: Path) -> None:
         try:
             snapshot_for(root, target, binary, manifest=manifest)
         except (ValueError, FileNotFoundError):
-            emit_text(f"pages: refreshing snapshot {target}", flush=True)
+            emit_json(dict(event="snapshot", target=target), flush=True)
             analyze_project(root, target)
-    emit_text("pages: rebuilding reverse index for pushed commit", flush=True)
+    emit_json(dict(event="index"), flush=True)
     rebuild(root)
 
 
@@ -99,7 +99,10 @@ def build_site(
         ):
             raise ValueError("API catalog does not match the public snapshot")
         calls = payload["calls"]
-        if calls["schema"] != "bof3.calls/v1" or calls["revision"] != snapshot["revision"]:
+        if (
+            calls["schema"] != "bof3.calls/v1"
+            or calls["revision"] != snapshot["revision"]
+        ):
             raise ValueError("Call catalog does not match the public snapshot")
         api["revision"] = revision
         calls["revision"] = revision

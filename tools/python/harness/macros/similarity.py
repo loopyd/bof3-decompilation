@@ -108,8 +108,8 @@ class SimilarityFamily:
                 stems[re.sub(r"[0-9]+$", "", name)].add(name)
         return sorted(stem for stem, names in stems.items() if stem and len(names) > 1)
 
-    def proposal(self, target: str | None) -> dict | None:
-        if not self.differences and not self.relocations:
+    def proposal(self, target: str | None, *, include_identical=False) -> dict | None:
+        if not include_identical and not self.differences and not self.relocations:
             return None
         members = [m.describe() for m in self.members]
         vectors = [m["parameters"] for m in members]
@@ -231,7 +231,9 @@ class SimilaritySearch:
             )
             yield shape, member
 
-    def search(self, limit: int, member_id: str | None = None) -> list[dict[str, Any]]:
+    def search(
+        self, limit: int, member_id: str | None = None, *, intake=False
+    ) -> list[dict[str, Any]]:
         if type(limit) is not int or limit < 0:
             raise ValueError("limit must be non-negative")
         targets = {
@@ -252,7 +254,13 @@ class SimilaritySearch:
             row
             for families in self.groups.values()
             for family in families
-            if (row := family.proposal(self.target)) is not None
+            if not intake
+            or (
+                len(family.members) >= 2
+                and any(m.function == member_id for m in family.members)
+            )
+            if (row := family.proposal(self.target, include_identical=intake))
+            is not None
         ]
         results.sort(
             key=lambda row: (

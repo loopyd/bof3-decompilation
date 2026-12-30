@@ -19,12 +19,14 @@ from harness.build.compiler import (
     select_configured_compiler,
 )
 from harness.build.invocation import Invocation, plan_dispatch, plan_invocation
+from harness.build.candidate import CandidateInput
 from harness.build.programs import ProgramSnapshot, describe_inputs
 from harness.common.digests import json_sha256
 from harness.build.compiler import select_compiler
 from harness.common.files import read_file
 from harness.common.models import HarnessRecord, dataclass
 from harness.common.observation import PathWatch
+from harness.domain.target_units import is_unit
 from harness.common.paths import (
     BOF3_SOURCE_ROOT,
     COMPILER_FLAGS_RELATIVE,
@@ -226,7 +228,9 @@ def _observe_working_directory() -> dict:
     return {"path": str(cwd), "identity": observe_input(cwd)}
 
 
-def plan_compiler(root, arguments, operands, grouped, cwd, *, configured=False):
+def plan_compiler(
+    root, arguments, operands, grouped, cwd, *, configured=False, candidate=None
+):
     """Resolve the native recipe without creating outputs or staging artifacts."""
     sources, output = list(operands.sources), operands.output
     annotated_compiler, metadata_paths = _select_profile_compiler(
@@ -243,6 +247,7 @@ def plan_compiler(root, arguments, operands, grouped, cwd, *, configured=False):
         output=output,
         compiler=compiler,
         executable=str(executable),
+        candidate=str(candidate.path) if candidate else None,
         cwd=cwd,
         environment=dict(os.environ),
     )
@@ -270,7 +275,7 @@ def prepare_configured_dispatch(root: Path, source: Path, output: Path) -> Dispa
     if (
         source.resolve() != source
         or source.suffix != ".c"
-        or not source.is_relative_to(root / SOURCE_ROOT)
+        or not (source.is_relative_to(root / SOURCE_ROOT) or is_unit(root, source))
         or output.resolve() != output
         or output.suffix != ".o"
         or not any(output.is_relative_to(root / name) for name in ("build", "out"))
@@ -285,7 +290,11 @@ def prepare_configured_dispatch(root: Path, source: Path, output: Path) -> Dispa
 
 
 def prepare_dispatch(
-    root: Path, arguments: list[str], *, configured: bool = False
+    root: Path,
+    arguments: list[str],
+    *,
+    configured: bool = False,
+    candidate: CandidateInput | None = None,
 ) -> Dispatch:
     """Bind an invocation to its current source, configuration and program inputs."""
     root = root.resolve()
@@ -300,12 +309,12 @@ def prepare_dispatch(
     if type(configured) is not bool:
         raise ValueError("compiler selection mode must be a boolean")
     return _prepare_invocation(
-        root, arguments, operands, grouped, working_directory, configured
+        root, arguments, operands, grouped, working_directory, configured, candidate
     )
 
 
 def _prepare_invocation(
-    root, arguments, operands, grouped, working_directory, configured
+    root, arguments, operands, grouped, working_directory, configured, candidate
 ) -> Dispatch:
     sources, output = list(operands.sources), operands.output
     compiler, executable, metadata_paths, invocation = plan_compiler(
@@ -315,13 +324,14 @@ def _prepare_invocation(
         grouped,
         Path(working_directory["path"]),
         configured=configured,
+        candidate=candidate,
     )
     source = sources[0] if len(sources) == 1 else None
     preprocessing = invocation.mode == "direct" and "-E" in arguments
     if grouped and (
         len(sources) != 1
         or source.resolve() != source
-        or not source.is_relative_to(root / BOF3_SOURCE_ROOT)
+        or not (source.is_relative_to(root / BOF3_SOURCE_ROOT) or is_unit(root, source))
         or output is None
         or output.resolve() != output
         or output.suffix != (".i" if preprocessing else ".o")
@@ -331,6 +341,11 @@ def _prepare_invocation(
             "grouped compilation requires one canonical source and a build/ or out/ object or preprocessed source"
         )
     paths = {*operands.inputs, executable, *metadata_paths}
+    if candidate:
+        if not source or not output:
+            raise ValueError("missing candidate source or output")
+        candidate.verify(root, source, output)
+        paths.add(candidate.path)
     cwd = Path(working_directory["path"])
     if cwd.parent != cwd:
         paths.add(cwd)
@@ -370,6 +385,7 @@ def _prepare_invocation(
             invocation,
             programs,
             configured,
+            candidate,
         )
     except BaseException:
         try:
@@ -395,6 +411,7 @@ def _capture_dispatch(
     invocation,
     programs,
     configured,
+    candidate,
 ) -> Dispatch:
     sources, output = operands.sources, operands.output
     source = sources[0] if len(sources) == 1 else None
@@ -424,6 +441,12 @@ def _capture_dispatch(
         "environment_fingerprint": json_sha256(environment),
         "programs": programs.describe(),
     }
+    if candidate:
+        candidate.verify(root, source, output)
+        state.update(
+            candidate_path=str(candidate.path),
+            candidate_image=candidate.image.describe(),
+        )
     if invocation.describe() != plan_dispatch(state, environment).describe():
         raise ValueError("compiler stage recipe changed during capture")
     state["recipe"] = invocation.describe()

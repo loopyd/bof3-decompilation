@@ -42,7 +42,7 @@ ACTIONS = (
 )
 
 
-def _run(action: str, *args: str) -> subprocess.CompletedProcess:
+def _run(action: str, *args: str) -> dict:
     request = [{f"text {action}": {"arguments": list(args)}}]
     result = subprocess.run(
         [str(HARNESS)],
@@ -53,12 +53,10 @@ def _run(action: str, *args: str) -> subprocess.CompletedProcess:
         env={k: v for k, v in os.environ.items() if k != "PSX_BOF3_TEXT"},
     )
     (response,) = json.loads(result.stdout)
-    assert not result.stderr and response["result"] is None
+    assert not result.stderr
     assert result.returncode == response["exit_code"]
     assert response["status"] == ("error" if result.returncode else "ok")
-    return subprocess.CompletedProcess(
-        result.args, result.returncode, response["stdout"], response["stderr"]
-    )
+    return response
 
 
 def _direct(*args: str) -> subprocess.CompletedProcess:
@@ -90,33 +88,25 @@ def test_the_action_forwards_its_flags_and_returns_the_tools_status_verbatim(
     assert direct.returncode == 2, (
         f"the tool should refuse an unknown flag, got {direct.returncode}"
     )
-    assert forwarded.returncode == direct.returncode, (
-        f"`{action}`: the harness returned {forwarded.returncode}, the tool returns {direct.returncode}"
-    )
-    assert "--definitely-not-a-flag" in forwarded.stderr, (
-        f"`{action}`: the tool's refusal did not reach the caller"
-    )
-    assert forwarded.stderr == direct.stderr, (
-        f"`{action}`: stderr was not passed through verbatim"
-    )
-    assert forwarded.stdout == direct.stdout, (
-        f"`{action}`: stdout was not passed through verbatim"
-    )
+    assert forwarded["exit_code"] == direct.returncode
+    assert not direct.stdout and forwarded["result"] == {}
+    diagnostics = [line.lstrip() for line in direct.stderr.splitlines() if line.strip()]
+    assert "--definitely-not-a-flag" in direct.stderr
+    assert forwarded["logs"] == [
+        {"level": "error", "message": line} for line in diagnostics[:-1]
+    ]
+    assert forwarded["error"] == {"code": "action_failed", "message": diagnostics[-1]}
 
 
-def test_a_successful_action_returns_the_tools_bytes() -> None:
+def test_a_successful_action_returns_the_tools_json() -> None:
     archive = "out/extracted/BIN/WORLD00/AREA000.EMI"
     for args in (
-        ("scan", archive, "--json"),
-        ("readability", "--text", "the village", "--json"),
-        ("query", archive, "--entry", "11", "--grep", "Saved", "--json"),
+        ("scan", archive),
+        ("readability", "--text", "the village"),
+        ("query", archive, "--entry", "11", "--grep", "Saved"),
     ):
         forwarded = _run(*args)
-        direct = _direct(*args)
-        assert forwarded.returncode == direct.returncode == 0, (
-            f"{args}: {forwarded.stderr}"
-        )
-        assert forwarded.stdout == direct.stdout, (
-            f"{args}: the harness did not return the tool's output"
-        )
-        assert forwarded.stdout.strip(), f"{args}: the action printed nothing"
+        direct = _direct(*args, "--json")
+        assert forwarded["exit_code"] == direct.returncode == 0, forwarded
+        assert direct.stdout.strip(), f"{args}: the action printed nothing"
+        assert forwarded["result"] == json.loads(direct.stdout), args

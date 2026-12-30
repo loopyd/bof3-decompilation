@@ -10,21 +10,24 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from ledger import checked, sweep_rows
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools/python"))
+from harness.pi.ledger import checked, sweep_rows
+
+
+def read_result(stream):
+    data = json.load(stream)
+    return data.get("result", data)
 
 
 def read_snapshot(stream):
-    sessions = []
-    summary = None
-    for line in stream:
-        row = json.loads(line)
-        if summary is not None:
-            raise ValueError("expected one snapshot")
-        if row.get("schema") == "bof3.performance/v1":
-            summary = row
-        else:
-            sessions.append(row)
-    if not summary or len(sessions) != summary["totals"]["sessions"]:
+    result = read_result(stream)
+    sessions = result.get("sessions")
+    summary = result.get("summary", {})
+    if (
+        summary.get("schema") != "bof3.performance/v1"
+        or not isinstance(sessions, list)
+        or len(sessions) != summary["totals"].get("sessions", 0)
+    ):
         raise ValueError("missing --details or incomplete snapshot")
     return summary, sessions
 
@@ -39,6 +42,14 @@ def reconcile(sessions, paths):
     examples = []
     for path in paths:
         report = json.loads(checked(path, Path("out")).read_bytes())
+        if report.get("measured_report"):
+            path = checked(Path(report["measured_report"]), Path("out"))
+            report = json.loads(path.read_bytes())
+        measured = (
+            "packet" in report
+            and "final_gate" in report
+            and path.parent.name.startswith("lane-")
+        )
         if not report.get("sweep_batches"):
             counts["missing_batches"] += 1
         for row in report.get("sweep_batches", []):
@@ -55,14 +66,16 @@ def reconcile(sessions, paths):
             if identity in seen:
                 counts["carried_or_duplicate"] += 1
                 continue
-            if (
-                digest
-                and path.parent.name == "out"
-                and path.parent.parent.name.startswith("parent-")
+            if digest and (
+                measured
+                or (
+                    path.parent.name == "out"
+                    and path.parent.parent.name.startswith("parent-")
+                )
             ):
                 response = Path(row.get("response_path", ""))
                 if (
-                    response.parent != Path("out")
+                    response.parent != (path.parent if measured else Path("out"))
                     or response.name != row["id"] + ".response.json"
                 ):
                     counts["invalid_path"] += 1
@@ -153,8 +166,8 @@ def main():
                 repeats=c["repeats"],
                 repeat_discovery=c["repeat_discovery"],
                 before_native=r["before_native"],
-                turns=r["usage"]["turns"],
-                tokens=r["usage"]["totalTokens"],
+                turns=r["usage"].get("turns", 0),
+                tokens=r["usage"].get("totalTokens", 0),
                 span_ms=r["usage"]["span_ms"],
             )
         )
@@ -179,6 +192,9 @@ def main():
         "with_native_marker": len(markers),
         "slow": rank([c for c in calls if (c["ms"] or 0) >= 10000], "ms"),
         "errors": rank([c for c in calls if c["error"]], "ms"),
+        "policy_blocks": rank(
+            [c for c in calls if "policy_block" in c["signals"]], "ms"
+        ),
         "warnings": rank([c for c in calls if "warning" in c["signals"]], "ms"),
         "repeated_calls": rank([c for c in calls if c["repeat"]], "ms"),
         "discovery_repeats": rank(
@@ -189,9 +205,8 @@ def main():
     }
     if args.previous:
         with checked(args.previous, Path("out")).open() as old:
-            previous = None
-            for line in old:
-                previous = json.loads(line)
+            result_previous = read_result(old)
+            previous = result_previous.get("summary", result_previous)
         if (
             not previous
             or previous.get("schema") != summary["schema"]

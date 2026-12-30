@@ -141,6 +141,7 @@ def plan_dispatch(state: dict, environment: dict[str, str]) -> Invocation:
         executable=state["executable"],
         cwd=Path(state["working_directory"]["path"]),
         environment=environment,
+        candidate=state.get("candidate_path"),
     )
 
 
@@ -271,6 +272,7 @@ def plan_invocation(
     executable: str,
     cwd: Path,
     environment: dict[str, str],
+    candidate: str | None = None,
 ) -> Invocation:
     """Freeze ordered stage recipes from explicit inputs, preserving branch behavior."""
     if not root.is_absolute() or not cwd.is_absolute():
@@ -289,6 +291,13 @@ def plan_invocation(
     mode, source = select_mode(
         arguments, sources=sources, output=output, cwd=cwd, environment=environment
     )
+    if candidate is not None:
+        if mode != "c" or source is None or arguments.count(str(source)) != 1:
+            raise ValueError("candidate requires a single configured C compilation")
+        arguments = (
+            f"-I{source.parent}",
+            *(candidate if arg == str(source) else arg for arg in arguments),
+        )
     driver = environment.get("PSX_CC_DRIVER")
     base = {**environment, "PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": Artifact("root")}
     compiler_environment = _compiler_environment(root, compiler, base, cwd)

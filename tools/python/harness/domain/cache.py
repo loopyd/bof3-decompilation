@@ -13,7 +13,12 @@ from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 from harness.common.directory import close_descriptors, open_parent_chain, root_fd
-from harness.common.inputs import InputBoundaryError, read_resolved_input, relative
+from harness.common.inputs import (
+    InputBoundaryError,
+    _capture_metadata,
+    read_resolved_input,
+    relative,
+)
 from harness.common.links import read_linked_state
 from harness.common.paths import TARGETS_ROOT, is_path_within
 
@@ -224,13 +229,44 @@ def _observe_claim_parent(path: Path) -> tuple | None:
     )
 
 
+@dataclass(frozen=True)
+class ClaimGeneration(HarnessRecord):
+    files: ClaimFiles
+    leaves: tuple[tuple[Path, tuple[int, ...]], ...]
+    parents: tuple[tuple[Path, tuple], ...]
+
+    def current(self) -> bool:
+        try:
+            if any(
+                _capture_metadata(os.lstat(path)) != stamp
+                for path, stamp in self.leaves
+            ):
+                return False
+            return all(
+                _observe_claim_parent(path) == observed
+                for path, observed in self.parents
+            )
+        except OSError:
+            return False
+
+
+_CLAIMS = InMemoryCache("harness.domain.claim_generation", maxsize=2)
+
+
 def collect_claim_files(
     root: Path,
     manifests: dict[str, TargetManifest],
     *,
     read_claim: Callable[[str], bytes | None] | None = None,
+    generation: ManifestFingerprint | None = None,
 ) -> ClaimFiles:
     """Bind claim validation to one exact byte sample per consulted path."""
+    cacheable = read_claim is None and generation is not None
+    if cacheable:
+        prior = _CLAIMS.get(root, fingerprint=generation)
+        if prior is not None and prior.current():
+            return prior.files
+    leaves = []
     rows = []
     canonical = {}
     sizes = {}
@@ -269,6 +305,10 @@ def collect_claim_files(
                         _observe_claim_parent(destination),
                     )
             state, content = read_resolved_input(resolved, before=leaf)
+            if leaf is None:
+                cacheable = False
+            elif cacheable:
+                leaves.append((resolved, _capture_metadata(leaf)))
         if content is not None and not isinstance(content, bytes):
             raise ValueError(
                 f"claim reader must return immutable bytes or None: {relative_path}"
@@ -300,7 +340,29 @@ def collect_claim_files(
     for path, expected in aliases.items():
         if path.resolve(strict=False) != expected:
             raise ValueError(f"manifest claim alias changed during validation: {path}")
-    return ClaimFiles(tuple(rows), MappingProxyType(canonical), MappingProxyType(sizes))
+    files = ClaimFiles(
+        tuple(rows), MappingProxyType(canonical), MappingProxyType(sizes)
+    )
+    if cacheable:
+        directories = {}
+        for path, (expected, observed) in parents.items():
+            if path != expected or observed is None or observed[2] != stat.S_IFDIR:
+                return files
+            directories[path] = observed
+        for path in parents:
+            for ancestor in path.parents:
+                if ancestor in directories:
+                    break
+                observed = _observe_claim_parent(ancestor)
+                if observed is None or observed[2] != stat.S_IFDIR:
+                    return files
+                directories[ancestor] = observed
+        _CLAIMS.set(
+            root,
+            ClaimGeneration(files, tuple(leaves), tuple(directories.items())),
+            fingerprint=generation,
+        )
+    return files
 
 
 def get_manifests(

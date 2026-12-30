@@ -2,6 +2,7 @@ g_battle_work = 0x1F800044;
 paletteStageSerialState = 0x80145988;
 renderPairXState = 0x80149308;
 stepActiveWorkSequence = 0x8014DAEC;
+appendRenderPrim = 0x8014E5A0;
 requestResourceSelector = 0x8015D71C;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;

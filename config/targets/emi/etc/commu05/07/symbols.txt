@@ -8,6 +8,7 @@ COMMU00_PENDING_QUEUE_COUNT = 0x80145E5C;
 pendingQueueAppendIndex = 0x80145E5D;
 pendingNotificationTable = 0x80145E60;
 itemNameStrings = 0x801490D8;
+appendRenderPrim = 0x8014E5A0;
 drawEncodedTextAt = 0x8014F800;
 drawTextBufferAt = 0x8014FF0C;
 drawGlyphString = 0x80150098;

@@ -1,10 +1,6 @@
 # Text tool refinement
 
-Read the `$bof3-re` before
-harness or skill script edits. Read the
-`$bof3-re` before target work.
-Route native evidence through `$psx-rizin` and runtime
-observations through `$psx-emulator`.
+Read `$bof3-re` before harness, skill script or target edits.
 
 ## Choose the owner
 
@@ -19,37 +15,21 @@ independence from audio and MIPS tools.
 
 ## Close a source gap
 
-Recheck the full US root against the current payload policy with
+Recheck full US root against current payload policy with
 [coverage](../../../../tools/rust/bof3-text/docs/commands.md#coverage---root-dir---strict).
-For changed inputs, distinguish an original identity failure from an
-unclassified range. Consult the [field](../../../../tools/rust/bof3-text/docs/field.md),
+Separate identity failures from unclassified ranges. Consult [field](../../../../tools/rust/bof3-text/docs/field.md),
 [scenario](../../../../tools/rust/bof3-text/docs/scenario.md) and
 [resident](../../../../tools/rust/bof3-text/docs/executables.md) readers.
 
-Start from the specific range and actual US bytes. Identify its
-loader and consumer, string addressing, encoding, boundaries, commands and any
-shared or indirect references. Record addresses and byte ranges sufficient to
-reproduce each conclusion. Executable, overlay, menu, name and description text
-remain part of the full objective even when the known-bank export passes.
+Trace actual US bytes to loader, consumer, string addressing, encoding, boundaries, commands and shared or indirect references. Record reproducible addresses and ranges. Known-bank export does not cover the full objective: include executable, overlay, menu, name and description text.
 
-Pass raw Rizin inputs as absolute paths. The managed tool runs from its executable
-directory.
+Pass absolute paths for raw Rizin inputs. Managed tool runs from executable directory.
 
-A `textbin` target entry describes raw data in a code section. Its name does not
-establish that those bytes are strings. Scanner quality, vocabulary agreement,
-frequency and a plausible decoded preview are leads. Promotion requires consumer
-evidence and original-byte reproduction.
+`textbin` describes raw code-section data, not necessarily strings. Scanner quality, vocabulary, frequency and plausible previews suggest candidates. Require consumer evidence and original-byte reproduction before promotion.
 
-Implement only the layout the evidence supports. Keep codecs and format logic in
-Rust. The Python harness forwards arguments. Preserve existing classified-window
-barriers and report unresolved bytes. Update the existing payload inventory and
-reviewed target records in place. Every range must
-remain known text, evidenced nontext, or unresolved.
+Implement proven layouts only. Keep codecs and formats in Rust. Python harness forwards arguments. Preserve classified-window barriers. Update payload inventory and reviewed target records in place. Classify every range as known text, evidenced nontext or unresolved. Report unresolved bytes.
 
-For writes, bind documents to original archive bytes and identify every reference
-before supporting relocation. Preserve bytes outside authorized allocations and
-refuse unsupported growth. Migrate callers and docs. Remove superseded
-parsers and paths.
+Bind edits to original archive bytes. Require every reference before relocation. Preserve bytes outside authorized allocations. Reject unsupported growth. Migrate callers and docs. Remove superseded parsers and paths.
 
 ## Verify and report
 
@@ -59,13 +39,6 @@ mutation detection, full known-bank round trips, capacity refusal, shared-row
 consistency, stale provenance and source preservation. New regression tests require
 the user's explicit request under this repository's rules.
 
-Retain run evidence in ignored `out/` and task state in the owning OpenSpec change.
-Keep maintained documentation about supported behavior and lasting limits.
-Acceptance requires the full US source inventory, original consumer evidence,
-encoding, references, safe packing and byte verification. Record regional support
-separately. Rendering observations are optional and do not close source gaps.
+Keep run evidence in ignored `out/`, task state in owning OpenSpec change and durable behavior and limits in docs. Require [coverage](operations.md#establish-coverage) for acceptance.
 
-For rendering claims, review completed, hash-checked captures. If edited bytes
-reach RAM but the display does not change, trace the draw call and its source.
-Another bank or a graphical label remains a possibility, not an established cause.
-Byte checks alone do not prove rendering.
+For rendering claims review complete hash-checked captures. If edits reach RAM without display changes, trace draw call and source. Another bank or graphical label remains possible, not proven. Bytes alone cannot prove rendering.

@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, resolved_root, run_main
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from harness.domain import plan_documents
 
@@ -37,8 +36,7 @@ def dispatch(args: argparse.Namespace) -> int:
             for name, raw in sources.items()
         }
         if args.command == "list":
-            if not plans:
-                emit_text("No plans (not a completion verdict).")
+            rows = []
             for name, plan in plans.items():
                 counts = {
                     kind: {
@@ -49,7 +47,8 @@ def dispatch(args: argparse.Namespace) -> int:
                     }
                     for kind, phase in (("phases", True), ("steps", False))
                 }
-                emit_text(f"{name} {json.dumps(counts, sort_keys=True)}")
+                rows.append({"name": name, "counts": counts})
+            emit_json({"plans": rows, "empty": not plans})
         else:
             selected = args.plan
             if selected is None:
@@ -61,16 +60,24 @@ def dispatch(args: argparse.Namespace) -> int:
             plan_documents.plan_name(selected)
             if selected not in plans:
                 raise ValueError(f"plan not found: {selected}")
-            emit_text(selected)
             by_id = {item.id: item for item in plans[selected].items}
+            items = []
             for item in plans[selected].items:
-                emit_text(f"{item.id} ({item.state}) {item.title}")
+                row = {
+                    "id": item.id,
+                    "state": item.state,
+                    "title": item.title,
+                    "fields": dict(item.fields),
+                }
                 if item.parent:
                     parent = by_id[item.parent]
-                    emit_text(f"  Inherited Depends: {parent.fields['Depends']}")
-                    emit_text(f"  Inherited Blocker: {parent.fields['Blocker']}")
-                for key, value in item.fields.items():
-                    emit_text(f"  {key}: {value}")
+                    row["inherited"] = {
+                        "parent": parent.id,
+                        "depends": parent.fields["Depends"],
+                        "blocker": parent.fields["Blocker"],
+                    }
+                items.append(row)
+            emit_json({"plan": selected, "items": items})
         return 0
     except OSError as exc:
         raise ValueError(str(exc)) from exc

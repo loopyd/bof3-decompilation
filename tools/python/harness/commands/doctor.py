@@ -16,7 +16,7 @@ from harness.common.cli import (
     run_main,
 )
 
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 from ..build.compiler import load_object_compilers
 from ..domain.manifests import load_target_manifests
@@ -190,7 +190,7 @@ def run(args: argparse.Namespace) -> int:
         ) as exc:
             failed += 1
             render_task("FAIL", task.label, str(exc).replace("\n", "; "), tasks)
-    emit_text(f"doctor: {len(tasks) - failed}/{len(tasks)} checks passed")
+    emit_json(dict(checks=len(tasks), failed=failed))
     return 2 if failed else 0
 
 

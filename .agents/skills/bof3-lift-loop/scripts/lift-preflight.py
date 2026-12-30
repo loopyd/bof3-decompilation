@@ -35,6 +35,7 @@ LIBC_NAMES = frozenset({
 BRIEF_KEYS = (
     "payload_offset",
     "carve_probe_range",
+    "reviewed_range",
     "binary",
     "data_table_probe",
     "load_address",
@@ -52,6 +53,32 @@ def _run(cmd, stdin=None):
 
 def _harness(actions):
     return _run([str(HARNESS)], stdin=json.dumps(actions))
+
+
+def _harness_text(actions):
+    """Render one harness batch as text from its ActionOutput envelopes."""
+    stdout, stderr, _ = _harness(actions)
+    try:
+        rows = json.loads(stdout)
+    except ValueError:
+        return (stderr or stdout)[-400:]
+    parts = []
+    for row in rows if isinstance(rows, list) else [rows]:
+        if not isinstance(row, dict):
+            continue
+        if row.get("result"):
+            parts.append(json.dumps(row["result"], indent=1))
+        for entry in row.get("logs") or []:
+            if isinstance(entry, dict) and entry.get("message"):
+                parts.append(str(entry["message"]))
+        error = row.get("error")
+        if error:
+            parts.append(
+                str(error.get("message") or error.get("code") or error)
+                if isinstance(error, dict)
+                else str(error)
+            )
+    return ("\n".join(parts) or stderr)[-2000:]
 
 
 def _classify_lib(symbol: str) -> str:
@@ -109,7 +136,7 @@ def _psyq_detect(selector: str, sel: dict):
         return None
     target, addr = selector.rsplit("@", 1)
     try:
-        runtime_addr = int(addr.strip(), 0)
+        runtime_addr = int(addr.strip(), 16)
     except ValueError:
         return None
     binary_rel = (sel.get("binary") or {}).get("path")
@@ -198,29 +225,33 @@ def preflight(selector: str) -> dict:
 
     carve_range = sel.get("carve_probe_range")
     binary = (sel.get("binary") or {}).get("path")
-    if carve_range and binary:
-        start, end = carve_range.split(":")
-        stdout, stderr, _ = _run(
+    reviewed = sel.get('reviewed_range')
+    if (reviewed or carve_range) and binary:
+        if reviewed:
+            start, end = hex(reviewed['start']), hex(reviewed['end'])
+        else:
+            start, end = carve_range.split(':')
+        stdout, stderr, rc = _run(
             [
                 str(OBJDUMP),
-                "-b", "binary", "-m", "mips", "-EL", "-D",
+                "-b", "binary", "-m", "mips", "-EL", "-D", "-z",
                 f"--start-address={start}",
                 f"--stop-address={end}",
                 str(ROOT / binary),
             ]
         )
+        if rc or not stdout:
+            out['errors'].append(f'disassembly failed: {stderr[-400:]}')
         out["disasm"] = stdout or stderr[-400:]
     else:
         out["errors"].append("disasm: missing carve_probe_range or binary path")
 
     if carve_range:
-        stdout, stderr, _ = _harness(
+        out["carve"] = _harness_text(
             [{"analysis carve": {"selector": selector, "range": carve_range}}]
         )
-        out["carve"] = stdout or stderr[-400:]
 
-    stdout, stderr, _ = _harness([{"lift m2c": {"function": selector}}])
-    out["m2c"] = stdout or stderr[-400:]
+    out["m2c"] = _harness_text([{"lift m2c": {"function": selector}}])
     return out
 
 

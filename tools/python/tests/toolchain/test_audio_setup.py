@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import shutil
 import subprocess
 
@@ -172,7 +173,9 @@ def test_doctor_reports_missing_matching_hash_without_repair(
         doctor, "TASKS", [task for task in doctor.TASKS if task.run is doctor._bios]
     )
     assert doctor.main(["--root", str(tool.layout.root)]) == 2
-    assert "[FAIL] US BIOS" in capsys.readouterr().out
+    check, summary = map(json.loads, capsys.readouterr().out.splitlines())
+    assert check["status"] == "FAIL" and check["task"] == "US BIOS"
+    assert summary == {"checks": 1, "failed": 1}
 
 
 @pytest.mark.parametrize(

@@ -31,12 +31,8 @@ void startFrontendSession(void); /* @source 0x8015C088 */
  *           into the shared substate byte 0x801448ED, leaving the middle byte
  *           0x801448EC untouched. Takes no arguments and returns 0.
  * @status partial
- * @match 46.15
- * @residual The shared 4 uses a1 instead of a2, and the third pointer uses
- *           a0 instead of a1. The table base follows the +0x77 clear. The
- *           +0x7E clear follows the division, whose final shift is logical
- *           rather than arithmetic before byte truncation. The substate
- *           store precedes the index and state stores.
+ * @match 58.97
+ * @residual 23/39 at 156 bytes. First li a1,4 not a2. Third reload and halfword clear use a0, scale registers and clear schedule differ, srl instead of sra, mode store uses a1.
  *
  * The record index is an element difference between 0x98-byte record pointers.
  * The corresponding sequence in emi/world00/area032/13 at 0x801F3C18 and
@@ -53,11 +49,14 @@ s32 stateResetRecordEntry(
   startFrontendSession();
   state = 4;
   workRecordPointerState->bytes[1] = state;
-  workRecordPointerState->bytes[0x77] = 0;
+  state = 0;
+  workRecordPointerState->bytes[0x77] = state;
   index = (u8)(workRecordPointerState - workRecordTable);
-  *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
+  *(u16 *)((u8 *)workRecordPointerState + 0x7E) = state;
   D_80146867 = index;
+  state = 4;
   uiMode = state;
-  fairySlotIndexState = 9;
+  index = 9;
+  fairySlotIndexState = index;
   return 0;
 }

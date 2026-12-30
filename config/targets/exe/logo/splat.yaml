@@ -45,12 +45,225 @@ segments:
     vram: 0x801cedfc
     subsegments:
       - [0xdfc, c, playCapcomStream, '@source: src/bof3/boot/playCapcomStream.c']
-  - [0xe7c, bin, post_main]
+  - name: code_801cee7c
+    type: code
+    start: 0xe7c
+    vram: 0x801cee7c
+    subsegments:
+      - [0xe7c, asm, PadInit]
+      - [0xecc, asm, PadRead]
+      - [0xef4, asm, PadStop]
+      - [0xf14, asm, VSync]
+  - [0x105c, bin, retained_105c]
+  - name: code_801cf0f8
+    type: code
+    start: 0x10f8
+    vram: 0x801cf0f8
+    subsegments:
+      - [0x10f8, asm, ResetCallback]
+  - [0x1128, bin, retained_1128]
+  - name: code_801cf158
+    type: code
+    start: 0x1158
+    vram: 0x801cf158
+    subsegments:
+      - [0x1158, asm, func_801CF158]
+  - [0x1188, bin, retained_1188]
+  - name: code_801cf1ec
+    type: code
+    start: 0x11ec
+    vram: 0x801cf1ec
+    subsegments:
+      - [0x11ec, asm, StopCallback]
+  - [0x121c, bin, retained_121c]
+  - name: code_801cfbd8
+    type: code
+    start: 0x1bd8
+    vram: 0x801cfbd8
+    subsegments:
+      - [0x1bd8, asm, SetVideoMode]
+  - [0x1bf0, bin, retained_1bf0]
+  - name: code_801cfc30
+    type: code
+    start: 0x1c30
+    vram: 0x801cfc30
+    subsegments:
+      - [0x1c30, asm, CdInit]
+  - [0x1cc0, bin, retained_1cc0]
+  - name: code_801cfea4
+    type: code
+    start: 0x1ea4
+    vram: 0x801cfea4
+    subsegments:
+      - [0x1ea4, asm, func_801CFEA4]
+  - [0x1ec4, bin, retained_1ec4]
+  - name: code_801cfedc
+    type: code
+    start: 0x1edc
+    vram: 0x801cfedc
+    subsegments:
+      - [0x1edc, asm, func_801CFEDC]
+  - [0x1ef4, bin, retained_1ef4]
+  - name: code_801d0158
+    type: code
+    start: 0x2158
+    vram: 0x801d0158
+    subsegments:
+      - [0x2158, asm, func_801D0158]
   - name: cd_mix
     type: code
     start: 0x229c
     vram: 0x801d029c
     subsegments:
       - [0x229c, asm, CdMix]
-  - [0x22bc, bin, post_cd_mix]
+  - name: code_801d02bc
+    type: code
+    start: 0x22bc
+    vram: 0x801d02bc
+    subsegments:
+      - [0x22bc, asm, func_801D02BC]
+      - [0x22dc, asm, func_801D02DC]
+  - [0x2300, bin, retained_2300]
+  - name: code_801d0cac
+    type: code
+    start: 0x2cac
+    vram: 0x801d0cac
+    subsegments:
+      - [0x2cac, asm, func_801D0CAC]
+  - [0x2f78, bin, retained_2f78]
+  - name: code_801d1394
+    type: code
+    start: 0x3394
+    vram: 0x801d1394
+    subsegments:
+      - [0x3394, asm, func_801D1394]
+  - [0x341c, bin, retained_341c]
+  - name: code_801d1998
+    type: code
+    start: 0x3998
+    vram: 0x801d1998
+    subsegments:
+      - [0x3998, asm, func_801D1998]
+  - [0x3a98, bin, retained_3a98]
+  - name: code_801d209c
+    type: code
+    start: 0x409c
+    vram: 0x801d209c
+    subsegments:
+      - [0x409c, asm, CdReadSync]
+  - [0x4168, bin, retained_4168]
+  - name: code_801d2294
+    type: code
+    start: 0x4294
+    vram: 0x801d2294
+    subsegments:
+      - [0x4294, asm, func_801D2294]
+  - [0x42ec, bin, retained_42ec]
+  - name: code_801d3428
+    type: code
+    start: 0x5428
+    vram: 0x801d3428
+    subsegments:
+      - [0x5428, asm, SetDefDispEnv]
+  - [0x5464, bin, retained_5464]
+  - name: code_801d3d50
+    type: code
+    start: 0x5d50
+    vram: 0x801d3d50
+    subsegments:
+      - [0x5d50, asm, ResetGraph]
+  - [0x5ed4, bin, retained_5ed4]
+  - name: code_801d4174
+    type: code
+    start: 0x6174
+    vram: 0x801d4174
+    subsegments:
+      - [0x6174, asm, SetDispMask]
+      - [0x6210, asm, DrawSync]
+      - [0x627c, asm, func_801D427C]
+      - [0x63a4, asm, ClearImage]
+  - [0x6438, bin, retained_6438]
+  - name: code_801d4adc
+    type: code
+    start: 0x6adc
+    vram: 0x801d4adc
+    subsegments:
+      - [0x6adc, asm, PutDispEnv]
+  - [0x6f84, bin, retained_6f84]
+  - name: code_801d7088
+    type: code
+    start: 0x9088
+    vram: 0x801d7088
+    subsegments:
+      - [0x9088, asm, DecDCToutCallback]
+  - [0x90ac, bin, retained_90ac]
+  - name: code_801d796c
+    type: code
+    start: 0x996c
+    vram: 0x801d796c
+    subsegments:
+      - [0x996c, asm, PAD_dr]
+  - [0x9978, bin, retained_9978]
+  - name: code_801d79ac
+    type: code
+    start: 0x99ac
+    vram: 0x801d79ac
+    subsegments:
+      - [0x99ac, asm, EnterCriticalSection]
+      - [0x99bc, asm, ExitCriticalSection]
+      - [0x99cc, asm, ChangeClearPAD]
+  - [0x99d8, bin, retained_99d8]
+  - name: code_801d7a0c
+    type: code
+    start: 0x9a0c
+    vram: 0x801d7a0c
+    subsegments:
+      - [0x9a0c, asm, func_801D7A0C]
+  - [0x9a98, bin, retained_9a98]
+  - name: code_801d7b54
+    type: code
+    start: 0x9b54
+    vram: 0x801d7b54
+    subsegments:
+      - [0x9b54, asm, func_801D7B54]
+      - [0x9b84, asm, func_801D7B84]
+      - [0x9c04, asm, func_801D7C04]
+  - [0x9c3c, bin, retained_9c3c]
+  - name: code_801d7d04
+    type: code
+    start: 0x9d04
+    vram: 0x801d7d04
+    subsegments:
+      - [0x9d04, asm, StopPAD2]
+  - [0x9d10, bin, retained_9d10]
+  - name: code_801d7d14
+    type: code
+    start: 0x9d14
+    vram: 0x801d7d14
+    subsegments:
+      - [0x9d14, asm, PAD_init2]
+  - [0x9d20, bin, retained_9d20]
+  - name: code_801d7d24
+    type: code
+    start: 0x9d24
+    vram: 0x801d7d24
+    subsegments:
+      - [0x9d24, asm, SysEnqIntRP]
+  - [0x9d30, bin, retained_9d30]
+  - name: code_801d7d34
+    type: code
+    start: 0x9d34
+    vram: 0x801d7d34
+    subsegments:
+      - [0x9d34, asm, SysDeqIntRP]
+  - [0x9d40, bin, retained_9d40]
+  - name: code_801d7d58
+    type: code
+    start: 0x9d58
+    vram: 0x801d7d58
+    subsegments:
+      - [0x9d58, asm, func_801D7D58]
+      - [0x9d6c, asm, func_801D7D6C]
+      - [0x9dd4, asm, FlushCache]
+  - [0x9de0, bin, retained_9de0]
   - [0x1d800]

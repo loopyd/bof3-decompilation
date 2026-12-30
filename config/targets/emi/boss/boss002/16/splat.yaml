@@ -33,7 +33,8 @@ segments:
   - - 72
     - c
     - publishWorkStepHandler
-    - '@source: src/bof3/boss/publishWorkStepHandler6.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss002/16'
     - '@behavior: Step-0 setup of this overlay''s work state machine, the word 0x800C1FBC that is entry 0 of the handler run the entry dispatcher at 0x800C1804 indexes: publishes three words into the current enemy work record loaded from the shared main-executable pointer cell 0x801EB4E8 - the data row pointer 0x800C1F9C into +0xEC, the byte dispatcher 0x800C19C8 into +0xE4 and the in-row data pointer 0x800C1FAC into +0xE8 - then stores 2 into the state byte at +1 of the work record at the scratchpad pointer cell 0x1F800044 and calls the shared helper 0x8014D978, so the next dispatch selects 0x801E35D8 instead of this installer. No jal and no other payload word names this entry.'
   - - 160
     - c
@@ -74,7 +75,8 @@ segments:
   - - 748
     - c
     - publishWorkStepSetup2
-    - '@source: src/bof3/boss/publishWorkStepSetup2.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss002/16'
     - '@behavior: Step setup of this overlay work state machine: publishes this payload data row pointer 0x800C1F9C into +0xEC of the current enemy work record from 0x801EB4E8, the byte dispatcher 0x800C1C08 into +0xE4 and the in-row data pointer 0x800C1FAC into +0xE8, then stores 2 into the state byte at +1 of the work record published at the scratchpad pointer cell 0x1F800044 and calls func_8014D978.'
   - - 836
     - c

@@ -266,8 +266,8 @@ with backoff within their original bounds; auto-review denials are not retryable
 
 Project skills live in `.agents/skills/`. Codex discovers them there; Pi discovers
 the same bodies through relative symlinks in `.pi/skills/`. Every authored BOF3 skill
-carries `agents/openai.yaml` with `allow_implicit_invocation: true`; `bof3-harness`
-owns the per-node ActionInput/ActionOutput references that other skills cite. The
+carries `agents/openai.yaml` with `allow_implicit_invocation: true`. In Pi, the
+[`bof3_harness` tool](harness.md#pi-tool) exposes live action fields and examples. The
 emulator entry links directly to its owner in the fork. Keep one authored body per
 skill; see the [official skill documentation](https://developers.openai.com/codex/skills/).
 OpenSpec skills and Pi `/opsx-*` commands come from the home-level installation.

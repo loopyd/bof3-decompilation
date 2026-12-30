@@ -33,7 +33,8 @@ segments:
   - - 72
     - c
     - publishWorkStepHandler5
-    - '@source: src/bof3/boss/publishWorkStepHandler5.c'
+    - '@source: src/bof3/boss/installIndexedStep.c'
+    - '@target: emi/boss/boss024/16'
     - '@behavior: Step-0 setup of this overlay work state machine: it loads the current work record pointer from 0x801EB4E8, publishes the 0x800C1B44 data row pointer into field 0xEC, the dispatcher 0x800C18A0 into field 0xE4 and the in-row 0x800C1B50 pointer into field 0xE8, writes 2 into the work record state byte at offset 1 through the scratchpad pointer cell 0x1F800044 and calls 0x8014D978.'
   - - 160
     - c

@@ -66,8 +66,8 @@ def _workspace(root: Path, *, fresh: bool) -> dict[str, str]:
         "requests = json.load(sys.stdin)\n"
         f"rows = [{{'fresh': {fresh}}} if 'analysis rz-project' in request "
         "else {'items': []} for request in requests]\n"
-        "assert all(next(iter(request.values()))['decode_json'] for request in requests)\n"
-        "print(json.dumps([{'status':'ok','exit_code':0,'stdout':'','result':row} for row in rows]))\n",
+        "assert all('decode_json' not in next(iter(request.values())) for request in requests)\n"
+        "print(json.dumps([{'status':'ok','exit_code':0,'result':row} for row in rows]))\n",
         encoding="utf-8",
     )
     harness.chmod(0o755)
@@ -113,7 +113,7 @@ def test_snapshot_status_sweep_sorted_typed_fields(tmp_path: Path) -> None:
             "size": len(b"BOF3\x00" + target_id.encode()),
             "sha256": digests[target_id],
         }
-        assert record["snapshot"]["json"] == {"fresh": True}
+        assert record["snapshot"]["result"] == {"fresh": True}
 
 
 def test_snapshot_status_single_selection_and_unknown_target(tmp_path: Path) -> None:

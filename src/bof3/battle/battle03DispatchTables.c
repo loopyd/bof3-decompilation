@@ -18,6 +18,15 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchLocalSubmission, localSu
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchCopyOrEffects, copyOrEffectsHandlers);
 
+/* @source 0x801DFC70
+ * @behavior loads the non-volatile scratchpad pointer cell at 0x44, uses byte 3
+ * of its pointed-to local work as an index, and calls that handler-table entry.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, dispatchPendingEffects, pendingEffectHandlers);
+
 /* @behavior dispatches the current local state-2 class byte through its table.
  * @source 0x801E1670
  * @status exact
@@ -68,6 +77,24 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchFrontScriptTable, workSt
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchMotionBranches, motionBranchHandlers);
 
+/* @source 0x801E32F0
+ * @behavior dispatches through scratchMotionHandlers using byte 3 of the object addressed
+ * by the non-volatile scratchpad pointer cell battleWork.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, dispatchScratchMotion, scratchMotionHandlers);
+
+/* @source 0x801E3438
+ * @behavior dispatches through offsetMotionHandlers using byte 3 of the object addressed
+ * by the non-volatile scratchpad pointer cell battleWork.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, dispatchOffsetMotion, offsetMotionHandlers);
+
 /* @source 0x801E3A00
  * @behavior dispatches through effectOrAllocationHandlers using byte 2 of the object addressed
  * by the non-volatile scratchpad pointer cell battleWork.
@@ -85,6 +112,14 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchEffectOrAllocation, effe
  * @residual none
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchClearOrSelection, clearOrSelectionHandlers);
+
+/* @source 0x801E4760
+ * @behavior loads the non-volatile scratchpad pointer cell at 0x1F800044, then invokes its byte-3-selected handler from the local 0x801EB444 dispatch table
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_3, dispatchMotionIntegration, motionIntegrationHandlers);
 
 /* @source 0x801E4AE8
  * @behavior loads the non-volatile scratchpad pointer cell at 0x1F800044,

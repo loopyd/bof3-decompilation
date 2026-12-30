@@ -7,6 +7,7 @@ commands.build.run, and commands.splat.run.
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -232,8 +233,6 @@ def test_splat_success_line_uses_canonical_id(
     )
     assert rc == 0
     captured = capsys.readouterr()
-    assert captured.out.strip() == (
-        f"{CANONICAL}: splat OK (no declared asm function boundaries; nothing to emit)"
-    )
+    assert json.loads(captured.out) == dict(target=CANONICAL, asm_files=0)
     assert captured.err == ""
     assert any("splat.yaml" in str(arg) for arg in calls[0])

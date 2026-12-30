@@ -24,7 +24,7 @@ from . import _STARTED
 from .common import profiling
 
 from .common.dispatch import Action, Argv, Domain
-from .common.logging import emit_error, emit_text, LOG
+from .common.logging import collect_results, emit_error, emit_json, LOG
 from .common.process import ProcessCleanupError
 from .registry import COMMANDS, DOMAINS, CommandCatalog
 
@@ -81,7 +81,9 @@ def _domain_handler(name: str, domain: Domain, catalog: CommandCatalog):
         if rest[0] in {"-h", "--help"}:
             if passthrough is not None:
                 return passthrough.run(["--help"])
-            emit_text(domain_help(name, domain))
+            emit_json(
+                {"domain": name, "actions": sorted(domain.actions), "help": domain.help}
+            )
             return 0
         action = catalog.lookup_action(name, rest[0])
         if action is None:
@@ -100,7 +102,7 @@ def _root_handler(args: argparse.Namespace, extra_args: list[str]) -> int:
         emit_error(f"bin/harness: unknown domain: {extra_args[0]}")
         emit_error(root_help())
         return 2
-    emit_text(root_help())
+    emit_json({"domains": sorted(DOMAINS)})
     return 0
 
 
@@ -188,12 +190,40 @@ def _batch_error(detail: str) -> int:
     output = ActionOutput(
         exit_code=2,
         status="error",
-        detail=detail,
-        stdout="",
-        stderr="",
+        error={"code": "invalid_request", "message": detail[:480]},
     )
-    sys.stdout.write(json.dumps(output.model_dump(), sort_keys=True) + "\n")
+    sys.stdout.write(output.model_dump_json(exclude_none=True, exclude={"logs"}) + "\n")
     return 2
+
+
+def _records(text, level):
+    from harness.common.io import unique_object
+
+    if not text.strip():
+        return []
+    decoder = json.JSONDecoder(
+        object_pairs_hook=unique_object,
+        parse_constant=_finite_float,
+        parse_float=_finite_float,
+    )
+    rows = []
+    offset = 0
+    while offset < len(text):
+        if text[offset].isspace():
+            offset += 1
+            continue
+        try:
+            row, end = decoder.raw_decode(text, offset)
+            if not isinstance(row, (dict, list)):
+                row = {"value": row}
+        except json.JSONDecodeError:
+            end = text.find("\n", offset)
+            if end < 0:
+                end = len(text)
+            row = {"level": level, "message": text[offset:end][:512]}
+        rows.append(row)
+        offset = end
+    return rows
 
 
 def _finite_float(token: str) -> float:
@@ -219,9 +249,8 @@ class ActionCapture:
         finally:
             os.close(saved)
 
-    def run(self, action: Action, argv: list[str], *, decode_json: bool = False):
+    def run(self, action: Action | None, argv: list[str]):
         from harness.common.config import ActionOutput
-        from harness.common.io import unique_object
 
         detail = None
 
@@ -240,11 +269,14 @@ class ActionCapture:
                 self.redirect(2, stderr),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
+                collect_results(stdout) as results,
                 LOG.isolated(),
             ):
                 try:
                     LOG.configure()
-                    code = int(action.run(argv))
+                    code = int(
+                        action.run(argv) if action is not None else _dispatch(argv)
+                    )
                 except KeyboardInterrupt:
                     code = 130
                     detail = "interrupted"
@@ -265,29 +297,63 @@ class ActionCapture:
             raw = stdout.read()
             if profiling.active:
                 profiling.active.add("stdout_bytes", len(raw.encode("utf-8")))
-            result = None
-            if decode_json and (raw or not code):
-                try:
-                    result = json.loads(
-                        raw,
-                        object_pairs_hook=unique_object,
-                        parse_float=_finite_float,
-                        parse_constant=_finite_float,
-                    )
-                except (ValueError, RecursionError) as error:
-                    if not code:
-                        code = 2
-                        detail = f"invalid JSON stdout: {error}"
-                    result = None
+            try:
+                rows = (
+                    [{"help": raw.strip().splitlines()}]
+                    if not code
+                    and ("--help" in argv or "-h" in argv)
+                    and raw.lstrip().startswith("usage:")
+                    else _records(raw, "info")
+                )
+                logs = _records(stderr.read(), "error")
+            except (ValueError, RecursionError) as error:
+                return ActionOutput(
+                    exit_code=code or 2,
+                    status="error",
+                    error={"code": "invalid_output", "message": str(error)[:240]},
+                )
+            for row in rows:
+                if isinstance(row, dict) and (
+                    "level" in row and "message" in row or row.get("event") == "status"
+                ):
+                    logs.append(row)
                 else:
-                    raw = ""
+                    results.append(row)
+            logs = [
+                entry if isinstance(entry, dict) else {"events": entry}
+                for entry in logs
+            ]
+            result = results[0] if len(results) == 1 else results or {}
+            error = None
+            if code:
+                message = detail or next(
+                    (
+                        log.get("message")
+                        for log in reversed(logs)
+                        if log.get("level") == "error"
+                    ),
+                    None,
+                )
+                error = {
+                    "code": "cleanup_unconfirmed"
+                    if detail == "process cleanup unconfirmed"
+                    else "interrupted"
+                    if code == 130
+                    else "nonmatch"
+                    if code == 1
+                    and isinstance(result, dict)
+                    and result.get("passed") is False
+                    else "action_failed"
+                }
+                if message:
+                    error["message"] = str(message)[:512]
+                    logs = [log for log in logs if log.get("message") != message]
             return ActionOutput(
-                detail=detail,
                 exit_code=128 - code if code < 0 else code,
-                status="ok" if code == 0 else "error",
-                stdout=raw,
+                status="ok" if not code else "error",
                 result=result,
-                stderr=stderr.read(),
+                error=error,
+                logs=logs,
             )
 
 
@@ -303,10 +369,20 @@ def _run_json_pipe(payload: str, profile: profiling.BatchProfile | None = None) 
     try:
         if not payload.strip():
             raise ValueError("empty JSON stdin request")
-        request = ActionBatch.model_validate(
-            json.loads(payload, object_pairs_hook=unique_object)
+        document = json.loads(
+            payload,
+            object_pairs_hook=unique_object,
+            parse_float=_finite_float,
+            parse_constant=_finite_float,
         )
+        single = isinstance(document, dict)
+        request = ActionBatch.model_validate([document] if single else document)
     except (ValueError, RecursionError) as error:
+        from pydantic import ValidationError
+
+        if isinstance(error, ValidationError):
+            issue = error.errors(include_url=False, include_input=False)[0]
+            return _batch_error(f"{'.'.join(map(str, issue['loc']))}: {issue['msg']}")
         return _batch_error(str(error))
     entries = []
     parsers = {}
@@ -321,45 +397,50 @@ def _run_json_pipe(payload: str, profile: profiling.BatchProfile | None = None) 
                     common_fields.parser_for(domain, name, action),
                 )
             name, action, parser = parsers[node]
-            decode_json = values.pop("decode_json", False)
-            if not isinstance(decode_json, bool):
-                raise ValueError("decode_json requires a boolean")
             argv = common_fields.argv_from_fields(parser, node, values)
         except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
             return _batch_error(f"{node}: {error}")
-        entries.append((node, action, [name, *argv] if name else argv, decode_json))
+        entries.append((node, action, [name, *argv] if name else argv))
     if profile:
         profile.work.elapsed("validation_ns", validating)
     outputs = []
     overall = 0
     capture = ActionCapture()
     stopped = None
-    for node, action, argv, decode_json in entries:
+    for node, action, argv in entries:
         if stopped is not None:
             output = ActionOutput(
                 exit_code=stopped.exit_code,
                 status="error",
-                detail="not run after interruption"
-                if stopped.exit_code == 130
-                else "not run after unconfirmed process cleanup",
-                stdout="",
-                stderr="",
+                error={
+                    "code": "skipped",
+                    "message": "interrupted"
+                    if stopped.exit_code == 130
+                    else "cleanup_unconfirmed",
+                },
             )
         else:
             with profile.action(node) if profile else contextlib.nullcontext() as work:
-                output = capture.run(action, argv, decode_json=decode_json)
+                output = capture.run(action, argv)
                 if work:
                     work.add("exit_code", output.exit_code)
-            if (
-                output.exit_code == 130
-                or output.detail == "process cleanup unconfirmed"
+            if output.exit_code == 130 or (
+                output.error and output.error.code == "cleanup_unconfirmed"
             ):
                 stopped = output
-        outputs.append(dict(output))
+        outputs.append(output.compact())
         if output.exit_code and overall == 0:
             overall = output.exit_code
     serializing = perf_counter_ns()
-    response = json.dumps(outputs, sort_keys=True) + "\n"
+    response = (
+        json.dumps(
+            outputs[0] if single else outputs,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        )
+        + "\n"
+    )
     if profile:
         profile.work.elapsed("serialization_ns", serializing)
         profile.work.add("output_bytes", len(response))
@@ -389,7 +470,16 @@ def _invoke(argv: Argv | None) -> int:
                 if profile:
                     profile.exit_code = result
                 return result
-    return _dispatch(raw)
+    if "--json" in raw or "--decode-json" in raw:
+        return _batch_error("output_format_fixed")
+    output = ActionCapture().run(None, raw)
+    sys.stdout.write(
+        json.dumps(
+            output.compact(), separators=(",", ":"), ensure_ascii=False, allow_nan=False
+        )
+        + "\n"
+    )
+    return output.exit_code
 
 
 if __name__ == "__main__":

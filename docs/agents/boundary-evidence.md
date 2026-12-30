@@ -6,9 +6,9 @@ Splat and original bytes directly; it never opens or repairs the index.
 
 ```sh
 # Enumerate function/global conflicts across all targets.
-bin/harness analysis boundary --json
+bin/harness analysis boundary
 # Research one mapped address, even when it is not a conflict.
-bin/harness analysis boundary emi/etc/commu00/00@0x801F24FC --json
+bin/harness analysis boundary emi/etc/commu00/00@0x801F24FC
 # Probe one explicitly selected range; retain a new JSON report.
 bin/harness analysis boundary TARGET@0xADDRESS --probe-textbin -o out/campaign/boundary-review.json
 ```

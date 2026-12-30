@@ -26,8 +26,10 @@ segments:
   vram: 2149510148
   subsegments:
   - - 4
-    - asm
+    - c
     - dispatchWorkState
+    - '@source: src/bof3/bmagic/magic17303DispatchWorkState.c'
+    - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once, seeds a two-word local handler array with 0x801EEC5C (stateSeedWorkSlots) and 0x801EED90 (forwardBattleIdleFlag) in its own 0x20-byte frame and invokes the entry selected by the work object byte at offset 1 with no arguments.'
   - - 92
     - c
     - stateSeedWorkSlots

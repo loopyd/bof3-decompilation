@@ -26,8 +26,10 @@ segments:
   vram: 2149510148
   subsegments:
   - - 4
-    - asm
+    - c
     - dispatchLocalHandlers
+    - '@source: src/bof3/bmagic/dispatchLocalHandlers10.c'
+    - '@behavior: Two-entry step dispatcher of this overlay: reads the scratchpad work-object pointer cell at 0x1F800044 once, seeds 0x801EEC5C into entry 0 and 0x801EED60 into entry 1 of a two-entry local handler array in its own 0x20-byte frame, and invokes the entry selected by the work object''s unsigned byte at offset 1 with no arguments. The index is unchecked, the frame only keeps $ra across the indirect call and the body reads no other state.'
   - - 92
     - asm
     - stateSeedWorkPosition

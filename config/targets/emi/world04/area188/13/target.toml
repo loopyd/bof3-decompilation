@@ -7,7 +7,9 @@ binary = "out/binaries/emi/world04/area188/13.bin"
 splat = "config/targets/emi/world04/area188/13/splat.yaml"
 load_address = 0x801F2C00
 
-sources = []
+sources = [
+    "src/bof3/world/stampTieredMapSquare.c",
+]
 # Generated full symbol binding; regenerated into out/ at build time.
 support_sources = [
     "out/bindings/emi/world04/area188/13/symbols.c",

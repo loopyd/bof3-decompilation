@@ -12,6 +12,9 @@ extern u32  bootArenaLimitState;
 /* @behavior rebuilds the active boot-frame ordering-table and packet-pointer
  * tables, then restores the two fixed packet arena bounds.
  * @source 0x8014B020
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void rebuildBootRenderTables(void) {
   u32   page_offset;

@@ -1,28 +1,16 @@
 # Existing abstractions
 
-If the macro already names a coherent operation with clear parameters and call sites, keep it. Explain why no edit improves it. Review current semantic hazards and native consumers when claiming current acceptance.
+Keep coherent macros with clear parameters and calls. Explain why edits would not help. Current acceptance requires current semantic and native consumer checks. Stale results, ambiguous expansions and missing gates stay open.
 
-A no-op does not count as a new extraction or reconstruct missing private proofs. Shared promotion still requires independently exact private wrappers and every consumer. A stale result, ambiguous expansion or missing native gate remains unresolved. Preserve frozen campaign membership and unfinished obligations in the owning task, without manufacturing a replacement abstraction or accounting ledger.
+No-op earns no extraction credit or missing private proofs. For promotion follow [Application](application.md). Preserve frozen membership and open duties in owning task. Do not invent replacements or ledgers.
 
 ## Lane handoff
 
-An invocation-only handoff checks an exact body against a target-visible definition. Preserve the reviewed symbol as the invocation's function argument and verify the complete emitted symbol set. This route never authorizes new extraction. In the staged campaign, finish naming and lifting before macro resolution.
+Compare exact body to target-visible definition using `bof3_harness({"action":"macros"})` `list`/`check`. For extra leads substitute assigned target:
 
-Decide from `$bof3-harness macros` using `macros list` and `check`. Stale analysis triggers a serialized refresh and one retry. For additional leads, substitute the assigned target:
+- `bof3_harness({"action":"analysis query","args":{"command":"macros","target":"TARGET","limit":40}})`
+- `bof3_harness({"action":"analysis query","args":{"command":"macro-uses","target":"TARGET","limit":40}})`
 
-```sh
-printf '%s\n' '[{"analysis query":{"command":"macros","target":"TARGET","limit":40,"json":true}},{"analysis query":{"command":"macro-uses","target":"TARGET","limit":40,"json":true}}]' | bin/harness
-```
+Inspect source and headers. Bound `duplicates` queries to named gaps. Report failed recovery or ambiguity to parent. Only fresh checks support `no-match`. Compare emitted instructions, index width, cell identities and statement order to an existing exact user. Require equality. Report near misses as `no-match` with measured difference.
 
-Inspect source and headers. Use bounded `duplicates` queries only for named gaps;
-return `no-match` only after fresh checks. Report failed recovery or ambiguous
-evidence to the parent. A match
-requires equal emitted instructions, equal index width, equal cell identities and
-equal statement order against an existing exact user. A near miss is `no-match`
-with the measured difference, not a stretched definition.
-
-Applying an existing macro's invocation is the lane's whole authority here: keep
-the metadata block above it, re-gate every affected selector at 100%, and take the
-wave reviewer's acceptance. A new macro, a shared-definition edit, a
-cross-target extraction or a rename is a candidate for the parent, never a lane
-merge; the invocation text is the only edit this route authorizes.
+Edit invocation text only. Pass reviewed symbol as function argument, retain metadata above invocation and verify full emitted symbol set. Re-gate all affected selectors at 100% and obtain wave reviewer acceptance. Send new macros, shared edits, cross-target extractions and renames to parent. Never merge them in lane.

@@ -12,11 +12,11 @@ def add_detail_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--detail",
         choices=DETAIL_LEVELS,
-        help="output detail; defaults to normal text or full JSON",
+        help="output detail; defaults to full JSON",
     )
 
 
-def resolve_detail(*, requested: str | None, json_output: bool) -> str:
+def resolve_detail(*, requested: str | None) -> str:
     if requested is not None:
         return requested
-    return "full" if json_output else "normal"
+    return "full"

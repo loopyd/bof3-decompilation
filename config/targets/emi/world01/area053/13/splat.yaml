@@ -26,8 +26,10 @@ segments:
   vram: 2149526532
   subsegments:
   - - 4
-    - asm
+    - c
     - setFromGateRow
+    - '@source: src/bof3/world/setFromGateRow4.c'
+    - '@behavior: Set the gate status word D_801490A8 to 0xFFFF, then copy row-table bytes D_801F363C/D_801F363D at index D_801490C7*2 into the D_80148208 struct fields at +0x18 and +0x1C.'
   - - 92
     - c
     - noopHandler

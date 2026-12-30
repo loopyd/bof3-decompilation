@@ -79,7 +79,10 @@ def rebuild(root: Path) -> Path:
         finally:
             index.close()
         _validate_candidate(temporary_path, set(manifests), repository=repository)
-        temporary_path.replace(output)
+        from harness.repository.central import publish_analysis
+
+        publish_analysis(root, temporary_path)
+        temporary_path.unlink()
     except BaseException:
         temporary_path.unlink(missing_ok=True)
         raise
@@ -120,8 +123,7 @@ class TargetIndexBuilder:
             self.project.source_paths, read_source=repository.files.text
         )
 
-    def populate(self, index: ReverseIndexRepository) -> None:
-        files = self.repository.files
+    def insert_target(self, index: ReverseIndexRepository) -> None:
         _insert_target(
             index,
             self.root,
@@ -132,6 +134,16 @@ class TargetIndexBuilder:
             self.snapshot,
             self.repository,
         )
+
+    def populate_naming(self, index: ReverseIndexRepository) -> None:
+        self.insert_target(index)
+        _insert_functions(index, self)
+        _insert_data_references(index, self)
+        _insert_calls(index, self.target, self.snapshot)
+
+    def populate(self, index: ReverseIndexRepository) -> None:
+        files = self.repository.files
+        self.insert_target(index)
         _insert_function_candidates(index, self)
         insert_authored_types(index, self.root, self.target, self.manifest, files=files)
         insert_symbols(
@@ -259,9 +271,24 @@ def _insert_functions(index, build: TargetIndexBuilder) -> None:
         for symbol in build.symbols
         if symbol.canonical_name.startswith("D_")
     )
+    from .relocations import fingerprint
+
     functions = []
+    relocations = []
     for function in snapshot.functions:
         identity = reviewed_identity.get(function.address)
+        if identity and not (function.address % 4 or identity[1] % 4):
+            offset = (
+                build.payload.binary_offset
+                + function.address
+                - build.payload.load_address
+            )
+            normalized, shape = fingerprint(
+                build.content[offset : offset + identity[1]], function.address
+            )
+            relocations.append(
+                dict(function_id=function.id, normalized=normalized, shape=shape)
+            )
         source = (
             claimed_by_address.get(function.address)
             if claimed_paths
@@ -313,6 +340,7 @@ def _insert_functions(index, build: TargetIndexBuilder) -> None:
             }
         )
     index.insert_functions(functions)
+    index.insert_relocations(relocations)
 
 
 def _insert_data_references(index, build: TargetIndexBuilder) -> None:

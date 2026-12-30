@@ -280,6 +280,7 @@ def test_package_initializer_edges_are_locked() -> None:
         "harness.media": set(),
         "harness.analysis": set(),
         "harness.pages": set(),
+        "harness.pi": set(),
         "harness.naming": set(),
         "harness.familiars": set(),
         "harness.macros": set(),

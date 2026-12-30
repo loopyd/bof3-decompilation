@@ -391,7 +391,7 @@ def test_recover_atomically_repairs_orphan_selected_map_fingerprint(
 
     assert index_command.run(Namespace(root=tmp_path, recover=True)) == 0
 
-    assert output.stat().st_ino != before
+    assert output.stat().st_ino == before
     connection = connect(tmp_path)
     try:
         assert (
@@ -443,7 +443,7 @@ def test_connectors_reject_and_recover_repairs_foreign_key_schema(
             opener(tmp_path)
 
     assert index_command.run(Namespace(root=tmp_path, recover=True)) == 0
-    assert output.stat().st_ino != before
+    assert output.stat().st_ino == before
     with sqlite3.connect(output) as connection:
         assert connection.execute(
             "PRAGMA foreign_key_list(selected_map_fingerprints)"

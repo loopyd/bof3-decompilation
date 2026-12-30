@@ -193,6 +193,8 @@ def preview_identity(report: dict) -> dict:
         "scope",
         "address",
         "source",
+        "target_section",
+        "local_data_consumer",
         "owned_aliases",
         "alias_consumers",
         "retained_callers",

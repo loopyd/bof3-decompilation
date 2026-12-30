@@ -168,6 +168,7 @@ MACRO_SCHEMA = """
             PRIMARY KEY(target_id, definition_id, source_path, source_line, source_column)
         );
         CREATE INDEX macro_uses_name ON macro_uses(name, target_id);
+        CREATE INDEX macro_uses_function ON macro_uses(function_id, target_id);
         CREATE TABLE macro_templates (
             definition_id TEXT PRIMARY KEY REFERENCES macro_definitions(id),
             owner_target TEXT NOT NULL,
@@ -249,12 +250,20 @@ BASE_SCHEMA = """
         CREATE INDEX functions_analyzer_hash ON functions(analyzer_sha256);
         CREATE INDEX functions_reviewed_identity
             ON functions(reviewed_sha256, reviewed_size);
+        CREATE TABLE relocation_fingerprints (
+            function_id TEXT NOT NULL PRIMARY KEY REFERENCES functions(id) ON DELETE CASCADE,
+            normalized TEXT NOT NULL,
+            shape TEXT NOT NULL
+        );
+        CREATE INDEX relocation_normalized ON relocation_fingerprints(normalized);
+        CREATE INDEX relocation_shape ON relocation_fingerprints(shape);
         CREATE TABLE calls (
             caller TEXT NOT NULL REFERENCES functions(id),
             callee TEXT NOT NULL REFERENCES functions(id),
             callsite INTEGER NOT NULL,
             PRIMARY KEY(caller, callee, callsite)
         );
+        CREATE INDEX calls_callee_caller ON calls(callee, caller);
         CREATE TABLE xrefs (
             target_id TEXT NOT NULL REFERENCES targets(id),
             source INTEGER NOT NULL,
@@ -288,6 +297,8 @@ BASE_SCHEMA = """
             opcode TEXT NOT NULL,
             PRIMARY KEY(target_id, function_id, source, address)
         );
+        CREATE INDEX data_references_target_address_function
+            ON data_references(target_id, address, function_id);
         CREATE TABLE function_candidates (
             target_id TEXT NOT NULL REFERENCES targets(id),
             address INTEGER NOT NULL,

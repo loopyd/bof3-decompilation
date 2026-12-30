@@ -18,7 +18,7 @@ from harness.domain.selectors import resolve_function_selectors
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.common.io import repo_layout
-from harness.common.logging import emit_json, emit_text, emit_warning
+from harness.common.logging import emit_json, emit_warning
 
 USAGE = "usage: bin/harness lift gate TARGET@0xADDRESS [TARGET]\n       bin/harness lift gate --target TARGET SELECTOR [SELECTOR ...]"
 EXAMPLE = "bin/harness lift gate exe/logo@0xADDRESS exe/logo"
@@ -88,31 +88,39 @@ def _run_module(module: str, argv: list[str], label: str) -> tuple[int, str]:
         return rc, output
 
 
-def _evidence_line(payload: dict) -> str:
-    """Render the asm-diff summary line from one measurement payload."""
-
-    instructions = payload.get("instruction_count") or {}
-    matching = instructions.get("matching")
-    original = instructions.get("original")
-    percent = instructions.get("match_percent")
-    insns = (
-        f"{matching}/{original}({percent:.2f}%)"
-        if matching is not None and original
-        else "-"
-    )
-    current = payload.get("current_size")
-    delta = payload.get("size_delta")
-    delta_text = f"{delta:+d}" if isinstance(delta, int) else "?"
-    first = payload.get("first_mismatch") or "-"
-    return (
-        f"insn={insns} bytes={payload.get('original_size')}->{current}({delta_text}) "
-        f"first={first}"
-    )
+_STAGE_OUTPUT_LIMIT = 2000
 
 
-def _measure_unit(unit) -> dict[int, tuple[int, str, str]]:
+def _stage_entry(stage: str, stage_rc: int, output: str) -> dict:
+    """Record one stage; successful stages omit output, failures stay bounded."""
+    entry = {"stage": stage, "exit_code": stage_rc}
+    if stage_rc:
+        text = output.strip()
+        entry["output"] = text[:_STAGE_OUTPUT_LIMIT]
+        entry["output_truncated"] = len(text) > _STAGE_OUTPUT_LIMIT
+    return entry
+
+
+def _evidence(payload: dict, metadata: dict | None, error: str | None = None) -> dict:
+    """The structured measurement evidence attached to one gate member."""
+    evidence = {
+        "instruction_count": payload.get("instruction_count") if payload else None,
+        "first_mismatch": payload.get("first_mismatch") if payload else None,
+        "original_size": payload.get("original_size") if payload else None,
+        "current_size": payload.get("current_size") if payload else None,
+        "metadata": metadata,
+    }
+    if error is not None:
+        evidence["error"] = error
+    return evidence
+
+
+def _measure_unit(
+    unit, *, packet_diff=None
+) -> dict[int, tuple[int, dict, str, float | None]]:
     """Measure one unit, preserving the selector order in the caller's report."""
     from harness.match.measurement import NativeMeasurement
+    from harness.common.lease import wait_for_writer
 
     function, manifest, source = unit[0]
     functions = list(dict.fromkeys(row[0] for row in unit))
@@ -121,12 +129,13 @@ def _measure_unit(unit) -> dict[int, tuple[int, str, str]]:
     failures = set()
     while True:
         try:
-            results = NativeMeasurement(
-                root=repo_layout().root,
-                function=function,
-                manifest=manifest,
-                source=source,
-            ).measure_unit(functions)
+            with wait_for_writer():
+                results = NativeMeasurement(
+                    root=repo_layout().root,
+                    function=function,
+                    manifest=manifest,
+                    source=source,
+                ).measure_unit(functions)
         except ProcessCleanupError:
             raise
         except (OSError, RuntimeError, ValueError) as error:
@@ -141,7 +150,10 @@ def _measure_unit(unit) -> dict[int, tuple[int, str, str]]:
                 attempt += 1
                 time.sleep(3)
                 continue
-            return {item.address: (1, f"error: {text}\n", "N/A") for item in functions}
+            return {
+                item.address: (1, _evidence(None, None, f"error: {text}"), "N/A", None)
+                for item in functions
+            }
         break
     from harness.domain.functions import collect_lift_metadata
 
@@ -149,33 +161,85 @@ def _measure_unit(unit) -> dict[int, tuple[int, str, str]]:
     try:
         claims = collect_lift_metadata(source.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        return {item.address: (1, f"metadata: {error}\n", "N/A") for item in functions}
+        return {
+            item.address: (
+                1,
+                _evidence(None, None, f"metadata: {error}"),
+                "N/A",
+                None,
+            )
+            for item in functions
+        }
     for function in functions:
         payload = results[function.address]
         byte_status = "MATCH" if payload.get("byte_match") else "DIFFER"
-        status = "MATCH" if payload.get("exact_match") else "DIFF"
-        line = f"{status} {function.value} {_evidence_line(payload)}\n"
-        note, metadata_rc = _metadata_findings(claims.get(function.address), payload)
+        if packet_diff is not None and byte_status == "DIFFER":
+            from harness.match.comparison import packet_comparison
+
+            packet_diff.update(
+                packet_comparison(repo_layout().root, source, function.value, payload)
+            )
+        metadata, metadata_rc = _metadata_findings(
+            claims.get(function.address), payload
+        )
         native_rc = 0 if payload.get("exact_match") else 1
-        reports[function.address] = (native_rc or metadata_rc), line + note, byte_status
+        counts = payload.get("instruction_count") or {}
+        percent = counts.get("match_percent")
+        score = float(percent) if percent is not None else None
+        reports[function.address] = (
+            native_rc or metadata_rc,
+            _evidence(payload, metadata),
+            byte_status,
+            score,
+        )
     return reports
 
 
 _METADATA_MATCH_TOLERANCE = 0.05
 
 
-def _metadata_findings(text: str | None, payload: dict) -> tuple[str, int]:
+def _metadata_findings(text: str | None, payload: dict) -> tuple[dict, int]:
     """Check the selected member's attached progress against its live measurement."""
     from harness.domain.tags import parse_progress_tags
 
     if text is None:
-        return "metadata: no attached @source for this selector\n", 1
+        return (
+            {
+                "status": "missing",
+                "declared_status": None,
+                "declared_match": None,
+                "measured_match_percent": None,
+                "findings": ["no attached @source for this selector"],
+                "exit_code": 1,
+            },
+            1,
+        )
     try:
         progress = parse_progress_tags(text)
     except ValueError as error:
-        return f"metadata: {error}\n", 1
+        return (
+            {
+                "status": "error",
+                "declared_status": None,
+                "declared_match": None,
+                "measured_match_percent": None,
+                "findings": [str(error)],
+                "exit_code": 1,
+            },
+            1,
+        )
     if progress is None:
-        return "metadata: no @status/@match/@residual declared\n", 0
+        return (
+            {
+                "status": "undocumented",
+                "declared_status": None,
+                "declared_match": None,
+                "measured_match_percent": None,
+                "findings": ["no @status/@match/@residual declared"],
+                "exit_code": 0,
+            },
+            0,
+        )
 
     declared_status, declared_match, _residual = progress
     measured_exact = bool(payload["exact_match"])
@@ -199,9 +263,28 @@ def _metadata_findings(text: str | None, payload: dict) -> tuple[str, int]:
             f"{measured_percent:.2f}%"
         )
     if findings:
-        return f"metadata: {'; '.join(findings)}\n", 1
-    match_text = "-" if declared_match is None else f"{declared_match:.2f}"
-    return f"metadata: @status {declared_status} @match {match_text} agrees\n", 0
+        return (
+            {
+                "status": "contradicted",
+                "declared_status": declared_status,
+                "declared_match": declared_match,
+                "measured_match_percent": measured_percent,
+                "findings": findings,
+                "exit_code": 1,
+            },
+            1,
+        )
+    return (
+        {
+            "status": "agrees",
+            "declared_status": declared_status,
+            "declared_match": declared_match,
+            "measured_match_percent": measured_percent,
+            "findings": [],
+            "exit_code": 0,
+        },
+        0,
+    )
 
 
 def naming_check_selectors(path: Path, target: str | None) -> tuple[str, list[str]]:
@@ -252,14 +335,54 @@ def naming_check_selectors(path: Path, target: str | None) -> tuple[str, list[st
     return owner, selectors
 
 
-def _generation(root, selections):
+class _ScopedInspections:
+    def __init__(self, cache, repository):
+        self.cache = cache
+        self.repository = repository
+
+    def prefetch_inspections(self, keys):
+        if self.repository is not None:
+            self.repository.prefetch_inspections(k for k in keys if k not in self.cache)
+
+    def get_inspection(self, key):
+        if key not in self.cache and self.repository is not None:
+            value = self.repository.get_inspection(key)
+            if value is not None:
+                self.cache[key] = value
+        return self.cache.get(key)
+
+    def put_inspection(self, key, value):
+        self.cache[key] = value
+
+
+def _generation(root, selections, *, inspection_cache=None):
     from contextlib import closing
     from harness.common.io import file_sha256
     from harness.match.status_cache import target_fingerprint
     from harness.match.status_programs import StatusPrograms
+    from harness.repository.status_cache import StatusCacheRepository
+    from contextlib import ExitStack
+    import sqlite3
 
     target = target_fingerprint(root, selections[0][1])
-    with closing(StatusPrograms(root)) as programs:
+    with ExitStack() as stack:
+        inspections = None
+        if not inspection_cache:
+            try:
+                inspections = stack.enter_context(
+                    StatusCacheRepository(root, read_only=True)
+                )
+            except (OSError, ValueError, sqlite3.DatabaseError):
+                pass
+        if inspection_cache is not None:
+            inspections = _ScopedInspections(inspection_cache, inspections)
+        programs = stack.enter_context(
+            closing(StatusPrograms(root, inspections=inspections))
+        )
+        if inspections is not None:
+            programs.prefetch(
+                list(dict.fromkeys(source for _, _, source in selections))
+            )
         result = {}
         for _, _, source in selections:
             if source not in result:
@@ -285,13 +408,8 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def _run_gate(args: argparse.Namespace) -> int:
-    structured = getattr(args, "json", False)
     stages = []
     outcomes = []
-
-    def report(line: str) -> None:
-        if not structured:
-            emit_text(line)
 
     root = repo_layout().root
     selectors: list[str] = list(args.selectors)
@@ -303,9 +421,6 @@ def _run_gate(args: argparse.Namespace) -> int:
                 "--naming-check supplies all selectors; do not add positional selectors"
             )
         target, selectors = naming_check_selectors(check, target)
-        report(
-            f"== naming-check coverage: {len(selectors)} function records from {check} =="
-        )
     # Legacy form is `gate SELECTOR TARGET`; argparse assigns both positionals to
     # `selectors`, and a selector always carries `@` while a target id never does.
     if target is None and len(selectors) >= 2 and "@" not in selectors[-1]:
@@ -328,11 +443,14 @@ def _run_gate(args: argparse.Namespace) -> int:
         if source is None:
             raise ValueError(f"no authored source for {selector}")
 
+    include_packet = getattr(args, "packet_diff", False)
+    if include_packet and (
+        not args.generation or len(resolved) != 1 or check is not None
+    ):
+        raise ValueError("packet diff requires one explicit generation-pinned selector")
     if getattr(args, "generation_only", False):
-        if not structured or check is not None or args.generation:
-            raise ValueError(
-                "generation-only requires JSON and explicit selectors only"
-            )
+        if check is not None or args.generation:
+            raise ValueError("generation-only requires explicit selectors only")
         pins = _generation(root, resolved)
         emit_json(
             {
@@ -352,30 +470,24 @@ def _run_gate(args: argparse.Namespace) -> int:
     map_path = root / TARGETS_ROOT / target / TARGET_SYMBOLS_NAME
     if _map_is_sorted(map_path):
         stages.append({"stage": "normalize", "skipped": True})
-        report(f"== symbols normalize {target} == skipped (map already sorted)")
     else:
-        report(f"== symbols normalize {target} ==")
         stage_rc, output = _run_module(
             "harness.commands.symbols",
             ["normalize", target, "--write"],
             "symbols-normalize",
         )
-        stages.append({"stage": "normalize", "exit_code": stage_rc, "output": output})
+        stages.append(_stage_entry("normalize", stage_rc, output))
         if stage_rc:
-            report(output.rstrip())
             rc = 1
-    report(f"== symbols check {target} ==")
     stage_rc, output = _run_module(
         "harness.commands.symbols", ["check", target], "symbols"
     )
-    stages.append({"stage": "symbols", "exit_code": stage_rc, "output": output})
-    report(output.rstrip())
+    stages.append(_stage_entry("symbols", stage_rc, output))
     if stage_rc:
         rc = 1
-    report(f"== splat {target} ==")
+
     stage_rc, output = _run_module("harness.commands.splat", [target], "splat")
-    stages.append({"stage": "splat", "exit_code": stage_rc, "output": output})
-    report(output.rstrip())
+    stages.append(_stage_entry("splat", stage_rc, output))
     if stage_rc:
         rc = 1
 
@@ -388,26 +500,28 @@ def _run_gate(args: argparse.Namespace) -> int:
         units.setdefault(member[2], []).append(member)
     pinned = getattr(args, "generation", False)
     before = _generation(root, current) if pinned else None
+    packet_diff = {} if include_packet else None
     reports = {}
     for selector, (function, _, source) in zip(selectors, current, strict=True):
-        report(f"== asm-diff {selector} ==")
         if source not in reports:
-            reports[source] = _measure_unit(units[source])
-        native_rc, output, byte_status = reports[source][function.address]
+            reports[source] = (
+                _measure_unit(units[source], packet_diff=packet_diff)
+                if include_packet
+                else _measure_unit(units[source])
+            )
+        native_rc, evidence, byte_status, score = reports[source][function.address]
         outcomes.append(
             {
                 "selector": function.value,
                 "exit_code": native_rc,
                 "bytes": byte_status,
-                "evidence": output,
+                "score": score,
+                "evidence": evidence,
             }
         )
-        report(output.rstrip())
-        report(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
         if native_rc:
             rc = 1
 
-    report("== git diff --check (informational) ==")
     diff = subprocess.run(
         [
             "git",
@@ -428,27 +542,16 @@ def _run_gate(args: argparse.Namespace) -> int:
             raise ValueError("lift gate input generation changed during comparison")
         for outcome, (_, _, source) in zip(outcomes, current, strict=True):
             outcome["input_generation"] = before[source]
-    if structured:
-        emit_json(
-            {
-                "schema": "harness.lift-gate/v1",
-                "target": target,
-                "stages": stages,
-                "members": outcomes,
-                "diff_check": diff.returncode,
-                "passed": rc == 0,
-            }
-        )
-        return rc
-    if diff.returncode == 0:
-        emit_text("diff-check: clean")
-    else:
-        emit_text(
-            "diff-check: findings (pre-existing unrelated whitespace may be present)"
-        )
-
-    emit_text(
-        f"== lift-gate {', '.join(selectors)}: {'PASS' if rc == 0 else 'FAIL'} =="
+    emit_json(
+        {
+            "schema": "harness.lift-gate/v1",
+            "target": target,
+            "stages": stages,
+            "members": outcomes,
+            **({"packet_diff": packet_diff} if packet_diff else {}),
+            "diff_check": diff.returncode,
+            "passed": rc == 0,
+        }
     )
     return rc
 
@@ -471,7 +574,11 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="use every affected function record from this saved naming check, including discovered callers",
     )
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--packet-diff",
+        action="store_true",
+        help="include scratch diagnostics from the same pinned partial measurement",
+    )
     parser.add_argument(
         "--generation-only",
         action="store_true",

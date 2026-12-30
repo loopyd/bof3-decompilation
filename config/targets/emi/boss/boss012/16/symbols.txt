@@ -24,6 +24,7 @@ battleFrontendHookState = 0x801463A8;
 advanceFrontWorkSequence = 0x8014D978;
 stepActiveWorkSequence = 0x8014DAEC;
 clearRenderRect = 0x8014E564;
+appendRenderPrim = 0x8014E5A0;
 requestResourceSelector = 0x8015D71C;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;

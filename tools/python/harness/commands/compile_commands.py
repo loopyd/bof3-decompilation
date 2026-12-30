@@ -7,12 +7,14 @@ import argparse
 from harness.build.database import CompilationDatabase
 from harness.common.cli import add_root_argument, run_main
 from harness.common.io import repo_layout
-from harness.common.logging import emit_text
+from harness.common.logging import emit_json
 
 
 def run(args: argparse.Namespace) -> int:
     root = args.root.resolve()
-    emit_text(CompilationDatabase(repo_layout(root)).write().relative_to(root))
+    emit_json(
+        {"path": str(CompilationDatabase(repo_layout(root)).write().relative_to(root))}
+    )
     return 0
 
 

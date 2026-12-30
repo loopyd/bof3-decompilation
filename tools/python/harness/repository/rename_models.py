@@ -11,7 +11,7 @@ class RenameBase(DeclarativeBase):
 
 
 class RenameMetadataRow(RenameBase):
-    __tablename__ = "metadata"
+    __tablename__ = "rename_metadata"
 
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[str] = mapped_column(Text, nullable=False)
