@@ -25,7 +25,7 @@ from harness.runtime.launch import (
 from harness.runtime.origin import verify_origin, validate_selection
 from harness.toolchain.pcsx import PcsxReduxToolchain
 from harness.common.artifacts import ConsumedFile, FileIdentity
-from harness.runtime.origin import decode_object
+from harness.runtime.origin import STATE_VERSION, decode_object
 
 
 @dataclass(frozen=True)
@@ -126,6 +126,10 @@ def inspect_state_comparison(captures, reader):
                     "Runtime comparison emitted schema differs from native build owner"
                 )
     arguments = receipt["arguments"]
+    if builtin:
+        if any(name != name.upper() for name in arguments):
+            raise ValueError("Builtin comparison argument names must be uppercase")
+        arguments = {name.lower(): value for name, value in arguments.items()}
     if arguments.get("action") != "compare" or any(
         name in arguments for name in ("offset", "length")
     ):
@@ -160,7 +164,7 @@ def inspect_state_comparison(captures, reader):
         or report["path"] != arguments.get("path", "")
         or report["schema_compatibility"]
         not in (
-            {"all encoded fields validated against running schema; version 6"}
+            {f"all encoded fields validated against running schema; version {STATE_VERSION}"}
             if builtin
             else {
                 "all encoded fields validated against running schema; version 4",

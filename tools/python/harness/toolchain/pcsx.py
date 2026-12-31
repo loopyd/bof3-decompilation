@@ -16,7 +16,7 @@ from ..common.io import file_sha256, write_json
 from .base import ExecutableToolchain
 from ..common.git import run_git, git_text
 from ..common.process import run_bounded
-from ..runtime.origin import decode_object
+from ..runtime.origin import STATE_VERSION, STATE_VERSION_STRING, decode_object
 from .sdl import SdlToolchain, build_command
 
 PACKAGES = (
@@ -703,8 +703,8 @@ def _qualify_catalogue(source: Path, raw: str) -> dict:
         not isinstance(state, dict)
         or set(state) != {"version", "version_string", "schema"}
         or type(state["version"]) is not int
-        or state["version"] != 6
-        or state["version_string"] != "PCSX-Redux Agentic SaveState v6"
+        or state["version"] != STATE_VERSION
+        or state["version_string"] != STATE_VERSION_STRING
         or not isinstance(state["schema"], str)
         or not 1 <= len(state["schema"].encode()) <= 1024 * 1024
     ):

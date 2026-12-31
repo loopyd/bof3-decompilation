@@ -54,8 +54,8 @@ class Emulator:
                 "resources": rows,
                 "bundle_sha256": hashlib.sha256(data).hexdigest(),
                 "state": {
-                    "version": 6,
-                    "version_string": "PCSX-Redux Agentic SaveState v6",
+                    "version": 7,
+                    "version_string": "PCSX-Redux Agentic SaveState v7",
                     "schema_sha256": "c" * 64,
                     "schema_bytes": 1,
                 },

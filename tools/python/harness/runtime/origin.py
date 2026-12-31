@@ -10,6 +10,10 @@ import re
 from pathlib import Path
 
 
+STATE_VERSION = 7
+STATE_VERSION_STRING = f"PCSX-Redux Agentic SaveState v{STATE_VERSION}"
+
+
 def decode_object(pairs: list[tuple[str, object]]) -> dict:
     result = {}
     for key, value in pairs:
@@ -82,8 +86,8 @@ def validate_native_bundle(bundle: dict) -> dict:
     if (
         not isinstance(state, dict)
         or set(state) != {"version", "version_string", "schema_sha256", "schema_bytes"}
-        or state["version"] != 6
-        or state["version_string"] != "PCSX-Redux Agentic SaveState v6"
+        or state["version"] != STATE_VERSION
+        or state["version_string"] != STATE_VERSION_STRING
         or not isinstance(state["schema_sha256"], str)
         or re.fullmatch(r"[0-9a-f]{64}", state["schema_sha256"]) is None
         or type(state["schema_bytes"]) is not int
