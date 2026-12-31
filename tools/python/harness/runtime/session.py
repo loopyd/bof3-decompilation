@@ -2,30 +2,37 @@
 
 from __future__ import annotations
 
-import json
-import re
 import hashlib
-from harness.common.models import HarnessRecord, dataclass
-from pathlib import Path
+import json
+import os
+import re
 import time
+from pathlib import Path
 
-from harness.common.process import resolve_isolated_supervisor, run_bounded
+from harness.common.artifacts import FileIdentity
 from harness.common.io import file_sha256, write_json
+from harness.common.models import HarnessRecord, dataclass
+from harness.common.process import resolve_isolated_supervisor, run_bounded
 from harness.runtime.assets import collect_assets, stage_assets
-from harness.runtime.completion import validate_completion
+from harness.runtime.completion import MOVIE_FIELDS, open_output, validate_completion
 from harness.runtime.disc import SessionMedia, verify_replacement_layout
 from harness.runtime.launch import (
     PROCESS_LIMITATIONS,
     emulator_arguments,
     launch_settings,
     mission_environment,
+    movie_arguments,
     parse_arguments,
     parse_audio_capture,
+    parse_movies,
 )
-from harness.runtime.origin import verify_origin, validate_selection
+from harness.runtime.origin import (
+    STATE_VERSION,
+    decode_object,
+    validate_selection,
+    verify_origin,
+)
 from harness.toolchain.pcsx import PcsxReduxToolchain
-from harness.common.artifacts import ConsumedFile, FileIdentity
-from harness.runtime.origin import STATE_VERSION, decode_object
 
 
 @dataclass(frozen=True)
@@ -36,6 +43,15 @@ class RuntimeCaptureFacts(HarnessRecord):
     captures: tuple[FileIdentity, ...]
     status: str
     limitations: tuple[str, ...]
+
+    @property
+    def movies(self) -> tuple[FileIdentity, ...]:
+        return tuple(
+            FileIdentity(
+                self.receipt.path.parent / row["path"], row["bytes"], row["sha256"]
+            )
+            for row in self.completion.get("movies", ())
+        )
 
 
 @dataclass(frozen=True)
@@ -73,7 +89,7 @@ def inspect_state_comparison(captures, reader):
             )
         owned = {row["name"]: row for row in selection["resources"]["resources"]}
         source = repo_layout().root / "third_party/pcsx-redux-agentic"
-        for name in ("state", "support", "snapshot", "difference"):
+        for name in ("state", "support", "snapshot"):
             expected = owned[name]
             current = reader(source / expected["path"], 1 << 20, None)
             if (
@@ -164,7 +180,9 @@ def inspect_state_comparison(captures, reader):
         or report["path"] != arguments.get("path", "")
         or report["schema_compatibility"]
         not in (
-            {f"all encoded fields validated against running schema; version {STATE_VERSION}"}
+            {
+                f"all encoded fields validated against running schema; version {STATE_VERSION}"
+            }
             if builtin
             else {
                 "all encoded fields validated against running schema; version 4",
@@ -214,7 +232,8 @@ def inspect_state_comparison(captures, reader):
     )
 
 
-def inspect_runtime_capture(directory, reader):
+def inspect_runtime_capture(directory, reader, *, read_chunk=os.read):
+    """Read bounded inputs and stream movies through read_chunk(fd, maximum)."""
     consumed = []
 
     def read(path, bound, events=None):
@@ -223,16 +242,13 @@ def inspect_runtime_capture(directory, reader):
         raw = reader(path, bound, events)
         if len(raw) > bound:
             raise ValueError("runtime proof exceeds its input bound")
-        item = ConsumedFile(
-            FileIdentity(path, len(raw), hashlib.sha256(raw).hexdigest()), raw
-        )
-        consumed.append(item)
+        consumed.append(FileIdentity(path, len(raw), hashlib.sha256(raw).hexdigest()))
         return raw
 
     receipt = json.loads(
         read(directory / "receipt.json", 2 << 20), object_pairs_hook=decode_object
     )
-    identity = consumed[0].identity
+    identity = consumed[0]
     if (
         type(receipt) is not dict
         or receipt.get("schema")
@@ -364,7 +380,27 @@ def inspect_runtime_capture(directory, reader):
                 or hashlib.sha256(content).hexdigest() != expected["sha256"]
             ):
                 raise ValueError("runtime staged disc track identity changed")
-    completion = validate_completion(directory, reader=read)
+    settings = receipt.get("settings", {})
+    declarations = settings.get("movies", [])
+    if "movies" in settings and (
+        not declarations
+        or "audio_cooperative_capture" in settings
+        or receipt.get("movie_failure") is not None
+        or receipt["schema"] != "psx.runtime-session/v2"
+    ):
+        raise ValueError("invalid movie launch settings or failure status")
+    completion = validate_completion(
+        directory,
+        reader=read,
+        movies=declarations,
+        mission=selection.get("name"),
+        arguments=receipt.get("arguments"),
+        read_chunk=read_chunk,
+    )
+    if declarations and completion["movies"] != receipt.get("completion", {}).get(
+        "movies"
+    ):
+        raise ValueError("runtime movie identity or timing differs from the receipt")
     if (
         completion != receipt.get("completion")
         or receipt["process"].get("exit_code") != 0
@@ -387,7 +423,7 @@ def inspect_runtime_capture(directory, reader):
     return RuntimeCaptureFacts(
         identity,
         completion,
-        tuple(item.identity for item in consumed),
+        tuple(consumed),
         captures,
         "matched",
         (
@@ -407,6 +443,71 @@ def capture_input(path: Path) -> dict:
     }
 
 
+def _movie_failure(output: Path, declarations: list[dict], receipt: dict) -> dict:
+    process = receipt.get("process", {})
+    reason = (
+        receipt.get("error")
+        or process.get("failure")
+        or f"emulator exit {process.get('exit_code')}"
+    )
+    report = {"reason": reason, "guest_stop": None, "movies": []}
+    diagnostics = {}
+    try:
+        with open_output(output, "movie-failure.json", 128 * 1024) as (fd, size):
+            raw = os.read(fd, size)
+            if len(raw) != size:
+                raise ValueError("incomplete movie diagnostic")
+        native = json.loads(raw, object_pairs_hook=decode_object)
+        if (
+            not isinstance(native, dict)
+            or not isinstance(native.get("reason"), str)
+            or not isinstance(native.get("movies"), list)
+            or len(native["movies"]) != len(declarations)
+            or (
+                native.get("guest_stop") is not None
+                and not isinstance(native["guest_stop"], str)
+            )
+        ):
+            raise ValueError("invalid movie diagnostic")
+        for row, declaration in zip(native["movies"], declarations, strict=True):
+            name = declaration["name"]
+            if (
+                not isinstance(row, dict)
+                or not set(row) <= MOVIE_FIELDS | {"reason"}
+                or any(row.get(k) != v for k, v in declaration.items())
+                or row.get("path") not in (None, f"{name}.mkv", f"{name}.mkv.partial")
+                or any(type(v) not in (str, bool, int) for v in row.values())
+            ):
+                raise ValueError("movie diagnostic differs from launch declarations")
+            diagnostics[name] = row
+        report["reason"] = native["reason"]
+        report["guest_stop"] = native.get("guest_stop")
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, RecursionError) as error:
+        diagnostics.clear()
+        report["diagnostic_error"] = str(error)
+    for declaration in declarations:
+        name = declaration["name"]
+        row = {key: None for key in MOVIE_FIELDS}
+        row.update(declaration)
+        row.update(diagnostics.get(name, {"finalized": False, "reason": reason}))
+        if row["bytes"] is None:
+            partial = f"{name}.mkv.partial"
+            try:
+                with open_output(output, partial, declaration["max_bytes"]) as (
+                    _,
+                    size,
+                ):
+                    row.update(path=partial, bytes=size)
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError) as error:
+                row["partial_error"] = str(error)
+        report["movies"].append(row)
+    return report
+
+
 def run_session(
     toolchain: PcsxReduxToolchain,
     *,
@@ -424,6 +525,7 @@ def run_session(
     origin: Path | None = None,
     audio_cold_capture: str | None = None,
     audio_cooperative_capture: str | None = None,
+    movies: list[str] | None = None,
 ) -> dict:
     if not 1024 <= output_limit <= 16 * 1024 * 1024:
         raise ValueError("runtime output limit must be 1024..16777216 bytes")
@@ -436,6 +538,9 @@ def run_session(
     cooperative_capture = parse_audio_capture(
         audio_cooperative_capture, cooperative=True
     )
+    declarations = parse_movies(movies, mission, cooperative_capture is not None)
+    if declarations:
+        movie_arguments(mission, parameters)
     if cooperative_capture is not None and (
         cold_capture is not None or origin is not None
     ):
@@ -525,6 +630,7 @@ def run_session(
             "fixed harness launch flags and fresh portable directory",
             cold_capture,
             cooperative_capture,
+            declarations,
         ),
         "output_limit": output_limit,
         "status": "running",
@@ -553,6 +659,7 @@ def run_session(
             entry=entry,
             origin_validated=provenance is not None,
             media=media.bindings(),
+            movies=declarations,
             inputs=[
                 (key.split(":", 1)[1], path)
                 for key, path in staged_assets.items()
@@ -588,12 +695,16 @@ def run_session(
             raise ValueError("runtime inputs changed during execution")
         if receipt["status"] == "passed":
             media.verify(output)
-            receipt["completion"] = validate_completion(output)
+            receipt["completion"] = validate_completion(
+                output, movies=declarations, mission=mission, arguments=parameters
+            )
     except Exception as error:
         receipt["status"] = "failed"
         receipt["error"] = str(error)
         raise
     finally:
+        if declarations and receipt["status"] != "passed":
+            receipt["movie_failure"] = _movie_failure(output, declarations, receipt)
         receipt["elapsed_seconds"] = time.monotonic() - started
         write_json(output / "receipt.json", receipt)
     return receipt

@@ -1,3 +1,5 @@
+"""Validate mission requests and construct the emulator launch environment."""
+
 from __future__ import annotations
 
 import re
@@ -8,6 +10,12 @@ ARGUMENT_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}")
 MAX_ARGUMENTS = 64
 MAX_ARGUMENT_BYTES = 4096
 SETTINGS_SCHEMA = "psx.runtime-settings/v1"
+GUEST_CLOCK_HZ = 33_868_800
+MAX_MOVIE_SECONDS = ((1 << 63) - 1) // GUEST_CLOCK_HZ
+MAX_MOVIE_BYTES = (1 << 53) - 1
+RESERVED_MOVIE_NAMES = frozenset(
+    {"receipt", "completion", "mission", "movie-failure", "stdout", "stderr"}
+)
 
 LAUNCH_FLAGS = (
     "-cli",
@@ -54,6 +62,97 @@ def parse_arguments(values: Sequence[str] | None) -> dict[str, str]:
     if len(parameters) > MAX_ARGUMENTS:
         raise ValueError("runtime accepts at most 64 mission arguments")
     return parameters
+
+
+def validate_movies(movies: list[dict], mission: str | None, cooperative: bool) -> None:
+    if not isinstance(movies, list) or len(movies) > 64:
+        raise ValueError("runtime accepts at most 64 movie declarations")
+    if movies and cooperative:
+        raise ValueError("movie recording excludes cooperative audio capture")
+    if (
+        movies
+        and mission is not None
+        and (mission not in {"frames", "replay"} or len(movies) != 1)
+    ):
+        raise ValueError(
+            "builtin movie recording requires one movie with frames or replay"
+        )
+    names = set(RESERVED_MOVIE_NAMES)
+    for item in movies:
+        if not isinstance(item, dict) or set(item) != {
+            "name",
+            "max_seconds",
+            "max_bytes",
+        }:
+            raise ValueError("invalid movie declaration")
+        name = item["name"]
+        if (
+            not isinstance(name, str)
+            or not re.fullmatch("[A-Za-z][A-Za-z0-9_-]{0,63}", name)
+            or name.lower() in names
+        ):
+            raise ValueError("movie names must be unique, unreserved ASCII leaf stems")
+        names.add(name.lower())
+        for field, maximum in (
+            ("max_seconds", MAX_MOVIE_SECONDS),
+            ("max_bytes", MAX_MOVIE_BYTES),
+        ):
+            if type(item[field]) is not int or not 1 <= item[field] <= maximum:
+                raise ValueError(f"movie {field} must be 1..{maximum}")
+
+
+def parse_movies(
+    values: Sequence[str] | None, mission: str | None, cooperative: bool
+) -> list[dict]:
+    movies = []
+    for value in values or ():
+        fields = value.split(",")
+        if len(fields) != 3 or any(
+            not re.fullmatch("[1-9][0-9]{0,15}", s) for s in fields[1:]
+        ):
+            raise ValueError(
+                "movie requires NAME,MAX_SECONDS,MAX_BYTES with positive decimal limits"
+            )
+        name, seconds, size = fields
+        movies.append(
+            {"name": name, "max_seconds": int(seconds), "max_bytes": int(size)}
+        )
+    validate_movies(movies, mission, cooperative)
+    return movies
+
+
+def movie_arguments(
+    mission: str | None, arguments: Mapping[str, str]
+) -> dict[str, int]:
+    if mission is None:
+        return {}
+    if not isinstance(arguments, Mapping):
+        raise ValueError("invalid movie mission arguments")
+    if (mission == "replay" and "FRAMES" in arguments) or (
+        mission == "frames" and ("RUNS" in arguments or "MOVIE_RUN" in arguments)
+    ):
+        raise ValueError("movie arguments do not match the selected mission")
+    result = {}
+    for key in ("FRAMES", "RUNS", "MOVIE_RUN", "MOVIE_FROM", "MOVIE_TO"):
+        if key not in arguments:
+            continue
+        text = arguments[key]
+        if not isinstance(text, str) or not re.fullmatch(
+            r"[0-9]+|0[xX][0-9a-fA-F]+", text
+        ):
+            raise ValueError(f"movie {key.lower()} requires a decimal or hex integer")
+        result[key] = int(text, 16 if text.lower().startswith("0x") else 10)
+    maximum = (1 << 32) - 1
+    deadline = result.get("FRAMES", 1 if mission == "frames" else maximum)
+    runs = result.get("RUNS", 2)
+    first, last = result.get("MOVIE_FROM", 0), result.get("MOVIE_TO", deadline)
+    if not (
+        0 <= first < last <= deadline <= maximum
+        and 1 <= result.get("MOVIE_RUN", 1) <= runs
+        and 2 <= runs <= 8
+    ):
+        raise ValueError("movie frame or run bounds are invalid")
+    return result
 
 
 def parse_audio_capture(
@@ -130,6 +229,7 @@ def launch_settings(
     source: str,
     audio_cold_capture: tuple[int, ...] | None = None,
     audio_cooperative_capture: tuple[int, ...] | None = None,
+    movies: Sequence[dict] = (),
 ) -> dict:
     """The recorded launch-settings description, never an effective-settings claim."""
 
@@ -163,6 +263,8 @@ def launch_settings(
             "order": "prime-fill;post-quantum-consume-fill;wait-consume-fill",
             "retirement_boundary": "after-delayed-load-and-counters/before-debugger",
         }
+    if movies:
+        settings["movies"] = list(movies)
     return settings
 
 
@@ -179,6 +281,7 @@ def mission_environment(
     builtin: bool = False,
     binary_sha256: str | None = None,
     source_manifest_sha256: str | None = None,
+    movies: Sequence[dict] = (),
 ) -> dict[str, str]:
     """One explicit mission environment; inherited ``PSX_RUNTIME_*`` is dropped.
 
@@ -217,6 +320,11 @@ def mission_environment(
         environment["PSX_RUNTIME_ORIGIN_VALIDATED"] = "1"
     environment["PSX_RUNTIME_DIRECTORY"] = str(directory)
     environment["PSX_RUNTIME_MEDIA"] = media
+    if movies:
+        environment["PSX_RUNTIME_MOVIES"] = ";".join(
+            f"{item['name']},{item['max_seconds']},{item['max_bytes']}"
+            for item in movies
+        )
     environment.update(
         {f"PSX_RUNTIME_INPUT_{name}": str(path) for name, path in inputs}
     )
@@ -234,4 +342,7 @@ __all__ = [
     "launch_settings",
     "mission_environment",
     "parse_arguments",
+    "parse_movies",
+    "movie_arguments",
+    "validate_movies",
 ]

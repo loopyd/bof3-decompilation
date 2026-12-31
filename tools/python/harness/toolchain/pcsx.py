@@ -16,7 +16,12 @@ from ..common.io import file_sha256, write_json
 from .base import ExecutableToolchain
 from ..common.git import run_git, git_text
 from ..common.process import run_bounded
-from ..runtime.origin import STATE_VERSION, STATE_VERSION_STRING, decode_object
+from ..runtime.origin import (
+    STATE_VERSION,
+    STATE_VERSION_STRING,
+    decode_object,
+    validate_resource_roles,
+)
 from .sdl import SdlToolchain, build_command
 
 PACKAGES = (
@@ -694,10 +699,7 @@ def _qualify_catalogue(source: Path, raw: str) -> dict:
     rows.sort(key=lambda row: row["name"])
     if [row["name"] for row in resources] != sorted(names):
         raise ValueError("Native catalogue resources must be sorted")
-    if len(rows) != 55 or sum(row["role"] == "mission" for row in rows) != 21:
-        raise ValueError(
-            "Current native resource census differs from 55 resources / 21 missions"
-        )
+    validate_resource_roles(rows)
     state = value["state"]
     if (
         not isinstance(state, dict)

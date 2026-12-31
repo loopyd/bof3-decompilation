@@ -38,6 +38,13 @@ def build_parser() -> argparse.ArgumentParser:
     selection.add_argument("--script", type=Path)
     selection.add_argument("--mission")
     command.add_argument("--executable", type=Path, help="optional PS-X EXE to load")
+    command.add_argument(
+        "--movie",
+        action="append",
+        default=[],
+        metavar="NAME,MAX_SECONDS,MAX_BYTES",
+        help="declare a bounded Matroska movie (repeatable for trusted scripts)",
+    )
     audio = command.add_mutually_exclusive_group()
     audio.add_argument(
         "--audio-cold-capture",
@@ -113,6 +120,7 @@ def run_runtime(args: argparse.Namespace) -> int:
             origin=args.origin,
             audio_cold_capture=args.audio_cold_capture,
             audio_cooperative_capture=args.audio_cooperative_capture,
+            movies=args.movie,
         )
     emit_json(report, indent=2)
     return int(report.get("status") == "failed")

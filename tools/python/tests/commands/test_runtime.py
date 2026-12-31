@@ -12,6 +12,7 @@ import pytest
 from harness import cli
 from harness.runtime import session
 from harness.runtime.cli import build_parser
+from harness.runtime.origin import NATIVE_MISSIONS, NATIVE_MODULES
 
 
 class Emulator:
@@ -20,18 +21,17 @@ class Emulator:
         self.arguments = []
 
     def runtime_identity(self):
-        names = [f"fixture{index:02}" for index in range(54)] + ["support"]
         rows = [
             {
                 "name": name,
-                "role": "mission" if index < 21 else "module",
+                "role": "mission" if name in NATIVE_MISSIONS else "module",
                 "path": f"src/lua/missions/{name}.lua",
                 "source_sha256": "a" * 64,
                 "source_bytes": 1,
                 "chunk_sha256": "b" * 64,
                 "chunk_bytes": 1,
             }
-            for index, name in enumerate(names)
+            for name in sorted(NATIVE_MISSIONS | NATIVE_MODULES)
         ]
         data = b"".join(
             (

@@ -14,6 +14,24 @@ STATE_VERSION = 7
 STATE_VERSION_STRING = f"PCSX-Redux Agentic SaveState v{STATE_VERSION}"
 
 
+NATIVE_MISSIONS = frozenset(
+    "call cdrom dma frames gpu gte history irq mdec memcard memory registers replay "
+    "smoke spu state step target timers vram watch".split()
+)
+NATIVE_MODULES = frozenset(
+    "bus display exchange snapshot sound support transport video".split()
+)
+
+
+def validate_resource_roles(rows: list[dict]) -> None:
+    expected = sorted(
+        [(name, "mission") for name in NATIVE_MISSIONS]
+        + [(name, "module") for name in NATIVE_MODULES]
+    )
+    if [(row["name"], row["role"]) for row in rows] != expected:
+        raise ValueError("Builtin resource census, ordering or roles differ")
+
+
 def decode_object(pairs: list[tuple[str, object]]) -> dict:
     result = {}
     for key, value in pairs:
@@ -33,9 +51,9 @@ def validate_native_bundle(bundle: dict) -> dict:
             "Builtin runtime resource bundle differs from emulator identity"
         )
     rows = bundle["resources"]
-    if not isinstance(rows, list) or len(rows) != 55:
+    resource_count = len(NATIVE_MISSIONS) + len(NATIVE_MODULES)
+    if not isinstance(rows, list) or len(rows) != resource_count:
         raise ValueError("Builtin runtime resource census differs")
-    names = []
     for row in rows:
         if not isinstance(row, dict) or set(row) != {
             "name",
@@ -64,12 +82,7 @@ def validate_native_bundle(bundle: dict) -> dict:
         for key in ("source_bytes", "chunk_bytes"):
             if type(row[key]) is not int or not 0 < row[key] <= 1024 * 1024 + 64:
                 raise ValueError("Invalid builtin resource byte bound")
-        names.append(name)
-    if (
-        names != sorted(set(names))
-        or sum(row["role"] == "mission" for row in rows) != 21
-    ):
-        raise ValueError("Builtin resource ordering or roles differ")
+    validate_resource_roles(rows)
     data = b"".join(
         (
             "\0".join(
