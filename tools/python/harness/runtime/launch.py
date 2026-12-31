@@ -121,6 +121,12 @@ def parse_movies(
     return movies
 
 
+def parse_integer_argument(name: str, text: str) -> int:
+    if not isinstance(text, str) or not re.fullmatch(r"[0-9]+|0[xX][0-9a-fA-F]+", text):
+        raise ValueError(f"{name} requires a decimal or hex integer")
+    return int(text, 16 if text.lower().startswith("0x") else 10)
+
+
 def movie_arguments(
     mission: str | None, arguments: Mapping[str, str]
 ) -> dict[str, int]:
@@ -136,12 +142,7 @@ def movie_arguments(
     for key in ("FRAMES", "RUNS", "MOVIE_RUN", "MOVIE_FROM", "MOVIE_TO"):
         if key not in arguments:
             continue
-        text = arguments[key]
-        if not isinstance(text, str) or not re.fullmatch(
-            r"[0-9]+|0[xX][0-9a-fA-F]+", text
-        ):
-            raise ValueError(f"movie {key.lower()} requires a decimal or hex integer")
-        result[key] = int(text, 16 if text.lower().startswith("0x") else 10)
+        result[key] = parse_integer_argument(f"movie {key.lower()}", arguments[key])
     maximum = (1 << 32) - 1
     deadline = result.get("FRAMES", 1 if mission == "frames" else maximum)
     runs = result.get("RUNS", 2)
@@ -342,6 +343,7 @@ __all__ = [
     "launch_settings",
     "mission_environment",
     "parse_arguments",
+    "parse_integer_argument",
     "parse_movies",
     "movie_arguments",
     "validate_movies",

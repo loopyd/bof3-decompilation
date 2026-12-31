@@ -24,6 +24,7 @@ from harness.runtime.launch import (
     movie_arguments,
     parse_arguments,
     parse_audio_capture,
+    parse_integer_argument,
     parse_movies,
 )
 from harness.runtime.origin import (
@@ -167,10 +168,8 @@ def inspect_state_comparison(captures, reader):
         "schema_compatibility",
         "identities",
     }
-    depth, limit = (
-        int(arguments.get("depth", "16")),
-        int(arguments.get("limit", "1024")),
-    )
+    depth = parse_integer_argument("depth", arguments.get("depth", "16"))
+    limit = parse_integer_argument("limit", arguments.get("limit", "1024"))
     if (
         set(report) != expected_fields
         or report["schema"] != "psx.runtime-comparison/v2"

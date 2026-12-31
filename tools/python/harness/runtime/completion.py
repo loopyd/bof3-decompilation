@@ -36,8 +36,43 @@ MOVIE_FIELDS = frozenset(
 )
 
 
+def _validate_script_replay(item: dict, raw: bytes | None) -> None:
+    if raw is None:
+        raise ValueError("frame-labelled script movie requires a replay report")
+    report = json.loads(raw, object_pairs_hook=decode_object)
+    runs = report.get("runs") if isinstance(report, dict) else None
+    if (
+        not isinstance(runs, list)
+        or report.get("schema") != "psx.runtime-replay/v1"
+        or report.get("complete") is False
+        or "failure" in report
+        or not 2 <= len(runs) <= 8
+        or report.get("runs_requested") != len(runs)
+        or report.get("runs_completed") != len(runs)
+        or item["run"] > len(runs)
+    ):
+        raise ValueError("movie requires a completed replay pass")
+    selected = runs[item["run"] - 1]
+    if (
+        not isinstance(selected, dict)
+        or selected.get("number") != item["run"]
+        or type(selected.get("stop_frame")) is not int
+        or not 1 <= selected["stop_frame"] < 1 << 32
+        or item["actual_to"] != min(item["requested_to"], selected["stop_frame"])
+        or (
+            item["actual_to"] < item["requested_to"]
+            and selected.get("reason") != "condition matched"
+        )
+    ):
+        raise ValueError("movie boundaries disagree with the selected replay pass")
+
+
 def _validate_movie(
-    item: dict, declaration: dict, mission: str | None, arguments: dict
+    item: dict,
+    declaration: dict,
+    mission: str | None,
+    arguments: dict,
+    replay: bytes | None,
 ) -> None:
     if (
         not isinstance(item, dict)
@@ -88,17 +123,19 @@ def _validate_movie(
     actual_first, actual_last = item["actual_from"], item["actual_to"]
     if item["run"] >= 1 << 32:
         raise ValueError("invalid movie run")
-    if mission is None:
-        if item["run"] != 1 or any(
-            v is not False for v in (first, last, actual_first, actual_last)
-        ):
+    boundaries = first, last, actual_first, actual_last
+    if mission is None and all(v is False for v in boundaries):
+        if item["run"] != 1:
             raise ValueError("invalid manual movie boundaries")
         return
     if (
-        any(type(n) is not int for n in (first, last, actual_first, actual_last))
+        any(type(n) is not int for n in boundaries)
         or not 0 <= first == actual_first < actual_last <= last < 1 << 32
     ):
         raise ValueError("movie frame boundaries disagree")
+    if mission is None:
+        _validate_script_replay(item, replay)
+        return
 
     if (
         item["run"] != arguments.get("MOVIE_RUN", 1)
@@ -224,6 +261,7 @@ def validate_completion(
     seen = set(RESERVED_CAPTURE_NAMES)
     for name in outputs:
         seen.update((name, name + ".partial"))
+    replay = None
     verified = []
     total = 0
     for item in captures:
@@ -249,13 +287,20 @@ def validate_completion(
         if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
             raise ValueError(f"missing or invalid runtime capture: {name}")
         seen.add(name)
-        if reader is None:
+        script_replay = mission is None and len(movies) == 1 and name == "replay.json"
+        if reader is None and not script_replay:
             sha256 = file_sha256(path)
         else:
-            content = reader(path, size, None)
+            if reader is None:
+                with open_output(output, name, size) as (fd, _):
+                    content = os.read(fd, size)
+            else:
+                content = reader(path, size, None)
             if len(content) != size:
                 raise ValueError("runtime capture changed while consumed")
             sha256 = hashlib.sha256(content).hexdigest()
+            if script_replay:
+                replay = content
         verified.append({"path": name, "bytes": size, "sha256": sha256})
     result = {"schema": completion["schema"], "captures": verified}
     if movies:
@@ -266,7 +311,7 @@ def validate_completion(
             raise ValueError("movie completion count differs from launch")
         verified_movies = []
         for row, declaration in zip(rows, movies, strict=True):
-            _validate_movie(row, declaration, mission, bounds)
+            _validate_movie(row, declaration, mission, bounds, replay)
             try:
                 digest = _hash_movie(output, row, read_chunk)
             except OSError as error:

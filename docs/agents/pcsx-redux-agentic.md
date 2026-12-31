@@ -42,6 +42,28 @@ the process, and validates captures and completion before issuing a
 passed receipt. See [runtime procedures](../../.agents/skills/psx-emulator/references/runtime.md)
 for arguments, origins, state continuation, limits, and evidence requirements.
 
+## Run native operations and record movies
+
+Both launch routes expose [`PCSX.Mission`](../../.agents/skills/psx-emulator/references/api.md#mission-operations).
+Lua selects the operation and handles its result. The emulator advances frames,
+dispatches scheduled inputs and collects observations in C++.
+
+Use `--movie NAME,MAX_SECONDS,MAX_BYTES` to record picture and mixed stereo
+audio together during the run. This example writes `out/runtime/intro/intro.mkv`
+from the executable entry. Replace the executable path with your own.
+
+```sh
+bin/harness runtime run --bios inputs/external/bios/scph5501.bin \
+  --executable /path/to/guest.exe --mission frames --argument frames=600 \
+  --movie intro,120,1073741824 --output out/runtime/intro
+```
+
+Use [Frames](../../.agents/skills/psx-emulator/references/frames.md) for a counted
+interval, [Replay](../../.agents/skills/psx-emulator/references/replay.md) for a
+selected pass or [Lua movie controls](../../.agents/skills/psx-emulator/references/api.md#movie-controls)
+to start and stop inline. Check the [movie receipt](../../.agents/skills/psx-emulator/references/runtime.md#record-a-movie)
+for actual boundaries, track counts and finalization.
+
 ## Skill installation
 
 The skill lives in the fork's `.agents/skills/psx-emulator`. The manager links it
